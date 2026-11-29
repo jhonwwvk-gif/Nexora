@@ -1919,14 +1919,14 @@ function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   const hole = drawHero && drawHero.hole;
   const frontDraw = (p) => {
     if (!hole) { grassDraw(ctx, p); return; }
-    const a = D.atlas[p.s], w = a[2] + 16, h = a[3] + 8, sx = p.x - cam.x, sy = p.y - cam.y, hx = hole.x - cam.x, hy = hole.y - cam.y - 22, R = 34;
+    const a = D.atlas[p.s], w = a[2] + 16, h = a[3] + 8, sx = p.x - cam.x, sy = p.y - cam.y, hx = hole.x - cam.x, hy = hole.y - cam.y - 22, R = hole.r || 34;
     if (hx < sx - w / 2 - R || hx > sx + w / 2 + R || hy < sy - h - R || hy > sy + R) { grassDraw(ctx, p); return; }
     const k = ctx.getTransform().a || 1, bx = sx - w / 2, by = sy - h, cw = Math.ceil(w * k), ch = Math.ceil(h * k);
     let tc = arenaDraw.tmp; if (!tc) tc = arenaDraw.tmp = document.createElement('canvas');
     if (tc.width < cw || tc.height < ch) { tc.width = Math.max(tc.width, cw); tc.height = Math.max(tc.height, ch); }
     const tx = tc.getContext('2d'); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, tc.width, tc.height); tx.setTransform(k, 0, 0, k, -bx * k, -by * k);
     grassDraw(tx, p);
-    const g = tx.createRadialGradient(hx, hy, 6, hx, hy, R); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    const g = tx.createRadialGradient(hx, hy, 6, hx, hy, R); g.addColorStop(0, 'rgba(0,0,0,.7)'); if (R > 60) g.addColorStop(0.65, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     tx.save(); tx.globalCompositeOperation = 'destination-out'; tx.fillStyle = g; tx.fillRect(hx - R, hy - R, R * 2, R * 2); tx.restore();
     ctx.drawImage(tc, 0, 0, cw, ch, bx, by, cw / k, ch / k);
   };
@@ -4356,7 +4356,7 @@ function createGame(host, A, hooks) {
     resize();
     const shk = shakeT > 0 ? 3 : intro && intro.stage === 'roar' ? 3.2 * Math.min(1, (2.4 - intro.rt) / 0.6) : rm.roarT > 0 ? 3.2 * Math.min(1, rm.roarT / 0.6) : rm.stepShake > 0 ? 1.6 * Math.min(1, rm.stepShake / 0.1) : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk; cam.x += shx; cam.y += shy;
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
-    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => drawHero(b) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5) ? { x: hero.x, y: hero.y } : null });
+    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => drawHero(b) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: hero.bush ? 235 : 34 } : null });
     drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); drawGas(); drawRumbleHud();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
@@ -4592,6 +4592,8 @@ function createGame(host, A, hooks) {
     },
     emote(k) { hero.emk = k; hero.emn = (hero.emn | 0) + 1; },
     setMute(v) { emMute = !!v; },
+    tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
+    bushSpot() { for (let i = 0; i < grid.bush.length; i++) if (grid.bush[i] === 1 && grid.bush[i - 1] === 1 && grid.bush[i + 1] === 1 && grid.bush[i - 2 * grid.cols] === 1 && grid.bush[i + 2 * grid.cols] === 1 && grid.bush[i - 2] === 1 && grid.bush[i + 2] === 1) { const x = (i % grid.cols + 0.5) * grid.cell, y = (Math.floor(i / grid.cols) + 0.5) * grid.cell; if (heroInBush(grid, x, y)) return [x, y]; } return null; },
     freeze(v) { frozen = !!v; if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
     roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala)
       const out = [{ me: true, h: hero.id }];
@@ -6085,7 +6087,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v151</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v152</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
