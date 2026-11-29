@@ -631,7 +631,7 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 /* ---------- janelas ---------- */
 #modal { position: absolute; inset: 0; z-index: 60; background: rgba(4,5,24,.74); display: none; align-items: center; justify-content: center; }
 #modal.on { display: flex; }
-.win { position: relative; background: var(--panel); border: 5px solid #0a0b30; border-radius: 22px; padding: 22px 26px; box-shadow: 0 8px 0 rgba(0,0,0,.4); max-height: 640px; box-sizing: border-box; }
+.win { position: relative; background: var(--panel); border: 5px solid #0a0b30; border-radius: 22px; padding: 22px 26px; box-shadow: 0 8px 0 rgba(0,0,0,.4); max-height: 640px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .win h2 { margin: 0 0 12px; font-size: 36px; text-align: center; }
 .win .x { position: absolute; right: 10px; top: 10px; width: 54px; height: 54px; border-radius: 14px; background: var(--red); border: 4px solid #4a0a14; font-size: 30px; display: flex; align-items: center; justify-content: center; }
 .win p { margin: 8px 0; font-weight: 600; font-size: 18px; line-height: 1.35; color: #e6e9ff; }
@@ -864,11 +864,6 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 #rotate { position: fixed; inset: 0; z-index: 999; background: #05061a; color: #fff; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 26px; }
 #rotate svg { font-size: 80px; display: block; margin: 0 auto 14px; }
 @media (orientation: portrait) { #rotate { display: flex; } }
-@media (prefers-reduced-motion: reduce) {
-  #s-lume.play img { animation-duration: 1.4s; }
-  #modes-rays, #modes-spk i, #ov-hero .streaks, #ov-hero .rings i, #ov-hero .fsp i, #ov-hero .shock, .hgx .hg-h, #ov-hero .rays, #ov-hero .glow, #ov-hero .spk i, #ov-hero .spot img, #ov-hero.rev .rot img, #ov-hero .banner .nm::after, #hs-rays, #hs-glow, #hs-spk i, #s-heroes .card, #heroes-title h2, .win2, .pcard, .pop-up::after, .up-new, #hr-img, .pw-up, .pw-lvl.up, .mcard, .mcard.sel .tag, #ov-rays, #ov-energy i, #orb-zone.ready #orb-btn .lo, .lo *, #orb-ov #ov-orb, #orb-ov #ov-glow, #orb-ov #ov-wrap, .sc-cloud, .sc-wheel, .sc-hop, #pr-hero { animation: none !important; }
-  .pt { animation-duration: 12s; }
-}
 </style>
 
 <div id="fit"><div id="stage">
@@ -4524,7 +4519,7 @@ function createScenery(host, A) {
 
   const [v0, v1] = SCN.valley;
   const len = v1 - v0;
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false;
   for (const t of SCN.tumbles) {
     const run = len / t.speed;                 // tempo rolando
     const total = run / (1 - t.gap * 0.4);     // + tempo escondido entre uma passada e outra
@@ -4802,7 +4797,7 @@ function createActors(canvas, assets) {
   const wc = document.createElement('canvas'); wc.id = 'actors-wolf'; wc.width = ACTOR_W; wc.height = ACTOR_H; wc.setAttribute('aria-hidden', 'true'); canvas.after(wc);
   const wctx = wc.getContext('2d'); let walkImg = null;
   if (assets['sprite-wolfwalk']) { const im = new Image(); im.onload = () => { walkImg = im; }; im.src = assets['sprite-wolfwalk']; }
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = false;
 
   const fxA = new Float32Array(4 * ACTOR_MAX_FX), fxB = new Float32Array(4 * ACTOR_MAX_FX), fxT = new Float32Array(ACTOR_MAX_FX);
   const eyeA = new Float32Array(8), eyeLid = new Float32Array(8), eyeP = new Float32Array(4);
@@ -5611,7 +5606,7 @@ const A = window.ASSETS || {};
 const $ = (s, r = document) => r.querySelector(s);
 const fmt = (n) => Number(n).toLocaleString('pt-BR');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = false;
 
 const ICON = {
   impulse: '<svg class="ic" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#3d7bff" stroke="#0d1b6b" stroke-width="3"/><circle cx="17" cy="15" r="6" fill="#9be8ff" opacity=".6"/><path d="M27 7 14 27h8l-3 14 15-22h-9z" fill="#fff" stroke="#0d1b6b" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -5907,7 +5902,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v137</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v139</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
