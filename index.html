@@ -782,7 +782,8 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 .emo-btn { position: absolute; width: 84px; height: 78px; padding: 0; background: none; border: 0; z-index: 6; filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); transition: filter .2s, opacity .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .emo-btn svg { width: 100%; height: 100%; display: block; } .emo-btn:active { transform: scale(.9); }
 .emo-btn.dim { filter: grayscale(1) brightness(.5) drop-shadow(0 5px 0 rgba(0,0,0,.3)); opacity: .75; }
-#emo-lb { left: 812px; top: 468px; } #emo-g { left: 1150px; top: 384px; z-index: 20; }
+#ew-g { left: 1040px; top: 298px; transform: scale(.84); } .emo-btn.open { opacity: 0; pointer-events: none; }
+#emo-lb { left: 812px; top: 468px; } #emo-g { left: 1150px; top: 262px; z-index: 20; }
 .ew { position: absolute; left: 640px; top: 352px; width: 0; height: 0; z-index: 24; } .ew[hidden] { display: none; }
 .ew .ring { position: absolute; left: -222px; top: -222px; width: 444px; height: 444px; border-radius: 50%; background: radial-gradient(circle, rgba(10,8,26,.86) 0 24%, rgba(14,12,34,.7) 25% 100%); border: 5px solid rgba(255,255,255,.12); box-shadow: 0 0 40px rgba(0,0,0,.5); transform-origin: 50% 50%; animation: ew-open .26s cubic-bezier(.2,1.5,.4,1) both; }
 .ew.closing .ring { animation: ew-close .18s ease-in both; }
@@ -4117,14 +4118,14 @@ function createGame(host, A, hooks) {
     let sc = age < IN ? eOutBack(age / IN) : age > 5 - OUT ? Math.max(0, 1 - Math.pow((age - (5 - OUT)) / OUT, 1.6)) : 1;
     if (sc <= 0.01) return;
     const bob = Math.sin(age * 3) * 1.5;
-    const x = u.x - cam.x + 30, y = u.y - cam.y - GM_HERO.height - 34 + bob, W = 68, Hh = 60;
-    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);                       // origem: ponta do balão (perto da cabeça)
-    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, -18); ctx.lineTo(24, -18);
-    ctx.arcTo(W, -18, W, -18 - Hh, 18); ctx.arcTo(W, -18 - Hh, 0, -18 - Hh, 18); ctx.arcTo(-6, -18 - Hh, -6, -18, 18); ctx.arcTo(-6, -18, 24, -18, 18); ctx.lineTo(6, -18); ctx.closePath();
-    ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#0a1a6a'; ctx.lineJoin = 'round'; ctx.stroke();
+    const d = -1, x = u.x - cam.x - 22, y = u.y - cam.y - 30 + bob, W = 42, Hh = 36, T = 11, R = 11;     // balão pequeno, à ESQUERDA do herói, na altura da cabeça
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);                       // origem: ponta do balão
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(d * 4, -T); ctx.lineTo(d * 15, -T);
+    ctx.arcTo(d * W, -T, d * W, -T - Hh, R); ctx.arcTo(d * W, -T - Hh, 0, -T - Hh, R); ctx.arcTo(d * -4, -T - Hh, d * -4, -T, R); ctx.arcTo(d * -4, -T, d * 15, -T, R); ctx.lineTo(d * 4, -T); ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#0a1a6a'; ctx.lineJoin = 'round'; ctx.stroke();
     const ie = age < IN + 0.12 ? 0 : Math.min(1, (age - IN - 0.12) / 0.35), isc = ie <= 0 ? 0 : eOutBack(ie), wob = age > 1 ? Math.sin(age * 4.2) * 0.07 : 0, br = 1 + Math.sin(age * 5) * 0.03;
-    ctx.translate(W / 2 - 3, -18 - Hh / 2); ctx.rotate(wob); ctx.scale(isc * br, isc * br); const S = 50; ctx.drawImage(im, -S / 2, -S / 2, S, S);
+    ctx.translate(d * (W / 2 - 2), -T - Hh / 2); ctx.rotate(wob); ctx.scale(isc * br, isc * br); const S = 31; ctx.drawImage(im, -S / 2, -S / 2, S, S);
     ctx.restore();
   }
   function drawEmotes() { if (emMute) return; for (const b of bots) drawEmoteOf(b); drawEmoteOf(hero); }
@@ -6084,7 +6085,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v147</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v150</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6376,7 +6377,7 @@ function syncLobbyHugi() {
 let emoCd = 0, ebT = null, ebT2 = null, ewOpen = { lb: false, g: false };
 const emoMuted = () => !!store.get().settings.muteEmotes;
 function emoList(id) { const n = emoCount(id); return (store.get().heroes[id].emotes || []).slice(0, 6).map((v) => (v >= 0 && v < n ? v : -1)); }
-function syncEmoBtns() { for (const w of ['lb', 'g']) { const b = $('#emo-' + w); if (b) b.classList.toggle('dim', emoMuted() || ewOpen[w]); } if (game && game.setMute) game.setMute(emoMuted()); }
+function syncEmoBtns() { for (const w of ['lb', 'g']) { const b = $('#emo-' + w); if (b) b.classList.toggle('dim', emoMuted()); b.classList.toggle('open', w === 'g' && ewOpen[w]); } if (game && game.setMute) game.setMute(emoMuted()); }
 function closeWheel(w, instant) {
   const ew = $('#ew-' + w); if (!ew || ew.hidden) { ewOpen[w] = false; syncEmoBtns(); return; }
   ewOpen[w] = false; syncEmoBtns();
