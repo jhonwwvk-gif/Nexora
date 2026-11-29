@@ -778,6 +778,41 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 .em.x { border-color: #444; filter: grayscale(1) brightness(.6); }
 .em svg { position: absolute; right: -14px; bottom: -10px; width: 40px; height: 40px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.5)); }
 .em.x svg { right: 0; bottom: 0; width: 100%; height: 100%; filter: none; }
+/* ---------- cartoes de batalha (intro da partida) ---------- */
+#g-intro { position: absolute; inset: 0; z-index: 35; overflow: hidden; touch-action: none; }
+#g-intro[hidden] { display: none; }
+#g-intro .bi-dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s; }
+#g-intro.on .bi-dim { opacity: 1; }
+#g-intro .bi-grid { position: absolute; left: 50%; top: 44%; width: 1120px; margin-left: -560px; transform: translateY(-50%) rotate(-2.5deg); }
+#g-intro .bi-row { display: flex; gap: 10px; margin-bottom: 12px; will-change: transform; }
+#g-intro .bi-row.r2 { margin-left: 44px; }
+#g-intro .bi-row.r1 { transform: translateX(-1500px); } #g-intro .bi-row.r2 { transform: translateX(1500px); }
+#g-intro.in .bi-row { transform: none; transition: transform .5s cubic-bezier(.2,1.3,.4,1); }
+#g-intro.out .bi-row.r1 { transform: translateX(-1700px); transition: transform .3s cubic-bezier(.6,0,.9,.5); } #g-intro.out .bi-row.r2 { transform: translateX(1700px); transition: transform .3s cubic-bezier(.6,0,.9,.5); }
+#g-intro.out .bi-dim { opacity: 0; transition: opacity .3s; }
+.bi-card { position: relative; flex: none; width: 214px; height: 246px; border: 5px solid #05050a; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.45); background: var(--bg1); }
+.bi-card::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 14px, rgba(255,255,255,0) 14px 30px); }
+.bi-card .pt { position: absolute; left: -8%; top: 8px; width: 116%; height: 190px; background: center top / cover no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+.bi-card .band { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(180deg, rgba(8,6,20,.82), rgba(4,3,12,.96)); padding: 6px 10px 0; box-sizing: border-box; }
+.bi-card .nm { font-size: 25px; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bi-card .tt { font-family: var(--font-body); font-weight: 800; font-size: 14px; color: #b9b3e6; margin-top: 1px; }
+.bi-card .lv { position: absolute; left: 8px; top: 6px; min-width: 60px; height: 44px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; text-shadow: 0 2px 0 #000; background: linear-gradient(180deg, #8a5cff, #4a22c4); border: 3px solid #1a0a55; clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); }
+.bi-card .cl { position: absolute; right: 8px; bottom: 36px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a77bff, #4b1fb8); border: 3px solid #fff; box-shadow: 0 2px 0 #000; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; text-shadow: 0 2px 0 #000; }
+.bi-card.me { border-color: #ffd23a; box-shadow: 0 0 0 3px #fff6b0, 0 0 26px 6px rgba(255,210,60,.85); z-index: 2; } .bi-card.me .nm { color: #ffd93a; }
+.bi-card.c0 { --bg1: linear-gradient(180deg, #ff6a4a, #c4182f); } .bi-card.c1 { --bg1: linear-gradient(180deg, #4aa8ff, #1d4fd0); } .bi-card.c2 { --bg1: linear-gradient(180deg, #a56bff, #5a22c4); } .bi-card.c3 { --bg1: linear-gradient(180deg, #ffb13a, #e8620a); } .bi-card.c4 { --bg1: linear-gradient(180deg, #5fdc7a, #1f9a45); }
+#g-intro .bi-title { position: absolute; left: 0; right: 0; top: 612px; text-align: center; font-size: 46px; color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill; opacity: 0; transition: opacity .3s .3s; }
+#g-intro.in .bi-title { opacity: 1; } #g-intro.out .bi-title { opacity: 0; transition: opacity .2s; }
+#g-intro .bi-count { position: absolute; right: 30px; bottom: 18px; text-align: right; color: #fff; opacity: 0; transition: opacity .3s .3s; }
+#g-intro.in .bi-count { opacity: 1; } #g-intro.out .bi-count { opacity: 0; transition: opacity .2s; }
+#g-intro .bi-count small { display: block; font-size: 26px; -webkit-text-stroke: 6px #000; paint-order: stroke fill; margin-right: 96px; margin-bottom: -34px; }
+#g-intro .bi-count b { display: inline-block; font-size: 150px; line-height: 1; -webkit-text-stroke: 14px #000; paint-order: stroke fill; transform-origin: 70% 60%; }
+#g-intro .bi-count b.pop { animation: bi-pop .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bi-pop { from { transform: scale(1.9); } to { transform: scale(1); } }
+#bi-nx { position: absolute; left: 50%; top: 46%; margin: 0; transform: translate(-50%, -50%); font-size: 220px; line-height: 1; white-space: nowrap; display: none; }
+#bi-nx::before { text-shadow: none; content: attr(data-t); position: absolute; left: 0; top: 0; -webkit-text-stroke: 34px #1a0a00; color: #1a0a00; filter: drop-shadow(0 12px 0 rgba(0,0,0,.45)); }
+#bi-nx span { position: relative; z-index: 1; -webkit-text-stroke: 0; text-shadow: none; background: linear-gradient(180deg, #fff27a 10%, #ffc21a 50%, #ff7a00 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#g-intro.nx #bi-nx { display: block; animation: bi-slam .9s both; }
+@keyframes bi-slam { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 24% { transform: translate(-50%, -50%) scale(1.06); } 30%, 78% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } }
 /* fundos novos (todos os modos): numeros dinamicos por cima */
 #g-result #rs-rays, #g-result.rs-lose::after { display: none; }
 #g-result .rs-num, #g-result.rs-lose .rs-num { left: 20.3%; top: 16.6%; font-size: 52px; -webkit-text-stroke: 9px #0a0a1a; }
@@ -1010,6 +1045,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
     <button class="hud pill-btn d" id="g-exit">SAIR</button>
     <button class="hud pill-btn d" id="g-end">FINALIZAR (TESTE)</button>
     <div id="g-spec" class="d" style="display:none"><div class="t1">RENASCENDO EM <b>8</b></div><div class="t2">Assistindo: <i></i></div></div>
+    <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-nx" class="d" data-t="NEXORA!"><span>NEXORA!</span></div></div>
     <div id="g-result" hidden><div id="rs-rays"></div><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
       <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR DE NOVO</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
     <div id="g-hint" class="d">Arraste à esquerda para andar · arraste o botão vermelho para mirar e solte para atirar</div>
@@ -2489,6 +2525,7 @@ function createGame(host, A, hooks) {
   const cancelZone = () => aim.moved && aim.dist <= GM_CANCEL;
   const onDown = (e) => {
     gsfx.init();
+    if (frozen) return;
     if (intro) { if (intro.t > 1.2 && !e.target.closest('button')) skipIntro(); return; }   // toque durante a abertura = pular
     if (e.target.closest('button')) return;
     const [x, y] = toStage(e);
@@ -2609,7 +2646,7 @@ function createGame(host, A, hooks) {
       const d = dir || autoDir(); hero.ammo -= 1; cool = GM_ATK.cooldown; hero.look = d; hero.lookHold = 0.45; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
       NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.iT = 1; return;
     }
-    if (intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
+    if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
     hero.ammo -= 1;
     const d = dir || autoDir();
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
@@ -2712,7 +2749,7 @@ function createGame(host, A, hooks) {
       const d = dir || autoDir(); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
       NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; return;
     }
-    if (intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
+    if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
     const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
@@ -3283,7 +3320,7 @@ function createGame(host, A, hooks) {
   // ---------- Mapa do Robô: o mega robô solta Sniper Robô, Colosso Robô e Rastreador Robô ----------
   const minis = [], ebul = [];                                       // minis = robôs inimigos (qualquer tipo)
   const rm = { clock: 0, phase: 0, wave: 0, dead: { sniper: 0, colosso: 0, rastreador: 0 }, q: [], qT: 0, banner: '', bannerT: 0, roarT: 0, barrage: null, bcd: 3, rt: 0 };
-  let intro = null;
+  let intro = null, frozen = false;                                  // frozen: cartões de batalha (tudo parado)
   const PAL = [
     { a: '#c9d8f2', b: '#7f96c4', c: '#3d4f7d', eye: '#ff3b2e', name: 'NORMAL', col: '#7fc4ff' },       // normal: azul-aço
     { a: '#fff3a8', b: '#e6c52e', c: '#7a5c10', eye: '#ff4a2a', name: 'FURIOSO', col: '#ffd93a' },       // furioso: amarelado
@@ -3669,6 +3706,7 @@ function createGame(host, A, hooks) {
     const k = Math.min(1, dt * (intro ? 3 : 8)); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
   }
   function update(dt) {
+    if (frozen) return;                                              // cartões de batalha: herói, bots e tempestade parados
     if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW ? fwPlace : 0); } }
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
     for (let i = rfx.length - 1; i >= 0; i--) { rfx[i].age += dt; if (rfx[i].age > rfx[i].life) rfx.splice(i, 1); }
@@ -4364,7 +4402,7 @@ function createGame(host, A, hooks) {
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
     if (hero.dead > 0) hero.dead = Math.max(0.001, hero.dead - dt);
     const alive = !(hero.dead > 0);
-    const [ix, iy] = alive && !ended && !intro && !hero.dash ? input() : [0, 0];
+    const [ix, iy] = alive && !ended && !intro && !frozen && !hero.dash ? input() : [0, 0];
     if (hero.dash) { const k = hero.dash; k.t += dt; const f = Math.min(1, k.t / GM_DASH.time), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; hero.x = k.sx + (k.tx - k.sx) * e; hero.y = k.sy + (k.ty - k.sy) * e; k.air = Math.sin(Math.PI * f) * 78; hero.moving = false; }
     else if (ix || iy) {
       const sp = GM_HERO.baseSpeed * (hero.speed || 1), p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
@@ -4436,6 +4474,13 @@ function createGame(host, A, hooks) {
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
+    },
+    freeze(v) { frozen = !!v; if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
+    roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala)
+      const out = [{ me: true, h: hero.id }];
+      if (NET.role === 'client') { const nm = BOT_NAMES.slice().sort(() => Math.random() - 0.5); (NET.seats || []).forEach((x, i) => { if (i !== NET.seat) out.push({ name: x.name, h: x.hero }); }); const ids = ['hugi', 'drak', 'jubi', 'noctus']; while (out.length < 10) out.push({ name: nm[out.length], h: ids[out.length % 4] }); }
+      else for (const b of bots) out.push({ name: b.name, h: b.id });
+      return out.slice(0, 10);
     },
     netIn(id, inp) { const b = bots.find((x) => x.rid === id); if (!b || !inp || !(inp.n > b.rn)) return; b.rn = inp.n; b.rin = inp; b.rt = performance.now(); },   // controles de um amigo (só o dono usa)
     netStats() { const now = performance.now(), r = NET.arr.filter((t) => now - t < 2000).length / 2; return { role: NET.role, rate: r, gap: NET.arr.length ? Math.round(now - NET.arr[NET.arr.length - 1]) : -1 }; },
@@ -5923,7 +5968,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v142</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v143</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6352,6 +6397,33 @@ function startGame(n) {
   show('game');
   game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, selectedMode);
   if (location.search.includes('debug')) { window.__game = game; window.__store = store; }
+  if (selectedMode === 'faroeste') startIntroCards(); else stopIntroCards();
+}
+
+// ---- Cartões de Batalha: tela de introdução do Faroeste (partida congelada até o NEXORA!)
+let biT = [];
+function stopIntroCards() { biT.forEach(clearTimeout); biT = []; const el = $('#g-intro'); if (el) { el.hidden = true; el.className = ''; } if (game) game.freeze(false); }
+function startIntroCards() {
+  stopIntroCards();
+  const el = $('#g-intro'), st = store.get(), me = (st.profile && st.profile.name) || 'Jogador';
+  const TT = ['Caçador', 'Lenda', 'Iniciante', 'Veterano', 'Sombra', 'Mestre', 'Novato', 'Pistoleiro', 'Fera', 'Estrela'], LET = { hugi: 'H', drak: 'D', jubi: 'J', noctus: 'N' };
+  const ros = game.roster();
+  const mine = ros.find((x) => x.me) || { me: true, h: st.selectedHero }, others = ros.filter((x) => !x.me);
+  const order = [others[0], others[1], mine, others[2], others[3], others[4], others[5], others[6], others[7], others[8]];  // eu no meio da fileira de cima
+  const card = (u, i) => {
+    if (!u) u = { name: 'Jogador', h: 'hugi' };
+    const isMe = !!u.me, nm = isMe ? me : u.name, trop = isMe ? st.trophies : 200 + Math.floor(Math.random() * 700);
+    return `<div class="bi-card c${i % 5}${isMe ? ' me' : ''}"><div class="pt" style="background-image:url(${A['sprite-' + u.h] || ''})"></div><div class="lv d">${isMe ? fmt(trop) : trop}</div><div class="cl d">${LET[u.h] || '?'}</div><div class="band"><div class="nm d">${esc(nm)}</div><div class="tt">${isMe ? 'Você' : TT[Math.floor(Math.random() * TT.length)]}</div></div></div>`;
+  };
+  const rows = el.querySelectorAll('.bi-row'); rows[0].innerHTML = order.slice(0, 5).map((u, i) => card(u, i)).join(''); rows[1].innerHTML = order.slice(5).map((u, i) => card(u, i + 2)).join('');
+  game.freeze(true);
+  el.hidden = false; el.className = ''; const nEl = $('#bi-n'); nEl.textContent = '5';
+  const at = (ms, f) => biT.push(setTimeout(f, ms));
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on', 'in'); nEl.classList.add('pop'); }));
+  for (let n = 4; n >= 1; n--) at((5 - n) * 1000, () => { nEl.textContent = String(n); nEl.classList.remove('pop'); void nEl.offsetWidth; nEl.classList.add('pop'); });
+  at(5000, () => { el.classList.remove('in'); el.classList.add('out'); });
+  at(5300, () => { el.classList.add('nx'); game.freeze(false); sfx.boom && sfx.boom(); });          // NEXORA!: libera herói, bots e tempestade
+  at(6250, () => { el.hidden = true; el.className = ''; });
 }
 function onNetLost() { if (!netMatch) return; if (netMatch.role === 'client' && hostLost()) return; toast(netMatch.role === 'client' ? 'A conexão com o dono da sala caiu.' : 'Conexão perdida.'); leaveGameToLobby(); }
 // O dono saiu da partida: o primeiro amigo que sobrou assume o comando e os outros continuam jogando (só uma vez por partida)
@@ -6381,7 +6453,7 @@ function hostLost() {
 setInterval(() => {                                                   // o dono voltou ao lobby no meio da partida (a sala deixa de estar "playing")
   if (netMatch && netMatch.role === 'client' && game && !game.ended && Party.room && Party.room.state === 'lobby') hostLost();
 }, 500);
-function leaveGameToLobby() { migrated = false; migrating = false; stopRes(); if (game) game.stop(); $('#g-result').hidden = true; if (netMatch) { const own = netMatch.role === 'host'; netStop(); Party.backToLobby(); if (own) { /* o dono já devolveu a sala ao lobby */ } } renderLobby(); show('lobby'); }
+function leaveGameToLobby() { stopIntroCards(); migrated = false; migrating = false; stopRes(); if (game) game.stop(); $('#g-result').hidden = true; if (netMatch) { const own = netMatch.role === 'host'; netStop(); Party.backToLobby(); if (own) { /* o dono já devolveu a sala ao lobby */ } } renderLobby(); show('lobby'); }
 
 // fim da partida: Vitória (derrotou o Mega Robô) ou Derrota (todos caídos ao mesmo tempo)
 let lastTrophyGain = null;
