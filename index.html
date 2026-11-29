@@ -3931,8 +3931,11 @@ function createGame(host, A, hooks) {
     const sd = wk && wim && wim.complete && h.side ? wk[h.side] : null;
     if (sd) {                                                          // virou para um lado: usa os quadros de lado (andando = ciclo, parado = quadro neutro); sem giro
       const fps = sd.fps || wk.fps, bob = sd.bob !== undefined ? sd.bob : wk.bob, fi = h.moving ? Math.floor(h.walk * fps / 11) % sd.n : sd.idle, shT = sd.shoot && h.fireT ? (performance.now() - h.fireT) / 1000 : 9, shS = shT < 0.07 ? 0 : shT < 0.19 ? 1 : shT < 0.36 ? 2 : -1, k = sd.scale, br = h.moving ? 1 : 1 + Math.sin(t * 2) * 0.012, bq = h.moving && bob ? Math.abs(Math.sin(h.walk * fps / 11 * Math.PI)) * bob : 0;
-      ctx.translate(x, y - bq); ctx.scale(1, br);
-      ctx.drawImage(wim, fi * wk.cw, (shS >= 0 ? sd.shoot + shS : sd.row) * wk.ch, wk.cw, wk.ch, -(sd.ax !== undefined ? sd.ax : wk.ax) * k, -wk.ay * k, wk.cw * k, wk.ch * k);
+      if (h._ps !== h.side) { h._from = h._ps; h._ta = performance.now(); h._ps = h.side; }
+      let sdd = sd, tsx = 1;                                           // virada esquerda<->direita: o boneco "achata" até sumir de lado e abre já virado (como no vídeo de referência)
+      if (h._from && ((h._from === 'dir' && h.side === 'esq') || (h._from === 'esq' && h.side === 'dir'))) { const u = (performance.now() - h._ta) / 170; if (u < 1) { if (u < 0.5) { sdd = wk[h._from]; tsx = 1 - u * 2; } else tsx = (u - 0.5) * 2; tsx = Math.max(0.04, tsx); } }
+      ctx.translate(x, y - bq); ctx.scale(tsx, br);
+      ctx.drawImage(wim, fi * wk.cw, (shS >= 0 ? sdd.shoot + shS : sdd.row) * wk.ch, wk.cw, wk.ch, -(sd.ax !== undefined ? sd.ax : wk.ax) * k, -wk.ay * k, wk.cw * k, wk.ch * k);
     } else if (d3) {                                                   // "3D": escolhe o quadro do giro; andar = pulinho, inclinação e achatar
       const f = Math.round(h.yaw / 15) % d3.n, sx = (f % d3.cols) * d3.w, sy = Math.floor(f / d3.cols) * d3.h, k = d3.scale;
       const lean = h.moving ? Math.sin(h.walk) * 0.05 : 0, sq = h.moving ? 1 + Math.sin(h.walk * 2) * 0.025 : 1 + Math.sin(t * 2) * 0.006;
@@ -5881,7 +5884,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v128</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v129</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
