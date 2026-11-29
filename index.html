@@ -6085,7 +6085,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v150</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v151</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6374,6 +6374,9 @@ function syncLobbyHugi() {
 
 
 // ---- Nuvem de emotes: roda (lobby e partida), balão no lobby, silenciar
+
+// toque imediato (pointerdown): funciona mesmo com outro dedo segurando o analógico
+function tapNow(el, fn) { let t0 = 0; el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); t0 = performance.now(); fn(e); }); el.addEventListener('click', (e) => { if (performance.now() - t0 > 600) fn(e); }); }
 let emoCd = 0, ebT = null, ebT2 = null, ewOpen = { lb: false, g: false };
 const emoMuted = () => !!store.get().settings.muteEmotes;
 function emoList(id) { const n = emoCount(id); return (store.get().heroes[id].emotes || []).slice(0, 6).map((v) => (v >= 0 && v < n ? v : -1)); }
@@ -6396,17 +6399,17 @@ function toggleWheel(w) {
   const slots = list.map((v, i) => { const a = (-90 + 60 * i) * Math.PI / 180, x = Math.round(Math.cos(a) * 148), y = Math.round(Math.sin(a) * 148); return `<button class="s${v < 0 ? ' empty' : ''}" style="--x:${x}px;--y:${y}px;--i:${i}" data-v="${v}">${v >= 0 ? `<img src="${A['emo-' + id + '-' + v]}" alt="">` : ''}</button>`; }).join('');
   ew.innerHTML = `<div class="ring"></div><button class="c" aria-label="Fechar emotes">${$('#emo-lb').innerHTML}</button>${slots}`;
   ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => ew.addEventListener(ev, (e) => e.stopPropagation()));
-  ew.querySelector('.c').onclick = () => { sfx.tap(); closeWheel(w); };
-  ew.querySelectorAll('.s').forEach((el) => { el.onclick = () => {
+  tapNow(ew.querySelector('.c'), () => { sfx.tap(); closeWheel(w); });
+  ew.querySelectorAll('.s').forEach((el) => { tapNow(el, () => {
     const v = +el.dataset.v; if (v < 0) return;
     const now = performance.now(); if (now < emoCd) return; emoCd = now + 1100;
     sfx.tap(); closeWheel(w);
     if (w === 'lb') showLobbyBubble(id, v); else if (game) game.emote(v);
-  }; });
+  }); });
   ew.classList.remove('closing'); ew.hidden = false; ewOpen[w] = true; syncEmoBtns(); sfx.tap();
 }
 function initEmoButtons() {
-  for (const w of ['lb', 'g']) { const b = $('#emo-' + w); ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation())); b.onclick = () => toggleWheel(w); }
+  for (const w of ['lb', 'g']) { const b = $('#emo-' + w); ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation())); tapNow(b, () => toggleWheel(w)); }
   syncEmoBtns();
 }
 // ---- Emotes do herói (estilo Brawl): 4 slots em cima, emotes do herói embaixo
