@@ -839,12 +839,12 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 #g-intro.out .bi-dim { opacity: 0; transition: opacity .3s; }
 .bi-card { position: relative; flex: none; width: 214px; height: 246px; border: 5px solid #05050a; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.45); background: var(--bg1); }
 .bi-card::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 14px, rgba(255,255,255,0) 14px 30px); }
-.bi-card .pt { position: absolute; left: -8%; top: 8px; width: 116%; height: 190px; background: center top / cover no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
-.bi-card .band { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(180deg, rgba(8,6,20,.82), rgba(4,3,12,.96)); padding: 6px 10px 0; box-sizing: border-box; }
+.bi-card .pt { z-index: 1; position: absolute; left: -8%; top: 8px; width: 116%; height: 190px; background: center top / cover no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+.bi-card .band { z-index: 3; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(180deg, rgba(8,6,20,.82), rgba(4,3,12,.96)); padding: 6px 10px 0; box-sizing: border-box; }
 .bi-card .nm { font-size: 25px; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bi-card .tt { font-family: var(--font-body); font-weight: 800; font-size: 14px; color: #b9b3e6; margin-top: 1px; }
-.bi-card .lv { position: absolute; left: 8px; top: 6px; min-width: 60px; height: 44px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; text-shadow: 0 2px 0 #000; background: linear-gradient(180deg, #8a5cff, #4a22c4); border: 3px solid #1a0a55; clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); }
-.bi-card .cl { position: absolute; right: 8px; bottom: 36px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a77bff, #4b1fb8); border: 3px solid #fff; box-shadow: 0 2px 0 #000; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; text-shadow: 0 2px 0 #000; }
+.bi-card .lv { position: absolute; z-index: 4; left: 8px; top: 6px; min-width: 60px; height: 44px; padding: 0 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; text-shadow: 0 2px 0 #000; background: linear-gradient(180deg, #8a5cff, #4a22c4); border: 3px solid #1a0a55; clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); }
+.bi-card .cl { position: absolute; z-index: 4; right: 8px; bottom: 36px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a77bff, #4b1fb8); border: 3px solid #fff; box-shadow: 0 2px 0 #000; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; text-shadow: 0 2px 0 #000; }
 .bi-card.me { border-color: #ffd23a; box-shadow: 0 0 0 3px #fff6b0, 0 0 26px 6px rgba(255,210,60,.85); z-index: 2; } .bi-card.me .nm { color: #ffd93a; }
 .bi-card.c0 { --bg1: linear-gradient(180deg, #ff6a4a, #c4182f); } .bi-card.c1 { --bg1: linear-gradient(180deg, #4aa8ff, #1d4fd0); } .bi-card.c2 { --bg1: linear-gradient(180deg, #a56bff, #5a22c4); } .bi-card.c3 { --bg1: linear-gradient(180deg, #ffb13a, #e8620a); } .bi-card.c4 { --bg1: linear-gradient(180deg, #5fdc7a, #1f9a45); }
 #g-intro .bi-title { position: absolute; left: 0; right: 0; top: 612px; text-align: center; font-size: 46px; color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill; opacity: 0; transition: opacity .3s .3s; }
@@ -1930,7 +1930,8 @@ function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
     tx.save(); tx.globalCompositeOperation = 'destination-out'; tx.fillStyle = g; tx.fillRect(hx - R, hy - R, R * 2, R * 2); tx.restore();
     ctx.drawImage(tc, 0, 0, cw, ch, bx, by, cw / k, ch / k);
   };
-  for (const p of ar.grass) { const a = D.atlas[p.s]; if (p.y < y0 || p.y - a[3] > y1 || p.x < x0 || p.x > x1) continue; if (p.y <= heroY || !drawHero || !drawHero.hole) items.push({ y: p.y, draw: () => grassDraw(ctx, p) }); else items.push({ y: p.y, draw: () => frontDraw(p) }); }
+  const bigHole = hole && hole.r > 60, VR = 4 * (ar.tile || AR_T);   // dentro da moita: so os tiles a ate 4 quadrados do heroi ficam semitransparentes (sem canvas temporario = leve)
+  for (const p of ar.grass) { const a = D.atlas[p.s]; if (p.y < y0 || p.y - a[3] > y1 || p.x < x0 || p.x > x1) continue; if (bigHole) { const near = Math.abs(p.x - hole.x) <= VR && Math.abs(p.y - 18 - hole.y) <= VR; items.push({ y: p.y, draw: () => { if (near) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.4; grassDraw(ctx, p); ctx.globalAlpha = ga; } else grassDraw(ctx, p); } }); continue; } if (p.y <= heroY || !drawHero || !drawHero.hole) items.push({ y: p.y, draw: () => grassDraw(ctx, p) }); else items.push({ y: p.y, draw: () => frontDraw(p) }); }
   if (drawHero) { items.push({ y: drawHero.y, draw: drawHero.draw }); for (const e of drawHero.extra || []) items.push({ y: e.y, draw: e.draw }); }
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
@@ -6087,7 +6088,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v152</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v153</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
