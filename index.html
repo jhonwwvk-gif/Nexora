@@ -139,6 +139,11 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .mcard:not(.sel):not(.locked) .tag { display: none; }
 .mcard.sel .tag { background: #1f9a35; }
 .mcard.locked .tag { background: #8a2a2a; }
+#fw-maps { position: absolute; left: 0; right: 0; bottom: 118px; display: flex; gap: 14px; justify-content: center; align-items: center; }
+#fw-maps .lb { font-size: 26px; color: #fff; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; text-shadow: 0 3px 0 #0a2a8c; margin-right: 6px; }
+#fw-maps .mp { height: 58px; padding: 0 26px; border-radius: 16px; font-size: 26px; color: #fff; background: #1a1d5c; border: 4px solid #07082a; box-shadow: 0 5px 0 #03041a; opacity: .85; }
+#fw-maps .mp.on { background: linear-gradient(#7af08f, #2fc45a 50%, #1f9a45); border-color: #0b4a1d; box-shadow: 0 5px 0 #063012; opacity: 1; }
+#fw-maps .mp:active { transform: translateY(3px); }
 #mode-note { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 26px; color: #fff; text-shadow: 0 3px 0 #0a2a8c; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; opacity: 0; transition: opacity .2s; }
 #mode-note.on { opacity: 1; }
 
@@ -1146,6 +1151,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
       <button class="mcard" data-mode="faroeste" aria-label="Modo Faroeste"><img id="mc-faroeste" alt="Faroeste"><span class="tag d">SELECIONADO</span></button>
       <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
     </div>
+    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button></div>
     <div id="mode-note" class="d"></div>
   </section>
 
@@ -2584,7 +2590,7 @@ function createGame(host, A, hooks) {
   const load = (src) => { const im = new Image(); im.src = src; return im; };
   const sprites = {};
   const sparks = [], debris = [];
-  const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); return m ? (+m[1] - 1) : Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
+  const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); if (m) return +m[1] - 1; try { const v = localStorage.getItem('nexora_fwmap'); if (v === '1' || v === '2') return +v - 1; } catch (e) { /* ok */ } return Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
   let FW = false;                                                      // modo Faroeste (ladrilhos 74x74, sem Mega Robô)
   let hero = null, raf = 0, last = 0, t = 0, cam = { x: 0, y: 0 }, running = false;
   const keys = new Set();
@@ -6138,7 +6144,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v161</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v162</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6206,9 +6212,11 @@ function setMode(m) {
   $('#img-event').src = A[m === 'mega' ? 'mode-megarobo' : 'mode-faroeste'];
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
 }
+function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-maps .mp').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
-function openModes() { setMode(selectedMode); $('#mode-note').classList.remove('on'); show('modes'); }
+function openModes() { setMode(selectedMode); paintMaps(); $('#mode-note').classList.remove('on'); show('modes'); }
 function pickMode(m) {
   setMode(m); setTimeout(() => show('lobby'), 260);
 }
@@ -7303,6 +7311,7 @@ function wire() {
   press('#btn-settings', openSettings); initEmoButtons();
   press('#btn-event', openModes);
   press('#md-back', () => show('lobby'));
+  document.querySelectorAll('#fw-maps .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwmap', b.dataset.map); } catch (e) { /* ok */ } paintMaps(); modeNote(b.dataset.map === 'auto' ? 'Mapa muda a cada 10 minutos' : 'Mapa fixo: Faroeste ' + b.dataset.map); }; });
   document.querySelectorAll('.mcard').forEach((el) => { el.onclick = () => { sfx.unlock(); sfx.tap(); pickMode(el.dataset.mode); }; });
   press('#tr-back', () => show('lobby'));
   press('#tr-home', () => show('lobby'));
