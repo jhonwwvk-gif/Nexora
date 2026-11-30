@@ -2493,7 +2493,7 @@ const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noc
 const reloadOf = (id) => GM_RELOAD[id] || GM_BARS.reload;
 const GM_DRAKSUP = { range: 250, time: 0.9, spread: 0.1, fizzle: 0.5 };                        // Drak Super: 2 bolas, 3 saltos, alcance curto/médio
 const GM_RESPAWN = 8, GM_SPAWNFX = 0.7;   // tempo morto (s) até renascer; duração da queda do herói ao renascer
-const GM_WOLF = { r: 12, height: 46, biteGap: 0.8, follow: 58, aggro: 105, leash: 230, sight: 340 };   // lobo: fica perto do herói; só ataca inimigo bem perto dele (aggro) e não se afasta mais que leash; tempos PROVISÓRIOS                                           // lobo: intervalo entre mordidas PROVISÓRIO
+const GM_WOLF = { r: 12, height: 46, biteGap: 0.8, follow: 58, aggro: 105, leash: 230, sight: 720 };   // lobo: fica perto do herói; só ataca inimigo bem perto dele (aggro) e não se afasta mais que leash; tempos PROVISÓRIOS                                           // lobo: intervalo entre mordidas PROVISÓRIO
 const GM_HEAL = { delay: 3, rate: 0.13 };                                                     // recuperar vida: 3 s sem apanhar, depois 13% da vida máxima por segundo (PROVISÓRIO, estilo Brawl)
 const GM_TICK = 0.25;                                                                          // intervalo do dano do sopro do Drak (PROVISÓRIO: o documento ainda não definiu)
 const GM_BARS = { max: 3, reload: 2 };                                                            // Hugi e Jubi: 3 barras, 2 s por barra (doc)
@@ -3131,7 +3131,7 @@ function createGame(host, A, hooks) {
       const W = D.jubi.super.wolf; w.born += dt; w.bite -= dt; if (w.lunge > 0) w.lunge -= dt; w.moving = false;
       fwSelf = w.owner; let en = null, ed = 1e9; for (const e of botFoes()) { const dd = Math.hypot(e.x - w.x, e.y - w.y) - e.r; if (dd < ed && dd < 260) { ed = dd; en = e; } }
       let tx = null, ty = null;
-      if (en) { const reach = GM_WOLF.r + 8; if (ed > reach) { tx = en.x; ty = en.y; } else { w.face = en.x >= w.x ? 1 : -1; if (w.bite <= 0) { w.bite = GM_WOLF.biteGap; w.lunge = 0.18; gsfx.bite(); botHit(w.owner.remote ? w.owner : null, en, W.biteDamageLevel5, 0); } } }
+      if (en) { const reach = GM_WOLF.r + 8; if (ed > reach) { tx = en.x; ty = en.y; } else { w.face = en.x >= w.x ? 1 : -1; if (w.bite <= 0) { w.bite = GM_WOLF.biteGap; w.lunge = 0.18; gsfx.bite(); botHit(w.owner, en, W.biteDamageLevel5, 0); } } }
       else if (Math.hypot(w.owner.x - w.x, w.owner.y - w.y) > GM_WOLF.follow) { tx = w.owner.x; ty = w.owner.y; }
       if (tx !== null) { const [px, py] = pathStep(w.x, w.y, tx, ty), ex = px - w.x, ey = py - w.y, el = Math.hypot(ex, ey) || 1, stp = GM_HERO.baseSpeed * W.speed * 0.9 * dt, p = moveCircle(grid, w.x, w.y, ex / el * stp, ey / el * stp, GM_WOLF.r); w.moving = Math.hypot(p.x - w.x, p.y - w.y) > 0.2; w.x = p.x; w.y = p.y; w.face = ex >= 0 ? 1 : -1; w.walk += dt * 14; }
     }
@@ -3265,9 +3265,10 @@ function createGame(host, A, hooks) {
     const g = ctx.createRadialGradient(x, y - h * .35, 1, x, y - h * .35, h); g.addColorStop(0, 'rgba(255,220,255,.9)'); g.addColorStop(.4, 'rgba(190,90,255,.7)'); g.addColorStop(1, 'rgba(90,20,170,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * .9, y - h * .6, x + Math.sin(tt * 9) * w * .35, y - h); ctx.quadraticCurveTo(x + w * .9, y - h * .6, x + w, y); ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function drawNocZones() {
+  function drawNocZones(pass) {                                      // pass 'ground': portais (por baixo dos personagens); senão: chamas e marcas por cima
     const tt = performance.now() / 1000;
     for (const z of zones) {
+      if ((z.k === 'portal') !== (pass === 'ground')) continue;
       const x = z.x - cam.x, y = z.y - cam.y;
       if (z.k === 'fire') {                                           // chama espectral no chão
         const a = Math.min(1, (z.life - z.age) / 0.45, z.age / 0.08 + 0.2);
@@ -3299,6 +3300,7 @@ function createGame(host, A, hooks) {
       }
       ctx.restore();
     }
+    if (pass === 'ground') return;
     const tgs = [...(robot && robot.down <= 0 ? [robot] : []), ...minis.filter((m) => m.alive)];
     for (const e of tgs) if (e.nxm > 0) {                             // alvo marcado: chama roxa em cima dele
       const x = e.x - cam.x, y = e.y - cam.y - (e === robot ? GM_ROBOT.h + 14 : (e.h || 50) + 12), p = 1 + Math.sin(tt * 10) * .1;
@@ -3306,7 +3308,7 @@ function createGame(host, A, hooks) {
     }
   }
   function drawBotFx() {
-    drawNocZones();
+    drawNocZones('top');
     for (const b of bbul) {
       const x = b.x - cam.x, y = b.y - cam.y;
       ctx.save();
@@ -3677,23 +3679,34 @@ function createGame(host, A, hooks) {
     if (ch) ar.grass = ar.grass.filter((p) => p.x >= g.L && p.x <= g.R && p.y - 10 >= g.T && p.y - 10 <= g.B);
   }
   const burn = [];
-  function drawBurn(ox, oy, tt) {                                    // moitas queimando: chamas + fumaça por ~1,6 s
-    const D = 1.6; let w = 0;
+  function drawBurn(ox, oy, tt) {                                    // moitas queimando: brasa no chão, chamas em camadas, fagulhas e fumaça (~1,8 s)
+    const D = 1.8; let w = 0;
     for (let i = 0; i < burn.length; i++) {
       const b = burn[i], a = tt - b.t0; if (a >= D || a < 0) continue; burn[w++] = b;
-      const x = b.x + ox, y = b.y + oy; if (x < -50 || x > GM_VW + 50 || y < -80 || y > GM_VH + 50) continue;
-      const k = a / D;
+      const x = b.x + ox, y = b.y + oy; if (x < -60 || x > GM_VW + 60 || y < -110 || y > GM_VH + 50) continue;
+      const k = a / D, up = Math.min(1, a / 0.18), dn = 1 - Math.max(0, (k - 0.55) / 0.45);
       ctx.save();
-      ctx.globalAlpha = (1 - k) * 0.55; ctx.fillStyle = '#1b1208'; ctx.beginPath(); ctx.ellipse(x, y - 4, 20, 8, 0, 0, 7); ctx.fill();   // mancha queimada
-      for (let j = 0; j < 3; j++) {                                  // fumaça subindo
-        const kk = (k + j * 0.23 + b.r) % 1, sx = x + Math.sin(kk * 5 + b.r * 9 + j) * 9, sy = y - 8 - kk * 46;
-        ctx.globalAlpha = (1 - kk) * (1 - k) * 0.75; ctx.fillStyle = j & 1 ? '#6b7a5a' : '#4a4f44'; ctx.beginPath(); ctx.arc(sx, sy, 7 + kk * 12, 0, 7); ctx.fill();
+      ctx.globalAlpha = (1 - k * k) * 0.6; ctx.fillStyle = '#150d06'; ctx.beginPath(); ctx.ellipse(x, y - 3, 22, 9, 0, 0, 7); ctx.fill();          // chão carbonizado
+      for (let j = 0; j < 3; j++) {                                  // fumaça: bolhas macias subindo e abrindo
+        const kk = (k * 1.1 + j * 0.27 + b.r) % 1, sx = x + Math.sin(kk * 4 + b.r * 9 + j * 2) * 11, sy = y - 14 - kk * 58, rr = 9 + kk * 15;
+        const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rr); const al = (1 - kk) * (1 - k * 0.6) * 0.62;
+        g.addColorStop(0, `rgba(95,100,84,${al})`); g.addColorStop(1, 'rgba(40,44,38,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.fill();
       }
-      if (k < 0.8) for (let j = 0; j < 3; j++) {                     // chamas
-        const fl = 0.7 + 0.3 * Math.sin(tt * 18 + b.r * 20 + j * 2), fx = x + (j - 1) * 9, h = (22 + 10 * fl) * (1 - k * 0.8);
-        ctx.globalAlpha = Math.min(1, (1 - k) * 1.4);
-        ctx.fillStyle = '#ff5a14'; ctx.beginPath(); ctx.moveTo(fx - 7, y - 2); ctx.quadraticCurveTo(fx - 6, y - h * 0.6, fx, y - h); ctx.quadraticCurveTo(fx + 6, y - h * 0.6, fx + 7, y - 2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(fx - 3.5, y - 2); ctx.quadraticCurveTo(fx - 3, y - h * 0.4, fx, y - h * 0.62); ctx.quadraticCurveTo(fx + 3, y - h * 0.4, fx + 3.5, y - 2); ctx.closePath(); ctx.fill();
+      ctx.globalCompositeOperation = 'lighter';
+      const gl = ctx.createRadialGradient(x, y - 8, 1, x, y - 8, 34 * dn + 4); gl.addColorStop(0, `rgba(255,150,40,${0.55 * dn * up})`); gl.addColorStop(1, 'rgba(255,60,0,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(x, y - 8, 34, 24, 0, 0, 7); ctx.fill();                               // brilho no chão
+      ctx.globalCompositeOperation = 'source-over';
+      for (let j = 0; j < 4; j++) {                                  // chamas (3 camadas: vermelho, laranja, amarelo), balançando
+        const ph = tt * 13 + b.r * 30 + j * 1.9, fl = 0.75 + 0.25 * Math.sin(ph), sw = Math.sin(ph * 0.7) * 3.5;
+        const fx = x + (j - 1.5) * 8, h = (20 + 14 * fl + (j === 1 || j === 2 ? 8 : 0)) * dn * up, wd = 7.5 * (0.6 + 0.4 * dn);
+        ctx.globalAlpha = Math.min(1, dn * 1.6);
+        const tg = (hh, ww, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(fx - ww, y - 2); ctx.bezierCurveTo(fx - ww * 1.1, y - hh * 0.45, fx - ww * 0.3 + sw * 0.4, y - hh * 0.7, fx + sw, y - hh); ctx.bezierCurveTo(fx + ww * 0.3 + sw * 0.4, y - hh * 0.7, fx + ww * 1.1, y - hh * 0.45, fx + ww, y - 2); ctx.closePath(); ctx.fill(); };
+        tg(h, wd, '#e0260c'); tg(h * 0.8, wd * 0.72, '#ff7a14'); tg(h * 0.5, wd * 0.42, '#ffd84a');
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 5; j++) {                                  // fagulhas
+        const kk = (k * 1.6 + j * 0.2 + b.r) % 1, sx = x + Math.sin(kk * 7 + j * 3 + b.r * 11) * 16, sy = y - 10 - kk * 52;
+        ctx.globalAlpha = (1 - kk) * dn; ctx.fillStyle = '#ffb347'; ctx.fillRect(sx - 1, sy - 1, 2.2, 2.2);
       }
       ctx.restore();
     }
@@ -3900,7 +3913,7 @@ function createGame(host, A, hooks) {
     for (let i = pops.length - 1; i >= 0; i--) { pops[i].age += dt; if (pops[i].age > 1) pops.splice(i, 1); }
     if (wolf) {                                                        // lobo: companheiro que fica perto do herói; só ataca inimigo bem perto dele
       wolf.born += dt; if (wolf.lunge > 0) wolf.lunge -= dt;
-      const W = D.jubi.super.wolf, seen = (e) => !inBush(grid, e.x, e.y - 20) && Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r < GM_WOLF.sight;   // só enxerga inimigo perto e fora de arbusto
+      const W = D.jubi.super.wolf, seen = (e) => { const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r; return dd < GM_WOLF.sight && (!inBush(grid, e.x, e.y - 20) || dd < 120); };   // só enxerga inimigo perto e fora de arbusto
       let en = robot && robot.down <= 0 && !intro && seen(robot) ? robot : null, enD = en ? Math.hypot(en.x - wolf.x, en.y - wolf.y) - en.r : 1e9;
       for (const m of minis) if (m.alive && m.born > 0.3 && seen(m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo
       wolf.attacking = !!en;                                           // sem inimigo à vista: o lobo fica parado onde caiu (não segue o dono)
@@ -3919,7 +3932,7 @@ function createGame(host, A, hooks) {
         if (wolf.stuck > 0.2 && !wolf.side) { wolf.side = Math.random() < 0.5 ? 1 : -1; wolf.sideT = 0.6; wolf.stuck = 0; }
       } else if (wolf.attacking) {
         wolf.face = dx >= 0 ? 1 : -1; wolf.bite -= dt;
-        if (wolf.bite <= 0) { wolf.bite = GM_WOLF.biteGap; wolf.lunge = 0.18; gsfx.bite(); if (en === robot) hitRobot(W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); else hitMini(en, W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); }
+        if (wolf.bite <= 0) { wolf.bite = GM_WOLF.biteGap; wolf.lunge = 0.18; gsfx.bite(); { const pa = atkBy; atkBy = hero; if (en === robot) hitRobot(W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); else hitMini(en, W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); atkBy = pa; } }
       }
     }
     {                                                                  // para onde o corpo olha: mira > tiro recente > direção do andar
@@ -4388,8 +4401,8 @@ function createGame(host, A, hooks) {
     resize();
     const shk = shakeT > 0 ? 3 : intro && intro.stage === 'roar' ? 3.2 * Math.min(1, (2.4 - intro.rt) / 0.6) : rm.roarT > 0 ? 3.2 * Math.min(1, rm.roarT / 0.6) : rm.stepShake > 0 ? 1.6 * Math.min(1, rm.stepShake / 0.1) : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk; cam.x += shx; cam.y += shy;
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
-    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => drawHero(b) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
-    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); drawGas(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawRumbleHud();
+    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => drawHero(b) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
+    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
 
@@ -6121,7 +6134,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v156</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v157</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6972,7 +6985,7 @@ function flyIcons(svg, from, toEl, n, onHit) {
     let done = 0;
     for (let i = 0; i < n; i++) {
       const e = document.createElement('div'); e.innerHTML = svg;
-      e.style.cssText = `position:fixed;left:${-sz / 2}px;top:${-sz / 2}px;width:${sz}px;height:${sz}px;font-size:${sz}px;z-index:99999;pointer-events:none;will-change:transform,opacity;opacity:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))`;
+      e.style.cssText = `position:fixed;left:${-sz / 2}px;top:${-sz / 2}px;width:${sz}px;height:${sz}px;font-size:${sz}px;z-index:99999;pointer-events:none;will-change:transform,opacity;opacity:0;contain:strict`;
       document.body.appendChild(e);
       const a = Math.random() * 6.283, r = (30 + Math.random() * 90) * k, mx = from.x + Math.cos(a) * r, my = from.y + Math.sin(a) * r * 0.8, fx = from.x + (Math.random() - .5) * 30 * k, fy = from.y + (Math.random() - .5) * 20 * k;
       const an = e.animate([
@@ -6982,7 +6995,7 @@ function flyIcons(svg, from, toEl, n, onHit) {
       ], { duration: 950 + Math.random() * 150, delay: 120 + i * 55, fill: 'both' });
       an.onfinish = () => {
         e.remove(); onHit && onHit(i, n);
-        try { toEl.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.28)', filter: 'brightness(1.6)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 200 }); } catch (x) {}
+        if (i % 4 === 0 || i === n - 1) { try { toEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 180 }); } catch (x) {} }   // sem filter (pesado): só escala, e não a cada ícone
         if (++done === n) resolve();
       };
     }
@@ -7138,11 +7151,12 @@ async function openOrbFlow() {
   renderLobby();
   applyHero();
   { const sNow = store.get(), gi = normal.filter((x) => x.type === 'impulse').reduce((a, x) => a + x.amount, 0), gc = normal.filter((x) => x.type !== 'impulse').reduce((a, x) => a + x.amount, 0);
-    let ci = 0, cc = 0;
-    for (const f of flights) {
-      if (f.it.type === 'impulse') { const o = sNow.impulse - gi + ci; ci += f.it.amount; flyGain('impulse', f, '#cur-imp', '#cur-imp span', o, o + f.it.amount, Math.min(18, Math.max(8, Math.round(f.it.amount / 3)))); }
-      else { const o = sNow.coins - gc + cc; cc += f.it.amount; flyGain('coin', f, '#cur-coin', '#cur-coin span', o, o + f.it.amount, Math.min(26, Math.max(10, Math.round(f.it.amount / 30)))); }
-    } }
+    let ci = 0, cc = 0; const per = Math.max(3, Math.min(9, Math.round(22 / Math.max(1, flights.length))));   // no máximo ~22 ícones no total (antes passava de 100 e travava)
+    const go = () => { for (const f of flights) {
+      if (f.it.type === 'impulse') { const o = sNow.impulse - gi + ci; ci += f.it.amount; flyGain('impulse', f, '#cur-imp', '#cur-imp span', o, o + f.it.amount, per); }
+      else { const o = sNow.coins - gc + cc; cc += f.it.amount; flyGain('coin', f, '#cur-coin', '#cur-coin span', o, o + f.it.amount, per); }
+    } };
+    requestAnimationFrame(() => setTimeout(go, 120)); }   // começa depois do lobby pintar (evita travar no mesmo quadro)
   if (store.get().orbs.ready > 0) toast(`Você ainda tem ${store.get().orbs.ready} Orbe(s) para abrir.`);
 }
 
