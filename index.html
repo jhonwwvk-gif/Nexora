@@ -141,6 +141,11 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .mcard .sg { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 4px 16px; border-radius: 12px; font-size: 20px; color: #fff; white-space: nowrap; background: #d6582a; border: 3px solid #4a1a08; z-index: 3; }
 .mcard .sg[hidden] { display: none; }
 .mcard.locked .tag { background: #8a2a2a; }
+#fw-team { position: absolute; left: 0; right: 0; bottom: 188px; display: flex; gap: 14px; justify-content: center; align-items: center; }
+#fw-team .lb { font-size: 26px; color: #fff; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; text-shadow: 0 3px 0 #0a2a8c; margin-right: 6px; }
+#fw-team .mp { height: 58px; padding: 0 30px; border-radius: 16px; font-size: 26px; color: #fff; background: #1a1d5c; border: 4px solid #07082a; box-shadow: 0 5px 0 #03041a; opacity: .85; }
+#fw-team .mp.on { background: linear-gradient(#7af08f, #2fc45a 50%, #1f9a45); border-color: #0b4a1d; box-shadow: 0 5px 0 #063012; opacity: 1; }
+#fw-team .mp:active { transform: translateY(3px); }
 #fw-maps { position: absolute; left: 0; right: 0; bottom: 118px; display: flex; gap: 14px; justify-content: center; align-items: center; }
 #fw-maps .lb { font-size: 26px; color: #fff; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; text-shadow: 0 3px 0 #0a2a8c; margin-right: 6px; }
 #fw-maps .mp { height: 58px; padding: 0 26px; border-radius: 16px; font-size: 26px; color: #fff; background: #1a1d5c; border: 4px solid #07082a; box-shadow: 0 5px 0 #03041a; opacity: .85; }
@@ -1154,6 +1159,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
       <button class="mcard" data-mode="faroeste" aria-label="Modo Faroeste"><img id="mc-faroeste" alt="Faroeste"><span class="tag d">SELECIONADO</span></button>
       <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
     </div>
+    <div id="fw-team"><span class="d lb">FORMATO</span><button class="mp d" data-team="solo">SOLO</button><button class="mp d" data-team="duo">DUPLA</button></div>
     <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button></div>
     <div id="mode-note" class="d"></div>
   </section>
@@ -2505,7 +2511,7 @@ const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noc
 const reloadOf = (id) => GM_RELOAD[id] || GM_BARS.reload;
 const GM_DRAKSUP = { range: 250, time: 0.9, spread: 0.1, fizzle: 0.5 };                        // Drak Super: 2 bolas, 3 saltos, alcance curto/médio
 const GM_RESPAWN = 8, GM_SPAWNFX = 0.7;   // tempo morto (s) até renascer; duração da queda do herói ao renascer
-const GM_WOLF = { r: 12, height: 46, biteGap: 0.8, follow: 58, aggro: 105, leash: 230, sight: 720 };   // lobo: fica perto do herói; só ataca inimigo bem perto dele (aggro) e não se afasta mais que leash; tempos PROVISÓRIOS                                           // lobo: intervalo entre mordidas PROVISÓRIO
+const GM_WOLF = { r: 12, height: 46, biteGap: 0.8, follow: 58, aggro: 105, leash: 230, sight: 480 };   // lobo: fica perto do herói; só ataca inimigo bem perto dele (aggro) e não se afasta mais que leash; tempos PROVISÓRIOS                                           // lobo: intervalo entre mordidas PROVISÓRIO
 const GM_HEAL = { delay: 3, rate: 0.13 };                                                     // recuperar vida: 3 s sem apanhar, depois 13% da vida máxima por segundo (PROVISÓRIO, estilo Brawl)
 const GM_TICK = 0.25;                                                                          // intervalo do dano do sopro do Drak (PROVISÓRIO: o documento ainda não definiu)
 const GM_BARS = { max: 3, reload: 2 };                                                            // Hugi e Jubi: 3 barras, 2 s por barra (doc)
@@ -2607,6 +2613,7 @@ function createGame(host, A, hooks) {
   let atkBy = null; const msOf = (u) => { u = u || hero; return u.ms || (u.ms = { dmg: 0, kills: 0, deaths: 0 }); };
   const endStats = () => [{ id: NET.seats && NET.seats[0] ? NET.seats[0].id : '', name: (NET.seats && NET.seats[0] && NET.seats[0].name) || 'Jogador', h: hero.id, ...msOf(hero) }, ...bots.map((b) => ({ id: b.rid || '', name: b.name || 'Aliado', h: b.id, ...msOf(b) }))];
   const spec = { watch: null }; let ended = null, endT = 0, endSent = false, specIx = 0; const rfx = [];   // fim da partida ('win'|'lose'); efeitos de renascer
+  let dbgBlind = false;                                               // só para testes (?debug): o lobo não enxerga inimigos
   let wolfShot = null, wasLow = false, cool = 0, flameAcc = 0, flameTick = 0, robot = null, wolf = null;
   // ---- partida em rede: 'solo' (como antes), 'host' (o dono: roda tudo e manda fotos do estado) ou 'client' (amigo: manda controles e só desenha)
   const NET = { role: 'solo', seats: null, seat: 0, sendSnap: null, sendInput: null, snap: null, snapAt: 0, got: 0, applied: 0, sT: 0, iT: 0, n: 0, aN: 0, aD: [1, 0], sN: 0, sD: [1, 0], sDist: null, tileDone: 0, seenFx: new Set(), lost: false, nid: 0, curTs: undefined, lastTs: 0, arr: [] };
@@ -2814,7 +2821,7 @@ function createGame(host, A, hooks) {
         if (z.age > z.life) zones.splice(i, 1);
       } else {
         if (z.age < z.life) {
-          for (const m of minis) if (m.alive && !m.returning && !(m.bot && m.bot === z.owner)) {
+          for (const m of minis) if (m.alive && !m.returning && !(m.bot && m.bot === z.owner) && !(m.wolfOf && m.wolfOf.owner === z.owner)) {
             const dx = z.x - m.x, dy = z.y - m.y, dd = Math.hypot(dx, dy);
             if (dd < z.r + m.r) { m.slow = 0.25; if (dd > 6) { const st = 52 * dt, p = moveCircle(grid, m.x, m.y, dx / dd * st, dy / dd * st, Math.min(15, m.r * 0.6)); m.x = p.x; m.y = p.y; } }
           }
@@ -2830,7 +2837,7 @@ function createGame(host, A, hooks) {
     fwSelf = hero;
   }
   function summonWolf(px, py, w) {                                   // o circuito caiu: fumaça de poder e o lobo aparece
-    wolf = { x: px, y: py, hp: w.hp, maxHp: w.hp, face: hero.face, walk: 0, bite: 0.3, lunge: 0, stuck: 0, side: 0, moving: false, born: 0 };
+    wolf = { x: px, y: py, hp: w.hp, maxHp: w.hp, face: hero.face, walk: 0, bite: 0.3, lunge: 0, stuck: 0, sdir: 0, moving: false, born: 0 };
     pop(px, py - 50, 'LOBO!', '#d9a0ff'); gsfx.howl();
     dfx.push({ k: 'pring', x: px, y: py, age: 0, life: .55 });
     for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, sp = 40 + Math.random() * 90; dfx.push({ k: 'psmoke', x: px + Math.cos(a) * 8, y: py + Math.sin(a) * 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .45 - 22, r: 9 + Math.random() * 10, age: -Math.random() * .08, life: .7 + Math.random() * .4 }); }
@@ -3002,7 +3009,7 @@ function createGame(host, A, hooks) {
   let fwSelf = null;                                                // Faroeste: quem está atacando agora (não acerta a si mesmo)
   const heroP = { hero: true, x: 0, y: 0, r: GM_HERO.radius, h: GM_HERO.height, alive: true, returning: false, born: 1, flash: 0, slow: 0 };   // o herói visto como alvo pelos bots
   const botHit = (b, e, dmg, gain) => { if (b && b.remote) dmg = Math.round(dmg * b.lvf) + b.circuits * POWER.atkAdd; else if (b && FW) dmg += b.circuits * POWER.atkAdd; const pa = atkBy; atkBy = b || null; quiet = true; if (e === robot) hitRobot(dmg, false); else hitMini(e, dmg, false); quiet = false; atkBy = pa; if (b) { b.sinceAtk = 0; if (gain) b.charge = Math.min(GM_SUP.hits[b.id], b.charge + gain); } };
-  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf), ...(heroP.alive && fwSelf !== hero ? [heroP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
+  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf && !(m.wolfOf && m.wolfOf.owner === fwSelf)), ...(heroP.alive && fwSelf !== hero ? [heroP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
   // ataque/Super de um amigo (jogador remoto) com os mesmos golpes dos aliados; também acerta as Caixas Nexo (a IA não)
   const rdm = (b, v) => Math.round(v * b.lvf) + b.circuits * POWER.atkAdd;
   function botFire(b, d, sup, dist) {
@@ -3136,7 +3143,8 @@ function createGame(host, A, hooks) {
       const b = bbul[i], st = b.sp * dt, rr0 = b.r || 6; b.x += b.dx * st; b.y += b.dy * st; b.left -= st; let gone = b.left <= 0 || solidAt(grid, b.x, b.y + (b.fire ? 0 : GM_HERO.height * 0.42));
       const by = b.y + (b.fire ? 0 : GM_HERO.height * 0.42);
       if (FW && b.owner && !gone) { const bxn = boxNear(b.x, by, b.y); if (bxn && !(b.hit && b.hit.has(bxn))) { boxHit(bxn.c, bxn.r, rdm(b.owner, b.dmg)); if (b.big) b.hit.add(bxn); else gone = true; } }
-      if (!gone) for (const m of minis) if (m.alive && !m.returning && m.bot !== b.owner && !(b.hit && b.hit.has(m)) && Math.hypot(b.x - m.x, by - m.y) < m.r + rr0) { botHit(b.owner, m, m.bot && b.big ? Math.round(b.dmg * 0.6) : b.dmg, b.big ? 0 : 1); if (b.noc) { b.dn = 1; nocPassive(b.owner, m); } if (b.big) b.hit.add(m); else { gone = true; break; } }
+      if (!gone) for (const m of minis) if (m.alive && !m.returning && m.bot !== b.owner && !(m.wolfOf && m.wolfOf.owner === b.owner) && !(b.hit && b.hit.has(m)) && Math.hypot(b.x - m.x, by - m.y) < m.r + rr0) { botHit(b.owner, m, m.bot && b.big ? Math.round(b.dmg * 0.6) : b.dmg, b.big ? 0 : 1); if (b.noc) { b.dn = 1; nocPassive(b.owner, m); } if (b.big) b.hit.add(m); else { gone = true; break; } }
+      if (!gone && FW && wolf && !(b.hit && b.hit.has(wolf)) && Math.hypot(b.x - wolf.x, by - wolf.y) < GM_WOLF.r + rr0) { hurtWolf(b.dmg); if (b.big) b.hit.add(wolf); else gone = true; }   // lobo do jogador também leva tiro dos bots
       if (!gone && FW && hero.dead <= 0 && !(b.hit && b.hit.has(heroP)) && Math.hypot(b.x - hero.x, by - hero.y) < GM_HERO.radius + rr0) { botHit(b.owner, heroP, b.dmg, b.big ? 0 : 1); if (b.noc) b.dn = 1; if (b.big) b.hit.add(heroP); else gone = true; }
       if (!gone && robot && robot.down <= 0 && !(b.hit && b.hit.has(robot)) && Math.hypot(b.x - robot.x, by - robot.y) < robot.r + rr0) { botHit(b.owner, robot, b.dmg, b.big ? 0 : 1); if (b.noc) { b.dn = 1; nocPassive(b.owner, robot); } if (b.big) b.hit.add(robot); else gone = true; }
       if (!gone && !FW && b.owner && b.owner.remote) { const bx = boxNear(b.x, by, b.y); if (bx && !(b.hit && b.hit.has(bx))) { boxHit(bx.c, bx.r, rdm(b.owner, b.dmg)); if (b.big) b.hit.add(bx); else gone = true; } if (b.big) breakBand(b.x, by, b.dx, b.dy, 17); }
@@ -3151,8 +3159,9 @@ function createGame(host, A, hooks) {
       const w = bwolves[i]; if (w.dead || w.owner.dead > 0) { bwolves.splice(i, 1); continue; }
       const W = D.jubi.super.wolf; w.born += dt; w.bite -= dt; if (w.lunge > 0) w.lunge -= dt; w.moving = false;
       fwSelf = w.owner; let en = null, ed = 1e9; for (const e of botFoes()) { const dd = Math.hypot(e.x - w.x, e.y - w.y) - e.r; if (dd < ed && dd < 260) { ed = dd; en = e; } }
+      if (wolf && w.owner !== hero) { const dw = Math.hypot(wolf.x - w.x, wolf.y - w.y) - GM_WOLF.r; if (dw < ed && dw < 260) { ed = dw; en = { x: wolf.x, y: wolf.y, r: GM_WOLF.r, pw: true }; } }
       let tx = null, ty = null;
-      if (en) { const reach = GM_WOLF.r + 8; if (ed > reach) { tx = en.x; ty = en.y; } else { w.face = en.x >= w.x ? 1 : -1; if (w.bite <= 0) { w.bite = GM_WOLF.biteGap; w.lunge = 0.18; gsfx.bite(); botHit(w.owner, en, W.biteDamageLevel5, 0); } } }
+      if (en) { const reach = GM_WOLF.r + 8; if (ed > reach) { tx = en.x; ty = en.y; } else { w.face = en.x >= w.x ? 1 : -1; if (w.bite <= 0) { w.bite = GM_WOLF.biteGap; w.lunge = 0.18; gsfx.bite(); if (en.pw) hurtWolf(W.biteDamageLevel5); else botHit(w.owner, en, W.biteDamageLevel5, 0); } } }
       else if (Math.hypot(w.owner.x - w.x, w.owner.y - w.y) > GM_WOLF.follow) { tx = w.owner.x; ty = w.owner.y; }
       if (tx !== null) { const [px, py] = pathStep(w.x, w.y, tx, ty), ex = px - w.x, ey = py - w.y, el = Math.hypot(ex, ey) || 1, stp = GM_HERO.baseSpeed * W.speed * 0.9 * dt, p = moveCircle(grid, w.x, w.y, ex / el * stp, ey / el * stp, GM_WOLF.r); w.moving = Math.hypot(p.x - w.x, p.y - w.y) > 0.2; w.x = p.x; w.y = p.y; w.face = ex >= 0 ? 1 : -1; w.walk += dt * 14; }
     }
@@ -3178,7 +3187,7 @@ function createGame(host, A, hooks) {
       else if (hpf >= 0.5) { b.state = 'fight'; b.decided = false; b.safe = null; }
       let tg = null, td = 1e9, nf = null, nd = 1e9;
       fwSelf = b;
-      for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
+      for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b && !m.wolfOf) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
       if (FW && hero.dead <= 0) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
       const canRobot = !!robot && robot.down <= 0;                       // sempre avança no mega robô; antes limpa os robôs/combos que estão perto
       let G = null;
@@ -3452,6 +3461,7 @@ function createGame(host, A, hooks) {
   let fwAliveN = 10, fwWon = false, fwPlace = 10;
   function fwLeft() { fwAliveN = (hero.dead <= 0 ? 1 : 0) + bots.filter((b) => b.dead <= 0).length; }
   function hitMini(m, dmg, fromAttack, silent) {
+    if (m.wolfOf) { if (!m.alive) return; if (!silent) gsfx.hit(false); hurtBWolf(m.wolfOf, dmg); m.flash = 0.12; if (fromAttack && !atkBy) gainCharge(fromAttack); return; }   // lobo de bot: tem vida e morre
     if (m.bot) { if (!m.alive || atkBy === m.bot) return; if (!silent) gsfx.hit(dmg >= 500); fwHurt(m.bot, dmg, atkBy); if (fromAttack && !atkBy) gainCharge(fromAttack); m.flash = 0.12; return; }
     if (m.hero) { if (!atkBy || !m.alive) return; hurtHero(dmg, atkBy); return; }
     if (!m.alive) return;
@@ -3472,6 +3482,14 @@ function createGame(host, A, hooks) {
       m.alive = b.dead <= 0; m.x = m.lx = b.x; m.y = m.ly = b.y; m.face = b.face; fwVel(m, b.x, b.y, dt);
       b.bush = heroInBush(grid, b.x, b.y) && !(b.sinceAtk < 0.8);
     }
+    for (const w of bwolves) {                                       // lobos dos bots também são alvos: os ataques do herói passam a acertá-los
+      let m = w.px;
+      if (!m) { m = w.px = { nid: ++NET.nid, wolfOf: w, type: 'fw', x: w.x, y: w.y, lx: w.x, ly: w.y, hp: 1, max: 1, r: GM_WOLF.r + 3, h: GM_WOLF.height, alive: true, deadAge: 0, flash: 0, recoil: 0, born: 1, face: 1, moving: false, slow: 0, returning: false }; minis.push(m); }
+      if (m.x !== m.lx || m.y !== m.ly) { w.x = m.x; w.y = m.y; }
+      if (m.flash > 0) m.flash -= dt; if (m.slow > 0) m.slow -= dt;
+      m.alive = !w.dead; m.x = m.lx = w.x; m.y = m.ly = w.y; m.face = w.face;
+    }
+    for (let i = minis.length - 1; i >= 0; i--) if (minis[i].wolfOf && (minis[i].wolfOf.dead || !bwolves.includes(minis[i].wolfOf))) minis.splice(i, 1);
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0; fwVel(heroP, hero.x, hero.y, dt);
     fwLeft(); if (!fwWon && fwAliveN === 1 && hero.dead <= 0 && bots.length) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMO SOBREVIVENTE!', '#ffd24a'); if (!ended) { ended = 'win'; endT = 2.8; } }
   }
@@ -3934,23 +3952,30 @@ function createGame(host, A, hooks) {
     for (let i = pops.length - 1; i >= 0; i--) { pops[i].age += dt; if (pops[i].age > 1) pops.splice(i, 1); }
     if (wolf) {                                                        // lobo: companheiro que fica perto do herói; só ataca inimigo bem perto dele
       wolf.born += dt; if (wolf.lunge > 0) wolf.lunge -= dt;
-      const W = D.jubi.super.wolf, seen = (e) => { const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r; return dd < GM_WOLF.sight && (!inBush(grid, e.x, e.y - 20) || dd < 120); };   // só enxerga inimigo perto e fora de arbusto
+      const W = D.jubi.super.wolf, seen = (e) => { const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r; return dd < GM_WOLF.sight && (!inBush(grid, e.x, e.y - 20) || dd < 150); };   // só enxerga inimigo perto; em arbusto só bem de perto
       let en = robot && robot.down <= 0 && !intro && seen(robot) ? robot : null, enD = en ? Math.hypot(en.x - wolf.x, en.y - wolf.y) - en.r : 1e9;
-      for (const m of minis) if (m.alive && m.born > 0.3 && seen(m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo
-      wolf.attacking = !!en;                                           // sem inimigo à vista: o lobo fica parado onde caiu (não segue o dono)
-      let gx = wolf.x, gy = wolf.y, stop = 0;
-      if (en) { gx = en.x; gy = en.y; stop = en.r + GM_WOLF.r + 4; }
-      const dx = gx - wolf.x, dy = gy - wolf.y, d = en ? Math.hypot(dx, dy) : 0;
+      if (wolf.skipT > 0) wolf.skipT -= dt;
+      for (const m of minis) if (!dbgBlind && m.alive && m.born > 0.3 && seen(m) && !(wolf.skipT > 0 && wolf.skip === m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo (menos o que ele não consegue alcançar)
+      if (en) {                                                       // não consegue chegar (parede no caminho)? desiste desse alvo por uns segundos e volta a seguir o dono
+        const dd = Math.hypot(en.x - wolf.x, en.y - wolf.y), pg = wolf.prog;
+        if (!pg || pg.en !== en) wolf.prog = { en, d: dd, t: 0 };
+        else { pg.t += dt; if (dd < pg.d - 24) { pg.d = dd; pg.t = 0; } else if (pg.t > 2.2 && dd > en.r + GM_WOLF.r + 34) { wolf.skip = en; wolf.skipT = 5; wolf.prog = null; en = null; } }
+      }
+      wolf.en = en; wolf.attacking = !!en;                             // sem inimigo à vista: o lobo segue o dono até aparecer um inimigo
+      let gx = wolf.x, gy = wolf.y, stop = 0, dh = 0;
+      if (en) { gx = en.x; gy = en.y; stop = en.r + GM_WOLF.r + 4; wolf.following = false; }
+      else if (hero.dead <= 0) { dh = Math.hypot(hero.x - wolf.x, hero.y - wolf.y); if (dh > (wolf.following ? 34 : GM_WOLF.follow)) { wolf.following = true; gx = hero.x; gy = hero.y; stop = 34; } else wolf.following = false; }
+      const dx = gx - wolf.x, dy = gy - wolf.y, d = (en || wolf.following) ? Math.hypot(dx, dy) : 0;
       wolf.moving = false;
       if (d > stop) {
         const [px0, py0] = pathStep(wolf.x, wolf.y, gx, gy), ex = px0 - wolf.x, ey = py0 - wolf.y, el0 = Math.hypot(ex, ey) || 1;
         let ux = ex / el0, uy = ey / el0;
-        if (wolf.side) { const c = Math.cos(wolf.side * 1.1), s = Math.sin(wolf.side * 1.1); [ux, uy] = [ux * c - uy * s, ux * s + uy * c]; wolf.sideT -= dt; if (wolf.sideT <= 0) wolf.side = 0; }
-        const boost = 1;                                  // se ficou para trás, corre para alcançar
+        if (wolf.sdir) { const c = Math.cos(wolf.sdir * 1.1), s = Math.sin(wolf.sdir * 1.1); [ux, uy] = [ux * c - uy * s, ux * s + uy * c]; wolf.sdirT -= dt; if (wolf.sdirT <= 0) wolf.sdir = 0; }
+        const boost = !en && dh > 170 ? 1.5 : 1;          // se ficou para trás, corre para alcançar o dono
         const stp = GM_HERO.baseSpeed * W.speed * boost * dt, p = moveCircle(grid, wolf.x, wolf.y, ux * stp, uy * stp, GM_WOLF.r), mv = Math.hypot(p.x - wolf.x, p.y - wolf.y);
         wolf.x = p.x; wolf.y = p.y; wolf.moving = true; wolf.walk += dt * 14; if (Math.abs(ux) > 0.2) wolf.face = ux > 0 ? 1 : -1;
         wolf.stuck = mv < stp * 0.4 ? wolf.stuck + dt : 0;
-        if (wolf.stuck > 0.2 && !wolf.side) { wolf.side = Math.random() < 0.5 ? 1 : -1; wolf.sideT = 0.6; wolf.stuck = 0; }
+        if (wolf.stuck > 0.2 && !wolf.sdir) { wolf.sdir = Math.random() < 0.5 ? 1 : -1; wolf.sdirT = 0.6; wolf.stuck = 0; }
       } else if (wolf.attacking) {
         wolf.face = dx >= 0 ? 1 : -1; wolf.bite -= dt;
         if (wolf.bite <= 0) { wolf.bite = GM_WOLF.biteGap; wolf.lunge = 0.18; gsfx.bite(); { const pa = atkBy; atkBy = hero; if (en === robot) hitRobot(W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); else hitMini(en, W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); atkBy = pa; } }
@@ -4105,6 +4130,10 @@ function createGame(host, A, hooks) {
     }
   }
 
+  function drawWolfBars() {                                          // Faroeste: vida dos lobos
+    const bar = (cx, y, w, k, col) => { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(cx - w / 2 - 1.5, y - 1.5, w + 3, 9, 4); ctx.fill(); ctx.fillStyle = col; if (k > 0) { rr(cx - w / 2, y, Math.max(6, w * k), 6, 3); ctx.fill(); } ctx.restore(); };
+    for (const w of bwolves) if (!w.dead && !fwHidden({ x: w.x, y: w.y, bush: heroInBush(grid, w.x, w.y) })) bar(w.x - cam.x, w.y - cam.y - GM_WOLF.height - 12, 34, w.hp / w.maxHp, '#d9a0ff');
+  }
   function drawEnemyBars() {
     const bar = (cx, y, w, k, txt, col) => {
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(cx - w / 2 - 1.5, y - 1.5, w + 3, 11, 5); ctx.fill(); ctx.fillStyle = col; if (k > 0) { rr(cx - w / 2, y, Math.max(8, w * k), 8, 4); ctx.fill(); }
@@ -4423,7 +4452,7 @@ function createGame(host, A, hooks) {
     const shk = shakeT > 0 ? 3 : intro && intro.stage === 'roar' ? 3.2 * Math.min(1, (2.4 - intro.rt) / 0.6) : rm.roarT > 0 ? 3.2 * Math.min(1, rm.roarT / 0.6) : rm.stepShake > 0 ? 1.6 * Math.min(1, rm.stepShake / 0.1) : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk; cam.x += shx; cam.y += shy;
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
     arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => drawHero(b) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
-    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud();
+    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
 
@@ -4672,6 +4701,8 @@ function createGame(host, A, hooks) {
     setMute(v) { emMute = !!v; },
     gasT(v, L) { if (location.search.includes("debug") && gas) { gas.t = v; if (L) gas.L = L; } },   // só para testes
     burnTest() { if (location.search.includes('debug')) for (let i = 0; i < 12; i++) burn.push({ x: hero.x - 120 + (i % 6) * 40, y: hero.y + 40 + (i >> 1) * 6, t0: t, r: Math.random() }); },   // só para testes
+    blind(v) { if (location.search.includes('debug')) dbgBlind = !!v; },
+    openAt(x, y) { return location.search.includes('debug') ? !circleHitsSolid(grid, x, y, 16) : false; },   // só para testes
     tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
     bushSpot() { for (let i = 0; i < grid.bush.length; i++) if (grid.bush[i] === 1 && grid.bush[i - 1] === 1 && grid.bush[i + 1] === 1 && grid.bush[i - 2 * grid.cols] === 1 && grid.bush[i + 2 * grid.cols] === 1 && grid.bush[i - 2] === 1 && grid.bush[i + 2] === 1) { const x = (i % grid.cols + 0.5) * grid.cell, y = (Math.floor(i / grid.cols) + 0.5) * grid.cell; if (heroInBush(grid, x, y)) return [x, y]; } return null; },
     freeze(v) { frozen = !!v; if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
@@ -4711,7 +4742,7 @@ function createGame(host, A, hooks) {
       for (const o of [hero, robot, wolf, ...bots, ...minis]) if (o) o.sTs = undefined;
     },                                                                         // foto do estado (só o amigo usa)
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
-    _dbg() { return { NET, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot }; },   // só para testes
+    _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot }; },   // só para testes
     stop() { running = false; cancelAnimationFrame(raf); gsfx.flame(false); },
     get hero() { return hero; }, get robot() { return robot; }, get wolf() { return wolf; }, shoot, castSuper, grid, arena: ar,
     overview(c2, k) { const x = c2.getContext('2d'); x.save(); x.scale(k, k); arenaDraw(x, ar, { x: 0, y: 0 }, ar.w, ar.h, 0, null); x.restore(); },   // só para conferir o mapa inteiro (debug)
@@ -6171,7 +6202,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v164</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v166</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6239,12 +6270,16 @@ function setMode(m, persist) {
   selectedMode = m; if (persist !== false) { try { localStorage.setItem('nexora_mode', m); } catch (e) { /* ok */ } }
   $('#img-event').src = A[m === 'mega' ? 'mode-megarobo' : 'mode-faroeste'];
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
+  $('#fw-team').style.display = $('#fw-maps').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
 function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
+function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
+const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
 function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-maps .mp').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
-function openModes() { setMode(selectedMode, false); paintSug(); paintMaps(); $('#mode-note').classList.remove('on'); show('modes'); }
+function openModes() { setMode(selectedMode, false); paintSug(); paintMaps(); paintTeam(); $('#mode-note').classList.remove('on'); show('modes'); }
 const MODE_NAME = { faroeste: 'Faroeste', mega: 'Mega Robô' }, sugSeen = {};
 function paintSug() {                                                // dono: mostra nos cartões quem sugeriu cada modo
   const owner = Party.active && Party.isOwner(), by = {};
@@ -6261,6 +6296,7 @@ function syncRoomMode() {                                            // dono man
   paintSug();
 }
 function pickMode(m) {
+  if (m === 'faroeste' && Party.active && Party.members().length > 2 && (Party.isOwner() || !Party.active)) { toast('Faroeste é só em dupla. Tire um amigo da sala para escolher esse modo.'); return; }
   if (Party.active && !Party.isOwner()) { Party.suggestMode(m); toast('Sugestão enviada ao dono da sala: ' + MODE_NAME[m] + '. Só ele muda o modo.'); return; }   // amigo na sala: só sugere
   setMode(m); if (Party.active) Party.setMode(m); setTimeout(() => show('lobby'), 260);
 }
@@ -6895,7 +6931,8 @@ function renderParty() {
 }
 async function onPlayBtn() {
   sfx.unlock(); sfx.tap();
-  if (selectedMode === 'faroeste' && Party.active && Party.members().length > 1) { toast('Faroeste em equipe chega na próxima etapa. Saia da equipe para testar o mapa.'); return; }
+  if (selectedMode === 'faroeste' && Party.active && Party.members().length > 1) { toast('Faroeste em dupla chega na próxima etapa. Saia da sala para jogar solo.'); return; }
+  if (selectedMode === 'faroeste' && fwTeam() === 'duo') { toast('Dupla chega nas próximas etapas. Por enquanto escolha SOLO na tela de modos.'); return; }
   if (Party.active && Party.members().length > 1) {
     if (!Party.isOwner()) { const me = Party.me; Party.setReady(!(me && me.ready)); return; }
     const r = await Party.start(); if (!r.ok) { sfx.no && sfx.no(); toast(r.msg); return; }
@@ -6937,7 +6974,7 @@ function faRender() {
   });
   $('#fa-mute').hidden = fa.tab !== 'invs';
   $('#fa-mute').innerHTML = (Online.muted ? FA.bellOff : FA.bell) + (Online.muted ? 'CONVITES SILENCIADOS' : 'NÃO PERTURBE');
-  const lv = $('#fa-leave'); lv.hidden = !Party.active; if (Party.active) lv.textContent = 'SAIR DA SALA (' + Party.members().length + '/3)';
+  const lv = $('#fa-leave'); lv.hidden = !Party.active; if (Party.active) lv.textContent = 'SAIR DA SALA (' + Party.members().length + '/' + partyCap() + ')';
   const trophy = ICON.trophy;
   let html = '', title = '', empty = '';
   if (fa.tab === 'friends') {
@@ -6973,7 +7010,7 @@ async function faMenuAct(act) {
   if (act === 'prof') { openFriendProfile(pid); return; }
   if (act === 'inv') {
     if (!(await Party.ensureOwn())) { faMsg('Só o dono da sala pode convidar.'); return; }
-    if (Party.members().length >= 3) { faMsg('A sala está cheia (máximo de 3 jogadores).'); return; }
+    if (Party.members().length >= partyCap()) { faMsg('A sala está cheia (máximo de ' + partyCap() + ' jogadores' + (selectedMode === 'faroeste' ? ' no Faroeste' : '') + ').'); return; }
     faMsg((await Online.invite(pid)) ? `Convite enviado para ${p ? p.name : pid}!` : 'Não foi possível enviar o convite.');
   }
 }
@@ -7356,6 +7393,7 @@ function wire() {
   press('#btn-event', openModes);
   press('#md-back', () => show('lobby'));
   document.querySelectorAll('#fw-maps .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwmap', b.dataset.map); } catch (e) { /* ok */ } paintMaps(); modeNote(b.dataset.map === 'auto' ? 'Mapa muda a cada 10 minutos' : 'Mapa fixo: Faroeste ' + b.dataset.map); }; });
+  document.querySelectorAll('#fw-team .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwteam', b.dataset.team); } catch (e) { /* ok */ } paintTeam(); modeNote(b.dataset.team === 'duo' ? 'Dupla: você e mais um jogador (amigo ou busca automática)' : 'Solo: você contra os outros'); }; });
   document.querySelectorAll('.mcard').forEach((el) => { el.onclick = () => { sfx.unlock(); sfx.tap(); pickMode(el.dataset.mode); }; });
   press('#tr-back', () => show('lobby'));
   press('#tr-home', () => show('lobby'));
