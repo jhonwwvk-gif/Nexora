@@ -138,6 +138,8 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .mcard .tag { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); padding: 6px 22px; border-radius: 14px; font-size: 24px; color: #fff; white-space: nowrap; background: #1a1d5c; border: 3px solid #07082a; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 .mcard:not(.sel):not(.locked) .tag { display: none; }
 .mcard.sel .tag { background: #1f9a35; }
+.mcard .sg { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 4px 16px; border-radius: 12px; font-size: 20px; color: #fff; white-space: nowrap; background: #d6582a; border: 3px solid #4a1a08; z-index: 3; }
+.mcard .sg[hidden] { display: none; }
 .mcard.locked .tag { background: #8a2a2a; }
 #fw-maps { position: absolute; left: 0; right: 0; bottom: 118px; display: flex; gap: 14px; justify-content: center; align-items: center; }
 #fw-maps .lb { font-size: 26px; color: #fff; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; text-shadow: 0 3px 0 #0a2a8c; margin-right: 6px; }
@@ -5769,11 +5771,15 @@ const Party = (() => {
     try { if (own) await FBase.del('rooms/' + id); else await FBase.del('rooms/' + id + '/members/' + myId()); } catch (e) { /* ok */ }
     if (own) { FBase.del('rsnap/' + id).catch(() => {}); FBase.del('rin/' + id).catch(() => {}); }
   }
+  const setMode = (m) => (rid && isOwner()) ? FBase.patch('rooms/' + rid, { mode: m }).catch(() => {}) : null;   // só o dono escolhe o modo da sala
+  const suggestMode = (m) => rid && !isOwner() ? FBase.patch('rooms/' + rid + '/members/' + myId(), { sug: m, sugT: Date.now() }).catch(() => {}) : null;   // o amigo só sugere
   const setReady = (b) => rid ? FBase.patch('rooms/' + rid + '/members/' + myId(), { ready: !!b }).catch(() => {}) : null;
   const refreshMe = () => { if (rid) beat(); };
   async function start() {                                          // só o dono; todos os outros precisam estar PRONTOS
     if (!isOwner()) return { ok: false, msg: 'Só o dono da sala inicia a partida.' };
-    const ms = members(), wait = ms.filter((m) => m.id !== myId() && !m.ready);
+    const ms = members(), inGame = ms.filter((m) => m.id !== myId() && m.loaded);   // ainda dentro de uma partida (campo 'loaded' só some quando a pessoa volta ao lobby)
+    if (inGame.length) return { ok: false, msg: inGame.map((m) => m.name).join(' e ') + (inGame.length > 1 ? ' ainda estão' : ' ainda está') + ' em partida. Aguarde voltar à sala.' };
+    const wait = ms.filter((m) => m.id !== myId() && !m.ready);
     if (wait.length) return { ok: false, msg: 'Aguardando ' + wait.map((m) => m.name).join(' e ') + ' ficar PRONTO.' };
     const match = { id: Date.now(), seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
     try { await FBase.patch('rooms/' + rid, { state: 'loading', match }); await FBase.del('rsnap/' + rid); await FBase.del('rin/' + rid); } catch (e) { return { ok: false, msg: 'Sem conexão com a sala.' }; }
@@ -5837,7 +5843,7 @@ const Party = (() => {
   let resetSnapTs = () => {};                                        // quando o comando da partida passa para outro celular, o relógio dele é outro: zera a comparação
   const listenSnap = (cb) => { let lastTs = 0; resetSnapTs = () => { lastTs = 0; }; P2P.onRx((id, S) => { if (S && S.u && S.ts > lastTs) { lastTs = S.ts; cb(S); } }); const un = FBase.listen('rsnap/' + rid, (t) => { if (t && t.ts !== undefined) { if (t.ts <= lastTs) return; lastTs = t.ts; } cb(t); }, { stall: 2000, stallPoll: 250, coalesce: 25 }); return () => { un(); P2P.onRx(null); }; };
   const listenIn = (cb) => { P2P.onRx((id, I) => { if (I) cb({ [id]: I }); }); const un = FBase.listen('rin/' + rid, cb, { stall: 4000, stallPoll: 250 }); return () => { un(); P2P.onRx(null); }; };
-  return { setAgain, p2pOpen: () => P2P.fast(), resetSnapTs: () => resetSnapTs(), p2pHost: P2P.hostConnect, p2pJoin: P2P.join, p2pStop: P2P.stop, p2pFast: P2P.fast, sentRate, members, isOwner, ensureOwn, join, leave, setReady, refreshMe, start, markLoaded, waitLoaded, play, backToLobby, putSnap, putIn, listenSnap, listenIn,
+  return { setMode, suggestMode, setAgain, p2pOpen: () => P2P.fast(), resetSnapTs: () => resetSnapTs(), p2pHost: P2P.hostConnect, p2pJoin: P2P.join, p2pStop: P2P.stop, p2pFast: P2P.fast, sentRate, members, isOwner, ensureOwn, join, leave, setReady, refreshMe, start, markLoaded, waitLoaded, play, backToLobby, putSnap, putIn, listenSnap, listenIn,
     get active() { return !!rid; }, get room() { return room; }, get id() { return rid; }, get me() { return members().find((m) => m.id === myId()) || null; },
     set onChange(f) { onChange = f; }, set onMatch(f) { onMatch = f; }, set onPlay(f) { onPlay = f; }, set onGone(f) { onGone = f; } };
 })();
@@ -6144,7 +6150,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v162</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v163</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6207,8 +6213,9 @@ function trophyRulesText() {
 // ---------------------------------------------------------------- modos de jogo (Faroeste / Mega Robô)
 let selectedMode = 'mega';
 try { const m = localStorage.getItem('nexora_mode'); if (m === 'mega' || m === 'faroeste') selectedMode = m; } catch (e) { /* sem armazenamento */ }
-function setMode(m) {
-  selectedMode = m; try { localStorage.setItem('nexora_mode', m); } catch (e) { /* ok */ }
+function savedMode() { try { const v = localStorage.getItem('nexora_mode'); if (v === 'mega' || v === 'faroeste') return v; } catch (e) { /* ok */ } return 'mega'; }
+function setMode(m, persist) {
+  selectedMode = m; if (persist !== false) { try { localStorage.setItem('nexora_mode', m); } catch (e) { /* ok */ } }
   $('#img-event').src = A[m === 'mega' ? 'mode-megarobo' : 'mode-faroeste'];
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
 }
@@ -6216,9 +6223,25 @@ function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); r
 function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-maps .mp').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
-function openModes() { setMode(selectedMode); paintMaps(); $('#mode-note').classList.remove('on'); show('modes'); }
+function openModes() { setMode(selectedMode, false); paintSug(); paintMaps(); $('#mode-note').classList.remove('on'); show('modes'); }
+const MODE_NAME = { faroeste: 'Faroeste', mega: 'Mega Robô' }, sugSeen = {};
+function paintSug() {                                                // dono: mostra nos cartões quem sugeriu cada modo
+  const owner = Party.active && Party.isOwner(), by = {};
+  if (owner) for (const m of Party.members()) if (m.id !== Online.id && m.sug && MODE_NAME[m.sug] && Date.now() - (m.sugT || 0) < 600000) (by[m.sug] = by[m.sug] || []).push(m.name);
+  document.querySelectorAll('.mcard').forEach((el) => { let t = el.querySelector('.sg'); if (!t) { t = document.createElement('span'); t.className = 'sg d'; el.appendChild(t); } const a = by[el.dataset.mode]; t.hidden = !a; t.textContent = a ? 'SUGESTÃO: ' + a.join(', ') : ''; });
+}
+function syncRoomMode() {                                            // dono manda o modo da sala; amigo só vê o do dono (não troca o dele)
+  const r = Party.active && Party.room;
+  if (!r) { if (selectedMode !== savedMode()) setMode(savedMode(), false); paintSug(); return; }
+  if (Party.isOwner()) {
+    if (r.mode !== selectedMode) Party.setMode(selectedMode);
+    for (const m of Party.members()) if (m.id !== Online.id && m.sug && m.sugT && sugSeen[m.id] !== m.sugT) { sugSeen[m.id] = m.sugT; if (Date.now() - m.sugT < 60000 && MODE_NAME[m.sug]) toast(m.name + ' sugeriu o modo ' + MODE_NAME[m.sug] + '.'); }
+  } else if (r.mode && MODE_NAME[r.mode] && r.mode !== selectedMode) setMode(r.mode, false);
+  paintSug();
+}
 function pickMode(m) {
-  setMode(m); setTimeout(() => show('lobby'), 260);
+  if (Party.active && !Party.isOwner()) { Party.suggestMode(m); toast('Sugestão enviada ao dono da sala: ' + MODE_NAME[m] + '. Só ele muda o modo.'); return; }   // amigo na sala: só sugere
+  setMode(m); if (Party.active) Party.setMode(m); setTimeout(() => show('lobby'), 260);
 }
 
 function openEvent() {
@@ -6584,7 +6607,7 @@ async function startMatch(net) {                                    // protege c
 }
 async function startMatch0(net) {
   netStop();
-  const fwm = selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
+  const fwm = !net && selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
   show('match');
   const N = fwm ? 10 : GAME.matchPlayers, setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; };
   const humans = net ? net.match.seats.length : 1;                    // jogadores de verdade (você + amigos)
@@ -6642,9 +6665,9 @@ function startGame(n) {
   $('#g-result').hidden = true; stopRes();
   const st = store.get();
   show('game');
-  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, selectedMode);
+  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? 'mega' : selectedMode);
   if (location.search.includes('debug')) { window.__game = game; window.__store = store; }
-  if (selectedMode === 'faroeste') startIntroCards(); else stopIntroCards();
+  if (!n && selectedMode === 'faroeste') startIntroCards(); else stopIntroCards();
   closeWheel('g', true); syncEmoBtns();
 }
 
@@ -6847,7 +6870,7 @@ function renderParty() {
   b.classList.remove('wait', 'rdy-on');
   if (!grp) b.innerHTML = 'COMEÇAR<br>PARTIDA<span class="arrow">▶</span>';
   else if (!mine.owner) { b.innerHTML = mine.ready ? 'PRONTO ✓<br><small style="font-size:20px">TOQUE PARA CANCELAR</small>' : 'PRONTO!'; b.classList.toggle('rdy-on', !!mine.ready); }
-  else { b.innerHTML = 'COMEÇAR<br>PARTIDA<span class="arrow">▶</span>'; if (others.some((m) => !m.ready)) b.classList.add('wait'); }
+  else { b.innerHTML = 'COMEÇAR<br>PARTIDA<span class="arrow">▶</span>'; if (others.some((m) => !m.ready || m.loaded)) b.classList.add('wait'); }
 }
 async function onPlayBtn() {
   sfx.unlock(); sfx.tap();
@@ -7273,7 +7296,7 @@ function wire() {
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
   mountLiveOrb($('#img-orb'));
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; }
+  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
@@ -7320,9 +7343,10 @@ function wire() {
   press('#btn-missions', openMissions);
   $('#btn-friends .fr-ic').innerHTML = ICON.people;
   press('#btn-friends', openFriends);
-  Party.onChange = () => { if (currentScreen === 'lobby') renderParty(); };
-  Party.onMatch = (m) => { if (Party.isOwner() || busy) return; startMatch({ match: m }); };            // o dono apertou COMEÇAR: todos vão para o carregamento
-  Party.onGone = (why) => { toast(why === 'kicked' ? 'Você saiu da sala.' : 'O dono desfez a sala.'); if (currentScreen === 'game' && netMatch && game && !game.ended) { /* a partida em andamento segue até a conexão cair */ } if (currentScreen === 'lobby') renderParty(); };
+  Party.onChange = () => { try { syncRoomMode(); } catch (e) { /* ok */ } if (currentScreen === 'lobby') renderParty(); };
+  Party.onMatch = (m) => { if (Party.isOwner() || busy || (netMatch && game && !game.ended)) return;   // quem ainda está jogando outra partida não é puxado
+    startMatch({ match: m }); };            // o dono apertou COMEÇAR: todos vão para o carregamento
+  Party.onGone = (why) => { try { syncRoomMode(); } catch (e) { /* ok */ } toast(why === 'kicked' ? 'Você saiu da sala.' : 'O dono desfez a sala.'); if (currentScreen === 'game' && netMatch && game && !game.ended) { /* a partida em andamento segue até a conexão cair */ } if (currentScreen === 'lobby') renderParty(); };
   Online.onInvite = (d) => { const w = openModal(`<h2 class="d">CONVITE!</h2><div style="width:480px;text-align:center"><p><b>${esc(d.name)}</b> chamou você para jogar junto.</p><div class="row" style="display:flex;gap:12px"><button class="pill-btn d" data-no>RECUSAR</button><button class="pill-btn green d" data-yes>ACEITAR</button></div></div>`); w.el.querySelector('[data-no]').onclick = () => { w.close(); Online.dismissInvite(d.from); }; w.el.querySelector('[data-yes]').onclick = async () => { w.close(); Online.dismissInvite(d.from); const r = await Party.join(d.from); toast(r.ok ? `Você entrou na sala de ${d.name}.` : r.msg); renderParty(); }; sfx.item && sfx.item(2); };
   initFriendsUi();
   Online.init();
