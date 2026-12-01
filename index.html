@@ -212,9 +212,10 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .ps-img.on { display: block; }
 .ps-tag { position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 6px; font-size: 26px; color: #fff; max-width: 250px; }
 .ps-tag .cr { font-size: 26px; -webkit-text-stroke: 0; filter: drop-shadow(0 2px 0 #000); }
-.ps-ready { position: absolute; left: 50%; top: 54%; transform: translate(-50%,-50%) rotate(-5deg); display: none; padding: 4px 22px 6px; border-radius: 14px; background: linear-gradient(#8dff6a, #2fb02b); border: 4px solid #0b4a10; box-shadow: 0 5px 0 #0b3a0e; font-size: 34px; color: #fff; white-space: nowrap; }
-.rdy .ps-ready { display: block; animation: ps-pop .35s ease-out; }
-@keyframes ps-pop { 0% { transform: translate(-50%,-50%) rotate(-5deg) scale(.3); } 70% { transform: translate(-50%,-50%) rotate(-5deg) scale(1.15); } 100% { transform: translate(-50%,-50%) rotate(-5deg) scale(1); } }
+.ps-ready { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: none; height: 54px; padding: 0 24px 0 62px; border-radius: 27px; background: linear-gradient(#a6ff86, #38c632 55%, #249a2a); border: 4px solid #0b4a10; box-shadow: 0 5px 0 #0b3a0e, 0 0 24px rgba(130,255,110,.75); font-size: 32px; line-height: 46px; letter-spacing: 1.5px; color: #fff; white-space: nowrap; overflow: visible; }
+.ps-ready::before { content: ""; position: absolute; left: -8px; top: 50%; width: 56px; height: 56px; transform: translateY(-50%); border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10 25l10 10 19-21' fill='none' stroke='%232fb02b' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 68% no-repeat; border: 4px solid #0b4a10; box-shadow: 0 4px 0 #0b3a0e; }
+.rdy .ps-ready { display: block; animation: ps-pop .4s cubic-bezier(.2,1.7,.4,1); }
+@keyframes ps-pop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 #lb-me { left: calc(50% - 150px); bottom: 113px; width: 300px; height: 475px; pointer-events: none; z-index: 2; }
 #lb-me[hidden] { display: none; }
 #btn-play.wait { filter: grayscale(.7) brightness(.8); }
@@ -2732,11 +2733,19 @@ function createGame(host, A, hooks) {
     const sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
     hero.x = sp[0]; hero.y = sp[1]; hero.hp = hero.maxHp; hero.ammo = GM_BARS.max; hero.fuel = GM_FLAME.max; hero.dash = null; hero.dead = 0; hero.reveal = 0; hero.sinceHit = 99; spawnFx(hero);
   }
+  function clientAtkSound() {                                       // amigo: o dono calcula o golpe, mas o som do seu ataque sai aqui na hora
+    const id = hero.id;
+    if (id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) setTimeout(() => gsfx.shot(), i * GM_BURST.gap * 1000); }
+    else if (id === 'drak') { gsfx.claw(1); setTimeout(() => gsfx.claw(2), GM_CLAW.gap * 1000); }
+    else if (id === 'jubi') gsfx.wave();
+    else if (id === 'noctus') gsfx.nocCast();
+  }
+  function clientSuperSound() { const id = hero.id; if (id === 'hugi') gsfx.superHugi(); else if (id === 'drak') gsfx.dash(); else if (id === 'jubi') gsfx.wave(); else if (id === 'noctus') gsfx.nocPortal(); }
   function shoot(dir) {
     if (NET.role === 'client') {                                    // amigo: só avisa o dono (que roda o golpe de verdade)
       if (ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
       const d = dir || autoDir(); hero.ammo -= 1; cool = GM_ATK.cooldown; hero.look = d; hero.lookHold = 0.45; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
-      NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.iT = 1; return;
+      NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.iT = 1; clientAtkSound(); return;
     }
     if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
     hero.ammo -= 1;
@@ -2839,7 +2848,7 @@ function createGame(host, A, hooks) {
     if (NET.role === 'client') {
       if (ended || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
       const d = dir || autoDir(); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
-      NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; return;
+      NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; clientSuperSound(); return;
     }
     if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
     const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6;
@@ -4514,6 +4523,18 @@ function createGame(host, A, hooks) {
     ar.boxes.forEach((b, i) => { const h = S.bx[i]; if (h !== undefined) { if (h < b.hp) b.flash = 0.14; b.hp = h; } });
     for (let i = NET.tileDone; i < S.te.length; i++) applyTile(S.te[i]);
     NET.tileDone = S.te.length;
+    { // sons do que o dono calculou (o amigo não roda a luta, então toca aqui): tiros/golpes dos outros, dano que levou e dano no robô
+      const P = NET.pv || (NET.pv = { bu: 0, wv: 0, cl: 0, hp: -1, rh: -1, rd: false, ok: false }), near = (o) => Math.hypot(o.x - hero.x, o.y - hero.y) > 70 && Math.hypot(o.x - hero.x, o.y - hero.y) < 640;
+      if (P.ok) {
+        if (S.bu.length > P.bu && S.bu.slice(P.bu).some(near)) gsfx.shot();
+        if (S.wv.length > P.wv && S.wv.slice(P.wv).some(near)) gsfx.wave();
+        if (S.cl.length > P.cl && S.cl.slice(P.cl).some(near)) gsfx.claw(1);
+        if (P.hp >= 0 && hero.hp < P.hp && hero.dead <= 0) gsfx.hurt();
+        if (P.rh >= 0 && robot.hp < P.rh && robot.down <= 0) gsfx.hit(false);
+        if (!P.rd && robot.down > 0) gsfx.down();
+      }
+      P.bu = S.bu.length; P.wv = S.wv.length; P.cl = S.cl.length; P.hp = hero.hp; P.rh = robot.hp; P.rd = robot.down > 0; P.ok = true;
+    }
     if (S.sh) shakeT = 0.1;
     if (S.en && !ended) { ended = S.en; endT = S.et; }
     if (S.es && S.es.length) NET.es = S.es;
@@ -4627,7 +4648,7 @@ function createGame(host, A, hooks) {
     start(heroId, speed, level, net, mode) {
       FW = mode === 'faroeste';
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || '';
-      NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); tileEv.length = 0; rayCache.clear(); cracks.length = 0;
+      NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
       ar = FW ? createFaroeste(fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
       if (!sprites.power) sprites.power = load(A['power-atlas']);
@@ -6150,7 +6171,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v163</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v164</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
