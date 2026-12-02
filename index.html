@@ -4685,8 +4685,8 @@ function createGame(host, A, hooks) {
   }
 
   return {
-    start(heroId, speed, level, net, mode) {
-      FW = mode === 'faroeste'; TEAMS = FW && !!net && net.role !== 'solo' && net.seats && net.seats.length > 1;
+    start(heroId, speed, level, net, mode, opt) {
+      FW = mode === 'faroeste'; TEAMS = FW && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || '';
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
@@ -5908,9 +5908,39 @@ const Party = (() => {
   let resetSnapTs = () => {};                                        // quando o comando da partida passa para outro celular, o relógio dele é outro: zera a comparação
   const listenSnap = (cb) => { let lastTs = 0; resetSnapTs = () => { lastTs = 0; }; P2P.onRx((id, S) => { if (S && S.u && S.ts > lastTs) { lastTs = S.ts; cb(S); } }); const un = FBase.listen('rsnap/' + rid, (t) => { if (t && t.ts !== undefined) { if (t.ts <= lastTs) return; lastTs = t.ts; } cb(t); }, { stall: 2000, stallPoll: 250, coalesce: 25 }); return () => { un(); P2P.onRx(null); }; };
   const listenIn = (cb) => { P2P.onRx((id, I) => { if (I) cb({ [id]: I }); }); const un = FBase.listen('rin/' + rid, cb, { stall: 4000, stallPoll: 250 }); return () => { un(); P2P.onRx(null); }; };
-  return { setMode, suggestMode, setAgain, p2pOpen: () => P2P.fast(), resetSnapTs: () => resetSnapTs(), p2pHost: P2P.hostConnect, p2pJoin: P2P.join, p2pStop: P2P.stop, p2pFast: P2P.fast, sentRate, members, isOwner, ensureOwn, join, leave, setReady, refreshMe, start, markLoaded, waitLoaded, play, backToLobby, putSnap, putIn, listenSnap, listenIn,
+  const curMatch = () => (room && room.state === 'loading') ? normMatch(room.match) : null;
+  const patchRoom = (o) => (rid && rid === myId()) ? FBase.patch('rooms/' + rid, o).catch(() => {}) : null;
+  return { curMatch, patchRoom, setMode, suggestMode, setAgain, p2pOpen: () => P2P.fast(), resetSnapTs: () => resetSnapTs(), p2pHost: P2P.hostConnect, p2pJoin: P2P.join, p2pStop: P2P.stop, p2pFast: P2P.fast, sentRate, members, isOwner, ensureOwn, join, leave, setReady, refreshMe, start, markLoaded, waitLoaded, play, backToLobby, putSnap, putIn, listenSnap, listenIn,
     get active() { return !!rid; }, get room() { return room; }, get id() { return rid; }, get me() { return members().find((m) => m.id === myId()) || null; },
     set onChange(f) { onChange = f; }, set onMatch(f) { onMatch = f; }, set onPlay(f) { onPlay = f; }, set onGone(f) { onGone = f; } };
+})();
+
+// ---------------------------------------------------------------- fila automática (Faroeste em dupla): acha outro jogador procurando parceiro
+// mmq/{fila}/{idDoJogador}: { id, ts, hero, name }. Dois jogadores se pareiam pela ordem dos IDs; o de menor ID cria a sala (mmFor = parceiro) e o outro entra.
+const MM = (() => {
+  const FRESH = 15000, nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  const info = () => { const s = store.get(); return { id: Online.id, name: s.profile.name, hero: s.selectedHero, ts: Date.now() }; };
+  let cancel = false;
+  async function find(key, waitMs, onTick) {                          // espera até waitMs por um parceiro; devolve { partner, creator } ou null
+    const me = Online.id, path = 'mmq/' + key + '/' + me; cancel = false;
+    if (!me) return null;
+    const t0 = performance.now(); let lastPut = 0, put = false;
+    while (performance.now() - t0 < waitMs && !cancel) {
+      try {
+        if (performance.now() - lastPut > 2500) { lastPut = performance.now(); await FBase.put(path, info()); put = true; }
+        const l = await FBase.get('mmq/' + key), now = Date.now();
+        const ids = Object.values(l || {}).filter((e) => e && e.id && Math.abs(now - e.ts) < FRESH).map((e) => e.id).sort();
+        if (onTick) onTick(ids.length);
+        const i = ids.indexOf(me);
+        if (i >= 0 && ids[i ^ 1]) return { partner: ids[i ^ 1], creator: i % 2 === 0, path };
+      } catch (e) { /* sem rede por um instante */ }
+      await nap(900);
+    }
+    if (put) FBase.del(path).catch(() => {});
+    return null;
+  }
+  const done = (key) => FBase.del('mmq/' + key + '/' + Online.id).catch(() => {});
+  return { find, done, stop() { cancel = true; }, nap };
 })();
 // ---- ui.js
 // NEXORA — interface: fluxo de telas, lobby, heróis, Orbes, troféus.
@@ -6215,7 +6245,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v168</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v169</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6676,7 +6706,7 @@ async function startMatch(net) {                                    // protege c
   busy = true;
   try { await startMatch0(net); } catch (e) { try { console.warn('partida:', e && e.message); } catch (x) { /* ok */ } toast('Não foi possível entrar na partida. Tente de novo.'); try { renderLobby(); show('lobby'); } catch (x) { /* ok */ } } finally { busy = false; }
 }
-async function startMatch0(net) {
+async function startMatch0(net, quick) {
   netStop();
   const fwm = net ? net.match.mode === 'faroeste' : selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
   show('match');
@@ -6684,12 +6714,12 @@ async function startMatch0(net) {
   const humans = net ? net.match.seats.length : 1;                    // jogadores de verdade (você + amigos)
   $('#match-n').textContent = '1'; setPct(8);
   for (let n = 2; n <= N; n++) {                                      // entram os amigos reais primeiro e depois os bots que faltarem
-    const real = net && n <= humans, t0 = reduceMotion ? 200 : real ? 450 : 700 + Math.random() * 500, p0 = ((n - 1) / N) * 100, p1 = (n / N) * 100 - (n === N ? 4 : 0);
+    const real = net && n <= humans, t0 = reduceMotion || quick ? 200 : real ? 450 : 700 + Math.random() * 500, p0 = ((n - 1) / N) * 100, p1 = (n / N) * 100 - (n === N ? 4 : 0);
     for (let k = 1; k <= 6; k++) { await sleep(t0 / 6); setPct(p0 + (p1 - p0) * (k / 6)); }
     $('#match-n').textContent = String(n);
   }
   for (let p = 96; p <= 100; p += 2) { await sleep(reduceMotion ? 30 : 140); setPct(p); }
-  await sleep(450);
+  await sleep(quick ? 150 : 450);
   if (!net) { busy = false; startGame(); return; }
   // em rede: todos avisam que carregaram; o dono espera os amigos e libera a partida
   const m = net.match, mine = m.seats.findIndex((x) => x.id === Online.id), owner = mine === 0;
@@ -6705,6 +6735,50 @@ async function startMatch0(net) {
   busy = false;
   if (!go || mine < 0) { toast('A partida em grupo não começou. Tente de novo.'); renderLobby(); show('lobby'); return; }
   startGame({ match: m, seat: mine });
+}
+
+// ---- fila automática do Faroeste em dupla: procura outro jogador na tela de carregamento; sem ninguém, o parceiro é um bot
+const MM_WAIT = 7000;                                                // tempo procurando jogador real (5–8 s agora; no lançamento oficial: 10000–15000)
+async function queuePlay() {
+  if (busy) return;
+  busy = true;
+  let net = null, found = null;
+  try {
+    netStop();
+    $('#s-match').classList.add('fw'); $('#img-match').src = A['match-fw']; $('#match-max').textContent = '/ 10'; $('#match-n').textContent = '1'; show('match');
+    let pct = 8; const setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; }; setPct(pct);
+    const iv = setInterval(() => { pct += (86 - pct) * 0.05; setPct(pct); }, 200);
+    try { found = await MM.find('faroeste_duo', MM_WAIT); } finally { clearInterval(iv); }
+    if (found) { $('#match-n').textContent = '2'; try { net = await queueHandshake(found); } catch (e) { net = null; } }
+    MM.done('faroeste_duo');
+  } catch (e) { try { console.warn('fila:', e && e.message); } catch (x) { /* ok */ } }
+  if (net) { try { await startMatch0(net, true); } catch (e) { busy = false; toast('Não foi possível entrar na partida. Tente de novo.'); try { renderLobby(); show('lobby'); } catch (x) { /* ok */ } } busy = false; return; }
+  if (found) { try { await Party.leave(); } catch (e) { /* ok */ } toast('Não deu para conectar com o parceiro. Jogando com um bot de parceiro.'); }
+  try { await startMatch0(null, true); } catch (e) { toast('Não foi possível entrar na partida. Tente de novo.'); try { renderLobby(); show('lobby'); } catch (x) { /* ok */ } }
+  busy = false;
+}
+async function queueHandshake(f) {                                   // pareados: o de menor ID cria a sala; o outro entra e fica PRONTO
+  const me = Online.id;
+  if (f.creator) {
+    if (Party.active && !Party.isOwner()) await Party.leave();
+    if (!(await Party.ensureOwn())) return null;
+    Party.patchRoom({ mode: 'faroeste', mmFor: f.partner });
+    const t0 = performance.now(); let ok = false;
+    while (performance.now() - t0 < 14000) { const ms = Party.members(); if (ms.some((m) => m.id === f.partner && m.ready)) { ok = true; break; } await MM.nap(300); }
+    MM.done('faroeste_duo');
+    if (!ok) { await Party.leave(); return null; }
+    const r = await Party.start({ map: fwMapIdx() }); if (!r.ok) { await Party.leave(); return null; }
+    return { match: r.match, seat: 0 };
+  }
+  const t0 = performance.now(); let ok = false;
+  while (performance.now() - t0 < 14000) { let r = null; try { r = await FBase.get('rooms/' + f.partner); } catch (e) { /* ok */ } if (r && r.state === 'lobby' && r.mmFor === me) { ok = true; break; } await MM.nap(500); }
+  MM.done('faroeste_duo');
+  if (!ok) return null;
+  const j = await Party.join(f.partner); if (!j.ok) return null;
+  Party.setReady(true);
+  const t1 = performance.now();
+  while (performance.now() - t1 < 18000) { const m = Party.curMatch(); const i = m ? m.seats.findIndex((x) => x.id === me) : -1; if (i >= 0) return { match: m, seat: i }; await MM.nap(200); }
+  await Party.leave(); return null;
 }
 
 function netOptions(n) {
@@ -6736,7 +6810,7 @@ function startGame(n) {
   $('#g-result').hidden = true; stopRes();
   const st = store.get();
   show('game');
-  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? (n.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode);
+  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? (n.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode, { duo: !n && selectedMode === 'faroeste' && fwTeam() === 'duo' });
   if (location.search.includes('debug')) { window.__game = game; window.__store = store; }
   if ((n ? n.match.mode : selectedMode) === 'faroeste') startIntroCards(); else stopIntroCards();
   closeWheel('g', true); syncEmoBtns();
@@ -6946,7 +7020,7 @@ function renderParty() {
 async function onPlayBtn() {
   sfx.unlock(); sfx.tap();
   if (selectedMode === 'faroeste' && Party.active && Party.members().length > 2) { toast('Faroeste é só em dupla. Tire um amigo da sala.'); return; }
-  if (selectedMode === 'faroeste' && fwTeam() === 'duo' && !(Party.active && Party.members().length === 2)) { toast('Dupla chega nas próximas etapas. Por enquanto escolha SOLO na tela de modos.'); return; }
+  if (selectedMode === 'faroeste' && fwTeam() === 'duo' && !(Party.active && Party.members().length === 2)) { queuePlay(); return; }   // DUPLA sem amigo na sala: procura um parceiro de verdade
   if (Party.active && Party.members().length > 1) {
     if (!Party.isOwner()) { const me = Party.me; Party.setReady(!(me && me.ready)); return; }
     const r = await Party.start({ map: selectedMode === 'faroeste' ? fwMapIdx() : undefined }); if (!r.ok) { sfx.no && sfx.no(); toast(r.msg); return; }
