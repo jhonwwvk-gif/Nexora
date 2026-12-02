@@ -5592,6 +5592,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
+const APP_VER = 'v170';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -5777,7 +5778,7 @@ const Party = (() => {
   const seenAt = {}, seenVal = {};                                  // presença sem depender do relógio dos aparelhos: vale a última vez que o "seen" de cada um MUDOU
   let onChange = () => {}, onMatch = () => {}, onPlay = () => {}, onGone = () => {};
   const myId = () => Online.id;
-  const mine = () => { const s = store.get(); return { name: s.profile.name, hero: s.selectedHero, lvl: s.heroes[s.selectedHero].level }; };
+  const mine = () => { const s = store.get(); return { name: s.profile.name, hero: s.selectedHero, lvl: s.heroes[s.selectedHero].level, ver: APP_VER }; };
   const isOwner = () => !!room && room.owner === myId();
   const alive = (id) => id === myId() || (seenAt[id] !== undefined && performance.now() - seenAt[id] < STALE);
   function members() {                                              // dono primeiro, depois por ordem de entrada; só quem está presente
@@ -5797,7 +5798,7 @@ const Party = (() => {
     hb = setInterval(beat, 8000);
   }
   const toArr = (x) => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map((k) => x[k]).filter(Boolean) : []);
-  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
+  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, mode: m.mode === 'faroeste' ? 'faroeste' : 'mega', map: (m.map === 0 || m.map === 1) ? m.map : undefined, ver: m.ver || '', seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
   function onRoom(v) {
     if (!rid) return;
     if (v === null) { detach(isOwnerWas() ? null : 'dissolved'); return; }
@@ -5843,9 +5844,11 @@ const Party = (() => {
     if (!isOwner()) return { ok: false, msg: 'Só o dono da sala inicia a partida.' };
     const ms = members(), inGame = ms.filter((m) => m.id !== myId() && m.loaded);   // ainda dentro de uma partida (campo 'loaded' só some quando a pessoa volta ao lobby)
     if (inGame.length) return { ok: false, msg: inGame.map((m) => m.name).join(' e ') + (inGame.length > 1 ? ' ainda estão' : ' ainda está') + ' em partida. Aguarde voltar à sala.' };
+    const old = ms.filter((m) => m.id !== myId() && m.ver !== APP_VER);   // celulares com versões diferentes do jogo não jogam juntos (um abriria Mega Robô e o outro Faroeste)
+    if (old.length) return { ok: false, msg: old.map((m) => m.name).join(' e ') + (old.length > 1 ? ' estão' : ' está') + ' com o jogo desatualizado. Instale a versão ' + APP_VER + ' nos dois celulares.' };
     const wait = ms.filter((m) => m.id !== myId() && !m.ready);
     if (wait.length) return { ok: false, msg: 'Aguardando ' + wait.map((m) => m.name).join(' e ') + ' ficar PRONTO.' };
-    const match = { id: Date.now(), mode: (room && room.mode === 'faroeste') ? 'faroeste' : 'mega', seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
+    const match = { id: Date.now(), ver: APP_VER, mode: (room && room.mode === 'faroeste') ? 'faroeste' : 'mega', seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
     if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1) ? extra.map : Math.floor(Date.now() / 600000) % 2;   // mesmo mapa nos dois celulares
     try { await FBase.patch('rooms/' + rid, { state: 'loading', match }); await FBase.del('rsnap/' + rid); await FBase.del('rin/' + rid); } catch (e) { return { ok: false, msg: 'Sem conexão com a sala.' }; }
     lastMatch = match.id; return { ok: true, match };
@@ -6245,7 +6248,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v169</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA ${APP_VER}</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6708,6 +6711,7 @@ async function startMatch(net) {                                    // protege c
 }
 async function startMatch0(net, quick) {
   netStop();
+  if (net && net.match.ver && net.match.ver !== APP_VER) { toast('Seu jogo está desatualizado. Instale a versão ' + net.match.ver + '.'); busy = false; renderLobby(); show('lobby'); return; }
   const fwm = net ? net.match.mode === 'faroeste' : selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
   show('match');
   const N = fwm ? 10 : GAME.matchPlayers, setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; };
