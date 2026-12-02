@@ -2600,6 +2600,8 @@ function createGame(host, A, hooks) {
   const sprites = {};
   const sparks = [], debris = [];
   const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); if (m) return +m[1] - 1; try { const v = localStorage.getItem('nexora_fwmap'); if (v === '1' || v === '2') return +v - 1; } catch (e) { /* ok */ } return Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
+  let TEAMS = false;                                                   // Faroeste em dupla (online): jogador + amigo contra 4 duplas de bots
+  const sameTm = (a, b) => !!a && !!b && a.team !== undefined && a.team === b.team;   // mesma dupla: não se machucam e não se atacam
   let FW = false;                                                      // modo Faroeste (ladrilhos 74x74, sem Mega Robô)
   let hero = null, raf = 0, last = 0, t = 0, cam = { x: 0, y: 0 }, running = false;
   const keys = new Set();
@@ -2728,11 +2730,11 @@ function createGame(host, A, hooks) {
     if (robot.hp <= 0) { msOf(atkBy).kills++; robot.down = 1e9; gsfx.down(); pop(robot.x, robot.y - GM_ROBOT.h - 16, 'DESTRUÍDO', '#ff7a5a'); if (!ended) { ended = 'win'; endT = 2.4; shakeT = 0.5; for (const m of minis) if (m.alive) { m.alive = false; m.deadAge = 0; } } }   // derrotou o Mega Robô: vitória, ele para de gerar robôs
   }
   function hurtHero(dmg, by) {
-    if (hero.dead > 0) return;
+    if (hero.dead > 0 || (by && sameTm(by, hero))) return;
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
-    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } hero.dead = FW ? 1e9 : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } hero.dead = FW ? 1e9 : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
   }
   function checkWipe() { if (!FW && !ended && hero.dead > 0 && bots.every((b) => b.dead > 0)) { ended = 'lose'; endT = 1.6; } }   // todos caídos ao mesmo tempo: derrota
   function spawnFx(u) { u.spawn = GM_SPAWNFX; rfx.push({ x: u.x, y: u.y, age: 0, life: 1.1 }); gsfx.wave && gsfx.wave(); }
@@ -3001,7 +3003,7 @@ function createGame(host, A, hooks) {
       if (!sprites[id]) sprites[id] = load(A['sprite-' + id]);
       if (GM_WALK[id] && !sprites[id + 'walk']) sprites[id + 'walk'] = load(A[GM_WALK[id].key]);
       const lv = fr ? Math.max(1, Math.min(5, fr.lvl || 5)) : 5, hpv = fr ? hpAtLevel(id, lv) : HEROES[id].hp;
-      bots.push({ id, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
+      bots.push({ id, team: TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
         charge: 0, brave, role: i === 0 ? 'attacker' : (Math.random() < 0.5 ? 'attacker' : 'support'), retreatAt: 0.12 + 0.18 * (1 - brave), state: 'fight', decided: false, keep: false, sinceHurt: 9, sinceAtk: 9 });
     }
   }
@@ -3009,7 +3011,7 @@ function createGame(host, A, hooks) {
   let fwSelf = null;                                                // Faroeste: quem está atacando agora (não acerta a si mesmo)
   const heroP = { hero: true, x: 0, y: 0, r: GM_HERO.radius, h: GM_HERO.height, alive: true, returning: false, born: 1, flash: 0, slow: 0 };   // o herói visto como alvo pelos bots
   const botHit = (b, e, dmg, gain) => { if (b && b.remote) dmg = Math.round(dmg * b.lvf) + b.circuits * POWER.atkAdd; else if (b && FW) dmg += b.circuits * POWER.atkAdd; const pa = atkBy; atkBy = b || null; quiet = true; if (e === robot) hitRobot(dmg, false); else hitMini(e, dmg, false); quiet = false; atkBy = pa; if (b) { b.sinceAtk = 0; if (gain) b.charge = Math.min(GM_SUP.hits[b.id], b.charge + gain); } };
-  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf && !(m.wolfOf && m.wolfOf.owner === fwSelf)), ...(heroP.alive && fwSelf !== hero ? [heroP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
+  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf && !(m.wolfOf && m.wolfOf.owner === fwSelf) && !(m.bot && sameTm(m.bot, fwSelf)) && !(m.wolfOf && sameTm(m.wolfOf.owner, fwSelf))), ...(heroP.alive && fwSelf !== hero && !sameTm(fwSelf, hero) ? [heroP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
   // ataque/Super de um amigo (jogador remoto) com os mesmos golpes dos aliados; também acerta as Caixas Nexo (a IA não)
   const rdm = (b, v) => Math.round(v * b.lvf) + b.circuits * POWER.atkAdd;
   function botFire(b, d, sup, dist) {
@@ -3187,8 +3189,8 @@ function createGame(host, A, hooks) {
       else if (hpf >= 0.5) { b.state = 'fight'; b.decided = false; b.safe = null; }
       let tg = null, td = 1e9, nf = null, nd = 1e9;
       fwSelf = b;
-      for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b && !m.wolfOf) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
-      if (FW && hero.dead <= 0) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
+      for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b && !m.wolfOf && !sameTm(m.bot, b)) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
+      if (FW && hero.dead <= 0 && !sameTm(b, hero)) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
       const canRobot = !!robot && robot.down <= 0;                       // sempre avança no mega robô; antes limpa os robôs/combos que estão perto
       let G = null;
       if (FW) { G = fwPlan(b, dt, nf, nd, hpf); if (G.fight && (G.tgt || nf)) { tg = G.tgt || nf; td = Math.hypot(tg.x - b.x, tg.y - b.y); } else if (G.box) { tg = { x: G.box.c * AR_T + 20, y: G.box.r * AR_T + 20, r: 22, box: G.box }; td = Math.hypot(tg.x - b.x, tg.y - b.y); } }
@@ -3448,7 +3450,7 @@ function createGame(host, A, hooks) {
     booms.push({ x, y, age: 0.25 }); gsfx.launch(0);
   }
   function fwHurt(b, dmg, by) {                                      // dano em um bot do Faroeste, com crédito de quem bateu
-    if (b.dead > 0) return; if (by && by !== hero) dmg = Math.round(dmg * 0.35);   // bot contra bot machuca menos: a partida dura mais (herói do jogador continua com dano cheio)
+    if (b.dead > 0 || (by && sameTm(by, b))) return; if (by && by !== hero) dmg = Math.round(dmg * 0.35);   // bot contra bot machuca menos: a partida dura mais (herói do jogador continua com dano cheio)
     const was = b.dead; const pa = atkBy; atkBy = by || null;
     if (by) msOf(by).dmg += Math.max(0, Math.min(dmg, b.hp)); const hp0 = b.hp; hurtBot(b, dmg);
     if (hp0 > 0 && b.hp <= 0) { if (by) msOf(by).kills++; fwOut(b, by); }
@@ -3491,7 +3493,14 @@ function createGame(host, A, hooks) {
     }
     for (let i = minis.length - 1; i >= 0; i--) if (minis[i].wolfOf && (minis[i].wolfOf.dead || !bwolves.includes(minis[i].wolfOf))) minis.splice(i, 1);
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0; fwVel(heroP, hero.x, hero.y, dt);
-    fwLeft(); if (!fwWon && fwAliveN === 1 && hero.dead <= 0 && bots.length) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMO SOBREVIVENTE!', '#ffd24a'); if (!ended) { ended = 'win'; endT = 2.8; } }
+    fwLeft();
+    if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
+      if (!fwWon && !ended) {
+        const tm = new Set(); if (hero.dead <= 0) tm.add(0); for (const b of bots) if (b.dead <= 0) tm.add(b.team);
+        if (tm.size === 1 && tm.has(0)) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMA DUPLA!', '#ffd24a'); ended = 'win'; endT = 2.8; }
+        else if (!tm.has(0)) { fwPlace = Math.min(9, 2 * (tm.size + 1) - 1); ended = 'lose'; endT = 2.6; }   // 1ª dupla = 1º lugar; 2ª = 3º; 3ª = 5º; 4ª = 7º; 5ª = 9º (provisório)
+      }
+    } else if (!fwWon && fwAliveN === 1 && hero.dead <= 0 && bots.length) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMO SOBREVIVENTE!', '#ffd24a'); if (!ended) { ended = 'win'; endT = 2.8; } }
   }
   function updateMinis(dt) {
     const sm = GM_RUMBLE.speedMul[rm.phase];
@@ -3854,9 +3863,9 @@ function createGame(host, A, hooks) {
   function hudCam(dt) {                                              // botão de Super, aviso de morto e câmera (igual para o dono e para os amigos)
     // botões (carga da Super)
     const pc = Math.min(1, hero.charge / supNeed()); el.sup.style.setProperty('--c', pc * 360 + 'deg'); const rdy = superReady(); if (rdy && !el.sup.classList.contains('ready') && hero.charge >= supNeed() && wasLow) gsfx.ready(); wasLow = !rdy; el.sup.classList.toggle('ready', rdy);
-    let watch = hero; if (hero.dead > 0) { const al = bots.filter((b) => b.dead <= 0); if (al.length) watch = al[specIx % al.length]; }   // morto: a câmera fica fixa num aliado vivo
+    let watch = hero; if (hero.dead > 0) { let al = bots.filter((b) => b.dead <= 0); if (TEAMS || (FW && hero.team !== undefined)) { const tm = al.filter((b) => sameTm(b, hero)); if (tm.length) al = tm; } if (al.length) watch = al[specIx % al.length]; }   // morto: a câmera fica fixa num aliado vivo
     spec.watch = watch !== hero ? watch : null;
-    { const dd = hero.dead > 0 && !ended; if (el.spec) { el.spec.style.display = dd ? 'block' : 'none'; if (dd) { el.spec.querySelector('b').textContent = Math.max(1, Math.ceil(hero.dead)); el.spec.querySelector('i').textContent = watch !== hero ? watch.name : '—'; } } el.atk.style.visibility = el.sup.style.visibility = dd ? 'hidden' : ''; }
+    { const dd = hero.dead > 0 && !ended; if (el.spec) { el.spec.style.display = dd ? 'block' : 'none'; if (dd) { el.spec.querySelector('b').textContent = hero.dead > 1e8 ? '☠' : Math.max(1, Math.ceil(hero.dead)); el.spec.querySelector('i').textContent = watch !== hero ? watch.name : '—'; } } el.atk.style.visibility = el.sup.style.visibility = dd ? 'hidden' : ''; }
     const cf = intro && intro.stage !== 'pan' ? robot : watch, cy0 = cf === robot ? cf.y - 30 : cf.y;   // na abertura a câmera fica no mega robô e depois volta ao jogador
     const tx = Math.max(0, Math.min(ar.w - GM_VW, cf.x - GM_VW / 2)), ty = Math.max(0, Math.min(ar.h - GM_VH, cy0 - GM_VH * 0.55));
     const k = Math.min(1, dt * (intro ? 3 : 8)); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
@@ -3955,7 +3964,7 @@ function createGame(host, A, hooks) {
       const W = D.jubi.super.wolf, seen = (e) => { const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r; return dd < GM_WOLF.sight && (!inBush(grid, e.x, e.y - 20) || dd < 150); };   // só enxerga inimigo perto; em arbusto só bem de perto
       let en = robot && robot.down <= 0 && !intro && seen(robot) ? robot : null, enD = en ? Math.hypot(en.x - wolf.x, en.y - wolf.y) - en.r : 1e9;
       if (wolf.skipT > 0) wolf.skipT -= dt;
-      for (const m of minis) if (!dbgBlind && m.alive && m.born > 0.3 && seen(m) && !(wolf.skipT > 0 && wolf.skip === m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo (menos o que ele não consegue alcançar)
+      for (const m of minis) if (!dbgBlind && m.alive && m.born > 0.3 && !(m.bot && sameTm(m.bot, hero)) && !(m.wolfOf && sameTm(m.wolfOf.owner, hero)) && seen(m) && !(wolf.skipT > 0 && wolf.skip === m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo (menos o que ele não consegue alcançar)
       if (en) {                                                       // não consegue chegar (parede no caminho)? desiste desse alvo por uns segundos e volta a seguir o dono
         const dd = Math.hypot(en.x - wolf.x, en.y - wolf.y), pg = wolf.prog;
         if (!pg || pg.en !== en) wolf.prog = { en, d: dd, t: 0 };
@@ -4244,7 +4253,7 @@ function createGame(host, A, hooks) {
     if (k > 0) { ctx.fillStyle = k > 0.3 ? '#47e04a' : '#ff5a3a'; rr(bx, by, Math.max(bh, bw * k), bh, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(bx + 2, by + 1, Math.max(0, bw * k - 4), 2, 1); ctx.fill(); }
     ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#fff';
     ctx.strokeText(Math.ceil(h.hp), cx, by - 8); ctx.fillText(Math.ceil(h.hp), cx, by - 8);
-    { const nm = h === hero ? myName() : h.name; ctx.font = '800 10px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = h === hero ? '#ffe9a8' : (FW ? '#ff9a9a' : '#9fe8ff'); ctx.strokeText(nm, cx, by - 21); ctx.fillText(nm, cx, by - 21); ctx.fillStyle = '#fff'; }
+    { const nm = h === hero ? myName() : h.name; ctx.font = '800 10px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = h === hero ? '#ffe9a8' : (FW ? (sameTm(h, hero) ? '#9dff8a' : '#ff9a9a') : '#9fe8ff'); ctx.strokeText(nm, cx, by - 21); ctx.fillText(nm, cx, by - 21); ctx.fillStyle = '#fff'; }
     if (h === hero) { const im = sprites.power, ix2 = bx + bw + 4;                           // Circuitos de Poder da partida, ao lado da barra de vida
       if (im && im.complete) ctx.drawImage(im, 3 * 192, 0, 192, 192, ix2, by + bh / 2 - 10, 20, 20);
       ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#9dff8a'; ctx.strokeText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.fillText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.textAlign = 'center'; }
@@ -4446,7 +4455,7 @@ function createGame(host, A, hooks) {
     ctx.fillStyle = inside ? `rgba(255,50,30,${0.10 + pulse * 0.06})` : 'rgba(255,70,50,.06)'; ctx.fill();
     ctx.setLineDash([12, 9]); ctx.lineDashOffset = -t * 12; ctx.lineWidth = 3; ctx.strokeStyle = inside ? `rgba(255,60,40,${0.7 + pulse * 0.25})` : 'rgba(255,90,70,.5)'; ctx.stroke(); ctx.restore();
   }
-  const fwHidden = (b) => FW && b.bush && Math.hypot(b.x - hero.x, b.y - hero.y) > 110;   // bot no arbusto some (menos perto do herói ou logo após atacar)
+  const fwHidden = (b) => FW && b.bush && !sameTm(b, hero) && Math.hypot(b.x - hero.x, b.y - hero.y) > 110;   // bot no arbusto some (menos perto do herói ou logo após atacar)
   function draw() {
     resize();
     const shk = shakeT > 0 ? 3 : intro && intro.stage === 'roar' ? 3.2 * Math.min(1, (2.4 - intro.rt) / 0.6) : rm.roarT > 0 ? 3.2 * Math.min(1, rm.roarT / 0.6) : rm.stepShake > 0 ? 1.6 * Math.min(1, rm.stepShake / 0.1) : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk; cam.x += shx; cam.y += shy;
@@ -4474,10 +4483,10 @@ function createGame(host, A, hooks) {
     }
     return r;
   }
-  const UF = ['emk', 'emn', 'id', 'name', 'x', 'y', 'face', 'side', 'moving', 'walk', 'bush', 'hp', 'maxHp', 'ammo', 'fuel', 'charge', 'dead', 'yaw', 'reveal', 'spawn', 'circuits', 'dash', 'burning', 'look', 'lookHold', 'stun', 'burn', 'sinceHit', 'lvl', 'speed'];
+  const UF = ['emk', 'emn', 'id', 'name', 'x', 'y', 'face', 'side', 'moving', 'walk', 'bush', 'hp', 'maxHp', 'ammo', 'fuel', 'charge', 'dead', 'yaw', 'reveal', 'spawn', 'circuits', 'dash', 'burning', 'look', 'lookHold', 'stun', 'burn', 'sinceHit', 'lvl', 'speed', 'team'];
   const packUnit = (u, name, pid) => { const r = {}; if (pid) r.pid = pid; for (const k of UF) { const v = u[k]; if (v === undefined) continue; r[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : (v && typeof v === 'object' ? pk(v) : v); } if (name) r.name = name; return r; };
   function packState() {
-    const S = { en: ended, et: Math.round(endT * 100) / 100, es: ended ? endStats() : [], u: [packUnit(hero, NET.seats[0].name, NET.seats[0].id), ...bots.map((b) => packUnit(b, null, b.rid))], R: pk(robot), m: minis.map((m) => pk(m)), rm: pk(rm),
+    const S = { en: ended, et: Math.round(endT * 100) / 100, es: ended ? endStats() : [], u: [packUnit(hero, NET.seats[0].name, NET.seats[0].id), ...bots.map((b) => packUnit(b, null, b.rid))], R: pk(robot), m: FW ? [] : minis.map((m) => pk(m)), rm: pk(rm), gs: gas ? { L: Math.round(gas.L), T: Math.round(gas.T), R: Math.round(gas.R), B: Math.round(gas.B), on: gas.on ? 1 : 0, t: Math.round(gas.t * 10) / 10 } : 0, fa: fwAliveN, fp: fwPlace,
       w: wolf ? pk(wolf) : null, bw: bwolves.map((w) => Object.assign(pk(w), { oi: bots.indexOf(w.owner) + 1 })),
       bu: bullets.map((b) => Object.assign(pk(b), { fk: b.fx === FX.noctus ? 2 : b.fx === FX.hugiSuper ? 1 : 0 })), zn: zones.map((z) => pk(z)), bb: bbul.map((b) => pk(b)), eb: ebul.map((b) => pk(b)), fl: flames.map((b) => pk(b)), wv: waves.map((b) => pk(b)),
       bl: balls.map((b) => pk(b)), ms: missiles.map((b) => pk(b)), bo: booms.map((b) => pk(b)), cl: claws.map((b) => pk(b)), mk: marks.map((b) => pk(b)), bf: bfx.map((b) => pk(b)),
@@ -4564,6 +4573,7 @@ function createGame(host, A, hooks) {
       }
       P.bu = S.bu.length; P.wv = S.wv.length; P.cl = S.cl.length; P.hp = hero.hp; P.rh = robot.hp; P.rd = robot.down > 0; P.ok = true;
     }
+    if (FW) { if (S.gs && gas) { gas.L = S.gs.L; gas.T = S.gs.T; gas.R = S.gs.R; gas.B = S.gs.B; gas.on = !!S.gs.on; gas.t = S.gs.t; } if (S.fa !== undefined) fwAliveN = S.fa; if (S.fp !== undefined) fwPlace = S.fp; }
     if (S.sh) shakeT = 0.1;
     if (S.en && !ended) { ended = S.en; endT = S.et; }
     if (S.es && S.es.length) NET.es = S.es;
@@ -4618,9 +4628,10 @@ function createGame(host, A, hooks) {
   function clientUpdate(dt) {
     NXS.got = NET.got; NXS.age = performance.now() - NET.snapAt;
     if (NET.snap && NET.got !== NET.applied) { NET.applied = NET.got; try { const F = fixSnapTop(NET.snap); if (!(F.ts < NET.lastTs)) { if (F.ts > (NET.lastTs || 0)) { NET.arr.push(performance.now()); if (NET.arr.length > 60) NET.arr.shift(); } NET.lastTs = F.ts; NET.curTs = F.ts; applySnap(F); } } catch (e) { if (!NET.err) { NET.err = 1; try { console.warn('foto da partida ignorada:', e && e.message); } catch (x) { /* ok */ } } } }
-    if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', NET.es || []); } }
+    if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', NET.es || [], FW ? fwPlace : 0); } }
     else if (!NET.lost && performance.now() - NET.snapAt > (NET.got ? 8000 : 15000)) { NET.lost = true; hooks && hooks.onNetLost && hooks.onNetLost(); }
     cool -= dt;
+    if (FW && gas && gas.on) { gas.bt -= dt; if (gas.bt <= 0) { gas.bt = 0.25; gasDissolve(); } }   // as moitas queimam na borda da tempestade também no celular do amigo
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
     if (hero.dead > 0) hero.dead = Math.max(0.001, hero.dead - dt);
     const alive = !(hero.dead > 0);
@@ -4675,17 +4686,17 @@ function createGame(host, A, hooks) {
 
   return {
     start(heroId, speed, level, net, mode) {
-      FW = mode === 'faroeste';
+      FW = mode === 'faroeste'; TEAMS = FW && !!net && net.role !== 'solo' && net.seats && net.seats.length > 1;
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || '';
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
-      ar = FW ? createFaroeste(fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
+      ar = FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
       if (!sprites.power) sprites.power = load(A['power-atlas']);
       if (!sprites.megarobo && A['sprite-megarobo']) sprites.megarobo = load(A['sprite-megarobo']);
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
       minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
       const sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
-      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0 };
+      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else makeBots(sp);
       for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
       robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_ROBOT.hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
@@ -4701,6 +4712,7 @@ function createGame(host, A, hooks) {
     setMute(v) { emMute = !!v; },
     gasT(v, L) { if (location.search.includes("debug") && gas) { gas.t = v; if (L) gas.L = L; } },   // só para testes
     burnTest() { if (location.search.includes('debug')) for (let i = 0; i < 12; i++) burn.push({ x: hero.x - 120 + (i % 6) * 40, y: hero.y + 40 + (i >> 1) * 6, t0: t, r: Math.random() }); },   // só para testes
+    dbgKill(w) { if (!location.search.includes('debug')) return; if (w === 'hero') hurtHero(1e9, null); else if (w === 'friend') fwHurt(bots[0], 1e9, null); else if (w === 'enemies') for (const b of bots) if (b.team !== 0) fwHurt(b, 1e9, null); },   // só para testes
     blind(v) { if (location.search.includes('debug')) dbgBlind = !!v; },
     openAt(x, y) { return location.search.includes('debug') ? !circleHitsSolid(grid, x, y, 16) : false; },   // só para testes
     tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
@@ -4725,7 +4737,7 @@ function createGame(host, A, hooks) {
         const fr = u.pid ? want.get(u.pid) : null, i = slot++;
         const lv = fr ? Math.max(1, Math.min(5, fr.lvl || u.lvl || 5)) : 5, hpv = u.maxHp || (fr ? hpAtLevel(u.id, lv) : HEROES[u.id].hp), brave = 0.2 + Math.random() * 0.8;
         ensureSprites(u.id);
-        const n = { id: u.id, name: u.name, remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: u.x, y: u.y, home: [u.x, u.y], face: u.face || 1, side: u.side || null, moving: false, walk: 0, bush: !!u.bush,
+        const n = { id: u.id, team: u.team, name: u.name, remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: u.x, y: u.y, home: [u.x, u.y], face: u.face || 1, side: u.side || null, moving: false, walk: 0, bush: !!u.bush,
           hp: u.hp, maxHp: u.maxHp || hpv, ammo: u.ammo !== undefined ? u.ammo : GM_BARS.max, fuel: u.fuel !== undefined ? u.fuel : GM_FLAME.max, dead: u.dead || 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: !!u.burning, strafe: 1, st: 0, yaw: u.yaw || 0, circuits: u.circuits || 0,
           charge: u.charge || 0, brave, role: i === 0 ? 'attacker' : 'support', retreatAt: 0.12 + 0.18 * (1 - brave), state: 'fight', decided: false, keep: false, sinceHurt: 9, sinceAtk: 9, spawn: u.spawn || 0, reveal: u.reveal || 0, stun: u.stun || 0, burn: u.burn || 0 };
         map.set(u, n); nb.push(n);
@@ -5827,13 +5839,14 @@ const Party = (() => {
   const suggestMode = (m) => rid && !isOwner() ? FBase.patch('rooms/' + rid + '/members/' + myId(), { sug: m, sugT: Date.now() }).catch(() => {}) : null;   // o amigo só sugere
   const setReady = (b) => rid ? FBase.patch('rooms/' + rid + '/members/' + myId(), { ready: !!b }).catch(() => {}) : null;
   const refreshMe = () => { if (rid) beat(); };
-  async function start() {                                          // só o dono; todos os outros precisam estar PRONTOS
+  async function start(extra) {                                          // só o dono; todos os outros precisam estar PRONTOS
     if (!isOwner()) return { ok: false, msg: 'Só o dono da sala inicia a partida.' };
     const ms = members(), inGame = ms.filter((m) => m.id !== myId() && m.loaded);   // ainda dentro de uma partida (campo 'loaded' só some quando a pessoa volta ao lobby)
     if (inGame.length) return { ok: false, msg: inGame.map((m) => m.name).join(' e ') + (inGame.length > 1 ? ' ainda estão' : ' ainda está') + ' em partida. Aguarde voltar à sala.' };
     const wait = ms.filter((m) => m.id !== myId() && !m.ready);
     if (wait.length) return { ok: false, msg: 'Aguardando ' + wait.map((m) => m.name).join(' e ') + ' ficar PRONTO.' };
-    const match = { id: Date.now(), seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
+    const match = { id: Date.now(), mode: (room && room.mode === 'faroeste') ? 'faroeste' : 'mega', seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
+    if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1) ? extra.map : Math.floor(Date.now() / 600000) % 2;   // mesmo mapa nos dois celulares
     try { await FBase.patch('rooms/' + rid, { state: 'loading', match }); await FBase.del('rsnap/' + rid); await FBase.del('rin/' + rid); } catch (e) { return { ok: false, msg: 'Sem conexão com a sala.' }; }
     lastMatch = match.id; return { ok: true, match };
   }
@@ -6202,7 +6215,7 @@ function openModal(html, onClose) {
 
 function openSettings() {
   const vol = Math.round(store.get().settings.musicVolume * 100);
-  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v166</div>
+  const w = openModal(`<h2 class="d">CONFIGURAÇÕES</h2><div style="width:520px"><div class="d" style="text-align:right;font-size:14px;opacity:.6;margin-bottom:4px">NEXORA v168</div>
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
@@ -6276,6 +6289,7 @@ function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); r
 function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
 function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
 const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
+function fwMapIdx() { const c = fwMapChoice(); return c === '1' ? 0 : c === '2' ? 1 : Math.floor(Date.now() / 600000) % 2; }
 function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-maps .mp').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
@@ -6664,7 +6678,7 @@ async function startMatch(net) {                                    // protege c
 }
 async function startMatch0(net) {
   netStop();
-  const fwm = !net && selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
+  const fwm = net ? net.match.mode === 'faroeste' : selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
   show('match');
   const N = fwm ? 10 : GAME.matchPlayers, setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; };
   const humans = net ? net.match.seats.length : 1;                    // jogadores de verdade (você + amigos)
@@ -6698,11 +6712,11 @@ function netOptions(n) {
   if (n.seat === 0) {                                                 // dono: roda a partida, manda fotos, recebe controles
     const unsub = Party.listenIn((tree) => { if (!tree || !game) return; for (const id in tree) game.netIn(id, tree[id]); });
     netMatch = { match: n.match, role: 'host', seat: 0, unsub };
-    return { role: 'host', seats, seat: 0, sendSnap: (o) => Party.putSnap(o), fast: () => Party.p2pFast() };
+    return { role: 'host', seats, seat: 0, map: n.match.map, sendSnap: (o) => Party.putSnap(o), fast: () => Party.p2pFast() };
   }
   const unsub = Party.listenSnap((tree) => { if (tree && game) game.netSnap(tree); });   // amigo: manda controles, recebe fotos
   netMatch = { match: n.match, role: 'client', seat: n.seat, unsub };
-  return { role: 'client', seats, seat: n.seat, myPid: Online.id, sendInput: (o) => Party.putIn(o), fast: () => Party.p2pFast() };
+  return { role: 'client', seats, seat: n.seat, map: n.match.map, myPid: Online.id, sendInput: (o) => Party.putIn(o), fast: () => Party.p2pFast() };
 }
 
 const netDiag = (() => {                                            // medidor de rede discreto (TESTE): mostra quantas fotos por segundo o jogo está enviando/recebendo
@@ -6722,9 +6736,9 @@ function startGame(n) {
   $('#g-result').hidden = true; stopRes();
   const st = store.get();
   show('game');
-  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? 'mega' : selectedMode);
+  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? (n.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode);
   if (location.search.includes('debug')) { window.__game = game; window.__store = store; }
-  if (!n && selectedMode === 'faroeste') startIntroCards(); else stopIntroCards();
+  if ((n ? n.match.mode : selectedMode) === 'faroeste') startIntroCards(); else stopIntroCards();
   closeWheel('g', true); syncEmoBtns();
 }
 
@@ -6931,11 +6945,11 @@ function renderParty() {
 }
 async function onPlayBtn() {
   sfx.unlock(); sfx.tap();
-  if (selectedMode === 'faroeste' && Party.active && Party.members().length > 1) { toast('Faroeste em dupla chega na próxima etapa. Saia da sala para jogar solo.'); return; }
-  if (selectedMode === 'faroeste' && fwTeam() === 'duo') { toast('Dupla chega nas próximas etapas. Por enquanto escolha SOLO na tela de modos.'); return; }
+  if (selectedMode === 'faroeste' && Party.active && Party.members().length > 2) { toast('Faroeste é só em dupla. Tire um amigo da sala.'); return; }
+  if (selectedMode === 'faroeste' && fwTeam() === 'duo' && !(Party.active && Party.members().length === 2)) { toast('Dupla chega nas próximas etapas. Por enquanto escolha SOLO na tela de modos.'); return; }
   if (Party.active && Party.members().length > 1) {
     if (!Party.isOwner()) { const me = Party.me; Party.setReady(!(me && me.ready)); return; }
-    const r = await Party.start(); if (!r.ok) { sfx.no && sfx.no(); toast(r.msg); return; }
+    const r = await Party.start({ map: selectedMode === 'faroeste' ? fwMapIdx() : undefined }); if (!r.ok) { sfx.no && sfx.no(); toast(r.msg); return; }
     startMatch({ match: r.match }); return;
   }
   startMatch();
