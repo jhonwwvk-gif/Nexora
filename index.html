@@ -36,12 +36,14 @@ body {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 #fit { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: #000; overflow: hidden; }
 #scenery { position: absolute; inset: 0; width: 1280px; height: 720px; display: none; overflow: hidden; background: #2468e8; }
 #scenery.on { display: block; }
+img, canvas, svg { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 #scenery img { position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .sc-sky, .sc-fg { left: 0; top: 0; width: 1280px; height: 720px; }
 .sc-cloud { will-change: transform; animation: sc-cloud linear infinite; }
@@ -5631,7 +5633,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v173';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v174';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -5985,6 +5987,9 @@ const MM = (() => {
   const done = (key) => FBase.del('mmq/' + key + '/' + Online.id).catch(() => {});
   return { find, done, stop() { cancel = true; }, nap };
 })();
+// segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
+document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
+document.addEventListener('dragstart', (e) => e.preventDefault());
 // ---- ui.js
 // NEXORA — interface: fluxo de telas, lobby, heróis, Orbes, troféus.
 // Tudo o que aparece aqui funciona de verdade sobre o estado salvo; o que ainda não existe é dito na tela.
