@@ -1164,7 +1164,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
       <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
     </div>
     <div id="fw-team"><span class="d lb">FORMATO</span><button class="mp d" data-team="solo">SOLO</button><button class="mp d" data-team="duo">DUPLA</button></div>
-    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button></div>
+    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button><button class="mp d" data-map="3d">FAROESTE 3D TESTE</button></div>
     <div id="mode-note" class="d"></div>
   </section>
 
@@ -1889,7 +1889,7 @@ function createArena() {
 
 // ---------- Faroeste: mapa 74x74 ladrilhos montado dos mapas do usuário ----------
 function createFaroeste(idx) {
-  idx = (idx | 0) % FW_DATA.maps.length;
+  const is3d = (idx | 0) === 2; idx = is3d ? 0 : (idx | 0) % FW_DATA.maps.length;   // 2 = FAROESTE 3D TESTE: mesmo mapa do Faroeste 1, arte feita por código
   const D = Object.assign({}, FW_DATA, FW_DATA.maps[idx]), N = D.N, S = AR_SUB, cols = N * S, T = D.T.map((row) => row.split(''));
   const grid = { w: N * AR_T, h: N * AR_T, cell: AR_CELL, cols, rows: cols, solid: new Uint8Array(cols * cols), bush: new Uint8Array(cols * cols), base: new Uint8Array(cols * cols) };
   const bin = atob(D.base); for (let k = 0; k < cols * cols; k++) grid.base[k] = (bin.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;
@@ -1904,6 +1904,7 @@ function createFaroeste(idx) {
   for (const [x, y, w, h] of D.bush) for (let r = y / AR_T; r < (y + h) / AR_T; r++) for (let c = x / AR_T; c < (x + w) / AR_T; c++) bt.add(c + ',' + r);
   for (let j = 0; 34 + 24 * j <= N * AR_T + 30; j++) { const yy = 34 + 24 * j; for (let xx = 18 + ((j & 1) ? 6 : 0); xx < N * AR_T; xx += 30) if (bt.has(Math.floor(xx / AR_T) + ',' + Math.floor((yy - 18) / AR_T))) ar.grass.push({ k: 'grass', s: 'g', x: xx, y: yy }); }
   ar.grass.sort((a, b) => a.y - b.y);
+  if (is3d) { ar.mapIdx = 2; if (!arImgs['fw3d-props']) a3Build(ar, D); else { ar.bgKey = 'fw3d-floor'; ar.frameKey = 'fw3d-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true; } }
   return ar;
 }
 
@@ -1921,7 +1922,7 @@ function arenaBreak(ar, c, r) {
 // ---------- desenho ----------
 const arImgs = {};
 function arImg(k) { if (!arImgs[k]) { const i = new Image(); i.src = window.ASSETS[k]; arImgs[k] = i; } return arImgs[k]; }
-const arReady = (i) => i.complete && i.naturalWidth > 0;
+const arReady = (i) => i.tagName === 'CANVAS' || (i.complete && i.naturalWidth > 0);
 
 function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   const T = AR_T, D = ar.fw ? { atlas: ar.atlas } : MAP_DATA, bg = arImg(ar.bgKey || 'map-bg'), pr = arImg(ar.prKey || 'map-props'), TT = ar.T, PS = ar.ps || 1, NC = ar.cols || AR_COLS, NR = ar.rows || AR_ROWS;
@@ -1971,6 +1972,195 @@ function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
   if (ar.frameKey && ar.front) { const fr = arImg(ar.frameKey), q = ar.front; if (arReady(fr)) { ctx.save(); ctx.beginPath(); ctx.rect(q[0] - cam.x, q[1] - cam.y, q[2] - q[0], q[3] - q[1]); ctx.clip(); ctx.drawImage(fr, -cam.x, -cam.y, ar.w, ar.h); ctx.restore(); } }   // só a faixa de baixo vai por cima: ali o herói some atrás da montanha
+}
+// ---- arena3d.js
+// FAROESTE 3D (TESTE): o MESMO mapa do Faroeste 1 (colisão, muros, caixotes, barris, cercas, cactos, moitas nos mesmos lugares),
+// mas TODA a arte é desenhada por código, como objetos com volume: luz vinda de cima/esquerda, topo claro, frente média,
+// base escura, sombra de contato, brilho de quina e contorno grosso. Nada aqui usa as fotos dos objetos do Faroeste 1.
+// O jogo continua em 2D por cima (heróis/tiros), com a câmera inclinada: o que está na frente tampa quem está atrás (mesma ordem y).
+// Saída: 3 imagens (canvas) registradas em arImgs: 'fw3d-floor' (chão), 'fw3d-frame' (montanhas da borda) e 'fw3d-props' (atlas dos objetos,
+// nas MESMAS posições/tamanhos do atlas do Faroeste 1, em 2x), então o desenho do mapa (arenaDraw) é o mesmo código.
+const A3 = { L: [-0.62, -0.78] };        // direção da luz (vem de cima/esquerda); as sombras caem para baixo/direita
+
+function a3rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function a3canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function a3rr(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function a3lg(ctx, x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach((s) => g.addColorStop(s[0], s[1])); return g; }
+const A3OUT = '#4a1a10';
+
+// ---------- rochas (muros): topo + frente com camadas ----------
+function a3Wall(ctx, w, h, R, seed) {
+  const Hh = h > 100 ? 36 : 34, D = h - Hh, m = 3;                      // D = profundidade do topo; Hh = altura da frente
+  const jx = () => (R() - 0.5) * 3.2;
+  // frente (camadas de arenito)
+  const top = D - 1, bands = [['#f08a3a', '#e0702c'], ['#d9602a', '#c44d22'], ['#e6783a', '#cf5a28'], ['#b9431f', '#9d3418']];
+  ctx.save(); a3rr(ctx, m, top, w - m * 2, Hh + 1, 6); ctx.clip();
+  ctx.fillStyle = '#c4522a'; ctx.fillRect(0, top, w, Hh + 2);
+  const bh = (Hh + 2) / bands.length;
+  bands.forEach((b, i) => {
+    const y0 = top + i * bh; ctx.fillStyle = a3lg(ctx, 0, y0, 0, y0 + bh, [[0, b[0]], [1, b[1]]]);
+    ctx.beginPath(); ctx.moveTo(0, y0); for (let x = 0; x <= w; x += 6) ctx.lineTo(x, y0 + Math.sin(x * 0.19 + i * 2 + seed) * 1.4 + (i ? 1 : 0)); ctx.lineTo(w, y0 + bh + 2); ctx.lineTo(0, y0 + bh + 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,20,10,.38)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = 0; x <= w; x += 6) ctx.lineTo(x, y0 + Math.sin(x * 0.19 + i * 2 + seed) * 1.4); if (i) ctx.stroke();
+  });
+  for (let i = 0; i < w * 0.6; i++) { ctx.fillStyle = R() < 0.5 ? 'rgba(255,200,140,.10)' : 'rgba(80,20,10,.10)'; ctx.fillRect(m + R() * (w - 2 * m), top + R() * Hh, 2 + R() * 4, 1); }   // grão da pedra
+  ctx.fillStyle = a3lg(ctx, m, 0, w - m, 0, [[0, 'rgba(255,230,190,.28)'], [0.12, 'rgba(255,230,190,0)'], [0.85, 'rgba(60,10,5,0)'], [1, 'rgba(60,10,5,.35)']]); ctx.fillRect(0, top, w, Hh + 2);   // luz na quina esquerda, sombra na direita
+  ctx.fillStyle = a3lg(ctx, 0, top + Hh * 0.55, 0, top + Hh + 2, [[0, 'rgba(60,10,5,0)'], [1, 'rgba(60,10,5,.45)']]); ctx.fillRect(0, top, w, Hh + 2);   // base escura (oclusão)
+  ctx.restore();
+  // topo
+  ctx.save(); ctx.beginPath(); const x0 = m, x1 = w - m, p = 6;
+  ctx.moveTo(x0 + p, 1 + jx()); for (let x = x0 + p; x < x1 - p; x += 12) ctx.lineTo(x, 1 + jx() * 0.6); ctx.lineTo(x1 - p, 1);
+  ctx.quadraticCurveTo(x1 + 1, 1, x1, p + 1); for (let y = p + 1; y < D - 2; y += 12) ctx.lineTo(x1 + jx() * 0.5, y); ctx.quadraticCurveTo(x1, D, x1 - p, D);
+  for (let x = x1 - p; x > x0 + p; x -= 12) ctx.lineTo(x, D + jx() * 0.5); ctx.quadraticCurveTo(x0 - 1, D, x0, D - p);
+  for (let y = D - p; y > p + 1; y -= 12) ctx.lineTo(x0 + jx() * 0.5, y); ctx.quadraticCurveTo(x0, 1, x0 + p, 1); ctx.closePath();
+  ctx.fillStyle = a3lg(ctx, 0, 0, w, D, [[0, '#ff8a52'], [0.5, '#f2603a'], [1, '#d94a2c']]); ctx.fill();
+  ctx.save(); ctx.clip();
+  for (let i = 0; i < w * D * 0.015; i++) { ctx.fillStyle = R() < 0.5 ? 'rgba(255,215,170,.16)' : 'rgba(110,25,12,.14)'; ctx.beginPath(); ctx.ellipse(R() * w, R() * D, 1 + R() * 3.5, 0.8 + R() * 1.6, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(120,30,16,.45)'; ctx.lineWidth = 1; for (let c = 0; c < Math.max(1, (w + D) / 70 | 0); c++) { let cx = 8 + R() * (w - 16), cy = 3 + R() * (D - 6); ctx.beginPath(); ctx.moveTo(cx, cy); for (let k = 0; k < 3; k++) { cx += (R() - 0.4) * 9; cy += (R() - 0.5) * 5; ctx.lineTo(cx, cy); } ctx.stroke(); }   // rachaduras
+  ctx.restore();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,225,185,.55)'; ctx.stroke();
+  ctx.restore();
+  // pedrinhas no topo
+  const ns = Math.max(1, (w * D / 1500) | 0);
+  for (let i = 0; i < ns; i++) { const px = 12 + R() * (w - 24), py = 6 + R() * Math.max(4, D - 14), rr = 3 + R() * 3.5; ctx.fillStyle = 'rgba(70,15,8,.3)'; ctx.beginPath(); ctx.ellipse(px + 1.5, py + 2.4, rr * 1.1, rr * 0.55, 0, 0, 7); ctx.fill(); ctx.fillStyle = a3lg(ctx, px - rr, py - rr, px + rr, py + rr, [[0, '#ff9a66'], [1, '#c8472a']]); ctx.beginPath(); ctx.ellipse(px, py, rr, rr * 0.72, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(90,20,10,.7)'; ctx.lineWidth = 1; ctx.stroke(); }
+  // contorno geral (silhueta)
+  ctx.strokeStyle = A3OUT; ctx.lineWidth = 2; ctx.lineJoin = 'round'; a3rr(ctx, m, top, w - m * 2, Hh + 1, 6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0, D); ctx.lineTo(x1, D); ctx.strokeStyle = 'rgba(70,15,8,.7)'; ctx.lineWidth = 1.6; ctx.stroke();
+  // pedras soltas no pé
+  for (let i = 0; i < Math.max(2, w / 38 | 0); i++) { const px = 8 + (i + 0.5) * (w - 16) / Math.max(2, w / 38 | 0), rr = 4 + R() * 2.4; ctx.fillStyle = a3lg(ctx, px - rr, h - rr * 2, px + rr, h, [[0, '#e8683a'], [1, '#a93a1c']]); ctx.beginPath(); ctx.ellipse(px, h - rr * 0.7, rr * 1.25, rr * 0.8, 0, 0, 7); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.4; ctx.stroke(); }
+}
+
+// ---------- objetos ----------
+function a3Crate(ctx, w, h) {                                           // caixote de madeira: topo + frente com moldura e X
+  const fh = 27, top = h - fh;
+  ctx.fillStyle = a3lg(ctx, 0, top, 0, h, [[0, '#f4b25a'], [1, '#c97a2c']]); a3rr(ctx, 1.5, top, w - 3, fh - 1, 3); ctx.fill();
+  ctx.save(); a3rr(ctx, 1.5, top, w - 3, fh - 1, 3); ctx.clip();
+  ctx.strokeStyle = 'rgba(110,50,10,.5)'; ctx.lineWidth = 1; for (let y = top + 6; y < h; y += 7) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.fillStyle = a3lg(ctx, 0, 0, w, 0, [[0, 'rgba(255,235,190,.3)'], [0.2, 'rgba(255,235,190,0)'], [0.8, 'rgba(60,20,5,0)'], [1, 'rgba(60,20,5,.35)']]); ctx.fillRect(0, top, w, fh);
+  ctx.restore();
+  ctx.strokeStyle = '#8a4a14'; ctx.lineWidth = 3.2; ctx.strokeRect(4.5, top + 3, w - 9, fh - 7);
+  ctx.beginPath(); ctx.moveTo(5, top + 3.5); ctx.lineTo(w - 5, h - 4); ctx.moveTo(w - 5, top + 3.5); ctx.lineTo(5, h - 4); ctx.stroke();
+  ctx.fillStyle = '#fff2c8'; for (const [nx, ny] of [[6, top + 5], [w - 6, top + 5], [6, h - 5], [w - 6, h - 5]]) { ctx.beginPath(); ctx.arc(nx, ny, 1.3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = a3lg(ctx, 0, 0, 0, top, [[0, '#ffd88a'], [1, '#f0a846']]); ctx.beginPath(); ctx.moveTo(4, top); ctx.lineTo(w - 4, top); ctx.lineTo(w - 1.5, top + 3); ctx.lineTo(1.5, top + 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = a3lg(ctx, 0, 1, 0, top, [[0, '#ffe2a0'], [1, '#f3b55a']]); a3rr(ctx, 4, 1.5, w - 8, top - 1, 3); ctx.fill();   // tampa
+  ctx.strokeStyle = 'rgba(110,50,10,.45)'; ctx.lineWidth = 1; for (let x = 11; x < w - 6; x += 9) { ctx.beginPath(); ctx.moveTo(x, 3); ctx.lineTo(x, top - 1); ctx.stroke(); }
+  ctx.strokeStyle = A3OUT; ctx.lineWidth = 2; a3rr(ctx, 4, 1.5, w - 8, top - 1, 3); ctx.stroke(); a3rr(ctx, 1.5, top, w - 3, fh - 1, 3); ctx.stroke();
+}
+function a3Barrel(ctx, w, h, red) {                                     // barril (madeira) ou barril explosivo (vermelho)
+  const bw = w - 6, x0 = 3, ry = 6, top = h * (red ? 0.28 : 0.27), base = h - 2, c1 = red ? ['#ff6a52', '#d83a2c', '#8e1d14'] : ['#e2a05a', '#b9742f', '#7a4418'];
+  ctx.fillStyle = a3lg(ctx, x0, 0, x0 + bw, 0, [[0, c1[0]], [0.4, c1[1]], [1, c1[2]]]);
+  ctx.beginPath(); ctx.moveTo(x0 + 1, top); ctx.quadraticCurveTo(x0 - 2.5, (top + base) / 2, x0 + 1, base - ry * 0.4); ctx.quadraticCurveTo(w / 2, base + ry * 0.9, x0 + bw - 1, base - ry * 0.4); ctx.quadraticCurveTo(x0 + bw + 2.5, (top + base) / 2, x0 + bw - 1, top); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = A3OUT; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save(); ctx.clip();
+  if (!red) { ctx.strokeStyle = 'rgba(70,30,5,.45)'; ctx.lineWidth = 1; for (let x = x0 + 4; x < x0 + bw; x += 5.5) { ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, base); ctx.stroke(); } }
+  for (const f of [0.28, 0.78]) { const y = top + (base - top) * f; ctx.fillStyle = red ? '#3a2a2a' : '#4a4a58'; ctx.fillRect(x0 - 3, y - 2.2, bw + 6, 4.6); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x0 - 3, y - 2.2, bw + 6, 1.2); }
+  ctx.fillStyle = a3lg(ctx, x0, 0, x0 + bw, 0, [[0, 'rgba(255,255,255,.3)'], [0.22, 'rgba(255,255,255,0)'], [0.75, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.38)']]); ctx.fillRect(x0, top, bw, base - top + 4);
+  ctx.restore();
+  if (red) {                                                            // emblema de explosivo
+    const ex = w / 2, ey = top + (base - top) * 0.52;
+    ctx.fillStyle = '#ffe14a'; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 6.2 : 10; ctx.lineTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r * 0.95); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3a1a10'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#26202a'; ctx.beginPath(); ctx.arc(ex, ey + 0.8, 4.3, 0, 7); ctx.fill(); ctx.strokeStyle = '#26202a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ex + 2, ey - 2.5); ctx.quadraticCurveTo(ex + 5, ey - 5, ex + 6, ey - 3); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 1.4, ey - 0.4, 1.1, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = a3lg(ctx, 0, top - ry, 0, top + ry, [[0, red ? '#ff9a80' : '#f1c488'], [1, red ? '#e0503e' : '#c58a45']]); ctx.beginPath(); ctx.ellipse(w / 2, top, bw / 2 + 0.5, ry, 0, 0, 7); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 2; ctx.stroke();   // tampa
+  ctx.strokeStyle = red ? 'rgba(120,20,10,.5)' : 'rgba(90,50,10,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(w / 2, top, bw / 2 - 3.5, ry - 2.5, 0, 0, 7); ctx.stroke();
+  if (red) { ctx.strokeStyle = '#5a3a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w / 2, top - 1); ctx.quadraticCurveTo(w / 2 + 2, top - 8, w / 2 + 7, top - 8); ctx.stroke(); ctx.fillStyle = '#ffb02a'; ctx.beginPath(); ctx.arc(w / 2 + 7.5, top - 8.5, 2.2, 0, 7); ctx.fill(); }
+}
+function a3Fence(ctx, w, h) {                                           // cerca: 2 postes e 2 vigas
+  const post = (x) => { ctx.fillStyle = a3lg(ctx, x, 0, x + 9, 0, [[0, '#d99252'], [0.5, '#b8692f'], [1, '#8a4a1f']]); a3rr(ctx, x, 2, 9, h - 3, 2.5); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.8; ctx.stroke(); ctx.fillStyle = '#f2b676'; a3rr(ctx, x + 0.5, 1, 8, 4, 2); ctx.fill(); ctx.stroke(); };
+  for (const y of [h * 0.3, h * 0.64]) { ctx.fillStyle = a3lg(ctx, 0, y, 0, y + 7, [[0, '#e0a05e'], [1, '#a65c26']]); a3rr(ctx, 0, y, w, 7.5, 2.5); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.8; ctx.stroke(); ctx.strokeStyle = 'rgba(255,235,200,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(3, y + 1.6); ctx.lineTo(w - 3, y + 1.6); ctx.stroke(); }
+  post(4); post(w - 13);
+  ctx.fillStyle = '#fff2c8'; for (const x of [8.5, w - 8.5]) for (const y of [h * 0.3 + 3.7, h * 0.64 + 3.7]) { ctx.beginPath(); ctx.arc(x, y, 1.1, 0, 7); ctx.fill(); }
+}
+function a3Cactus(ctx, w, h, R) {                                       // cacto saguaro
+  const cx = w / 2, G = (x0, x1) => a3lg(ctx, x0, 0, x1, 0, [[0, '#7ee86a'], [0.45, '#3ec04e'], [1, '#1f8a3c']]);
+  ctx.fillStyle = 'rgba(40,20,8,.3)'; ctx.beginPath(); ctx.ellipse(cx, h - 3, 13, 3.6, 0, 0, 7); ctx.fill();
+  const arm = (side) => { const x = cx + side * 9; ctx.fillStyle = G(x - 4.5, x + 4.5); a3rr(ctx, cx + side * 3, h * 0.55, side * 6 + 0.01 > 0 ? 6 : 6, 7, 3.5); ctx.fillStyle = G(x - 4, x + 4); ctx.beginPath(); ctx.moveTo(cx + side * 2, h * 0.6); ctx.lineTo(x + side * 3.5, h * 0.6); a3rrPathUp(ctx, x, side, h); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.8; ctx.stroke(); };
+  arm(-1); arm(1);
+  ctx.fillStyle = G(cx - 7, cx + 7); a3rr(ctx, cx - 6.5, 6, 13, h - 9, 6.5); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save(); a3rr(ctx, cx - 6.5, 6, 13, h - 9, 6.5); ctx.clip(); ctx.strokeStyle = 'rgba(15,90,40,.55)'; ctx.lineWidth = 1; for (const dx of [-2.6, 2.4]) { ctx.beginPath(); ctx.moveTo(cx + dx, 8); ctx.lineTo(cx + dx * 1.2, h - 5); ctx.stroke(); } ctx.fillStyle = a3lg(ctx, cx - 7, 0, cx + 7, 0, [[0, 'rgba(255,255,255,.3)'], [0.3, 'rgba(255,255,255,0)'], [1, 'rgba(0,30,10,.3)']]); ctx.fillRect(cx - 8, 5, 16, h); ctx.restore();
+  ctx.fillStyle = '#fff2b0'; for (let i = 0; i < 16; i++) { ctx.fillRect(cx - 5 + R() * 10, 10 + R() * (h - 22), 1.2, 1.2); }
+  ctx.fillStyle = '#ff5a8a'; ctx.beginPath(); ctx.arc(cx, 6.2, 3.6, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a1e44'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(cx, 5.6, 1.3, 0, 7); ctx.fill();
+  for (let i = 0; i < 4; i++) { const px = cx - 9 + i * 6, rr = 2.2; ctx.fillStyle = '#e8a05c'; ctx.beginPath(); ctx.ellipse(px, h - 2.5, rr * 1.3, rr, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#7a3a1a'; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function a3rrPathUp(ctx, x, side, h) { const t = h * 0.3; ctx.lineTo(x + side * 3.5, t + 4); ctx.arcTo(x + side * 3.5, t, x, t, 3.8); ctx.arcTo(x - side * 3.5, t, x - side * 3.5, t + 4, 3.8); ctx.lineTo(x - side * 3.5, h * 0.7); ctx.arcTo(x - side * 3.5, h * 0.74, x - side * 1, h * 0.74, 2.5); ctx.lineTo(x - side * 2, h * 0.74); ctx.closePath(); }
+function a3Rock(ctx, w, h, R) {                                         // pedra grande com facetas
+  const pts = [[0.06, 0.78], [0.02, 0.5], [0.16, 0.24], [0.38, 0.06], [0.62, 0.1], [0.86, 0.3], [0.98, 0.58], [0.9, 0.86], [0.7, 0.97], [0.3, 0.97]].map(([x, y]) => [x * w, y * h]), c = [w * 0.5, h * 0.52];
+  ctx.fillStyle = 'rgba(40,10,5,.25)'; ctx.beginPath(); ctx.ellipse(w / 2, h - 3, w * 0.45, 5, 0, 0, 7); ctx.fill();
+  const tone = (i) => { const a = Math.atan2((pts[i][1] + pts[(i + 1) % pts.length][1]) / 2 - c[1], (pts[i][0] + pts[(i + 1) % pts.length][0]) / 2 - c[0]), l = Math.cos(a - Math.atan2(A3.L[1], A3.L[0])); return l; };
+  pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], l = tone(i), v = Math.round(150 + l * 70); ctx.fillStyle = `rgb(${Math.min(255, v + 80)},${Math.max(40, v - 35)},${Math.max(30, v - 70)})`; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(90,20,10,.4)'; ctx.lineWidth = 1; ctx.stroke(); });
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = a3lg(ctx, 0, 0, 0, h, [[0, 'rgba(255,230,190,.22)'], [0.5, 'rgba(255,230,190,0)'], [1, 'rgba(40,5,0,.3)']]); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 2; i++) { const sx = w * (0.22 + R() * 0.56), sy = h * (0.35 + R() * 0.4), r = 3 + R() * 2.4; ctx.fillStyle = '#f0724a'; ctx.beginPath(); ctx.moveTo(sx - r, sy + r * 0.5); ctx.lineTo(sx, sy - r); ctx.lineTo(sx + r, sy + r * 0.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.2; ctx.stroke(); }
+}
+function a3Bush(ctx, w, h, R) {                                         // moita de capim seco: lâminas em leque, base escura → ponta clara
+  const cx = w / 2, base = h - 3, tones = [['#c98a1a', '#f1b42a'], ['#d99a22', '#ffd34a'], ['#b87a14', '#e8a825'], ['#e8b034', '#fff0a0']];
+  ctx.fillStyle = 'rgba(70,40,5,.28)'; ctx.beginPath(); ctx.ellipse(cx, base, w * 0.42, 4.5, 0, 0, 7); ctx.fill();
+  for (let i = 0; i < 26; i++) {
+    const a = -Math.PI / 2 + (R() - 0.5) * 2.1, len = h * (0.55 + R() * 0.38), bx = cx + (R() - 0.5) * w * 0.5, tx = bx + Math.cos(a) * len, ty = base - Math.abs(Math.sin(a)) * len + 3, t = tones[(R() * 4) | 0], wd = 2.2 + R() * 2.2;
+    ctx.fillStyle = a3lg(ctx, bx, base, tx, ty, [[0, t[0]], [1, t[1]]]); ctx.beginPath(); ctx.moveTo(bx - wd, base); ctx.quadraticCurveTo(bx + (tx - bx) * 0.3 - wd * 0.5, base - (base - ty) * 0.6, tx, ty); ctx.quadraticCurveTo(bx + (tx - bx) * 0.3 + wd * 0.9, base - (base - ty) * 0.5, bx + wd, base); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(110,60,5,.5)'; ctx.lineWidth = 0.9; ctx.stroke();
+  }
+  ctx.fillStyle = a3lg(ctx, 0, base - 10, 0, base + 2, [[0, 'rgba(90,40,0,0)'], [1, 'rgba(90,40,0,.4)']]); ctx.fillRect(cx - w * 0.4, base - 10, w * 0.8, 12);
+}
+function a3Atlas(ar) {
+  const PS = ar.ps || 2, at = ar.atlas, cv = a3canvas(640, 544), ctx = cv.getContext('2d'), R = a3rng(7);
+  const cell = (k, fn) => { const A = at[k]; ctx.save(); ctx.translate(A[0] * PS, A[1] * PS); ctx.scale(PS, PS); ctx.beginPath(); ctx.rect(0, 0, A[2], A[3]); ctx.clip(); fn(ctx, A[2], A[3]); ctx.restore(); };
+  cell('c', a3Crate); cell('f', a3Fence); cell('k', (c, w, h) => a3Cactus(c, w, h, R)); cell('r', (c, w, h) => a3Rock(c, w, h, R)); cell('b', (c, w, h) => a3Barrel(c, w, h, false)); cell('x', (c, w, h) => a3Barrel(c, w, h, true)); cell('g', (c, w, h) => a3Bush(c, w, h, R));
+  for (const k of ['wS', 'wM', 'wL', 'wQ', 'wV', 'wH']) cell(k, (c, w, h) => a3Wall(c, w, h, R, k.charCodeAt(1)));
+  return cv;
+}
+
+// ---------- chão ----------
+function a3Floor(ar, D) {
+  const N = ar.w, cv = a3canvas(N, N), ctx = cv.getContext('2d'), R = a3rng(12345);
+  ctx.fillStyle = '#eaa655'; ctx.fillRect(0, 0, N, N);
+  for (let i = 0; i < 520; i++) { const x = R() * N, y = R() * N, r = 60 + R() * 220, d = R() < 0.5; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, d ? 'rgba(190,100,40,.20)' : 'rgba(255,215,140,.20)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }   // manchas suaves de areia
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 260; i++) { let x = R() * N, y = R() * N; ctx.strokeStyle = 'rgba(120,55,20,.34)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (R() - 0.5) * 40; y += (R() - 0.5) * 30; ctx.lineTo(x, y); if (R() < 0.35) { const bx = x + (R() - 0.5) * 24, by = y + (R() - 0.5) * 20; ctx.moveTo(x, y); ctx.lineTo(bx, by); ctx.moveTo(x, y); } } ctx.stroke(); }   // rachaduras do chão seco
+  for (let t = 0; t < 2; t++) { ctx.strokeStyle = 'rgba(150,80,30,.20)'; ctx.lineWidth = 7; ctx.beginPath(); const off = t * 14; ctx.moveTo(-20, N * 0.33 + off); for (let x = 0; x <= N + 40; x += 80) ctx.lineTo(x, N * 0.33 + off + Math.sin(x * 0.004 + t) * 90 + x * 0.12); ctx.stroke(); }   // trilha de carroça
+  for (let i = 0; i < 4200; i++) { const x = R() * N, y = R() * N, r = 1.6 + R() * 3.4; ctx.fillStyle = 'rgba(110,45,15,.28)'; ctx.beginPath(); ctx.ellipse(x + 1.2, y + 1.6, r * 1.05, r * 0.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = R() < 0.5 ? '#f6c68a' : '#d98a4a'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.25, r * 0.4, r * 0.22, 0, 0, 7); ctx.fill(); }   // pedregulhos com sombra e brilho
+  for (let i = 0; i < 240; i++) { const x = R() * N, y = R() * N; ctx.strokeStyle = R() < 0.5 ? 'rgba(150,100,20,.6)' : 'rgba(110,70,15,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = -2; k <= 2; k++) { ctx.moveTo(x + k * 2, y); ctx.lineTo(x + k * 3.4, y - 5 - R() * 4); } ctx.stroke(); }   // capim seco
+  for (let i = 0; i < 14; i++) { const x = 200 + R() * (N - 400), y = 200 + R() * (N - 400); ctx.fillStyle = 'rgba(80,35,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 7, 14, 4.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f5ecd6'; ctx.beginPath(); ctx.ellipse(x, y, 13, 8, 0.3, 0, 7); ctx.fill(); ctx.strokeStyle = '#9a8a6a'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(x - 4, y - 1, 2.2, 0, 7); ctx.arc(x + 1, y - 2, 2.2, 0, 7); ctx.fill(); }   // ossos/crânios espalhados
+  // sombras dos muros no chão (luz de cima/esquerda: caem para baixo/direita)
+  const sh = a3canvas(N, N), sx = sh.getContext('2d'); sx.fillStyle = '#3a1408';
+  for (const w of D.walls) { const a = ar.atlas[w.s], Hh = a[3] > 100 ? 36 : 34, fw = a[2] - 6, fd = a[3] - Hh, x0 = w.x - fw / 2, y0 = w.y - fd; sx.beginPath(); sx.moveTo(x0, y0); sx.lineTo(x0 + fw, y0); sx.lineTo(x0 + fw + Hh * 0.55, y0 + Hh * 0.5); sx.lineTo(x0 + fw + Hh * 0.55, w.y + Hh * 0.55); sx.lineTo(x0 + Hh * 0.3, w.y + Hh * 0.55); sx.lineTo(x0, w.y); sx.closePath(); sx.fill(); }
+  ctx.save(); ctx.globalAlpha = 0.34; if ('filter' in ctx) ctx.filter = 'blur(7px)'; ctx.drawImage(sh, 0, 0); ctx.restore();
+  return cv;
+}
+
+// ---------- borda: montanhas ----------
+function a3Frame(ar, D) {
+  const N = ar.w, M = 448, base = D.base, cols = M, solid = new Uint8Array(M * M);
+  const bin = atob(base); for (let k = 0; k < M * M; k++) solid[k] = (bin.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;
+  const ring = new Uint8Array(M * M), st = [0], seen = new Uint8Array(M * M);                    // a borda = sólido ligado ao canto (os muros do meio ficam de fora)
+  while (st.length) { const k = st.pop(); if (seen[k] || !solid[k]) continue; seen[k] = 1; ring[k] = 1; const x = k % M, y = (k / M) | 0; if (x > 0) st.push(k - 1); if (x < M - 1) st.push(k + 1); if (y > 0) st.push(k - M); if (y < M - 1) st.push(k + M); }
+  const mc = a3canvas(M, M), mx = mc.getContext('2d'), id = mx.createImageData(M, M); for (let k = 0; k < M * M; k++) { id.data[k * 4 + 3] = ring[k] ? 255 : 0; id.data[k * 4] = id.data[k * 4 + 1] = id.data[k * 4 + 2] = 255; } mx.putImageData(id, 0, 0);
+  const big = a3canvas(N, N), bx = big.getContext('2d'); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; if ('filter' in bx) bx.filter = 'blur(5px)'; bx.drawImage(mc, 0, 0, N, N); bx.filter = 'none';   // máscara suave
+  const bd = bx.getImageData(0, 0, N, N), d = bd.data; for (let k = 3; k < d.length; k += 4) { d[k] = d[k] > 110 ? 255 : 0; d[k - 3] = d[k - 2] = d[k - 1] = 255; } bx.putImageData(bd, 0, 0);   // borda nítida
+  const out = a3canvas(N, N), ox = out.getContext('2d'), Hb = 22, R = a3rng(99);
+  const tint = (col) => { const t = a3canvas(N, N), tx = t.getContext('2d'); tx.drawImage(big, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = col; tx.fillRect(0, 0, N, N); return t; };
+  const bands = ['#7a2418', '#98301c', '#b13a20', '#c9482a'];
+  for (let s = 0; s <= Hb; s += 2) { const f = s / Hb, bi = Math.min(3, (f * 4) | 0); ox.drawImage(tint(bands[bi]), 0, -s); }          // faces verticais (camadas), mais escuras no chão
+  const face = ox.getImageData(0, 0, N, N);
+  ox.globalCompositeOperation = 'source-atop'; ox.fillStyle = a3lg(ox, 0, 0, N, 0, [[0, 'rgba(255,200,150,.10)'], [1, 'rgba(40,5,0,.18)']]); ox.fillRect(0, 0, N, N); ox.globalCompositeOperation = 'source-over';
+  const topc = a3canvas(N, N), tc = topc.getContext('2d'); tc.drawImage(big, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#e25a33'; tc.fillRect(0, 0, N, N); tc.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 9000; i++) { tc.fillStyle = R() < 0.5 ? 'rgba(255,205,160,.13)' : 'rgba(110,25,12,.13)'; tc.beginPath(); tc.ellipse(R() * N, R() * N, 2 + R() * 9, 1 + R() * 4, 0, 0, 7); tc.fill(); }
+  for (let i = 0; i < 700; i++) { const x = R() * N, y = R() * N, r = 4 + R() * 9; tc.fillStyle = 'rgba(90,18,8,.3)'; tc.beginPath(); tc.ellipse(x + 2, y + 3, r * 1.1, r * 0.6, 0, 0, 7); tc.fill(); tc.fillStyle = a3lg(tc, x - r, y - r, x + r, y + r, [[0, '#ff9a66'], [1, '#c8472a']]); tc.beginPath(); tc.ellipse(x, y, r, r * 0.7, 0, 0, 7); tc.fill(); }
+  tc.globalCompositeOperation = 'source-over';
+  // quina: luz em cima/esquerda, sombra embaixo/direita (relevo)
+  const rim = (dx, dy, col) => { const t = a3canvas(N, N), x = t.getContext('2d'); x.drawImage(big, 0, 0); x.globalCompositeOperation = 'source-out'; x.drawImage(big, dx, dy); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, N, N); return t; };
+  void rim;
+  ox.drawImage(topc, 0, -Hb);
+  const edge = a3canvas(N, N), ex = edge.getContext('2d'); ex.drawImage(big, 0, -Hb); ex.globalCompositeOperation = 'destination-out'; ex.drawImage(big, 3, -Hb + 3); ex.globalCompositeOperation = 'source-in'; ex.fillStyle = 'rgba(70,14,6,.55)'; ex.fillRect(0, 0, N, N);
+  void face; void edge;
+  const hi = a3canvas(N, N), hx = hi.getContext('2d'); hx.drawImage(big, 0, -Hb); hx.globalCompositeOperation = 'destination-out'; hx.drawImage(big, 3, -Hb + 3); hx.globalCompositeOperation = 'source-in'; hx.fillStyle = 'rgba(255,225,185,.55)'; hx.fillRect(0, 0, N, N); ox.drawImage(hi, 0, 0);
+  const lo = a3canvas(N, N), lx = lo.getContext('2d'); lx.drawImage(big, 3, -Hb + 3); lx.globalCompositeOperation = 'destination-out'; lx.drawImage(big, 0, -Hb); lx.globalCompositeOperation = 'source-in'; lx.fillStyle = 'rgba(60,10,4,.6)'; lx.fillRect(0, 0, N, N); ox.drawImage(lo, 0, 0);
+  // sombra que a montanha joga no chão (por baixo da frente), só do lado de dentro
+  return out;
+}
+
+function a3Build(ar, D) {
+  arImgs['fw3d-props'] = a3Atlas(ar); arImgs['fw3d-floor'] = a3Floor(ar, D); arImgs['fw3d-frame'] = a3Frame(ar, D);
+  ar.bgKey = 'fw3d-floor'; ar.frameKey = 'fw3d-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true;
 }
 // ---- lagarto.js (GERADO por tools/build_lagarto.py a partir de lagarto-cowboy.html — Hugi novo, desenhado em código)
 // Para voltar ao Hugi anterior: em game.js, GM_HUGI_NOVO = false (o Hugi de imagens continua todo lá).
@@ -2609,7 +2799,7 @@ function createGame(host, A, hooks) {
   const load = (src) => { const im = new Image(); im.src = src; return im; };
   const sprites = {};
   const sparks = [], debris = [];
-  const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); if (m) return +m[1] - 1; try { const v = localStorage.getItem('nexora_fwmap'); if (v === '1' || v === '2') return +v - 1; } catch (e) { /* ok */ } return Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
+  const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); if (m) return Math.min(2, +m[1] - 1); try { const v = localStorage.getItem('nexora_fwmap'); if (v === '1' || v === '2') return +v - 1; if (v === '3d') return 2; } catch (e) { /* ok */ } return Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
   let FOE = false;                                                     // fila: o outro jogador de verdade é ADVERSÁRIO (equipes diferentes)
   let TEAMS = false;                                                   // Faroeste em dupla (online): jogador + amigo contra 4 duplas de bots
   const sameTm = (a, b) => !!a && !!b && a.team !== undefined && a.team === b.team;   // mesma dupla: não se machucam e não se atacam
@@ -5668,7 +5858,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v175';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v176';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -5874,7 +6064,7 @@ const Party = (() => {
     hb = setInterval(beat, 8000);
   }
   const toArr = (x) => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map((k) => x[k]).filter(Boolean) : []);
-  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, mode: m.mode === 'faroeste' ? 'faroeste' : 'mega', map: (m.map === 0 || m.map === 1) ? m.map : undefined, ver: m.ver || '', rel: m.rel === 'foe' ? 'foe' : '', seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
+  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, mode: m.mode === 'faroeste' ? 'faroeste' : 'mega', map: (m.map === 0 || m.map === 1 || m.map === 2) ? m.map : undefined, ver: m.ver || '', rel: m.rel === 'foe' ? 'foe' : '', seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
   function onRoom(v) {
     if (!rid) return;
     if (v === null) { detach(isOwnerWas() ? null : 'dissolved'); return; }
@@ -5926,7 +6116,7 @@ const Party = (() => {
     const wait = ms.filter((m) => m.id !== myId() && !m.ready);
     if (wait.length) return { ok: false, msg: 'Aguardando ' + wait.map((m) => m.name).join(' e ') + ' ficar PRONTO.' };
     const match = { id: Date.now(), ver: APP_VER, mode: (room && room.mode === 'faroeste') ? 'faroeste' : 'mega', seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
-    if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1) ? extra.map : Math.floor(Date.now() / 600000) % 2; if (extra && extra.rel === 'foe') match.rel = 'foe';   // mesmo mapa nos dois celulares
+    if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1 || extra.map === 2) ? extra.map : Math.floor(Date.now() / 600000) % 2; if (extra && extra.rel === 'foe') match.rel = 'foe';   // mesmo mapa nos dois celulares
     try { await FBase.patch('rooms/' + rid, { state: 'loading', match }); await FBase.del('rsnap/' + rid); await FBase.del('rin/' + rid); } catch (e) { return { ok: false, msg: 'Sem conexão com a sala.' }; }
     lastMatch = match.id; return { ok: true, match };
   }
@@ -6398,11 +6588,11 @@ function setMode(m, persist) {
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
   $('#fw-team').style.display = $('#fw-maps').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
-function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' || v === '3d' ? v : 'auto'; } catch (e) { return 'auto'; } }
 function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
 function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
 const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
-function fwMapIdx() { const c = fwMapChoice(); return c === '1' ? 0 : c === '2' ? 1 : Math.floor(Date.now() / 600000) % 2; }
+function fwMapIdx() { const c = fwMapChoice(); return c === '1' ? 0 : c === '2' ? 1 : c === '3d' ? 2 : Math.floor(Date.now() / 600000) % 2; }
 function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-maps .mp').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
@@ -7583,7 +7773,7 @@ function wire() {
   press('#btn-settings', openSettings); initEmoButtons();
   press('#btn-event', openModes);
   press('#md-back', () => show('lobby'));
-  document.querySelectorAll('#fw-maps .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwmap', b.dataset.map); } catch (e) { /* ok */ } paintMaps(); modeNote(b.dataset.map === 'auto' ? 'Mapa muda a cada 10 minutos' : 'Mapa fixo: Faroeste ' + b.dataset.map); }; });
+  document.querySelectorAll('#fw-maps .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwmap', b.dataset.map); } catch (e) { /* ok */ } paintMaps(); modeNote(b.dataset.map === 'auto' ? 'Mapa muda a cada 10 minutos' : b.dataset.map === '3d' ? 'Mapa fixo: Faroeste 3D (teste)' : 'Mapa fixo: Faroeste ' + b.dataset.map); }; });
   document.querySelectorAll('#fw-team .mp').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwteam', b.dataset.team); } catch (e) { /* ok */ } paintTeam(); modeNote(b.dataset.team === 'duo' ? 'Dupla: você e mais um jogador (amigo ou busca automática)' : 'Solo: você contra os outros'); }; });
   document.querySelectorAll('.mcard').forEach((el) => { el.onclick = () => { sfx.unlock(); sfx.tap(); pickMode(el.dataset.mode); }; });
   press('#tr-back', () => show('lobby'));
