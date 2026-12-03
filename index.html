@@ -857,6 +857,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 #g-intro .bi-grid { position: absolute; left: 50%; top: 44%; width: 1120px; margin-left: -560px; transform: translateY(-50%) rotate(-2.5deg); }
 #g-intro .bi-row { display: flex; gap: 10px; margin-bottom: 12px; will-change: transform; }
 #g-intro .bi-row.r2 { margin-left: 44px; }
+#g-intro.duo .bi-row { gap: 24px; margin-bottom: 3px; } #g-intro.duo .bi-row.r2 { margin-left: 0; margin-bottom: 0; } #g-intro.duo .bi-card { width: 200px; }
 #g-intro.out .bi-dim { opacity: 0; transition: opacity .3s; }
 .bi-card { position: relative; flex: none; width: 214px; height: 246px; border: 5px solid #05050a; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.45); background: var(--bg1); }
 .bi-card::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 14px, rgba(255,255,255,0) 14px 30px); }
@@ -1136,7 +1137,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
     <button class="hud pill-btn d" id="g-end">FINALIZAR (TESTE)</button>
     <div id="g-spec" class="d" style="display:none"><div class="t1">RENASCENDO EM <b>8</b></div><div class="t2">Assistindo: <i></i></div></div>
     <button class="emo-btn" id="emo-g" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="ew" id="ew-g" hidden></div>
-    <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
+    <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d" id="bi-ttl">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
     <div id="g-result" hidden><div id="rs-rays"></div><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
       <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR DE NOVO</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
     <div id="g-hint" class="d">Arraste à esquerda para andar · arraste o botão vermelho para mirar e solte para atirar</div>
@@ -2601,6 +2602,7 @@ function createGame(host, A, hooks) {
   const sprites = {};
   const sparks = [], debris = [];
   const fwMapPick = () => { const m = /debug/.test(location.search) && /[?&]map=(\d)/.exec(location.search); if (m) return +m[1] - 1; try { const v = localStorage.getItem('nexora_fwmap'); if (v === '1' || v === '2') return +v - 1; } catch (e) { /* ok */ } return Math.floor(Date.now() / 600000) % 2; };   // Faroeste: troca de mapa a cada 10 min (relógio), na hora de começar a partida
+  let FOE = false;                                                     // fila: o outro jogador de verdade é ADVERSÁRIO (equipes diferentes)
   let TEAMS = false;                                                   // Faroeste em dupla (online): jogador + amigo contra 4 duplas de bots
   const sameTm = (a, b) => !!a && !!b && a.team !== undefined && a.team === b.team;   // mesma dupla: não se machucam e não se atacam
   let FW = false;                                                      // modo Faroeste (ladrilhos 74x74, sem Mega Robô)
@@ -3004,7 +3006,7 @@ function createGame(host, A, hooks) {
     const ids = FW ? ['hugi', 'drak', 'jubi', 'noctus'] : ['hugi', 'drak', 'jubi'], names = BOT_NAMES.slice().sort(() => Math.random() - 0.5);
     const near = ar.spawns.filter((p) => p !== sp).sort((a, b) => Math.hypot(a[0] - sp[0], a[1] - sp[1]) - Math.hypot(b[0] - sp[0], b[1] - sp[1]));
     for (let i = 0; i < (FW ? 9 : 2); i++) {
-      const fr = NET.role === 'host' && NET.seats[i + 1] ? NET.seats[i + 1] : null;                  // vaga de um amigo de verdade: o herói dele, controlado à distância
+      const fr = NET.role === 'host' ? (FOE ? (i === 1 ? NET.seats[1] : null) : NET.seats[i + 1]) || null : null;                  // vaga de um amigo de verdade: o herói dele, controlado à distância
       let id = fr ? fr.hero : ids[Math.floor(Math.random() * ids.length)], p = near[i] || [sp[0] + (i ? 40 : -40), sp[1]], brave = 0.2 + Math.random() * 0.8;
       if (FW && TEAMS && (i === 0 || (i >= 2 && (i & 1) === 0))) { const ref = i === 0 ? sp : (bots[i - 1] ? [bots[i - 1].x, bots[i - 1].y] : null); if (ref) { let q = null; for (let k = 0; k < 16 && !q; k++) { const an = k * 0.7854 + 0.4, d = 44 + (k >> 3) * 22, qx = ref[0] + Math.cos(an) * d, qy = ref[1] + Math.sin(an) * d; if (!circleHitsSolid(grid, qx, qy, 16)) q = [qx, qy]; } if (q) p = q; } }   // dupla nasce colada na parceira (bot-bot também)
       if (!sprites[id]) sprites[id] = load(A['sprite-' + id]);
@@ -3024,7 +3026,7 @@ function createGame(host, A, hooks) {
   function botFire(b, d, sup, dist) {
     let ux = d ? d[0] : 0, uy = d ? d[1] : 0; const L = Math.hypot(ux, uy);
     if (L > 0.001) { ux /= L; uy /= L; } else { ux = b.face; uy = 0; }
-    if (intro || ended || b.dead > 0 || b.dash) return;
+    if (intro || (ended && !FOE) || b.dead > 0 || b.dash) return;
     b.face = ux >= 0 ? 1 : -1; b.sinceAtk = 0;
     if (b.id === 'hugi') {
       if (sup) { if (!b.burst) { b.charge = 0; b.burst = 8; b.bsup = true; b.bgap = 0.11; b.bt = 0; b.bdir = [ux, uy]; b.cd = 0.6; } }
@@ -3472,7 +3474,7 @@ function createGame(host, A, hooks) {
     b.dead = 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
     pop(b.x, b.y - GM_HERO.height - 52, who ? 'por ' + who : 'na tempestade', '#ffd24a'); fwLeft(); b.place = fwAliveN + 1;
   }
-  let fwAliveN = 10, fwWon = false, fwPlace = 10;
+  let fwAliveN = 10, fwWon = false, fwPlace = 10, teamPl = {}, pe = {}, peEnded = false;   // teamPl: colocação de cada dupla ao cair; pe: por amigo (id -> colocação)
   function fwLeft() { fwAliveN = (hero.dead <= 0 ? 1 : 0) + bots.filter((b) => b.dead <= 0).length; }
   function hitMini(m, dmg, fromAttack, silent) {
     if (m.wolfOf) { if (!m.alive) return; if (!silent) gsfx.hit(false); hurtBWolf(m.wolfOf, dmg); m.flash = 0.12; if (fromAttack && !atkBy) gainCharge(fromAttack); return; }   // lobo de bot: tem vida e morre
@@ -3507,11 +3509,14 @@ function createGame(host, A, hooks) {
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0; fwVel(heroP, hero.x, hero.y, dt);
     fwLeft();
     if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
+      const tm = new Set(); if (hero.dead <= 0) tm.add(0); for (const b of bots) if (b.dead <= 0) tm.add(b.team);
+      for (let t = 0; t <= 4; t++) if (!tm.has(t) && teamPl[t] === undefined) teamPl[t] = tm.size ? Math.min(9, 2 * (tm.size + 1) - 1) : 1;   // 1ª dupla = 1º lugar; 2ª = 3º; 3ª = 5º; 4ª = 7º; 5ª = 9º (provisório)
+      if (tm.size === 1) { const w = [...tm][0]; if (teamPl[w] === undefined) teamPl[w] = 1; }
       if (!fwWon && !ended) {
-        const tm = new Set(); if (hero.dead <= 0) tm.add(0); for (const b of bots) if (b.dead <= 0) tm.add(b.team);
-        if (tm.size === 1 && tm.has(0)) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMA DUPLA!', '#ffd24a'); ended = 'win'; endT = 2.8; }
-        else if (!tm.has(0)) { fwPlace = Math.min(9, 2 * (tm.size + 1) - 1); ended = 'lose'; endT = 2.6; }   // 1ª dupla = 1º lugar; 2ª = 3º; 3ª = 5º; 4ª = 7º; 5ª = 9º (provisório)
+        if (teamPl[0] === 1) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMA DUPLA!', '#ffd24a'); ended = 'win'; endT = 2.8; }
+        else if (teamPl[0] !== undefined) { fwPlace = teamPl[0]; ended = 'lose'; endT = 2.6; }
       }
+      pe = {}; for (const b of bots) if (b.rid && teamPl[b.team] !== undefined) pe[b.rid] = teamPl[b.team];   // resultado de cada amigo (a dupla dele pode cair antes/depois da sua)
     } else if (!fwWon && fwAliveN === 1 && hero.dead <= 0 && bots.length) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMO SOBREVIVENTE!', '#ffd24a'); if (!ended) { ended = 'win'; endT = 2.8; } }
   }
   function updateMinis(dt) {
@@ -3664,7 +3669,7 @@ function createGame(host, A, hooks) {
   function updateRumble(dt) {
     if (FW) { updateTnt(dt); gasUpdate(dt); return; }
     if (intro) { updateIntro(dt); return; }
-    if (ended === 'win') return;
+    if (ended === 'win' && !FOE) return;
     rm.clock += dt;
     const ph = curPhase();
     if (ph !== rm.phase) {                                             // nova fase: robôs vivos voltam pro mega robô e a sequência recomeça mais forte
@@ -3713,7 +3718,7 @@ function createGame(host, A, hooks) {
     while ((e.gk || 0) < k) { e.gk = (e.gk || 0) + 1; apply(Math.max(1, Math.round(e.maxHp * (GAS.base + Math.max(0, e.gk - GAS.after) * GAS.step)))); }
   }
   function gasUpdate(dt) {
-    const g = gas; if (!g || ended) return;
+    const g = gas; if (!g || (ended && !FOE)) return;
     g.t += dt;
     if (g.t >= GAS.warn && g.warned < 1) { g.warned = 1; gsfx.gasWarn(); }
     if (g.t >= GAS.delay - 3 && g.warned < 2) { g.warned = 2; gsfx.gasWarn(); }
@@ -4508,7 +4513,7 @@ function createGame(host, A, hooks) {
   const UF = ['emk', 'emn', 'id', 'name', 'x', 'y', 'face', 'side', 'moving', 'walk', 'bush', 'hp', 'maxHp', 'ammo', 'fuel', 'charge', 'dead', 'yaw', 'reveal', 'spawn', 'circuits', 'dash', 'burning', 'look', 'lookHold', 'stun', 'burn', 'sinceHit', 'lvl', 'speed', 'team'];
   const packUnit = (u, name, pid) => { const r = {}; if (pid) r.pid = pid; for (const k of UF) { const v = u[k]; if (v === undefined) continue; r[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : (v && typeof v === 'object' ? pk(v) : v); } if (name) r.name = name; return r; };
   function packState() {
-    const S = { en: ended, et: Math.round(endT * 100) / 100, es: ended ? endStats() : [], u: [packUnit(hero, NET.seats[0].name, NET.seats[0].id), ...bots.map((b) => packUnit(b, null, b.rid))], R: pk(robot), m: FW ? [] : minis.map((m) => pk(m)), rm: pk(rm), gs: gas ? { L: Math.round(gas.L), T: Math.round(gas.T), R: Math.round(gas.R), B: Math.round(gas.B), on: gas.on ? 1 : 0, t: Math.round(gas.t * 10) / 10 } : 0, fa: fwAliveN, fp: fwPlace,
+    const S = { en: FOE ? null : ended, et: Math.round(endT * 100) / 100, pe: FOE ? pe : undefined, es: (ended || (FOE && Object.keys(pe).length)) ? endStats() : [], u: [packUnit(hero, NET.seats[0].name, NET.seats[0].id), ...bots.map((b) => packUnit(b, null, b.rid))], R: pk(robot), m: FW ? [] : minis.map((m) => pk(m)), rm: pk(rm), gs: gas ? { L: Math.round(gas.L), T: Math.round(gas.T), R: Math.round(gas.R), B: Math.round(gas.B), on: gas.on ? 1 : 0, t: Math.round(gas.t * 10) / 10 } : 0, fa: fwAliveN, fp: fwPlace,
       w: wolf ? pk(wolf) : null, bw: bwolves.map((w) => Object.assign(pk(w), { oi: bots.indexOf(w.owner) + 1 })),
       bu: bullets.map((b) => Object.assign(pk(b), { fk: b.fx === FX.noctus ? 2 : b.fx === FX.hugiSuper ? 1 : 0 })), zn: zones.map((z) => pk(z)), bb: bbul.map((b) => pk(b)), eb: ebul.map((b) => pk(b)), fl: flames.map((b) => pk(b)), wv: waves.map((b) => pk(b)),
       bl: balls.map((b) => pk(b)), ms: missiles.map((b) => pk(b)), bo: booms.map((b) => pk(b)), cl: claws.map((b) => pk(b)), mk: marks.map((b) => pk(b)), bf: bfx.map((b) => pk(b)),
@@ -4595,9 +4600,10 @@ function createGame(host, A, hooks) {
       }
       P.bu = S.bu.length; P.wv = S.wv.length; P.cl = S.cl.length; P.hp = hero.hp; P.rh = robot.hp; P.rd = robot.down > 0; P.ok = true;
     }
-    if (FW) { if (S.gs && gas) { gas.L = S.gs.L; gas.T = S.gs.T; gas.R = S.gs.R; gas.B = S.gs.B; gas.on = !!S.gs.on; gas.t = S.gs.t; } if (S.fa !== undefined) fwAliveN = S.fa; if (S.fp !== undefined) fwPlace = S.fp; }
+    if (FW) { if (S.gs && gas) { gas.L = S.gs.L; gas.T = S.gs.T; gas.R = S.gs.R; gas.B = S.gs.B; gas.on = !!S.gs.on; gas.t = S.gs.t; } if (S.fa !== undefined) fwAliveN = S.fa; if (S.fp !== undefined && !peEnded) fwPlace = S.fp; }
     if (S.sh) shakeT = 0.1;
     if (S.en && !ended) { ended = S.en; endT = S.et; }
+    const myId = NET.myPid || (NET.seats && NET.seats[NET.seat] && NET.seats[NET.seat].id); if (S.pe && myId && S.pe[myId] !== undefined && !peEnded) { peEnded = true; fwPlace = S.pe[myId]; fwWon = fwPlace === 1; if (!ended) { ended = fwWon ? 'win' : 'lose'; endT = fwWon ? 2.8 : 2.6; } }   // fila (adversário): fim individual
     if (S.es && S.es.length) NET.es = S.es;
   }
   function advance(dt) {                                             // entre duas fotos: continua o movimento/relógio de tudo que é só desenho
@@ -4709,7 +4715,7 @@ function createGame(host, A, hooks) {
   return {
     start(heroId, speed, level, net, mode, opt) {
       FW = mode === 'faroeste'; TEAMS = FW && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
-      NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || '';
+      NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || ''; FOE = !!(net && net.foe && FW && TEAMS);
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
       ar = FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
@@ -4720,7 +4726,7 @@ function createGame(host, A, hooks) {
       const sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
       hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else makeBots(sp);
-      for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
+      for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
       robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_ROBOT.hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
@@ -4740,11 +4746,21 @@ function createGame(host, A, hooks) {
     tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
     bushSpot() { for (let i = 0; i < grid.bush.length; i++) if (grid.bush[i] === 1 && grid.bush[i - 1] === 1 && grid.bush[i + 1] === 1 && grid.bush[i - 2 * grid.cols] === 1 && grid.bush[i + 2 * grid.cols] === 1 && grid.bush[i - 2] === 1 && grid.bush[i + 2] === 1) { const x = (i % grid.cols + 0.5) * grid.cell, y = (Math.floor(i / grid.cols) + 0.5) * grid.cell; if (heroInBush(grid, x, y)) return [x, y]; } return null; },
     freeze(v) { frozen = !!v; if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
-    roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala)
-      const out = [{ me: true, h: hero.id }];
-      if (NET.role === 'client') { const nm = BOT_NAMES.slice().sort(() => Math.random() - 0.5); (NET.seats || []).forEach((x, i) => { if (i !== NET.seat) out.push({ name: x.name, h: x.hero }); }); const ids = ['hugi', 'drak', 'jubi', 'noctus']; while (out.length < 10) out.push({ name: nm[out.length], h: ids[out.length % 4] }); }
-      else for (const b of bots) out.push({ name: b.name, h: b.id });
-      return out.slice(0, 10);
+    roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala); t = dupla (só com TEAMS)
+      let out;
+      if (NET.role === 'client') {                                    // monta as 10 vagas na ordem do dono: herói dele + bots (a vaga i do amigo segue a mesma regra do dono)
+        const nm = BOT_NAMES.slice().sort(() => Math.random() - 0.5), ids = ['hugi', 'drak', 'jubi', 'noctus'], seats = NET.seats || [];
+        out = [];
+        for (let k = 0; k < 10; k++) {
+          const si = k === 0 ? 0 : (FOE ? (k === 2 ? 1 : -1) : k), sx = si >= 0 ? seats[si] : null, t = k === 0 ? 0 : (k === 1 ? 0 : 1 + ((k - 2) >> 1));
+          out.push(si === NET.seat && sx ? { me: true, h: hero.id, t } : { name: sx ? sx.name : nm[k], h: sx ? sx.hero : ids[k % 4], t });
+        }
+        if (!out.some((u) => u.me)) out[0] = { me: true, h: hero.id, t: 0 };
+        // a vaga do cliente vem primeiro (como antes: eu + os outros)
+        const mi = out.findIndex((u) => u.me); if (mi > 0) { const m = out.splice(mi, 1)[0]; out.unshift(m); }
+      } else { out = [{ me: true, h: hero.id, t: TEAMS ? 0 : undefined }]; for (const b of bots) out.push({ name: b.name, h: b.id, t: b.team }); }
+      const r = out.slice(0, 10); r.duo = TEAMS;
+      return r;
     },
     netIn(id, inp) { const b = bots.find((x) => x.rid === id); if (!b || !inp || !(inp.n > b.rn)) return; b.rn = inp.n; b.rin = inp; b.rt = performance.now(); if (inp.en !== undefined && inp.en !== b.emn) { b.emk = inp.ek; b.emn = inp.en; } },   // controles de um amigo (só o dono usa)
     netStats() { const now = performance.now(), r = NET.arr.filter((t) => now - t < 2000).length / 2; return { role: NET.role, rate: r, gap: NET.arr.length ? Math.round(now - NET.arr[NET.arr.length - 1]) : -1 }; },
@@ -4775,6 +4791,7 @@ function createGame(host, A, hooks) {
       NET.lastTs = 0; NET.curTs = undefined; NET.snapAt = performance.now(); NET.got = 0; NET.applied = 0; NET.lost = false; NET.snap = null; NET.arr.length = 0;
       for (const o of [hero, robot, wolf, ...bots, ...minis]) if (o) o.sTs = undefined;
     },                                                                         // foto do estado (só o amigo usa)
+    humansDone() { return !FOE || bots.filter((b) => b.remote).every((b) => pe[b.rid] !== undefined); },   // fila (adversário): todos os jogadores de verdade já tiveram o fim deles?
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
     _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt }; },   // só para testes
     stop() { running = false; cancelAnimationFrame(raf); gsfx.flame(false); },
@@ -5614,7 +5631,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v172';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v173';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -5820,7 +5837,7 @@ const Party = (() => {
     hb = setInterval(beat, 8000);
   }
   const toArr = (x) => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map((k) => x[k]).filter(Boolean) : []);
-  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, mode: m.mode === 'faroeste' ? 'faroeste' : 'mega', map: (m.map === 0 || m.map === 1) ? m.map : undefined, ver: m.ver || '', seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
+  const normMatch = (m) => m && m.id !== undefined ? { id: m.id, mode: m.mode === 'faroeste' ? 'faroeste' : 'mega', map: (m.map === 0 || m.map === 1) ? m.map : undefined, ver: m.ver || '', rel: m.rel === 'foe' ? 'foe' : '', seats: toArr(m.seats).map((s) => ({ id: s.id, name: s.name, hero: s.hero, lvl: s.lvl })) } : null;   // o banco devolve listas como objetos às vezes
   function onRoom(v) {
     if (!rid) return;
     if (v === null) { detach(isOwnerWas() ? null : 'dissolved'); return; }
@@ -5872,7 +5889,7 @@ const Party = (() => {
     const wait = ms.filter((m) => m.id !== myId() && !m.ready);
     if (wait.length) return { ok: false, msg: 'Aguardando ' + wait.map((m) => m.name).join(' e ') + ' ficar PRONTO.' };
     const match = { id: Date.now(), ver: APP_VER, mode: (room && room.mode === 'faroeste') ? 'faroeste' : 'mega', seats: ms.map((m) => ({ id: m.id, name: m.name, hero: m.hero, lvl: m.lvl })) };
-    if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1) ? extra.map : Math.floor(Date.now() / 600000) % 2;   // mesmo mapa nos dois celulares
+    if (match.mode === 'faroeste') match.map = extra && (extra.map === 0 || extra.map === 1) ? extra.map : Math.floor(Date.now() / 600000) % 2; if (extra && extra.rel === 'foe') match.rel = 'foe';   // mesmo mapa nos dois celulares
     try { await FBase.patch('rooms/' + rid, { state: 'loading', match }); await FBase.del('rsnap/' + rid); await FBase.del('rin/' + rid); } catch (e) { return { ok: false, msg: 'Sem conexão com a sala.' }; }
     lastMatch = match.id; return { ok: true, match };
   }
@@ -6782,6 +6799,7 @@ async function queuePlay() {
     const iv = setInterval(() => { pct += (86 - pct) * 0.05; setPct(pct); }, 200);
     try { found = await MM.find('faroeste_duo', MM_WAIT); } finally { clearInterval(iv); }
     if (found) { $('#match-n').textContent = '2'; try { net = await queueHandshake(found); } catch (e) { net = null; } }
+    if (net && net.solo) { net = null; found = null; }                // sorteado: sem ligação, joga com bot de parceiro (sem aviso de erro)
     MM.done('faroeste_duo');
   } catch (e) { try { console.warn('fila:', e && e.message); } catch (x) { /* ok */ } }
   if (net) { try { await startMatch0(net, true); } catch (e) { busy = false; toast('Não foi possível entrar na partida. Tente de novo.'); try { renderLobby(); show('lobby'); } catch (x) { /* ok */ } } busy = false; return; }
@@ -6794,16 +6812,19 @@ async function queueHandshake(f) {                                   // pareados
   if (f.creator) {
     if (Party.active && !Party.isOwner()) await Party.leave();
     if (!(await Party.ensureOwn())) return null;
-    Party.patchRoom({ mode: 'faroeste', mmFor: f.partner });
+    let rel = [0, 1, 2][Math.floor(Math.random() * 3)] === 0 ? 'none' : (Math.random() < 0.5 ? 'foe' : 'mate');
+    { const dr = location.search.match(/[?&]rel=(none|foe|mate)/); if (dr && location.search.includes('debug')) rel = dr[1]; }   // sorteio: parceiro / adversário / sem ligação (cada um joga com bot de parceiro)
+    Party.patchRoom({ mode: 'faroeste', mmFor: f.partner, mmRel: rel });
+    if (rel === 'none') { await MM.nap(3000); MM.done('faroeste_duo'); await Party.leave(); return { solo: true }; }
     const t0 = performance.now(); let ok = false;
     while (performance.now() - t0 < 14000) { const ms = Party.members(); if (ms.some((m) => m.id === f.partner && m.ready)) { ok = true; break; } await MM.nap(300); }
     MM.done('faroeste_duo');
     if (!ok) { await Party.leave(); return null; }
-    const r = await Party.start({ map: fwMapIdx() }); if (!r.ok) { await Party.leave(); return null; }
+    const r = await Party.start({ map: fwMapIdx(), rel }); if (!r.ok) { await Party.leave(); return null; }
     return { match: r.match, seat: 0 };
   }
   const t0 = performance.now(); let ok = false;
-  while (performance.now() - t0 < 14000) { let r = null; try { r = await FBase.get('rooms/' + f.partner); } catch (e) { /* ok */ } if (r && r.state === 'lobby' && r.mmFor === me) { ok = true; break; } await MM.nap(500); }
+  while (performance.now() - t0 < 14000) { let r = null; try { r = await FBase.get('rooms/' + f.partner); } catch (e) { /* ok */ } if (r && r.state === 'lobby' && r.mmFor === me) { ok = true; if (r.mmRel === 'none') { MM.done('faroeste_duo'); return { solo: true }; } break; } await MM.nap(500); }
   MM.done('faroeste_duo');
   if (!ok) return null;
   const j = await Party.join(f.partner); if (!j.ok) return null;
@@ -6818,11 +6839,11 @@ function netOptions(n) {
   if (n.seat === 0) {                                                 // dono: roda a partida, manda fotos, recebe controles
     const unsub = Party.listenIn((tree) => { if (!tree || !game) return; for (const id in tree) game.netIn(id, tree[id]); });
     netMatch = { match: n.match, role: 'host', seat: 0, unsub };
-    return { role: 'host', seats, seat: 0, map: n.match.map, sendSnap: (o) => Party.putSnap(o), fast: () => Party.p2pFast() };
+    return { role: 'host', foe: n.match.rel === 'foe', seats, seat: 0, map: n.match.map, sendSnap: (o) => Party.putSnap(o), fast: () => Party.p2pFast() };
   }
   const unsub = Party.listenSnap((tree) => { if (tree && game) game.netSnap(tree); });   // amigo: manda controles, recebe fotos
   netMatch = { match: n.match, role: 'client', seat: n.seat, unsub };
-  return { role: 'client', seats, seat: n.seat, map: n.match.map, myPid: Online.id, sendInput: (o) => Party.putIn(o), fast: () => Party.p2pFast() };
+  return { role: 'client', foe: n.match.rel === 'foe', seats, seat: n.seat, map: n.match.map, myPid: Online.id, sendInput: (o) => Party.putIn(o), fast: () => Party.p2pFast() };
 }
 
 const netDiag = (() => {                                            // medidor de rede discreto (TESTE): mostra quantas fotos por segundo o jogo está enviando/recebendo
@@ -6857,15 +6878,20 @@ function startIntroCards() {
   const TT = ['Caçador', 'Lenda', 'Iniciante', 'Veterano', 'Sombra', 'Mestre', 'Novato', 'Pistoleiro', 'Fera', 'Estrela'], LET = { hugi: 'H', drak: 'D', jubi: 'J', noctus: 'N' };
   const ros = game.roster();
   const mine = ros.find((x) => x.me) || { me: true, h: st.selectedHero }, others = ros.filter((x) => !x.me);
-  const order = [others[0], others[1], mine, others[2], others[3], others[4], others[5], others[6], others[7], others[8]];  // eu no meio da fileira de cima
+  let order = [others[0], others[1], mine, others[2], others[3], others[4], others[5], others[6], others[7], others[8]];  // eu no meio da fileira de cima
+  if (ros.duo) {                                                      // dupla: cada dupla vira uma COLUNA (os dois cartões juntos), minha dupla no meio
+    const mt = mine.t, ot = [...new Set(ros.map((x) => x.t))].filter((t) => t !== mt), g = (t) => ros.filter((x) => x.t === t);
+    const cols = [g(ot[0]), g(ot[1]), [mine].concat(ros.filter((x) => !x.me && x.t === mt)), g(ot[2]), g(ot[3])];
+    order = [...cols.map((c) => c[0]), ...cols.map((c) => c[1])];
+  }
   const card = (u, i, idx) => {
     if (!u) u = { name: 'Jogador', h: 'hugi' };
     const isMe = !!u.me, nm = isMe ? me : u.name, trop = isMe ? st.trophies : 200 + Math.floor(Math.random() * 700);
-    return `<div class="bi-card c${i % 5}${isMe ? ' me' : ''}" style="--i:${idx}"><div class="pt" style="background-image:url(${A['sprite-' + u.h] || ''})"></div><div class="lv d">${isMe ? fmt(trop) : trop}</div><div class="cl d">${LET[u.h] || '?'}</div><div class="band"><div class="nm d">${esc(nm)}</div><div class="tt">${isMe ? 'Você' : TT[Math.floor(Math.random() * TT.length)]}</div></div></div>`;
+    return `<div class="bi-card c${ros.duo && u.t !== undefined ? u.t % 5 : i % 5}${isMe ? ' me' : ''}" style="--i:${idx}"><div class="pt" style="background-image:url(${A['sprite-' + u.h] || ''})"></div><div class="lv d">${isMe ? fmt(trop) : trop}</div><div class="cl d">${LET[u.h] || '?'}</div><div class="band"><div class="nm d">${esc(nm)}</div><div class="tt">${isMe ? 'Você' : TT[Math.floor(Math.random() * TT.length)]}</div></div></div>`;
   };
   const rows = el.querySelectorAll('.bi-row'); rows[0].innerHTML = order.slice(0, 5).map((u, i) => card(u, i, i)).join(''); rows[1].innerHTML = order.slice(5).map((u, i) => card(u, i + 2, i + 5)).join(''); $('#bi-nx').src = A['nexora-title'] || '';
   game.freeze(true);
-  el.hidden = false; el.className = ''; const nEl = $('#bi-n'); nEl.textContent = '5';
+  $('#bi-ttl').textContent = ros.duo ? 'Duplas em batalha!' : 'Cada Herói por si!'; el.hidden = false; el.className = ros.duo ? 'duo' : ''; const nEl = $('#bi-n'); nEl.textContent = '5';
   const at = (ms, f) => biT.push(setTimeout(f, ms));
   requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on', 'in'); nEl.classList.add('pop'); }));
   for (let n = 4; n >= 1; n--) at((5 - n) * 1000, () => { nEl.textContent = String(n); nEl.classList.remove('pop'); void nEl.offsetWidth; nEl.classList.add('pop'); });
@@ -6989,7 +7015,11 @@ function onMatchEnd(win, stats, fwPlace) {
   $('#rs-emotes').innerHTML = ''; const bt = $('#rs-again'); bt.classList.remove('off', 'wait');
   stopRes(); res = { t0: performance.now(), pressed: false, done: false, ek: '', iv: setInterval(rsTick, 250), hv: setInterval(() => RSL.forEach((sl) => { if (sl && !sl.el.hidden && sl.key === 'hugi') hgPlay(sl.hg); }), 6000) }; rsTick(); rsCount(900);
   sfx.boom && sfx.boom();
-  if (netMatch && netMatch.role === 'host') setTimeout(() => { if (netMatch && game) { Party.backToLobby(); } }, 1500);   // dono: a sala volta ao lobby (os amigos já receberam o fim pelas fotos)
+  if (netMatch && netMatch.role === 'host') {
+    const m0 = netMatch, back = () => { if (netMatch === m0 && game) { Party.backToLobby(); } };
+    if (game && !game.humansDone()) { const iv = setInterval(() => { if (netMatch !== m0 || !game) { clearInterval(iv); return; } if (game.humansDone()) { clearInterval(iv); setTimeout(back, 1500); } }, 800); }   // adversário humano ainda jogando: a sala só volta ao lobby quando ele terminar
+    else setTimeout(back, 1500);
+  }   // dono: a sala volta ao lobby (os amigos já receberam o fim pelas fotos)
 }
 
 function openMatchTester() {
