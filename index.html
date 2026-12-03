@@ -1164,7 +1164,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
       <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
     </div>
     <div id="fw-team"><span class="d lb">FORMATO</span><button class="mp d" data-team="solo">SOLO</button><button class="mp d" data-team="duo">DUPLA</button></div>
-    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button><button class="mp d" data-map="3d">FAROESTE 3D TESTE</button></div>
+    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button></div>
     <div id="mode-note" class="d"></div>
   </section>
 
@@ -1889,7 +1889,7 @@ function createArena() {
 
 // ---------- Faroeste: mapa 74x74 ladrilhos montado dos mapas do usuário ----------
 function createFaroeste(idx) {
-  const is3d = (idx | 0) === 2; idx = is3d ? 0 : (idx | 0) % FW_DATA.maps.length;   // 2 = FAROESTE 3D TESTE: mesmo mapa do Faroeste 1, arte feita por código
+  const is3d = true; idx = (idx | 0) % FW_DATA.maps.length;   // todos os mapas do Faroeste usam a arte 3D feita por código
   const D = Object.assign({}, FW_DATA, FW_DATA.maps[idx]), N = D.N, S = AR_SUB, cols = N * S, T = D.T.map((row) => row.split(''));
   const grid = { w: N * AR_T, h: N * AR_T, cell: AR_CELL, cols, rows: cols, solid: new Uint8Array(cols * cols), bush: new Uint8Array(cols * cols), base: new Uint8Array(cols * cols) };
   const bin = atob(D.base); for (let k = 0; k < cols * cols; k++) grid.base[k] = (bin.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;
@@ -1904,7 +1904,7 @@ function createFaroeste(idx) {
   for (const [x, y, w, h] of D.bush) for (let r = y / AR_T; r < (y + h) / AR_T; r++) for (let c = x / AR_T; c < (x + w) / AR_T; c++) bt.add(c + ',' + r);
   for (let j = 0; 34 + 24 * j <= N * AR_T + 30; j++) { const yy = 34 + 24 * j; for (let xx = 18 + ((j & 1) ? 6 : 0); xx < N * AR_T; xx += 30) if (bt.has(Math.floor(xx / AR_T) + ',' + Math.floor((yy - 18) / AR_T))) ar.grass.push({ k: 'grass', s: 'g', x: xx, y: yy }); }
   ar.grass.sort((a, b) => a.y - b.y);
-  if (is3d) { ar.mapIdx = 2; if (!arImgs['fw3d-props']) a3Build(ar, D); else { ar.bgKey = 'fw3d-floor'; ar.frameKey = 'fw3d-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true; } }
+  if (is3d) a3Build(ar, D, idx);
   return ar;
 }
 
@@ -2111,7 +2111,7 @@ function a3Atlas(ar) {
 
 // ---------- chão ----------
 function a3Floor(ar, D) {
-  const N = ar.w, cv = a3canvas(N, N), ctx = cv.getContext('2d'), R = a3rng(12345);
+  const N = ar.w, cv = a3canvas(N, N), ctx = cv.getContext('2d'), R = a3rng(12345 + (ar.mapIdx | 0) * 7);
   ctx.fillStyle = '#eaa655'; ctx.fillRect(0, 0, N, N);
   for (let i = 0; i < 520; i++) { const x = R() * N, y = R() * N, r = 60 + R() * 220, d = R() < 0.5; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, d ? 'rgba(190,100,40,.20)' : 'rgba(255,215,140,.20)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }   // manchas suaves de areia
   ctx.lineCap = 'round';
@@ -2158,9 +2158,20 @@ function a3Frame(ar, D) {
   return out;
 }
 
-function a3Build(ar, D) {
-  arImgs['fw3d-props'] = a3Atlas(ar); arImgs['fw3d-floor'] = a3Floor(ar, D); arImgs['fw3d-frame'] = a3Frame(ar, D);
-  ar.bgKey = 'fw3d-floor'; ar.frameKey = 'fw3d-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true;
+function a3Pool(w, h, seed) {                                           // poça d'água com borda de pedra, fundo escuro, brilhos
+  const c = a3canvas(w, h), x = c.getContext('2d'), R = a3rng(seed), cx = w / 2, cy = h / 2, pts = [];
+  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, k = 0.9 + R() * 0.1; pts.push([cx + Math.cos(a) * (w / 2 - 5) * k, cy + Math.sin(a) * (h / 2 - 5) * k]); }
+  const path = (ins) => { x.beginPath(); pts.forEach((p, i) => { const px = cx + (p[0] - cx) * ins, py = cy + (p[1] - cy) * ins; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); };
+  path(1); x.fillStyle = a3lg(x, 0, 0, 0, h, [[0, '#ff9a66'], [1, '#c8472a']]); x.fill(); x.strokeStyle = A3OUT; x.lineWidth = 2.5; x.lineJoin = 'round'; x.stroke();
+  const wi = 1 - 9 / Math.min(w, h) * 2; path(wi); x.fillStyle = a3lg(x, 0, 0, 0, h, [[0, '#1a6fd0'], [0.5, '#35b4f2'], [1, '#7fe0ff']]); x.fill(); x.strokeStyle = 'rgba(20,50,120,.8)'; x.lineWidth = 2; x.stroke();
+  x.save(); path(wi); x.clip(); x.fillStyle = 'rgba(0,40,110,.4)'; x.fillRect(0, 0, w, h * 0.22); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.6; for (let i = 0; i < Math.max(3, w * h / 1800 | 0); i++) { const px = 10 + R() * (w - 20), py = 12 + R() * (h - 22); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 6, py - 3, px + 12, py); x.stroke(); } x.restore();
+  return c;
+}
+function a3Build(ar, D, idx) {
+  if (ar.pools && !a3Build.pl) { a3Build.pl = 1; let n = 1; for (const k of Object.keys(ar.poolDim)) arImgs['fw-' + k] = a3Pool(ar.poolDim[k].w, ar.poolDim[k].h, 50 + n++); }
+  const k = 'fw3d-' + idx;
+  if (!arImgs[k + '-floor']) { if (!arImgs['fw3d-props']) arImgs['fw3d-props'] = a3Atlas(ar); arImgs[k + '-floor'] = a3Floor(ar, D); arImgs[k + '-frame'] = a3Frame(ar, D); }
+  ar.bgKey = k + '-floor'; ar.frameKey = k + '-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true;
 }
 // ---- lagarto.js (GERADO por tools/build_lagarto.py a partir de lagarto-cowboy.html — Hugi novo, desenhado em código)
 // Para voltar ao Hugi anterior: em game.js, GM_HUGI_NOVO = false (o Hugi de imagens continua todo lá).
@@ -5858,7 +5869,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v176';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v177';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -6588,7 +6599,7 @@ function setMode(m, persist) {
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
   $('#fw-team').style.display = $('#fw-maps').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
-function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' || v === '3d' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' ? v : 'auto'; } catch (e) { return 'auto'; } }
 function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
 function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
 const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
