@@ -58,6 +58,9 @@ img, canvas, svg { -webkit-touch-callout: none; -webkit-user-drag: none; user-se
 #actors.on { display: block; }
 #actors-wolf { position: absolute; inset: 0; width: 1280px; height: 720px; display: none; pointer-events: none; z-index: 2; }
 #actors.on + #actors-wolf { display: block; }
+#lb-game { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 2; display: none; }
+body.lb2 #lb-game { display: block; }
+body.lb2 #actors, body.lb2 #actors-wolf, body.lb2 #lb-hugi, body.lb2 #lb-jubi, body.lb2 #lb-drak, body.lb2 #lb-noctus, body.lb2 #lb-shadow { display: none !important; }
 .screen { position: absolute; inset: 0; }
 .screen[hidden] { display: none !important; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -6292,7 +6295,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v186';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v187';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -7272,6 +7275,52 @@ function chestWagon() {
   g.fillStyle = '#c8cfdc'; g.fillRect(0, 205, 340, 5);
   return (chWagonURL = cv.toDataURL());
 }
+// ================================================================ LOBBY 2 — heróis "do jogo" (os mesmos quadros 2D da partida)
+// O lobby original (heróis bonitos em PNG, actors.js) continua intacto; este é um segundo modo, ligado nas Configurações (localStorage nx_lobby2).
+// Desenha o herói selecionado com as mesmas folhas de caminhada usadas em game.js (GM_WALK), parado de frente, respirando;
+// de tempos em tempos vira para os lados e anda no lugar. Jubi aparece com o lobo ao lado.
+const L2 = { x: 640, y: 596, k: 2.15 };
+let l2 = null;
+function lobby2Boot() {
+  if (l2) return l2;
+  const host = document.getElementById('actors').parentElement;
+  const cv = document.createElement('canvas'); cv.id = 'lb-game'; cv.width = 1280; cv.height = 720; cv.setAttribute('aria-hidden', 'true');
+  document.getElementById('actors').after(cv);
+  l2 = { cv, g: cv.getContext('2d'), imgs: {}, on: false, t0: performance.now(), last: 0, side: 'baixo', from: null, ts: 0, nextT: 3.2, step: 0, hero: null };
+  return l2;
+}
+function l2Img(key) { const s = l2; if (!s.imgs[key]) { const im = new Image(); im.src = A[key]; s.imgs[key] = im; } return s.imgs[key]; }
+function lobby2Draw(now) {
+  const s = l2, g = s.g, t = (now - s.t0) / 1000, id = store.get().selectedHero, wk = GM_WALK[id];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1280, 720);
+  if (!wk) return;
+  const im = l2Img(wk.key); if (!im.complete || !im.naturalWidth) return;
+  if (s.hero !== id) { s.hero = id; s.side = 'baixo'; s.step = 0; s.nextT = t + 2.5; }
+  // roteiro: parado de frente -> anda para a direita -> anda para a esquerda -> volta de frente
+  if (t > s.nextT) { const seq = ['dir', 'esq', 'baixo']; s.from = s.side; s.ts = now; s.side = seq[s.step % 3]; s.step++; s.nextT = t + (s.side === 'baixo' ? 4.2 : 1.5); }
+  const moving = s.side !== 'baixo', sd = wk[s.side];
+  let sdd = sd, tsx = 1;
+  if (s.from && s.from !== s.side) { const u = (now - s.ts) / 170; if (u < 1) { if (u < 0.5) { sdd = wk[s.from]; tsx = 1 - u * 2; } else tsx = (u - 0.5) * 2; } }
+  const k = L2.k * (sdd.scale / 0.3), fi = moving ? Math.floor(t * (sd.fps || wk.fps)) % sd.n : sd.idle, br = moving ? 1 : 1 + Math.sin(t * 2) * 0.012;
+  const bq = moving ? Math.abs(Math.sin(t * 9)) * 5 : 0;
+  g.fillStyle = 'rgba(20,8,40,.45)'; g.beginPath(); g.ellipse(L2.x, L2.y + 4, 120, 20, 0, 0, 7); g.fill();
+  if (id === 'jubi') {                                                              // lobo ao lado, olhando para o mesmo lado da Jubi
+    const wf = GM_WOLFWALK, wi = l2Img(wf.key);
+    if (wi.complete && wi.naturalWidth) { const ws = wf[s.side === 'esq' ? 'esq' : 'dir'] || wf.dir, wfi = moving ? Math.floor(t * 11) % ws.n : ws.idle, wk2 = L2.k * (ws.scale / 0.3), wx = L2.x + (s.side === 'esq' ? 150 : -150);
+      g.save(); g.translate(wx, L2.y + 28); g.scale(1, 1 + Math.sin(t * 2.2) * 0.01); g.drawImage(wi, wfi * wf.cw, ws.row * wf.ch, wf.cw, wf.ch, -ws.ax * wk2, -wf.ay * wk2, wf.cw * wk2, wf.ch * wk2); g.restore(); }
+  }
+  g.save(); g.translate(L2.x, L2.y - bq); g.scale(tsx, br);
+  g.drawImage(im, fi * wk.cw, sdd.row * wk.ch, wk.cw, wk.ch, -(sd.ax !== undefined ? sd.ax : wk.ax) * k, -wk.ay * k, wk.cw * k, wk.ch * k);
+  g.restore();
+}
+function lobby2Set(on) {
+  const s = lobby2Boot(); s.on = !!on; document.body.classList.toggle('lb2', s.on);
+  try { localStorage.setItem('nx_lobby2', s.on ? '1' : '0'); } catch (e) {}
+  if (!s.on) { s.g.clearRect(0, 0, 1280, 720); return; }
+  const loop = (now) => { if (!s.on) return; requestAnimationFrame(loop); if (now - s.last < 30 || document.hidden || currentScreen !== 'lobby') return; s.last = now; lobby2Draw(now); };
+  requestAnimationFrame(loop);
+}
+function lobby2Saved() { try { return localStorage.getItem('nx_lobby2') === '1'; } catch (e) { return false; } }
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 document.addEventListener('dragstart', (e) => e.preventDefault());
@@ -7625,6 +7674,9 @@ function openSettings() {
     <p style="margin-top:14px"><b>Baú de faroeste (abertura)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="pill-btn green d chest-prev" data-k="0" style="flex:1;font-size:19px;padding:8px 2px">SEM HERÓI</button><button class="pill-btn green d chest-prev" data-k="1" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO INÍCIO</button><button class="pill-btn green d chest-prev" data-k="2" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO FIM</button><button class="pill-btn green d chest-prev" data-k="3" style="flex:1;font-size:19px;padding:8px 2px">10 BAÚS</button></div>
     <p class="hint">Abre o baú de teste (não gasta baú nem muda o progresso). O herói aparece no início em alguns baús e no fim em outros; aqui você escolhe para ver os dois.</p>
+    <p style="margin-top:14px"><b>Lobby</b></p>
+    <button id="lobby-mode" class="pill-btn d" style="width:100%;margin-top:6px;font-size:24px;padding:10px 6px"></button>
+    <p class="hint">Escolha como os heróis aparecem no lobby: os bonitos em PNG (o de sempre) ou os heróis do jogo, do mesmo jeito que aparecem na partida.</p>
     <button id="tut-redo" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">REFAZER O TUTORIAL</button>
     <button id="net-dbg" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:8px 6px">DIAGNÓSTICO DE REDE (TESTE)</button>
     <button id="reset-prog" class="pill-btn red d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">ZERAR TODO O PROGRESSO (TESTE)</button>
@@ -7642,6 +7694,8 @@ function openSettings() {
     store.update((st) => { const hs = { ...st.heroes }; for (const id of Object.keys(hs)) hs[id] = { ...hs[id], unlocked: true }; return { ...st, heroes: hs }; });
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
+  { const lm = $('#lobby-mode', w.el), paint = () => { const on = document.body.classList.contains('lb2'); lm.textContent = on ? 'LOBBY: HERÓIS DO JOGO (TOCAR PARA TROCAR)' : 'LOBBY: HERÓIS BONITOS PNG (TOCAR PARA TROCAR)'; lm.style.background = on ? 'linear-gradient(#ffd96a,#e0900f)' : 'linear-gradient(#5be07a,#22a845)'; lm.style.color = on ? '#3a2204' : '#fff'; };
+    paint(); lm.onclick = () => { sfx.tap(); lobby2Set(!document.body.classList.contains('lb2')); paint(); }; }
   w.el.querySelectorAll('.cine-mov').forEach((b) => { b.onclick = async () => { if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock(); try { await heroCine(id, 'C'); } catch (e) { console.error(e); cnBusy = false; document.getElementById('cine') && document.getElementById('cine').remove(); } busy = false; }; });
   w.el.querySelectorAll('.chest-prev').forEach((b) => { b.onclick = async () => {
     if (busy) return; const k = +b.dataset.k; w.close(); sfx.unlock();
@@ -8639,7 +8693,7 @@ function buildEnergy() {
 
 // tela de ganhar herói (usada na abertura da Orbe e na prévia das configurações)
 async function heroReveal(heroId) {   // tela oficial de ganhar herói: cinema do trem (cine.js)
-  try { await heroCine(heroId, 'B'); } catch (e) { console.error(e); cnBusy = false; const c = document.getElementById('cine'); if (c) c.remove(); }
+  try { await heroCine(heroId, 'C'); } catch (e) { console.error(e); cnBusy = false; const c = document.getElementById('cine'); if (c) c.remove(); }
 }
 
 function chestVer() { return 'A'; }   // baú A é o oficial; a versão B (caixote) continua no chest.js, guardada
@@ -8850,7 +8904,8 @@ function wire() {
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
   lobbyChest($('#img-orb')); renderOrb();
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
+  if (lobby2Saved()) lobby2Set(true);
+  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__lobby2 = lobby2Set; window.__apply = applyHero; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
