@@ -747,6 +747,9 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes hint-bob { 0%,100% { opacity: .7; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
 .rw { position: relative; overflow: hidden; animation: rw-in .6s cubic-bezier(.2,1.5,.4,1) both, rw-bob 2.4s ease-in-out .8s infinite; }
 @keyframes rw-in { 0% { transform: translateY(70px) scale(.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.rw-h { order: -1; width: 250px; background: linear-gradient(#2a2275, #120c44); box-shadow: 0 0 56px var(--hc), 0 6px 0 rgba(0,0,0,.4); border-color: var(--hc); }
+.rw-h img { height: 150px; margin-top: 8px; filter: drop-shadow(0 6px 4px rgba(0,0,0,.5)); position: relative; }
+.rw-h .n { font-size: 34px; margin-top: 6px; } .rw-h .l { font-size: 15px; letter-spacing: .5px; color: #ffe27a; }
 @keyframes rw-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 .rw-i { background: linear-gradient(#3a56d8, #1b2a85); box-shadow: 0 0 46px rgba(90,150,255,.75), 0 6px 0 rgba(0,0,0,.4); }
 .rw-c { background: linear-gradient(#a8541c, #5c2410); box-shadow: 0 0 46px rgba(255,170,60,.7), 0 6px 0 rgba(0,0,0,.4); }
@@ -6287,7 +6290,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v184';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v185';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -6894,7 +6897,7 @@ async function heroCine(heroId, variant) {
   const skip = ov.querySelector('.cn-skip');
   const finish = () => { if (!fin) { fin = true; ov.classList.add('fin'); skip.style.display = 'none'; } };
   skip.onclick = () => { sfx.tap(); if (t < T_FL) t = T_FL; else if (t < T_MOVE) t = T_MOVE; };
-  sfx.unlock(); sfx.horn(); sfx.rumble(T_FL - 0.4);
+  sfx.unlock(); if (side) sfx.train(T_FL); else { sfx.horn(); sfx.rumble(T_FL - 0.4); }
   function spawn() {
     spawned = true; sfx.boom(); setTimeout(() => sfx.hero(), 700);
     for (let i = 0; i < 100; i++) {
@@ -7011,6 +7014,201 @@ async function heroCine(heroId, variant) {
   await new Promise((res) => { ov.querySelector('.cn-ok').onclick = () => { sfx.tap(); res(); }; });
   alive = false; ov.classList.remove('on'); await new Promise((r) => setTimeout(r, 260)); ov.remove(); cnBusy = false;
 }
+// ================================================================ CAIXA DE FAROESTE — abertura de itens (substitui a Orbe)
+// chestOpen(ver, count) -> Promise<{ fade(), remove() }>. Resolve no pico do clarão branco (a tela continua branca até fade()/remove()).
+// ver 'A': baú de madeira com cinta de ferro e fecho dourado (tampa abaulada). ver 'B': caixote do xerife (vermelho, estrela, tampa reta).
+// 1º toque: a caixa pula e a tampa abre e fecha. 2º toque: treme, a tampa abre de vez, a caixa vem na câmera e dá tela branca.
+let chBusy = false;
+function chStyle() {
+  if (document.getElementById('ch-css')) return;
+  const s = document.createElement('style'); s.id = 'ch-css';
+  s.textContent = `
+#chest { position: absolute; inset: 0; z-index: 80; background: #1a0a30; overflow: hidden; user-select: none; touch-action: manipulation; }
+#chest canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#chest .ch-cnt { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-size: 34px; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.5); opacity: 0; transition: opacity .5s; }
+#chest .ch-cnt b { font-size: 50px; color: #ffd93a; font-weight: inherit; }
+#chest .ch-hint { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 34px; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.55); animation: hint-bob 1.6s ease-in-out infinite; }
+#chest.on .ch-cnt { opacity: 1; }
+#chest .ch-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#chest.out { transition: opacity .55s ease-out; opacity: 0; }
+`;
+  document.head.appendChild(s);
+}
+const chC = (t) => Math.max(0, Math.min(1, t));
+const chOut = (t) => 1 - Math.pow(1 - chC(t), 3);
+const chBack = (t) => { t = chC(t); const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const chSm = (a, b, x) => { x = chC((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+
+function chPoly(g, pts) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); }
+function chStar(g, x, y, r, rot, fill) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = fill; g.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  g.closePath(); g.fill(); g.restore();
+}
+function chPlank(g, x0, y0, x1, y1, c1, c2, seam) {   // tábua com veio e emenda
+  const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; for (let i = 1; i < 4; i++) { const y = y0 + (y1 - y0) * i / 4 + (i % 2 ? 2 : -2); g.beginPath(); g.moveTo(x0 + 4, y); g.lineTo(x1 - 4, y + (i % 2 ? 2 : -1)); g.stroke(); }
+  g.strokeStyle = seam; g.lineWidth = 3; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+}
+function chRivets(g, pts, r) { g.fillStyle = '#d8dde6'; g.strokeStyle = '#262a33'; g.lineWidth = 1.5; for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); } }
+
+// desenha a caixa em coordenadas locais: origem no meio da base, corpo de x -180..180 e y -150..0. th = abertura da tampa (0..1). glow = luz de dentro (0..1)
+function chDrawChest(g, ver, th, glow) {
+  const A = ver === 'A';
+  const wood1 = A ? '#b06a2c' : '#d8402f', wood2 = A ? '#6e3a14' : '#8e1f1a', seam = A ? '#3a1c08' : '#4a0d0a';
+  // sombra
+  g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(0, 6, 230, 26, 0, 0, 7); g.fill();
+  const yb = -150 + (-26) * th, lidH = 70 + 10 * th, ins = 22 * th, bulge = A ? 18 - 12 * th : 0;
+  const lidPts = [[-176, yb], [176, yb], [176 - ins, yb - lidH], [-176 + ins, yb - lidH]];
+  const drawLid = () => {
+    const inside = th > 0.55;
+    g.save();
+    if (A) { g.beginPath(); g.moveTo(-176, yb); g.lineTo(176, yb); g.lineTo(176 - ins, yb - lidH + 14); g.quadraticCurveTo(0, yb - lidH - bulge * 1.4, -176 + ins, yb - lidH + 14); g.closePath(); }
+    else chPoly(g, lidPts);
+    const gr = g.createLinearGradient(0, yb - lidH, 0, yb);
+    if (inside) { gr.addColorStop(0, '#7a1a2a'); gr.addColorStop(1, '#3c0a18'); } else { gr.addColorStop(0, wood1); gr.addColorStop(1, wood2); }
+    g.fillStyle = gr; g.fill(); g.lineWidth = 4; g.strokeStyle = inside ? '#e8b030' : seam; g.stroke(); g.clip();
+    if (!inside) {
+      g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 2; for (let i = 1; i < 4; i++) { const y = yb - lidH * i / 4; g.beginPath(); g.moveTo(-180, y); g.lineTo(180, y); g.stroke(); }
+      if (A) { g.fillStyle = '#3b414c'; for (const x of [-130, 100]) g.fillRect(x, yb - lidH - 20, 34, lidH + 24); g.fillStyle = 'rgba(255,255,255,.18)'; for (const x of [-130, 100]) g.fillRect(x + 4, yb - lidH - 20, 6, lidH + 24); chRivets(g, [[-113, yb - 12], [117, yb - 12], [-113, yb - lidH + 18], [117, yb - lidH + 18]], 4.5); }
+      else { g.strokeStyle = '#f0dcae'; g.lineWidth = 9; g.beginPath(); g.moveTo(-170, yb - 6); g.lineTo(170, yb - lidH + 6); g.moveTo(170, yb - 6); g.lineTo(-170, yb - lidH + 6); g.stroke(); chRivets(g, [[-160, yb - 10], [160, yb - 10], [-160, yb - lidH + 10], [160, yb - lidH + 10]], 4.5); }
+      g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-180, yb - lidH, 360, 8);
+    } else { g.fillStyle = 'rgba(255,210,90,.16)'; g.fillRect(-180, yb - lidH, 360, lidH * 0.6); g.strokeStyle = 'rgba(255,210,90,.55)'; g.lineWidth = 3; g.strokeRect(-150 + ins, yb - lidH + 12, 300 - ins * 2, lidH - 24); }
+    g.restore();
+  };
+  if (th >= 0.5) drawLid();
+  // interior (boca da caixa) + luz
+  g.save(); chPoly(g, [[-172, -150], [172, -150], [156, -176], [-156, -176]]);
+  const ig = g.createLinearGradient(0, -176, 0, -150); ig.addColorStop(0, '#2a0c04'); ig.addColorStop(1, '#6a2a08'); g.fillStyle = ig; g.fill(); g.restore();
+  if (glow > 0.01) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const rg = g.createRadialGradient(0, -165, 10, 0, -165, 260 + 160 * glow); rg.addColorStop(0, `rgba(255,236,150,${0.95 * glow})`); rg.addColorStop(0.35, `rgba(255,170,50,${0.5 * glow})`); rg.addColorStop(1, 'rgba(255,120,20,0)');
+    g.fillStyle = rg; g.fillRect(-700, -700, 1400, 900);
+    for (let i = -3; i <= 3; i++) { const w = 26 + (i % 2) * 8; const bg = g.createLinearGradient(0, -165, 0, -165 - 340 * glow); bg.addColorStop(0, `rgba(255,240,170,${0.55 * glow})`); bg.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = bg; g.beginPath(); g.moveTo(i * 40 - 20, -165); g.lineTo(i * 95 - w, -165 - 340 * glow); g.lineTo(i * 95 + w, -165 - 340 * glow); g.lineTo(i * 40 + 20, -165); g.fill(); }
+    g.restore();
+  }
+  if (th > 0.01 && th < 0.5) { g.fillStyle = `rgba(255,214,110,${0.9 * Math.min(1, th * 4)})`; g.fillRect(-172, yb, 344, -150 - yb); }   // fresta de luz sob a tampa
+  // corpo
+  g.save(); g.beginPath(); g.rect(-180, -150, 360, 150); g.clip();
+  chPlank(g, -180, -150, 180, -75, wood1, wood2, seam); chPlank(g, -180, -75, 180, 0, wood1, wood2, seam);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-180, -12, 360, 12);
+  if (A) {
+    g.fillStyle = '#3b414c'; for (const x of [-140, 100]) { g.fillRect(x, -150, 40, 150); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 4, -150, 6, 150); g.fillStyle = '#3b414c'; }
+    g.fillRect(-180, -150, 360, 10); g.fillRect(-180, -10, 360, 10);
+    chRivets(g, [[-120, -135], [120, -135], [-120, -15], [120, -15], [-160, -135], [160, -135], [-160, -15], [160, -15]], 5);
+  } else {
+    g.strokeStyle = '#f0dcae'; g.lineWidth = 11; g.beginPath(); g.moveTo(-168, -140); g.lineTo(168, -10); g.moveTo(168, -140); g.lineTo(-168, -10); g.stroke();
+    g.strokeStyle = seam; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#f0dcae'; g.fillRect(-180, -150, 14, 150); g.fillRect(166, -150, 14, 150);
+    chRivets(g, [[-173, -135], [173, -135], [-173, -75], [173, -75], [-173, -15], [173, -15]], 4.5);
+  }
+  g.restore();
+  g.strokeStyle = seam; g.lineWidth = 5; g.strokeRect(-180, -150, 360, 150);
+  // fecho / estrela
+  if (A) {
+    const lg = g.createLinearGradient(-30, -110, 30, -50); lg.addColorStop(0, '#ffe88a'); lg.addColorStop(1, '#c8861a');
+    g.fillStyle = lg; g.strokeStyle = '#5a3a06'; g.lineWidth = 4; g.beginPath(); g.roundRect(-34, -122, 68, 64, 12); g.fill(); g.stroke();
+    g.fillStyle = '#4a2a04'; g.beginPath(); g.arc(0, -98, 9, 0, 7); g.fill(); g.fillRect(-4, -98, 8, 24);
+  } else {
+    g.fillStyle = '#7a1410'; g.beginPath(); g.arc(0, -75, 50, 0, 7); g.fill(); g.strokeStyle = '#f0dcae'; g.lineWidth = 5; g.stroke();
+    chStar(g, 0, -75, 40, 0, '#ffd23a'); g.fillStyle = '#7a1410'; g.beginPath(); g.arc(0, -75, 10, 0, 7); g.fill();
+  }
+  if (th < 0.5) drawLid();
+  // brilho no topo do corpo
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-176, -146, 352, 6);
+}
+
+function chBg(g, t, glow, zoom) {
+  const gr = g.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, '#2a1048'); gr.addColorStop(0.5, '#8a3a52'); gr.addColorStop(0.62, '#e08a4a'); gr.addColorStop(0.63, '#8a4a2c'); gr.addColorStop(1, '#3a1a14');
+  g.fillStyle = gr; g.fillRect(0, 0, 1280, 720);
+  g.save(); g.translate(640, 330); g.rotate(t * 0.12);
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, w = 0.1; g.fillStyle = `rgba(255,210,120,${0.07 + 0.10 * glow})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - w) * 1500, Math.sin(a - w) * 1500); g.lineTo(Math.cos(a + w) * 1500, Math.sin(a + w) * 1500); g.fill(); }
+  g.restore();
+  g.fillStyle = 'rgba(30,10,30,.55)'; g.beginPath(); g.moveTo(0, 450); for (let x = 0; x <= 1280; x += 80) g.lineTo(x, 420 + 40 * Math.abs(Math.sin(x * 0.013)) + (x % 160 ? 0 : 24)); g.lineTo(1280, 450); g.fill();
+  const vg = g.createRadialGradient(640, 360, 220, 640, 360, 820); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,0,20,.6)'); g.fillStyle = vg; g.fillRect(0, 0, 1280, 720);
+}
+
+async function chestOpen(ver, count) {
+  if (chBusy) return null; chBusy = true; chStyle();
+  const root = document.querySelector('#orb-ov').parentElement, A = ver === 'A';
+  const ov = document.createElement('div'); ov.id = 'chest';
+  ov.innerHTML = `<canvas width="1280" height="720"></canvas><div class="ch-cnt d"><b>${count}</b> ITENS NESTA CAIXA</div><div class="ch-hint d"></div><div class="ch-white"></div>`;
+  root.appendChild(ov); void ov.offsetWidth; ov.classList.add('on');
+  const cv = ov.querySelector('canvas'), g = cv.getContext('2d'), hint = ov.querySelector('.ch-hint'), wh = ov.querySelector('.ch-white');
+  const R = (() => { let s = A ? 11 : 29; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  // estado animado
+  let phase = 'rise', pt = 0, t = 0, last = performance.now(), alive = true, whiteV = 0;
+  const K = { y: 0, sx: 1, sy: 1, rot: 0, th: 0, glow: 0.12, S: 1, shake: 0 };
+  const parts = [], motes = Array.from({ length: 40 }, () => ({ x: R() * 1280, y: R() * 720, v: 8 + R() * 25, s: 1 + R() * 2.4, p: R() * 6 }));
+  const baseY = 520;
+  const burst = (n, pw, up) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (R() - 0.5) * (up ? 1.6 : 3.2); const sp = pw * (0.4 + R()); parts.push({ x: (R() - 0.5) * 200, y: -165, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6 + R() * 10, rot: R() * 6, vr: (R() - 0.5) * 12, age: 0, max: 0.9 + R() * 0.8, coin: R() < 0.45 }); } };
+  let nextTap = null; const onDown = () => { if (nextTap) { const f = nextTap; nextTap = null; f(); } };
+  ov.addEventListener('pointerdown', onDown);
+  const waitTap = () => new Promise((res) => setTimeout(() => { nextTap = res; }, 250));
+  let lastHop = -1, hops = 0, opened = false, done = null;
+  function frame(now) {
+    if (!alive) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; pt += dt;
+    // ----- timeline
+    if (phase === 'rise') { const p = chC(pt / 1.0); K.y = (1 - chBack(p)) * 520; K.sy = 1; K.glow = 0.1; if (pt >= 1.0) { phase = 'idle'; pt = 0; K.y = 0; sfx.thump(); } }
+    else if (phase === 'idle') { K.y = Math.sin(t * 2.4) * 5; K.sx = 1 + Math.sin(t * 2.4) * 0.008; K.sy = 1 - Math.sin(t * 2.4) * 0.008; K.rot = Math.sin(t * 1.3) * 0.012; K.th = 0.04 + 0.02 * Math.sin(t * 3); K.glow = 0.16 + 0.06 * Math.sin(t * 3); }
+    else if (phase === 'tap1') {                                                  // 3 pulos: abre no ar, fecha ao pousar
+      const D = 0.56, i = Math.floor(pt / D), u = (pt - i * D) / D;
+      if (i < 3) {
+        const jump = Math.sin(Math.PI * u), up = A ? 130 : 110;
+        K.y = -up * jump * (1 - i * 0.12); K.sy = 1 + 0.07 * jump - (u < 0.1 ? 0.12 * (1 - u * 10) : 0) - (u > 0.9 ? 0.1 * (u - 0.9) * 10 : 0); K.sx = 2 - K.sy;
+        K.th = (A ? 0.78 : 0.55) * chSm(0.08, 0.35, u) * (1 - chSm(0.65, 0.95, u)); K.glow = 0.2 + 0.75 * K.th;
+        K.rot = (i % 2 ? 1 : -1) * 0.05 * Math.sin(Math.PI * u * 2) * (A ? 1 : 1.8);
+        if (i !== lastHop) { lastHop = i; sfx.creak(0.05); setTimeout(() => sfx.sparkle(), 120); burst(A ? 8 : 12, 520, true); }
+        if (u > 0.96 && hops <= i) { hops = i + 1; sfx.thump(); }
+      } else { K.y = 0; K.th = 0.05; K.glow = 0.2; K.sx = K.sy = 1; K.rot = 0; phase = 'idle'; pt = 0; if (done) { done(); done = null; } }
+    } else if (phase === 'tap2') {
+      const a1 = 0.6, a2 = 0.3;                                                   // tremor -> tampa abre de vez -> aproximação
+      if (pt < a1) { const k = pt / a1; K.shake = 3 + 14 * k; K.th = 0.06 + 0.1 * k + 0.05 * Math.sin(pt * 60) * k; K.glow = 0.3 + 0.5 * k; K.y = -8 * k; K.S = 1; }
+      else {
+        const q = pt - a1; K.shake = Math.max(0, 14 - q * 30);
+        if (!opened) { opened = true; sfx.creak(); sfx.sparkle(0.05); burst(A ? 34 : 54, 900, true); }
+        K.th = 0.16 + 0.84 * chBack(q / a2 * 0.9); K.glow = Math.min(1, 0.8 + q * 2);
+        const p = chC((q - 0.15) / (A ? 1.35 : 1.15)); K.S = Math.exp(Math.log(A ? 8 : 9) * p * p); K.y = -8 - 60 * p;
+        whiteV = chC((p - 0.5) / 0.45);
+        if (p >= 1 && done) { const d = done; done = null; whiteV = 1; wh.style.opacity = 1; d(); }
+      }
+    }
+    // ----- desenho
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    chBg(g, t, K.glow, K.S);
+    for (const m of motes) { m.y -= m.v * dt; if (m.y < -5) { m.y = 725; m.x = R() * 1280; } g.fillStyle = `rgba(255,224,160,${0.25 + 0.2 * Math.sin(t * 2 + m.p)})`; g.fillRect(m.x + Math.sin(t + m.p) * 10, m.y, m.s, m.s); }
+    g.save();
+    const sh = K.shake ? [(R() - 0.5) * K.shake, (R() - 0.5) * K.shake] : [0, 0];
+    g.translate(640, 360); g.scale(K.S, K.S); g.translate(-640 + sh[0], -(baseY - 150) + sh[1]);     // a câmera "entra" no meio da caixa
+    g.translate(640, baseY + K.y); g.rotate(K.rot); g.scale(K.sx, K.sy);
+    chDrawChest(g, ver, K.th, K.glow);
+    // partículas (moedas e estrelas) saindo da caixa
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.age += dt; if (p.age > p.max) { parts.splice(i, 1); continue; } p.vy += 1300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; const al = 1 - p.age / p.max;
+      g.globalAlpha = al; if (p.coin) { g.save(); g.translate(p.x, p.y); g.scale(Math.abs(Math.cos(p.rot)) * 0.8 + 0.2, 1); g.fillStyle = '#ffd23a'; g.strokeStyle = '#9a5a06'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, p.r, 0, 7); g.fill(); g.stroke(); g.restore(); } else chStar(g, p.x, p.y, p.r * 1.2, p.rot, '#fff6b0'); }
+    g.globalAlpha = 1; g.restore();
+    if (whiteV > 0) { g.fillStyle = `rgba(255,255,255,${whiteV.toFixed(3)})`; g.fillRect(0, 0, 1280, 720); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  sfx.unlock(); sfx.whoosh(0.9);
+  await new Promise((r) => setTimeout(r, 1100));
+  hint.textContent = 'TOQUE NA CAIXA  (1/2)';
+  await waitTap();
+  sfx.tap(); hint.textContent = ''; phase = 'tap1'; pt = 0; lastHop = -1; hops = 0;
+  await new Promise((r) => { done = r; });
+  hint.textContent = 'MAIS UMA VEZ!  (2/2)';
+  await waitTap();
+  sfx.tap(); hint.textContent = ''; ov.querySelector('.ch-cnt').style.opacity = 0; phase = 'tap2'; pt = 0; K.shake = 0; sfx.whoosh(1.6);
+  await new Promise((r) => { done = r; });
+  ov.removeEventListener('pointerdown', onDown);
+  const end = () => { alive = false; ov.remove(); chBusy = false; };
+  return {
+    remove: end,
+    fade() { ov.classList.add('out'); setTimeout(end, 650); },
+  };
+}
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 document.addEventListener('dragstart', (e) => e.preventDefault());
@@ -7055,6 +7253,16 @@ const sfx = (() => {
     o.start(t);
     o.stop(t + dur + 0.02);
   };
+  let nbuf = null;
+  const noise = (dur, f0, f1, vol, delay = 0, q = 1, type = 'bandpass') => {   // ruído filtrado (vapor, trilho, vento)
+    if (!ctx) return;
+    if (!nbuf) { nbuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = ctx.currentTime + delay, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = nbuf; src.loop = true; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(ctx.destination); src.start(t); src.stop(t + dur + 0.05);
+  };
   return {
     unlock() {
       try {
@@ -7066,7 +7274,22 @@ const sfx = (() => {
     charge() { tone(120, 900, 1.8, 'sawtooth', 0.07); tone(90, 600, 1.8, 'sine', 0.1); },
     boom() { tone(300, 40, 0.7, 'sawtooth', 0.18); tone(900, 200, 0.5, 'triangle', 0.1); },
     item(i) { const b = [523, 659, 784, 1047][i % 4]; tone(b, b * 1.5, 0.28, 'triangle', 0.14); },
-    horn() { tone(196, 192, 1.0, 'sawtooth', 0.09); tone(247, 243, 1.0, 'sawtooth', 0.07); tone(294, 290, 1.0, 'square', 0.04); },
+    horn(d = 0, len = 1.0, v = 1) { tone(196, 192, len, 'sawtooth', 0.09 * v, d); tone(247, 243, len, 'sawtooth', 0.07 * v, d); tone(294, 290, len, 'square', 0.04 * v, d); },
+    // trem chegando: chuf-chuf (vapor) acelerando e ficando mais alto, batida dos trilhos, apitos e vento até o clarão em T
+    train(T) {
+      let t = 0.1, gap = 0.62;
+      while (t < T - 0.25) { const k = t / T, v = 0.05 + 0.2 * k * k;
+        noise(0.17, 900, 260, v, t, 0.8); tone(70, 38, 0.15, 'sine', 0.05 + 0.1 * k, t);
+        noise(0.12, 1300, 400, v * 0.8, t + gap * 0.42, 0.8); t += gap; gap = Math.max(0.17, gap * 0.9); }
+      for (let c = 0.2; c < T - 0.3; c += Math.max(0.1, 0.5 - c * 0.07)) { const v = 0.015 + 0.05 * (c / T); noise(0.05, 3200, 2400, v, c, 4); noise(0.05, 2600, 1800, v * 0.8, c + 0.07, 4); }   // tac-tac nos trilhos
+      noise(T, 160, 700, 0.1, 0, 0.5, 'lowpass');                                                      // vento/rodas crescendo
+      sfx.horn(0.2, 1.0, 0.9); sfx.horn(T * 0.55, 0.7, 1.1); sfx.horn(T - 1.3, 1.1, 1.4);              // apito na entrada, no meio e na aproximação do herói
+      tone(60, 140, T, 'sawtooth', 0.06, 0);
+    },
+    thump() { tone(140, 50, 0.16, 'sine', 0.2); noise(0.12, 600, 200, 0.1, 0, 1); },                   // caixa caindo no chão
+    creak(d = 0) { noise(0.35, 500, 1400, 0.07, d, 14); tone(180, 420, 0.35, 'sawtooth', 0.03, d); },  // dobradiça rangendo
+    whoosh(len) { noise(len, 300, 3500, 0.2, 0, 1.2); tone(100, 500, len, 'sawtooth', 0.05); },
+    sparkle(d = 0) { [1568, 2093, 2637].forEach((f, i) => tone(f, f * 1.02, 0.18, 'triangle', 0.05, d + i * 0.05)); },
     rumble(d) { tone(48, 80, d, 'sawtooth', 0.12); tone(60, 110, d, 'triangle', 0.1); },
     hero() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, 0.5, 'triangle', 0.14, i * 0.14)); },
     up() { [523, 659, 784].forEach((f, i) => tone(f, f * 1.02, 0.25, 'square', 0.08, i * 0.09)); },
@@ -7332,6 +7555,12 @@ function openSettings() {
     <p style="margin-top:14px"><b>Ver tela de ganhar herói (TESTE)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d prev-hero" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
     <p class="hint">Mostra a cena do trem e a apresentação do herói. Não gasta Orbe nem muda o progresso.</p>
+    <p style="margin-top:14px"><b>Caixa de faroeste (abertura de item)</b></p>
+    <div style="font-size:15px;margin-top:6px">Qual usar nas Orbes de verdade:</div>
+    <div style="display:flex;gap:8px;margin-top:4px"><button class="pill-btn d chest-pick" data-v="A" style="flex:1;font-size:22px;padding:8px 2px">A · BAÚ</button><button class="pill-btn d chest-pick" data-v="B" style="flex:1;font-size:22px;padding:8px 2px">B · CAIXOTE</button></div>
+    <div style="font-size:15px;margin-top:8px">Ver (de teste, sem gastar Orbe):</div>
+    <div style="display:flex;gap:8px;margin-top:4px"><button class="pill-btn green d chest-prev" data-v="A" data-hero="" style="flex:1;font-size:20px;padding:8px 2px">A</button><button class="pill-btn green d chest-prev" data-v="B" data-hero="" style="flex:1;font-size:20px;padding:8px 2px">B</button><button class="pill-btn green d chest-prev" data-v="A" data-hero="drak" style="flex:1;font-size:20px;padding:8px 2px">A + HERÓI</button><button class="pill-btn green d chest-prev" data-v="B" data-hero="drak" style="flex:1;font-size:20px;padding:8px 2px">B + HERÓI</button></div>
+    <p class="hint">A = baú de madeira com ferro e fecho dourado. B = caixote vermelho do xerife com estrela. Mostra a tela de recompensas no final.</p>
     <button id="tut-redo" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">REFAZER O TUTORIAL</button>
     <button id="net-dbg" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:8px 6px">DIAGNÓSTICO DE REDE (TESTE)</button>
     <button id="reset-prog" class="pill-btn red d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">ZERAR TODO O PROGRESSO (TESTE)</button>
@@ -7349,6 +7578,13 @@ function openSettings() {
     store.update((st) => { const hs = { ...st.heroes }; for (const id of Object.keys(hs)) hs[id] = { ...hs[id], unlocked: true }; return { ...st, heroes: hs }; });
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
+  { const paint = () => w.el.querySelectorAll('.chest-pick').forEach((b) => { const on = b.dataset.v === chestVer(); b.style.background = on ? 'linear-gradient(#ffd96a,#e0900f)' : ''; b.style.color = on ? '#3a2204' : ''; });
+    paint(); w.el.querySelectorAll('.chest-pick').forEach((b) => { b.onclick = () => { sfx.tap(); try { localStorage.setItem('nx_chest', b.dataset.v); } catch (e) {} paint(); }; }); }
+  w.el.querySelectorAll('.chest-prev').forEach((b) => { b.onclick = async () => {
+    if (busy) return; const v = b.dataset.v, hid = b.dataset.hero; w.close(); sfx.unlock();
+    const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }, { type: 'coins', amount: 80, bonus: true }]; if (hid) its.push({ type: 'hero', heroId: hid });
+    await openOrbFlow({ ver: v, items: its });
+  }; });
   w.el.querySelectorAll('.prev-hero').forEach((b) => { b.onclick = async () => {
     if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock();
     await heroReveal(id); busy = false;
@@ -8314,6 +8550,13 @@ function rewardCard(it, i) {
   return d;
 }
 
+function heroCard(id) {
+  const I = HERO_INFO[id], d = document.createElement('div');
+  d.className = 'rw rw-h'; d.style.setProperty('--hc', I.col);
+  d.innerHTML = `<i class="rw-shine"></i><img alt="" src="${A['sprite-' + id]}"><div class="n d">${heroName(id).toUpperCase()}</div><div class="l d">NOVO HERÓI · ${I.rar.toUpperCase()}</div>`;
+  return d;
+}
+
 // energias da abertura: linhas convergindo na carga, explosão de faíscas + ondas no clarão
 function buildEnergy() {
   const cols = ['#7df3ff', '#c27bff', '#ff7be8', '#ffffff', '#9bb4ff'];
@@ -8330,23 +8573,28 @@ async function heroReveal(heroId) {   // tela oficial de ganhar herói: cinema d
   try { await heroCine(heroId, 'B'); } catch (e) { console.error(e); cnBusy = false; const c = document.getElementById('cine'); if (c) c.remove(); }
 }
 
-async function openOrbFlow() {
+function chestVer() { try { return localStorage.getItem('nx_chest') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } }
+async function openOrbFlow(pv) {   // pv = { ver, items } só na prévia das Configurações (não gasta Orbe nem grava nada)
   if (busy) return;
   sfx.unlock();
-  const st = store.get();
-  if (st.orbs.ready < 1) {
-    sfx.no();
-    const locked = isCycleLocked(st);
-    toast(locked
-      ? `Ciclo de Orbes completo. Novo ciclo em ${fmtClock(st.orbs.lockedUntil - Date.now())}.`
-      : `Termine do 1º ao 5º lugar em ${ORB.matchesPerOrb - st.orbs.progress} partida(s) para ganhar a próxima Orbe.`);
-    return;
+  let res;
+  if (pv) res = { ok: true, items: pv.items };
+  else {
+    const st = store.get();
+    if (st.orbs.ready < 1) {
+      sfx.no();
+      const locked = isCycleLocked(st);
+      toast(locked
+        ? `Ciclo de Orbes completo. Novo ciclo em ${fmtClock(st.orbs.lockedUntil - Date.now())}.`
+        : `Termine do 1º ao 5º lugar em ${ORB.matchesPerOrb - st.orbs.progress} partida(s) para ganhar a próxima Orbe.`);
+      return;
+    }
+    // A Orbe é consumida e as recompensas gravadas na mesma operação: não dá para abrir nem coletar duas vezes.
+    res = openOrb(st);
+    if (!res.ok) return;
   }
-  // A Orbe é consumida e as recompensas gravadas na mesma operação: não dá para abrir nem coletar duas vezes.
-  const res = openOrb(st);
-  if (!res.ok) return;
   busy = true;
-  store.update(() => res.state);
+  if (!pv) store.update(() => res.state);
 
   const ov = $('#orb-ov');
   const items = $('#ov-items'), hint = $('#ov-hint'), collect = $('#ov-collect');
@@ -8354,71 +8602,43 @@ async function openOrbFlow() {
   collect.style.display = 'none';
   hint.textContent = '';
   $('#ov-hero').style.display = 'none';
-  $('#ov-orb')._spd = 1;
-  buildEnergy();
-  $('#ov-orb')._haze = 0.8; // tela inicial: névoa 80% transparente; ao 1º toque anima para 50%
-  mountLiveOrb($('#ov-orb'));
-  $('#ov-count').innerHTML = `<span class="big">${res.items.length}</span> ITENS NESTA ORBE`;
-  buildParticles();
 
-  // 1) a Orbe aparece embaixo, no meio, e sobe até o centro
-  ov.className = 'on rise';
-  await sleep(reduceMotion ? 200 : 1500);
-  // 2) brilha parada, esperando os DOIS toques (1º treme e acende, 2º abre)
-  ov.className = 'on idle';
-  hint.textContent = 'TOQUE NA ORBE  (1/2)';
-  const nextTap = () => new Promise((resolve) => {
-    setTimeout(() => {
-      const h = () => { ov.removeEventListener('pointerdown', h); resolve(); };
-      ov.addEventListener('pointerdown', h);
-    }, 250); // evita que um toque duplo rápido conte como os dois
-  });
-  await nextTap();
-  sfx.tap();
-  ov.className = 'on tap1';
-  $('#ov-orb')._haze = 0.5;
-  hint.textContent = 'MAIS UMA VEZ!  (2/2)';
-  await nextTap();
-  hint.textContent = '';
+  // 1) a caixa de faroeste: aparece, 1º toque ela pula e abre/fecha a tampa, 2º toque ela vem na câmera e dá tela branca
+  ov.className = 'on gone';
+  let ch = null;
+  try { ch = await chestOpen(pv ? pv.ver : chestVer(), res.items.length); } catch (e) { console.error(e); chBusy = false; const c = document.getElementById('chest'); if (c) c.remove(); }
 
   let skip = false;
   const tapSkip = () => { skip = true; };
   ov.addEventListener('pointerdown', tapSkip);
   const wait = (ms) => (skip ? Promise.resolve() : sleep(ms));
-
-  // 3) carrega, explode e mostra as recompensas
-  ov.className = 'on charge';
-  $('#ov-orb')._spd = 7; $('#ov-orb')._haze = 0.3;
-  sfx.charge();
-  await sleep(reduceMotion ? 300 : 1300);
-  $('#ov-flash').classList.add('go');
-  sfx.boom();
-  ov.className = 'on gone';
-  $('#ov-orb')._spd = 1;
-  setTimeout(() => $('#ov-flash').classList.remove('go'), 700);
-  await sleep(450);
+  const hero = res.items.find((x) => x.type === 'hero');
+  // 2) herói novo: cinema do trem primeiro (por cima do branco da caixa); ao CONTINUAR volta para a tela de recompensas
+  if (hero) { const c0 = ch; if (c0) setTimeout(() => c0.remove(), 450); ch = null; await heroReveal(hero.heroId); }
   skip = false;
 
   const normal = res.items.filter((x) => x.type !== 'hero');
-  const hero = res.items.find((x) => x.type === 'hero');
   let rwx = []; const mkRw = () => { rwx = ['ov-rwglow', 'ov-rwrays', 'ov-rwtitle'].map((id) => { const e = document.createElement('div'); e.id = id; if (id === 'ov-rwtitle') e.textContent = 'RECOMPENSAS!'; ov.insertBefore(e, items); return e; }); }; mkRw();
+  if (ch) ch.fade();                                                              // o branco da caixa some e aparece a tela de recompensas
+  if (hero) { items.appendChild(heroCard(hero.heroId)); sfx.hero(); await wait(900); }   // foto do herói ganho na tela de recursos
   for (let i = 0; i < normal.length; i++) {
     const c = rewardCard(normal[i], i);
     items.appendChild(c);
     sfx.item(i);
     await wait(850);
   }
-  if (hero) { await wait(700); rwx.forEach((e) => e.remove()); await heroReveal(hero.heroId); mkRw(); }   // sem os raios por baixo enquanto a tela do herói roda (leve)
   collect.style.display = 'block';
   hint.textContent = '';
   await new Promise((r) => { let done = false; const fin = () => { if (done) return; done = true; ov.removeEventListener('pointerdown', fin); sfx.tap(); r(); }; collect.onclick = fin; setTimeout(() => { if (!done) ov.addEventListener('pointerdown', fin); }, 350); });
   ov.removeEventListener('pointerdown', tapSkip);
-  const flights = normal.map((it, i) => { const r = items.children[i] ? items.children[i].getBoundingClientRect() : null; return r ? { it, x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }).filter(Boolean);
+  const rcs = [...items.querySelectorAll('.rw:not(.rw-h)')];
+  const flights = normal.map((it, i) => { const r = rcs[i] ? rcs[i].getBoundingClientRect() : null; return r ? { it, x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }).filter(Boolean);
   rwx.forEach((e) => e.remove());
   ov.className = '';
   busy = false;
   renderLobby();
   applyHero();
+  if (pv) return;
   { const sNow = store.get(), gi = normal.filter((x) => x.type === 'impulse').reduce((a, x) => a + x.amount, 0), gc = normal.filter((x) => x.type !== 'impulse').reduce((a, x) => a + x.amount, 0);
     let ci = 0, cc = 0; const per = Math.max(3, Math.min(9, Math.round(22 / Math.max(1, flights.length))));   // no máximo ~22 ícones no total (antes passava de 100 e travava)
     const go = () => { for (const f of flights) {
@@ -8530,7 +8750,7 @@ function wire() {
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
   mountLiveOrb($('#img-orb'));
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
+  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__chest = (v, hid) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ ver: v, items: its }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
