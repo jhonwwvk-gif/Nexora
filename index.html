@@ -6287,7 +6287,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v183';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v184';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -7330,14 +7330,8 @@ function openSettings() {
     <button id="unlock-all" class="pill-btn green d" style="width:100%;margin-top:14px;font-size:26px;padding:10px 6px">DESBLOQUEAR TODOS OS HERÓIS (TESTE)</button>
     <p class="hint">Libera Hugi, Drak, Jubi e Noctus de uma vez. Não mexe no nível deles.</p>
     <p style="margin-top:14px"><b>Ver tela de ganhar herói (TESTE)</b></p>
-    <div style="display:flex;gap:8px;margin-top:6px"><button class="pill-btn green d prev-hero" data-h="hugi" style="flex:1;font-size:24px;padding:8px 4px">HUGI</button><button class="pill-btn green d prev-hero" data-h="drak" style="flex:1;font-size:24px;padding:8px 4px">DRAK</button><button class="pill-btn green d prev-hero" data-h="jubi" style="flex:1;font-size:24px;padding:8px 4px">JUBI</button><button class="pill-btn green d prev-hero" data-h="noctus" style="flex:1;font-size:24px;padding:8px 4px">NOCTUS</button></div>
-    <p class="hint">Mostra a tela completa de herói novo (giro, brilho e animação). Não gasta Orbe nem muda o progresso.</p>
-    <p style="margin-top:14px"><b>Cinema de herói NOVO (TESTE)</b></p>
-    <div style="font-size:15px;margin-top:6px"><b>A · Locomotiva de dia</b></div>
-    <div style="display:flex;gap:8px;margin-top:4px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d cine-prev" data-v="A" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
-    <div style="font-size:15px;margin-top:8px"><b>B · Trem de lado, entardecer</b></div>
-    <div style="display:flex;gap:8px;margin-top:4px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d cine-prev" data-v="B" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
-    <p class="hint">Trem, clarão, destroços e tela de apresentação. Não gasta Orbe nem muda o progresso.</p>
+    <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d prev-hero" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
+    <p class="hint">Mostra a cena do trem e a apresentação do herói. Não gasta Orbe nem muda o progresso.</p>
     <button id="tut-redo" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">REFAZER O TUTORIAL</button>
     <button id="net-dbg" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:8px 6px">DIAGNÓSTICO DE REDE (TESTE)</button>
     <button id="reset-prog" class="pill-btn red d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">ZERAR TODO O PROGRESSO (TESTE)</button>
@@ -7355,12 +7349,9 @@ function openSettings() {
     store.update((st) => { const hs = { ...st.heroes }; for (const id of Object.keys(hs)) hs[id] = { ...hs[id], unlocked: true }; return { ...st, heroes: hs }; });
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
-  w.el.querySelectorAll('.cine-prev').forEach((b) => { b.onclick = async () => { if (busy) return; busy = true; const id = b.dataset.h, v = b.dataset.v; w.close(); sfx.unlock(); try { await heroCine(id, v); } catch (e) { console.error(e); cnBusy = false; document.getElementById('cine') && document.getElementById('cine').remove(); } busy = false; }; });
   w.el.querySelectorAll('.prev-hero').forEach((b) => { b.onclick = async () => {
     if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock();
-    const ov = $('#orb-ov'); ov.className = 'on gone'; $('#ov-collect').style.display = 'none';
-    await heroReveal(id);
-    ov.className = ''; busy = false;
+    await heroReveal(id); busy = false;
   }; });
   { const nb = $('#net-dbg', w.el), on = () => { try { return localStorage.getItem('nx_netdbg') === '1'; } catch (e) { return false; } };
     const lab = () => { nb.textContent = 'DIAGNÓSTICO DE REDE (TESTE): ' + (on() ? 'LIGADO' : 'DESLIGADO'); }; lab();
@@ -8335,37 +8326,8 @@ function buildEnergy() {
 }
 
 // tela de ganhar herói (usada na abertura da Orbe e na prévia das configurações)
-async function heroReveal(heroId) {
-    const hv = $('#ov-hero'), I = HERO_INFO[heroId], src = A['sprite-' + heroId];
-    hv.style.display = 'block'; hv.classList.remove('go', 'rev'); $('.rot', hv).style.display = ''; $('#ov-jubi').hidden = true; $('#ov-drak').hidden = true; jiInit();
-    const st = $('.stripes', hv); if (!st.childElementCount) for (let i = 0; i < 14; i++) { const e = document.createElement('i'); e.style.cssText = `left:${i * 170 - 40}px;width:${60 + (i * 37) % 90}px;animation-duration:${(2 + (i % 4) * 0.6).toFixed(1)}s;opacity:${(0.5 + (i % 3) * 0.25).toFixed(2)}`; st.appendChild(e); }
-    { const bi = $('.spot img', hv); if (!bi.src || !bi.src.startsWith('data')) bi.src = A['hero-bg2']; bi.decode && bi.decode().catch(() => {}); }
-    const spk = $('.spk', hv); if (!spk.childElementCount) for (let i = 0; i < 20; i++) { const e = document.createElement('i'), s = 10 + Math.random() * 26; e.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 92).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(1.6 + Math.random() * 2.2).toFixed(1)}s;animation-delay:${(-Math.random() * 4).toFixed(1)}s`; spk.appendChild(e); }
-    $('.rot img', hv).src = src;
-    const sil = $('.sil', hv), im = $('.rot img', hv);
-    try { await im.decode(); } catch (e) {}
-    if (!silCache[src] && im.naturalWidth) {                      // silhueta pré-calculada (sem máscara CSS, que pesa na animação)
-      const k = Math.min(1, 560 / im.naturalHeight), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-      const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c0a66'; g.fillRect(0, 0, c.width, c.height);
-      silCache[src] = c.toDataURL('image/png');
-    }
-    if (silCache[src]) sil.style.backgroundImage = `url(${silCache[src]})`;
-    sil.style.setProperty('--ar', (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.72);
-    window.__jbOnly = hv; try { actors.stop(); } catch (e) {}
-    $('.nm', hv).textContent = heroName(heroId).toUpperCase();
-    $('.cl', hv).textContent = I.rar; $('.ds', hv).textContent = I.desc;
-    $('.ok', hv).style.display = 'none';
-    const fsp = $('.fsp', hv); if (!fsp.childElementCount) for (let i = 0; i < 26; i++) { const e = document.createElement('i'), a = (i / 26) * Math.PI * 2 + Math.random() * 0.3, r = 220 + Math.random() * 260; e.style.setProperty('--dx', Math.cos(a) * r + 'px'); e.style.setProperty('--dy', Math.sin(a) * r * 0.7 + 'px'); e.style.animationDelay = (-(i % 9) * 0.1).toFixed(2) + 's'; e.style.width = e.style.height = (14 + Math.random() * 20) + 'px'; fsp.appendChild(e); }
-    await sleep(150);
-    void hv.offsetWidth; hv.classList.add('go'); sfx.hero();
-    await sleep(2800);
-    hv.classList.add('rev'); sfx.unlock && sfx.unlock();
-    if (heroId === 'jubi') { $('.rot', hv).style.display = 'none'; $('#ov-jubi').hidden = false; JI.ov.play(); }   // Jubi: depois do flash, faz a animação do poder
-    if (heroId === 'drak') { $('.rot', hv).style.display = 'none'; $('#ov-drak').hidden = false; JI.dk.ov.play(); }   // Drak: depois do flash, faz o golpe
-    await sleep(1100);
-    $('.ok', hv).style.display = 'block';
-    await new Promise((r) => { let done = false; const fin = () => { if (done) return; done = true; hv.removeEventListener('pointerdown', fin); sfx.tap(); r(); }; $('.ok', hv).onclick = fin; setTimeout(() => { if (!done) hv.addEventListener('pointerdown', fin); }, 350); });
-    hv.style.display = 'none'; window.__jbOnly = null; try { actors.start(); } catch (e) {}
+async function heroReveal(heroId) {   // tela oficial de ganhar herói: cinema do trem (cine.js)
+  try { await heroCine(heroId, 'B'); } catch (e) { console.error(e); cnBusy = false; const c = document.getElementById('cine'); if (c) c.remove(); }
 }
 
 async function openOrbFlow() {
