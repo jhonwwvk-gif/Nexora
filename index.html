@@ -6294,7 +6294,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v192';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v193';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -7417,7 +7417,7 @@ function msDrawA(g, now) {
 // ---------------- variantes: A = dentro do vagão (janelas + bilhetes) · B = por fora (trem de lado, um vagão por missão) · C = dentro, cartazes de "procura-se" na parede
 let msVar = 'A', msCur = 'A', msScnB = null, msScnC = null;
 try { msVar = localStorage.getItem('nx_msv') || 'A'; } catch (e) {}
-if (!['A', 'B', 'C'].includes(msVar)) msVar = 'A';
+if (!['A', 'B', 'C', 'D', 'E', 'F'].includes(msVar)) msVar = 'A';
 function msSetVar(v) { msVar = v; try { localStorage.setItem('nx_msv', v); } catch (e) {} }
 const msMk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 function msMesa(g, x, base, w, h, c1, c2, ln) { const q = g.createLinearGradient(0, base - h, 0, base); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.strokeStyle = ln; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.08, base - h * 0.7); g.lineTo(x + w * 0.16, base - h); g.lineTo(x + w * 0.84, base - h); g.lineTo(x + w * 0.92, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,200,160,.3)'; g.fillRect(x + w * 0.16, base - h, w * 0.68, 4); }
@@ -7494,7 +7494,89 @@ function msDrawC(g, now) {
     g.fillStyle = '#ffe9a0'; g.strokeStyle = '#8a5a10'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 46); g.lineTo(12, 46); g.lineTo(18, 70); g.lineTo(-18, 70); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e8b030'; g.fillRect(-14, 42, 28, 6); g.restore();
   }
 }
-function msBgDraw(g, now) { (msCur === 'B' ? msDrawB : msCur === 'C' ? msDrawC : msDrawA)(g, now); }
+// ---------------- variantes novas: D = escritório do telégrafo (telegramas) · E = cabine da locomotiva (painéis de aço, fornalha) · F = estação à noite (cartazes pendurados numa viga)
+let msScnD = null, msScnE = null, msScnF = null;
+function msBuildD() {
+  const R = msRng('telegrafo'), [wall, w] = msMk(1280, 720);
+  w.fillStyle = '#2f5048'; w.fillRect(0, 0, 1280, 720);
+  for (let x = 0; x < 1280; x += 64) { w.fillStyle = (x / 64) % 2 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.04)'; w.fillRect(x, 0, 64, 600); }
+  for (let y = 24; y < 480; y += 64) for (let x = 32; x < 1280; x += 64) { w.fillStyle = 'rgba(200,230,200,.07)'; w.beginPath(); w.arc(x, y + ((x / 64) % 2 ? 32 : 0), 7, 0, 7); w.fill(); }
+  const wd = w.createLinearGradient(0, 470, 0, 590); wd.addColorStop(0, '#7a4a28'); wd.addColorStop(1, '#4a2a14'); w.fillStyle = wd; w.fillRect(0, 470, 1280, 120);
+  for (let x = 0; x < 1280; x += 52) { w.strokeStyle = 'rgba(30,10,2,.5)'; w.lineWidth = 2; w.beginPath(); w.moveTo(x, 470); w.lineTo(x, 590); w.stroke(); }
+  w.fillStyle = '#e8b030'; w.fillRect(0, 466, 1280, 6); w.fillStyle = '#3a1c0a'; w.fillRect(0, 472, 1280, 6);
+  const dk = w.createLinearGradient(0, 586, 0, 720); dk.addColorStop(0, '#5a3418'); dk.addColorStop(1, '#2a1608'); w.fillStyle = dk; w.fillRect(0, 586, 1280, 134);
+  w.fillStyle = '#9a6a34'; w.fillRect(0, 586, 1280, 12); w.fillStyle = 'rgba(255,225,170,.3)'; w.fillRect(0, 586, 1280, 3);
+  for (let x = 40; x < 1280; x += 200) { w.strokeStyle = 'rgba(232,176,48,.3)'; w.lineWidth = 3; w.strokeRect(x, 614, 160, 90); w.fillStyle = '#e8b030'; w.beginPath(); w.arc(x + 80, 659, 6, 0, 7); w.fill(); }
+  // objetos sobre a mesa: manipulador de telégrafo, sino, tinteiro com pena, pilha de papéis
+  w.fillStyle = '#3a2210'; w.fillRect(120, 572, 110, 16); w.fillStyle = '#c8962a'; w.strokeStyle = '#4a2a06'; w.lineWidth = 3; w.beginPath(); w.moveTo(132, 572); w.lineTo(210, 556); w.lineTo(214, 564); w.lineTo(136, 580); w.closePath(); w.fill(); w.stroke(); w.fillStyle = '#2a1608'; w.beginPath(); w.arc(206, 556, 9, 0, 7); w.fill();
+  w.fillStyle = '#c8962a'; w.beginPath(); w.moveTo(330, 586); w.quadraticCurveTo(330, 548, 360, 548); w.quadraticCurveTo(390, 548, 390, 586); w.closePath(); w.fill(); w.stroke(); w.fillRect(354, 538, 12, 10);
+  w.fillStyle = '#1a1a22'; w.fillRect(1010, 566, 34, 22); w.strokeStyle = '#f4f4f4'; w.lineWidth = 3; w.beginPath(); w.moveTo(1038, 566); w.lineTo(1066, 520); w.stroke();
+  for (let i = 0; i < 5; i++) { w.fillStyle = i % 2 ? '#f0e4b8' : '#e4d6a0'; w.fillRect(930 + i, 580 - i * 4, 62, 5); w.strokeStyle = '#8a7a48'; w.lineWidth = 1.5; w.strokeRect(930 + i, 580 - i * 4, 62, 5); }
+  w.fillStyle = '#1c4a2a'; w.strokeStyle = '#0a2a14'; w.lineWidth = 3; w.beginPath(); w.moveTo(1170, 586); w.lineTo(1170, 566); w.lineTo(1214, 566); w.lineTo(1214, 586); w.closePath(); w.fill(); w.stroke(); w.fillStyle = '#e8b030'; w.fillRect(1186, 540, 12, 28); w.fillStyle = '#1c4a2a'; w.beginPath(); w.moveTo(1160, 546); w.lineTo(1224, 546); w.lineTo(1210, 522); w.lineTo(1174, 522); w.closePath(); w.fill(); w.stroke();
+  const vg = w.createRadialGradient(640, 360, 280, 640, 360, 820); vg.addColorStop(0, 'rgba(10,20,14,0)'); vg.addColorStop(1, 'rgba(10,20,14,.55)'); w.fillStyle = vg; w.fillRect(0, 0, 1280, 720);
+  return { wall };
+}
+function msDrawD(g, now) {
+  if (!msScnD) msScnD = msBuildD();
+  const t = now / 1000; g.clearRect(0, 0, 1280, 720); g.drawImage(msScnD.wall, 0, 0);
+  const fl = 0.3 + Math.sin(t * 11) * 0.03 + Math.sin(t * 27) * 0.02, lg = g.createRadialGradient(1192, 545, 4, 1192, 545, 230); lg.addColorStop(0, `rgba(190,255,190,${fl})`); lg.addColorStop(1, 'rgba(120,255,160,0)'); g.fillStyle = lg; g.fillRect(960, 300, 320, 420);
+  const on = Math.sin(t * 7) > 0.2 && Math.sin(t * 2.3) > -0.3; g.fillStyle = on ? '#ff3a2a' : '#5a1008'; g.beginPath(); g.arc(224, 566, 5, 0, 7); g.fill(); if (on) { const rg = g.createRadialGradient(224, 566, 1, 224, 566, 30); rg.addColorStop(0, 'rgba(255,60,40,.6)'); rg.addColorStop(1, 'rgba(255,60,40,0)'); g.fillStyle = rg; g.fillRect(190, 530, 70, 70); }
+  const d = new Date(), cx = 130, cy = 112, r = 36; g.fillStyle = '#fff3d0'; g.strokeStyle = '#8a5a10'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.stroke(); g.strokeStyle = '#3a2204'; g.lineWidth = 2; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.beginPath(); g.moveTo(cx + Math.sin(a) * (r - 8), cy - Math.cos(a) * (r - 8)); g.lineTo(cx + Math.sin(a) * (r - 3), cy - Math.cos(a) * (r - 3)); g.stroke(); }
+  const hand = (a, len, wd, c) => { g.strokeStyle = c; g.lineWidth = wd; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len); g.stroke(); };
+  hand(((d.getHours() % 12) + d.getMinutes() / 60) * Math.PI / 6, 18, 4, '#2a1608'); hand((d.getMinutes() + d.getSeconds() / 60) * Math.PI / 30, 27, 3, '#2a1608'); hand(d.getSeconds() * Math.PI / 30, 29, 1.5, '#c0201c');
+}
+function msBuildE() {
+  const R = msRng('maquina'), [wall, w] = msMk(1280, 720);
+  const bg = w.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, '#343944'); bg.addColorStop(1, '#1a1d24'); w.fillStyle = bg; w.fillRect(0, 0, 1280, 720);
+  for (let y = 0; y < 600; y += 120) for (let x = 0; x < 1280; x += 160) { w.strokeStyle = 'rgba(0,0,0,.5)'; w.lineWidth = 3; w.strokeRect(x, y, 160, 120); w.fillStyle = (x / 160 + y / 120) % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.08)'; w.fillRect(x, y, 160, 120); for (const [rx, ry] of [[10, 10], [150, 10], [10, 110], [150, 110]]) { w.fillStyle = '#6a7280'; w.beginPath(); w.arc(x + rx, y + ry, 4, 0, 7); w.fill(); w.fillStyle = 'rgba(255,255,255,.25)'; w.beginPath(); w.arc(x + rx - 1, y + ry - 1, 1.5, 0, 7); w.fill(); } }
+  for (const px of [14, 1234]) { const pg = w.createLinearGradient(px, 0, px + 32, 0); pg.addColorStop(0, '#4a4f5a'); pg.addColorStop(0.35, '#b8bec8'); pg.addColorStop(1, '#3a3e48'); w.fillStyle = pg; w.fillRect(px, 0, 32, 600); for (const y of [90, 300, 500]) { w.fillStyle = '#c8962a'; w.fillRect(px - 4, y, 40, 14); w.strokeStyle = '#4a2a06'; w.lineWidth = 2; w.strokeRect(px - 4, y, 40, 14); } }
+  GAUGES.forEach(([x]) => { w.fillStyle = '#c8962a'; w.strokeStyle = '#4a2a06'; w.lineWidth = 3; w.beginPath(); w.arc(x, 112, 31, 0, 7); w.fill(); w.stroke(); w.fillStyle = '#f4efe0'; w.beginPath(); w.arc(x, 112, 25, 0, 7); w.fill(); w.strokeStyle = '#2a2a2a'; w.lineWidth = 2; for (let k = 0; k <= 8; k++) { const a = -2.3 + k * 0.575; w.beginPath(); w.moveTo(x + Math.cos(a) * 19, 112 + Math.sin(a) * 19); w.lineTo(x + Math.cos(a) * 24, 112 + Math.sin(a) * 24); w.stroke(); } w.strokeStyle = '#c0201c'; w.lineWidth = 4; w.beginPath(); w.arc(x, 112, 21, 0.4, 0.84); w.stroke(); });
+  w.fillStyle = '#101216'; w.fillRect(0, 590, 1280, 130); w.fillStyle = '#c8962a'; w.fillRect(0, 588, 1280, 5);
+  w.fillStyle = '#2a2e36'; w.strokeStyle = '#0a0a0c'; w.lineWidth = 5; w.beginPath(); w.moveTo(430, 720); w.lineTo(430, 640); w.quadraticCurveTo(430, 604, 470, 604); w.lineTo(810, 604); w.quadraticCurveTo(850, 604, 850, 640); w.lineTo(850, 720); w.closePath(); w.fill(); w.stroke();
+  w.fillStyle = '#0a0a0c'; w.beginPath(); w.moveTo(446, 720); w.lineTo(446, 642); w.quadraticCurveTo(446, 620, 470, 620); w.lineTo(810, 620); w.quadraticCurveTo(834, 620, 834, 642); w.lineTo(834, 720); w.closePath(); w.fill();
+  const vg = w.createRadialGradient(640, 360, 300, 640, 360, 820); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); w.fillStyle = vg; w.fillRect(0, 0, 1280, 720);
+  return { wall };
+}
+const GAUGES = [[150], [230], [310], [970], [1050], [1130]];
+function msDrawE(g, now) {
+  if (!msScnE) msScnE = msBuildE();
+  const t = now / 1000; g.clearRect(0, 0, 1280, 720); g.drawImage(msScnE.wall, 0, 0);
+  const fk = 0.22 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23) * 0.03, og = g.createRadialGradient(640, 720, 20, 640, 720, 460); og.addColorStop(0, `rgba(255,130,40,${fk + 0.1})`); og.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = og; g.fillRect(0, 260, 1280, 460);
+  g.save(); g.beginPath(); g.rect(446, 620, 388, 100); g.clip(); const fg = g.createLinearGradient(0, 620, 0, 720); fg.addColorStop(0, '#7a1a08'); fg.addColorStop(1, '#ff8a20'); g.fillStyle = fg; g.fillRect(446, 620, 388, 100);
+  for (let i = 0; i < 16; i++) { const x = 456 + i * 24, h = 40 + Math.sin(t * 6 + i * 1.7) * 14 + Math.sin(t * 13 + i) * 8; g.fillStyle = i % 2 ? '#ffb030' : '#ff6a18'; g.beginPath(); g.moveTo(x - 16, 720); g.quadraticCurveTo(x - 6, 720 - h * 0.6, x + Math.sin(t * 8 + i) * 5, 720 - h); g.quadraticCurveTo(x + 8, 720 - h * 0.5, x + 16, 720); g.fill(); g.fillStyle = 'rgba(255,240,150,.8)'; g.beginPath(); g.moveTo(x - 8, 720); g.quadraticCurveTo(x, 720 - h * 0.5, x + Math.sin(t * 8 + i) * 3, 720 - h * 0.6); g.quadraticCurveTo(x + 4, 720 - h * 0.3, x + 8, 720); g.fill(); }
+  g.restore();
+  GAUGES.forEach(([x], i) => { const a = -2.3 + (0.35 + 0.35 * Math.sin(t * (0.7 + i * 0.13) + i) + Math.sin(t * 17 + i * 3) * 0.015) * 4.6 * 0.5 + 0.4; g.strokeStyle = '#1a1a1a'; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 112); g.lineTo(x + Math.cos(a) * 20, 112 + Math.sin(a) * 20); g.stroke(); g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(x, 112, 3, 0, 7); g.fill(); });
+  for (const px of [46, 1224]) for (let k = 0; k < 5; k++) { const ph = (t * 0.5 + k / 5 + (px > 600 ? 0.3 : 0)) % 1, y = 580 - ph * 300, r = 8 + ph * 26; g.fillStyle = `rgba(235,240,245,${0.5 * (1 - ph)})`; g.beginPath(); g.arc(px + (px > 600 ? -1 : 1) * (14 + ph * 20) + Math.sin(ph * 9 + k) * 6, y, r, 0, 7); g.fill(); }
+}
+function msBuildF() {
+  const R = msRng('estacao'), [sky, s] = msMk(1280, 720);
+  let q = s.createLinearGradient(0, 0, 0, 440); q.addColorStop(0, '#070a26'); q.addColorStop(0.6, '#26286a'); q.addColorStop(1, '#6a4a82'); s.fillStyle = q; s.fillRect(0, 0, 1280, 440);
+  for (let i = 0; i < 110; i++) { s.fillStyle = `rgba(255,255,255,${0.3 + R() * 0.6})`; const r = R() < 0.1 ? 2 : 1.2; s.beginPath(); s.arc(R() * 1280, R() * 380, r, 0, 7); s.fill(); }
+  const mg = s.createRadialGradient(1010, 230, 20, 1010, 230, 190); mg.addColorStop(0, 'rgba(255,245,200,.5)'); mg.addColorStop(1, 'rgba(255,245,200,0)'); s.fillStyle = mg; s.fillRect(820, 40, 380, 380);
+  s.fillStyle = '#fff3d0'; s.beginPath(); s.arc(1010, 230, 54, 0, 7); s.fill(); s.fillStyle = 'rgba(190,170,130,.5)'; for (const [x, y, r] of [[995, 215, 12], [1030, 245, 9], [1020, 205, 6], [990, 252, 7]]) { s.beginPath(); s.arc(x, y, r, 0, 7); s.fill(); }
+  for (let x = 0; x < 1300; x += 110 + R() * 130) msMesa(s, x, 440, 120 + R() * 150, 40 + R() * 70, '#2a2a5a', '#1c1c46', '#10102a');
+  for (let x = -40; x < 1300; x += 200 + R() * 220) msMesa(s, x, 470, 160 + R() * 160, 30 + R() * 50, '#1c1c40', '#121230', '#0a0a1e');
+  q = s.createLinearGradient(0, 460, 0, 720); q.addColorStop(0, '#3a2a56'); q.addColorStop(1, '#160c22'); s.fillStyle = q; s.fillRect(0, 460, 1280, 260);
+  s.fillStyle = '#0c0c1c'; s.strokeStyle = '#0c0c1c'; for (const x of [210, 520, 760, 1090]) { s.lineWidth = 12; s.lineCap = 'round'; s.beginPath(); s.moveTo(x, 600); s.lineTo(x, 520); s.moveTo(x - 20, 570); s.lineTo(x - 20, 540); s.lineTo(x, 556); s.moveTo(x + 20, 560); s.lineTo(x + 20, 534); s.lineTo(x, 550); s.stroke(); }
+  // plataforma de tábuas
+  const pf = s.createLinearGradient(0, 604, 0, 720); pf.addColorStop(0, '#6a4426'); pf.addColorStop(1, '#2e1a0c'); s.fillStyle = pf; s.fillRect(0, 604, 1280, 116); s.fillStyle = '#9a6a38'; s.fillRect(0, 604, 1280, 10);
+  for (let x = 0; x < 1280; x += 80) { s.strokeStyle = 'rgba(0,0,0,.45)'; s.lineWidth = 2; s.beginPath(); s.moveTo(x, 614); s.lineTo(x - 30, 720); s.stroke(); }
+  // postes e viga
+  for (const px of [18, 1226]) { const pg = s.createLinearGradient(px, 0, px + 36, 0); pg.addColorStop(0, '#4a2a14'); pg.addColorStop(0.5, '#7a4a28'); pg.addColorStop(1, '#3a1e0c'); s.fillStyle = pg; s.fillRect(px, 100, 36, 520); s.strokeStyle = '#1a0a04'; s.lineWidth = 3; s.strokeRect(px, 100, 36, 520); }
+  const bm = s.createLinearGradient(0, 108, 0, 134); bm.addColorStop(0, '#7a4a28'); bm.addColorStop(1, '#4a2a14'); s.fillStyle = bm; s.fillRect(8, 108, 1264, 26); s.strokeStyle = '#1a0a04'; s.lineWidth = 3; s.strokeRect(8, 108, 1264, 26); s.fillStyle = '#e8b030'; s.fillRect(8, 108, 1264, 4);
+  for (const x of [58, 1222]) { s.strokeStyle = '#4a2a14'; s.lineWidth = 10; s.beginPath(); s.moveTo(x, 190); s.lineTo(x + (x < 600 ? 50 : -50) , 134); s.stroke(); }
+  return { sky };
+}
+function msDrawF(g, now) {
+  if (!msScnF) msScnF = msBuildF();
+  const t = now / 1000; g.clearRect(0, 0, 1280, 720); g.drawImage(msScnF.sky, 0, 0);
+  g.fillStyle = 'rgba(200,200,255,.8)'; for (let i = 0; i < 14; i++) { const x = (i * 197 + 40) % 1280, y = (i * 83 + 30) % 380; g.globalAlpha = 0.2 + 0.5 * Math.abs(Math.sin(t * (1 + (i % 4) * 0.5) + i)); g.fillRect(x, y, 2.5, 2.5); } g.globalAlpha = 1;
+  const tx = (t * 70) % 1500 - 110, ty = 566 + Math.abs(Math.sin(t * 5)) * -14, ang = t * 6; g.save(); g.translate(tx, ty); g.rotate(ang); g.strokeStyle = '#7a5a30'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const a = k * 0.45; g.beginPath(); g.ellipse(0, 0, 24 - (k % 3) * 4, 15 + (k % 4) * 3, a, 0, 5.2); g.stroke(); } g.restore();
+  for (const lx of [440, 840]) { const a = Math.sin(t * 1.4 + lx) * 0.07, fl = 0.5 + Math.sin(t * 12 + lx) * 0.05 + Math.sin(t * 29 + lx) * 0.03; g.save(); g.translate(lx, 134); g.rotate(a); g.strokeStyle = '#1a0a04'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 24); g.stroke();
+    const lg = g.createRadialGradient(0, 48, 2, 0, 48, 200); lg.addColorStop(0, `rgba(255,200,100,${fl})`); lg.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = lg; g.fillRect(-200, -100, 400, 400);
+    g.fillStyle = '#ffd36a'; g.strokeStyle = '#3a2204'; g.lineWidth = 3; g.beginPath(); g.roundRect(-13, 24, 26, 40, 6); g.fill(); g.stroke(); g.fillStyle = '#2a1608'; g.fillRect(-16, 20, 32, 8); g.fillRect(-16, 62, 32, 6); g.restore(); }
+}
+function msBgDraw(g, now) { ({ B: msDrawB, C: msDrawC, D: msDrawD, E: msDrawE, F: msDrawF }[msCur] || msDrawA)(g, now); }
 function msSvg(type, hero) {
   if (msIconCache[type + (hero || '')]) return msIconCache[type + (hero || '')];
   const P = {
@@ -7559,6 +7641,18 @@ function msStyle() {
 #ms.vC .ms-kind { font-size: 24px; color: #7a1a10; margin-top: 4px; } #ms.vC .ms-ic { margin-top: 26px; height: 74px; }
 #ms .ms-rwl { display: none; font-size: 16px; color: #7a1a10; letter-spacing: 2px; margin-top: 4px; } #ms.vC .ms-rwl { display: block; } #ms.vC .ms-rw { margin-top: 2px; }
 @keyframes ms-inC { from { transform: translateY(70px) rotate(var(--r)) scale(.9); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+#ms.vD .ms-cards { top: 168px; } #ms.vE .ms-cards { top: 168px; } #ms.vF .ms-cards { top: 150px; }
+#ms.vD .ms-timer { top: 654px; } #ms.vE .ms-timer { top: 654px; color: #ffd9a0; } #ms.vF .ms-timer { top: 654px; }
+#ms.vD .ms-card, #ms.vE .ms-card, #ms.vF .ms-card { -webkit-mask: none; mask: none; }
+#ms.vD .ms-card { height: 372px; border: 3px solid #8a7a48; border-left: 12px dotted #2a2418; border-right: 12px dotted #2a2418; border-radius: 3px; background: linear-gradient(#f8efc8, #eadca0); box-shadow: 0 8px 0 rgba(0,0,0,.45); }
+#ms.vD .ms-kind { font-size: 18px; color: #1a1a1a; } #ms.vD .ms-card::before { border-top: 3px solid #1a1a1a; }
+#ms.vE .ms-card { border: 4px solid #1c2026; border-radius: 10px; background: radial-gradient(circle 5px at 12px 12px, #5a626c 92%, transparent) no-repeat, radial-gradient(circle 5px at calc(100% - 12px) 12px, #5a626c 92%, transparent) no-repeat, radial-gradient(circle 5px at 12px calc(100% - 12px), #5a626c 92%, transparent) no-repeat, radial-gradient(circle 5px at calc(100% - 12px) calc(100% - 12px), #5a626c 92%, transparent) no-repeat, linear-gradient(#dde1e6, #a2aab4); box-shadow: 0 0 0 3px #c8962a, 0 8px 0 rgba(0,0,0,.55); }
+#ms.vE .ms-card.done { box-shadow: 0 0 0 3px #c8962a, 0 0 28px rgba(255,170,60,.9), 0 8px 0 rgba(0,0,0,.55); } #ms.vE .ms-card::before { border-top-color: rgba(60,68,80,.6); }
+#ms.vF .ms-card { border: 4px solid #1a0a04; border-radius: 8px; color: #fff3c8; background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(0,0,0,.25) 78px 80px), linear-gradient(#b07a3e, #7a4a24); box-shadow: 0 8px 0 rgba(0,0,0,.5); transform-origin: 50% -26px; animation: ms-in .5s cubic-bezier(.2,1.4,.4,1) both, ms-sway 3.4s ease-in-out infinite; }
+#ms.vF .ms-card::before { left: 50px; right: 50px; top: -30px; height: 28px; border: 0; border-left: 4px solid #d8b070; border-right: 4px solid #d8b070; }
+#ms.vF .ms-kind { color: #ffe08a; text-shadow: 0 2px 0 rgba(0,0,0,.6); } #ms.vF .ms-tx { text-shadow: 0 2px 0 rgba(0,0,0,.7); } #ms.vF .ms-card.done { box-shadow: 0 0 28px rgba(255,210,70,.85), 0 8px 0 rgba(0,0,0,.5); }
+#ms.vF .ms-bar { border-color: #1a0a04; } #ms.vF .ms-rw { color: #fff3c8; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+@keyframes ms-sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
 @keyframes ms-in { from { transform: translateY(70px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ms-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .ms-dot { position: absolute; right: -6px; top: -6px; min-width: 30px; height: 30px; border-radius: 15px; background: #e8203a; color: #fff; border: 3px solid #fff; font-size: 20px; line-height: 24px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.4); animation: ms-pulse 1s ease-in-out infinite; pointer-events: none; }
@@ -7573,9 +7667,9 @@ function msRender() {
   const box = msOv.querySelector('.ms-cards'); box.innerHTML = '';
   list.forEach((m, i) => {
     const d = document.createElement('div'), ok = m.prog >= m.goal, T = MS_TYPES[m.t];
-    d.className = 'ms-card d' + (ok && !m.claimed ? ' done' : ''); d.style.left = xs[i] + 'px'; d.style.animationDelay = (i * 0.1) + 's'; d.style.setProperty('--r', ['-2.5deg', '1deg', '2.5deg'][i] || '0deg');
+    d.className = 'ms-card d' + (ok && !m.claimed ? ' done' : ''); d.style.left = xs[i] + 'px'; d.style.animationDelay = msCur === 'F' ? `${i * 0.1}s, ${0.7 + i * 0.35}s` : (i * 0.1) + 's'; d.style.setProperty('--r', ['-2.5deg', '1deg', '2.5deg'][i] || '0deg');
     const pct = Math.round(100 * m.prog / m.goal);
-    d.innerHTML = `<div class="ms-kind"><span>${msCur === 'B' ? 'VAGÃO' : msCur === 'C' ? 'PROCURA-SE' : 'BILHETE'}${msCur === 'C' ? '' : ' Nº ' + (i + 1)}</span><span>${msTab === 'd' ? 'DIÁRIA' : 'SEMANAL'}</span></div>
+    d.innerHTML = `<div class="ms-kind"><span>${({ B: 'VAGÃO', C: 'PROCURA-SE', D: 'TELEGRAMA', E: 'PAINEL', F: 'AVISO' })[msCur] || 'BILHETE'}${msCur === 'C' ? '' : ' Nº ' + (i + 1)}</span><span>${msTab === 'd' ? 'DIÁRIA' : 'SEMANAL'}</span></div>
       <div class="ms-ic">${msSvg(m.t, m.hero)}</div><div class="ms-tx">${T.txt(m.goal, m.hero)}</div>
       <div class="ms-bar"><i style="width:${pct}%"></i><b>${fmt(m.prog)}/${fmt(m.goal)}</b></div>
       <div class="ms-rwl">RECOMPENSA</div><div class="ms-rw">${m.coins ? `<span>${ICON.coin}${fmt(m.coins)}</span>` : ''}${m.imp ? `<span>${ICON.impulse}${fmt(m.imp)}</span>` : ''}${m.chest ? `<span><img alt="" src="${msChestIcon()}">${m.chest}</span>` : ''}</div>
@@ -7593,7 +7687,7 @@ function msTimer() {
   msOv.querySelector('.ms-timer').textContent = `${msTab === 'd' ? 'Missões do dia' : 'Missões da semana'} · renova em ${msFmtLeft(nx - n)}${msTab === 'd' && !store.get().missions.swapUsed ? ' · 1 troca disponível hoje' : msTab === 'd' ? ' · troca de hoje já usada' : ''}`;
 }
 function msOpen(v) {
-  if (msOv) return; msStyle(); msTab = 'd'; msCur = ['A', 'B', 'C'].includes(v) ? v : msVar;
+  if (msOv) return; msStyle(); msTab = 'd'; msCur = ['A', 'B', 'C', 'D', 'E', 'F'].includes(v) ? v : msVar;
   const root = document.querySelector('#orb-ov').parentElement, ov = document.createElement('div'); ov.id = 'ms'; ov.className = 'v' + msCur;
   ov.innerHTML = `<canvas width="1280" height="720"></canvas><button class="ms-back" aria-label="Voltar">${ICON.back}</button><div class="ms-plaque d">MISSÕES</div><div class="ms-tabs"><button class="ms-tab d" data-t="d">DIÁRIAS</button><button class="ms-tab d" data-t="w">SEMANAIS</button></div><div class="ms-timer d"></div><div class="ms-cards"></div>`;
   root.appendChild(ov); msOv = ov; void ov.offsetWidth; ov.classList.add('on');
@@ -7962,8 +8056,8 @@ function openSettings() {
     <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d cine-mov" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
     <p class="hint">Igual à tela oficial, mas as nuvens se mexem e o cenário ganha velocidade junto com o trem. Só para você comparar; a oficial continua a de cima.</p>
     <p style="margin-top:14px"><b>Telas de Missões (TESTE)</b></p>
-    <div style="display:flex;gap:8px;margin-top:6px">${[['A', 'DENTRO'], ['B', 'POR FORA'], ['C', 'CARTAZES']].map(([k, n]) => `<button class="pill-btn ${msVar === k ? 'green' : ''} d ms-var" data-v="${k}" style="flex:1;font-size:20px;padding:8px 2px">${k} · ${n}</button>`).join('')}</div>
-    <p class="hint">A: dentro do vagão, janelas e bilhetes. B: o trem por fora, um vagão por missão. C: dentro do vagão, missões como cartazes de procurado. Tocar abre a tela e deixa ela como a do botão Missões do lobby (a verde é a atual).</p>
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${[['A', 'DENTRO'], ['B', 'POR FORA'], ['C', 'CARTAZES'], ['D', 'TELEGRAMA'], ['E', 'LOCOMOTIVA'], ['F', 'ESTAÇÃO']].map(([k, n]) => `<button class="pill-btn ${msVar === k ? 'green' : ''} d ms-var" data-v="${k}" style="flex:1 1 30%;font-size:19px;padding:8px 2px">${k} · ${n}</button>`).join('')}</div>
+    <p class="hint">A: dentro do vagão, janelas e bilhetes. B: o trem por fora, um vagão por missão. C: cartazes de procurado na parede do vagão. D: escritório do telégrafo, missões como telegramas. E: cabine da locomotiva, painéis de aço com a fornalha acesa. F: estação à noite, cartazes pendurados numa viga. Tocar abre a tela e deixa ela como a do botão Missões do lobby (a verde é a atual).</p>
     <p style="margin-top:14px"><b>Baú de faroeste (abertura)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="pill-btn green d chest-prev" data-k="0" style="flex:1;font-size:19px;padding:8px 2px">SEM HERÓI</button><button class="pill-btn green d chest-prev" data-k="1" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO INÍCIO</button><button class="pill-btn green d chest-prev" data-k="2" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO FIM</button><button class="pill-btn green d chest-prev" data-k="3" style="flex:1;font-size:19px;padding:8px 2px">10 BAÚS</button></div>
     <p class="hint">Abre o baú de teste (não gasta baú nem muda o progresso). O herói aparece no início em alguns baús e no fim em outros; aqui você escolhe para ver os dois.</p>
