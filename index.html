@@ -60,6 +60,9 @@ img, canvas, svg { -webkit-touch-callout: none; -webkit-user-drag: none; user-se
 #actors.on + #actors-wolf { display: block; }
 #lb-game { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 2; display: none; }
 body.lb2 #lb-game { display: block; }
+#lb-scn { position: absolute; inset: 0; width: 1280px; height: 720px; display: none; }
+body.lb2 #lb-scn { display: block; }
+body.lb2 #scenery > *:not(#lb-scn) { display: none !important; }
 body.lb2 #actors, body.lb2 #actors-wolf, body.lb2 #lb-hugi, body.lb2 #lb-jubi, body.lb2 #lb-drak, body.lb2 #lb-noctus, body.lb2 #lb-shadow { display: none !important; }
 .screen { position: absolute; inset: 0; }
 .screen[hidden] { display: none !important; }
@@ -6295,7 +6298,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v187';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v188';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -7279,7 +7282,7 @@ function chestWagon() {
 // O lobby original (heróis bonitos em PNG, actors.js) continua intacto; este é um segundo modo, ligado nas Configurações (localStorage nx_lobby2).
 // Desenha o herói selecionado com as mesmas folhas de caminhada usadas em game.js (GM_WALK), parado de frente, respirando;
 // de tempos em tempos vira para os lados e anda no lugar. Jubi aparece com o lobo ao lado.
-const L2 = { x: 640, y: 596, k: 2.15 };
+const L2 = { x: 640, y: 596, k: 1.9 };
 let l2 = null;
 function lobby2Boot() {
   if (l2) return l2;
@@ -7295,21 +7298,15 @@ function lobby2Draw(now) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1280, 720);
   if (!wk) return;
   const im = l2Img(wk.key); if (!im.complete || !im.naturalWidth) return;
-  if (s.hero !== id) { s.hero = id; s.side = 'baixo'; s.step = 0; s.nextT = t + 2.5; }
-  // roteiro: parado de frente -> anda para a direita -> anda para a esquerda -> volta de frente
-  if (t > s.nextT) { const seq = ['dir', 'esq', 'baixo']; s.from = s.side; s.ts = now; s.side = seq[s.step % 3]; s.step++; s.nextT = t + (s.side === 'baixo' ? 4.2 : 1.5); }
-  const moving = s.side !== 'baixo', sd = wk[s.side];
-  let sdd = sd, tsx = 1;
-  if (s.from && s.from !== s.side) { const u = (now - s.ts) / 170; if (u < 1) { if (u < 0.5) { sdd = wk[s.from]; tsx = 1 - u * 2; } else tsx = (u - 0.5) * 2; } }
-  const k = L2.k * (sdd.scale / 0.3), fi = moving ? Math.floor(t * (sd.fps || wk.fps)) % sd.n : sd.idle, br = moving ? 1 : 1 + Math.sin(t * 2) * 0.012;
-  const bq = moving ? Math.abs(Math.sin(t * 9)) * 5 : 0;
+  const sd = wk.baixo, sdd = sd;                                                  // sempre de frente, parado: só respira
+  const k = L2.k * (sdd.scale / 0.3), fi = sd.idle, ph = Math.sin(t * 2.0), br = 1 + ph * 0.016, bw = 1 - ph * 0.006, bq = (ph + 1) * 1.2;
   g.fillStyle = 'rgba(20,8,40,.45)'; g.beginPath(); g.ellipse(L2.x, L2.y + 4, 120, 20, 0, 0, 7); g.fill();
-  if (id === 'jubi') {                                                              // lobo ao lado, olhando para o mesmo lado da Jubi
+  if (id === 'jubi') {                                                              // lobo ATRÁS da Jubi (desenhado antes dela), espiando pelo lado esquerdo
     const wf = GM_WOLFWALK, wi = l2Img(wf.key);
-    if (wi.complete && wi.naturalWidth) { const ws = wf[s.side === 'esq' ? 'esq' : 'dir'] || wf.dir, wfi = moving ? Math.floor(t * 11) % ws.n : ws.idle, wk2 = L2.k * (ws.scale / 0.3), wx = L2.x + (s.side === 'esq' ? 150 : -150);
-      g.save(); g.translate(wx, L2.y + 28); g.scale(1, 1 + Math.sin(t * 2.2) * 0.01); g.drawImage(wi, wfi * wf.cw, ws.row * wf.ch, wf.cw, wf.ch, -ws.ax * wk2, -wf.ay * wk2, wf.cw * wk2, wf.ch * wk2); g.restore(); }
+    if (wi.complete && wi.naturalWidth) { const ws = wf.dir, wk2 = L2.k * (ws.scale / 0.3) * 0.96;
+      g.save(); g.translate(L2.x - 105, L2.y - 22); g.scale(1, 1 + Math.sin(t * 2.2 + 1) * 0.014); g.drawImage(wi, ws.idle * wf.cw, ws.row * wf.ch, wf.cw, wf.ch, -ws.ax * wk2, -wf.ay * wk2, wf.cw * wk2, wf.ch * wk2); g.restore(); }
   }
-  g.save(); g.translate(L2.x, L2.y - bq); g.scale(tsx, br);
+  g.save(); g.translate(L2.x, L2.y - bq); g.scale(bw, br);
   g.drawImage(im, fi * wk.cw, sdd.row * wk.ch, wk.cw, wk.ch, -(sd.ax !== undefined ? sd.ax : wk.ax) * k, -wk.ay * k, wk.cw * k, wk.ch * k);
   g.restore();
 }
@@ -7317,10 +7314,95 @@ function lobby2Set(on) {
   const s = lobby2Boot(); s.on = !!on; document.body.classList.toggle('lb2', s.on);
   try { localStorage.setItem('nx_lobby2', s.on ? '1' : '0'); } catch (e) {}
   if (!s.on) { s.g.clearRect(0, 0, 1280, 720); return; }
-  const loop = (now) => { if (!s.on) return; requestAnimationFrame(loop); if (now - s.last < 30 || document.hidden || currentScreen !== 'lobby') return; s.last = now; lobby2Draw(now); };
+  const loop = (now) => { if (!s.on) return; requestAnimationFrame(loop); if (now - s.last < 30 || document.hidden) return; s.last = now; lobby2Scene(now); if (currentScreen === 'lobby') lobby2Draw(now); };
   requestAnimationFrame(loop);
 }
 function lobby2Saved() { try { return localStorage.getItem('nx_lobby2') === '1'; } catch (e) { return false; } }
+
+// ---------------- cenário do lobby 2: redesenhado em código no estilo "3D" das arenas (mesmas peças de arena3d.js) ----------------
+let l2Scn = null;
+const l2O = '#4a1a10';
+function l2Prop(fn, w, h, seed) { const K = 4, c = a3canvas(w * K, h * K), x = c.getContext('2d'); x.scale(K, K); fn(x, w, h, a3rng(seed)); return c; }
+function l2Plank(g, x, y, w, h, c1, c2, vert) {
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.strokeStyle = 'rgba(70,25,8,.45)'; g.lineWidth = 2; if (vert) { for (let i = x + 14; i < x + w; i += 14) { g.beginPath(); g.moveTo(i, y); g.lineTo(i, y + h); g.stroke(); } } else { for (let j = y + 14; j < y + h; j += 14) { g.beginPath(); g.moveTo(x, j); g.lineTo(x + w, j); g.stroke(); } }
+}
+function l2Building(g, x, base, w, h, o) {        // casa de madeira: fachada com tábuas, telhado com volume, janelas, porta, varanda e placa
+  const top = base - h, rh = 38;
+  g.save(); g.lineJoin = 'round'; g.strokeStyle = l2O; g.lineWidth = 5;
+  g.fillStyle = 'rgba(70,25,8,.30)'; g.beginPath(); g.ellipse(x + w / 2 + 20, base + 6, w * 0.62, 16, 0, 0, 7); g.fill();     // sombra no chão
+  l2Plank(g, x, top, w, h, o.w1, o.w2, true); g.strokeRect(x, top, w, h);
+  g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x + w - 26, top, 26, h);                                                                // lateral na sombra
+  g.fillStyle = o.roof; g.beginPath(); g.moveTo(x - 16, top + 6); g.lineTo(x + 10, top - rh); g.lineTo(x + w - 10, top - rh); g.lineTo(x + w + 16, top + 6); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,230,180,.22)'; g.fillRect(x + 6, top - rh + 3, w - 12, 8);
+  g.strokeStyle = 'rgba(40,10,0,.35)'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(x - 12 + i * 4, top + 4 - i * 8); g.lineTo(x + w + 12 - i * 4, top + 4 - i * 8); g.stroke(); }
+  const wn = Math.max(2, Math.round(w / 110));
+  for (let i = 0; i < wn; i++) { const wx = x + (w / wn) * (i + 0.5) - 24; g.fillStyle = '#7ad4ff'; g.fillRect(wx, top + 22, 48, 54); const sg = g.createLinearGradient(wx, top + 22, wx + 48, top + 76); sg.addColorStop(0, 'rgba(255,255,255,.55)'); sg.addColorStop(0.4, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(wx, top + 22, 48, 54);
+    g.strokeStyle = o.trim; g.lineWidth = 6; g.strokeRect(wx, top + 22, 48, 54); g.beginPath(); g.moveTo(wx + 24, top + 22); g.lineTo(wx + 24, top + 76); g.moveTo(wx, top + 49); g.lineTo(wx + 48, top + 49); g.lineWidth = 3; g.stroke(); g.fillStyle = o.trim; g.fillRect(wx - 6, top + 76, 60, 7); }
+  if (o.door) { const dx = x + w / 2 - 22; g.fillStyle = '#5a2a10'; g.fillRect(dx, base - 70, 44, 70); g.strokeStyle = o.trim; g.lineWidth = 5; g.strokeRect(dx, base - 70, 44, 70); g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(dx + 34, base - 34, 3.5, 0, 7); g.fill(); }
+  if (o.sign) { g.fillStyle = '#3a1a0a'; g.fillRect(x + w / 2 - 70, top - rh - 6, 140, 34); g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.strokeRect(x + w / 2 - 70, top - rh - 6, 140, 34); g.fillStyle = '#ffe9a0'; g.font = '900 24px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(o.sign, x + w / 2, top - rh + 19); }
+  g.fillStyle = '#b4682c'; g.strokeStyle = l2O; g.lineWidth = 4; g.fillRect(x - 12, base - 12, w + 24, 12); g.strokeRect(x - 12, base - 12, w + 24, 12);         // varanda
+  g.restore();
+}
+function l2Mesa(g, x, base, w, h, c1, c2) {
+  g.save(); g.lineJoin = 'round'; const gr = g.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.strokeStyle = l2O; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.06, base - h * 0.7); g.lineTo(x + w * 0.14, base - h); g.lineTo(x + w * 0.86, base - h); g.lineTo(x + w * 0.94, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,225,170,.35)'; g.fillRect(x + w * 0.14, base - h, w * 0.72, 7);
+  g.fillStyle = 'rgba(80,20,10,.22)'; g.beginPath(); g.moveTo(x + w * 0.64, base); g.lineTo(x + w * 0.66, base - h * 0.95); g.lineTo(x + w * 0.86, base - h); g.lineTo(x + w * 0.94, base - h * 0.7); g.lineTo(x + w, base); g.fill();
+  g.strokeStyle = 'rgba(80,20,10,.3)'; g.lineWidth = 2; for (let i = 1; i < 4; i++) { const y = base - h * i / 4; g.beginPath(); g.moveTo(x + w * 0.02 * i, y); g.lineTo(x + w - w * 0.02 * i, y); g.stroke(); }
+  g.restore();
+}
+function l2Cloud(g, x, y, s) { [[0, 0, 40], [38, -12, 34], [76, -4, 38], [110, 6, 28], [-34, 8, 26]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); }
+function l2Build() {
+  const R = a3rng(77), mk = () => { const c = a3canvas(1280, 720); return [c, c.getContext('2d')]; };
+  const [back, b] = mk(), [front, g] = mk();
+  // céu
+  const sk = b.createLinearGradient(0, 0, 0, 380); sk.addColorStop(0, '#2f7cff'); sk.addColorStop(0.6, '#7cc6ff'); sk.addColorStop(1, '#ffe6b8'); b.fillStyle = sk; b.fillRect(0, 0, 1280, 400);
+  const sg = b.createRadialGradient(1090, 70, 4, 1090, 70, 300); sg.addColorStop(0, 'rgba(255,255,255,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = sg; b.fillRect(0, 0, 1280, 400);
+  // montanhas ao longe (3 camadas) e chão
+  [['#e9a070', '#cf7a50', 380, 0.7, 70], ['#dc8a58', '#b8603a', 392, 0.9, 100], ['#c9703f', '#9c4a2a', 404, 1.1, 130]].forEach(([c1, c2, base, hk, hh], l) => { let x = -60 + R() * 40; while (x < 1300) { const w = 150 + R() * 210, h = hh * (0.55 + R() * 0.7) * hk; l2Mesa(g, x, base, w, h, c1, c2); x += w * 0.7 + R() * 60; } });
+  const fl = a3Floor({ w: 1400, mapIdx: 3, atlas: {} }, { walls: [] });
+  g.drawImage(fl, 0, 0, 1400, 420, 0, 400, 1280, 320);
+  const hz = g.createLinearGradient(0, 400, 0, 520); hz.addColorStop(0, 'rgba(255,225,170,.65)'); hz.addColorStop(1, 'rgba(255,225,170,0)'); g.fillStyle = hz; g.fillRect(0, 400, 1280, 120);
+  // cidade ao fundo
+  g.save(); g.fillStyle = 'rgba(70,25,8,.25)'; g.fillRect(0, 410, 1280, 10); g.restore();
+  l2Building(g, 70, 468, 330, 170, { w1: '#c98a4c', w2: '#9a5a2a', roof: '#a8321e', trim: '#f3d9a0', door: true, sign: 'SALOON' });
+  l2Building(g, 420, 452, 190, 120, { w1: '#d79a58', w2: '#a86a30', roof: '#7a3a22', trim: '#f3d9a0', door: true });
+  l2Building(g, 905, 462, 260, 150, { w1: '#c58445', w2: '#965528', roof: '#2f5a9a', trim: '#f3d9a0', door: true, sign: 'XERIFE' });
+  cnWaterTower(g, 1210, 456, 0.9);
+  cnMillTower(g, 800, 462, 0.95);
+  // chão em volta da plataforma: caminho de terra
+  g.save(); g.fillStyle = 'rgba(150,80,30,.22)'; g.beginPath(); g.ellipse(640, 640, 640, 120, 0, 0, 7); g.fill(); g.restore();
+  // plataforma de pedra com estrela (onde o herói fica)
+  const cx = 640, cy = 604;
+  g.save(); g.fillStyle = 'rgba(60,20,8,.4)'; g.beginPath(); g.ellipse(cx + 8, cy + 14, 290, 64, 0, 0, 7); g.fill();
+  const ring = (rx, ry, y, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, y, rx, ry, 0, 0, 7); g.fill(); };
+  ring(280, 62, cy + 14, '#6a3a22'); ring(280, 62, cy, '#d98a56'); g.strokeStyle = l2O; g.lineWidth = 5; g.beginPath(); g.ellipse(cx, cy, 280, 62, 0, 0, 7); g.stroke();
+  for (let i = 0; i < 24; i++) { const a0 = i * Math.PI / 12, a1 = a0 + Math.PI / 12; g.fillStyle = i % 2 ? '#e29a62' : '#cf7a48'; g.beginPath(); g.moveTo(cx + Math.cos(a0) * 215, cy + Math.sin(a0) * 49); g.lineTo(cx + Math.cos(a0) * 278, cy + Math.sin(a0) * 61); g.lineTo(cx + Math.cos(a1) * 278, cy + Math.sin(a1) * 61); g.lineTo(cx + Math.cos(a1) * 215, cy + Math.sin(a1) * 49); g.closePath(); g.fill(); g.strokeStyle = 'rgba(74,26,16,.7)'; g.lineWidth = 2; g.stroke(); }
+  ring(214, 48, cy, '#8a4a2a'); ring(206, 45, cy, '#f3c27a'); g.strokeStyle = l2O; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, 206, 45, 0, 0, 7); g.stroke();
+  g.translate(cx, cy); g.scale(1, 0.22); g.fillStyle = '#e8a030'; g.strokeStyle = '#8a4a10'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 78 : 190; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore();
+  // objetos do jogo (mesmas peças das arenas), ampliados
+  const put = (cv, x, y, s) => { const w = cv.width / 4 * s, h = cv.height / 4 * s; g.save(); g.fillStyle = 'rgba(70,25,8,.3)'; g.beginPath(); g.ellipse(x + 6, y - 2, w * 0.5, w * 0.14, 0, 0, 7); g.fill(); g.restore(); g.drawImage(cv, x - w / 2, y - h, w, h); };
+  const crate = l2Prop(a3Crate, 38, 43, 1), barrel = l2Prop((c, w, h) => a3Barrel(c, w, h, false), 34, 32, 2), tnt = l2Prop((c, w, h) => a3Barrel(c, w, h, true), 34, 46, 3), cact = l2Prop((c, w, h, r) => a3Cactus(c, w, h, r), 36, 51, 4), rock = l2Prop((c, w, h, r) => a3Rock(c, w, h, r), 54, 48, 5), bush = l2Prop((c, w, h, r) => a3Bush(c, w, h, r), 40, 40, 6), fence = l2Prop(a3Fence, 46, 30, 7);
+  for (let i = 0; i < 9; i++) put(fence, 70 + i * 98, 520 + (i % 2) * 2, 2.1);
+  put(cact, 70, 600, 3.6); put(rock, 1190, 610, 2.6); put(cact, 1215, 560, 2.2);
+  put(crate, 270, 588, 2.6); put(crate, 322, 586, 2.6); put(crate, 296, 548, 2.6); put(barrel, 228, 596, 2.4); put(tnt, 380, 598, 2.4);
+  put(bush, 150, 640, 2.4); put(bush, 1100, 650, 2.8); put(rock, 470, 640, 1.7); put(bush, 1010, 600, 2);
+  put(barrel, 960, 590, 2.4); put(crate, 1030, 594, 2.5);
+  // vinheta
+  const vg = g.createRadialGradient(640, 380, 330, 640, 380, 880); vg.addColorStop(0, 'rgba(60,15,5,0)'); vg.addColorStop(1, 'rgba(60,15,5,.38)'); g.fillStyle = vg; g.fillRect(0, 0, 1280, 720);
+  return { back, front, clouds: [[60, 70, 1.1, 5], [380, 40, 0.9, 6], [700, 96, 1.2, 4], [1040, 56, 1, 7], [250, 150, 0.7, 8], [900, 180, 0.6, 9]] };
+}
+function lobby2Scene(now) {
+  const host = document.getElementById('scenery'); if (!host) return;
+  if (!l2Scn) { l2Scn = l2Build(); const c = document.createElement('canvas'); c.id = 'lb-scn'; c.width = 1280; c.height = 720; host.appendChild(c); l2Scn.cv = c; l2Scn.g = c.getContext('2d'); }
+  if (!host.classList.contains('on') || document.hidden) return;
+  const S = l2Scn, g = S.g, t = now / 1000;
+  g.drawImage(S.back, 0, 0); g.fillStyle = 'rgba(255,255,255,.95)';
+  for (const [x, y, sc, sp] of S.clouds) l2Cloud(g, ((x + t * sp * 3) % 1500) - 110, y, sc);
+  g.drawImage(S.front, 0, 0);
+  cnWheel(g, 800, 462 - 240 * 0.95, 70 * 0.95, t * 0.8);
+}
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 document.addEventListener('dragstart', (e) => e.preventDefault());
