@@ -58,12 +58,6 @@ img, canvas, svg { -webkit-touch-callout: none; -webkit-user-drag: none; user-se
 #actors.on { display: block; }
 #actors-wolf { position: absolute; inset: 0; width: 1280px; height: 720px; display: none; pointer-events: none; z-index: 2; }
 #actors.on + #actors-wolf { display: block; }
-#lb-game { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 2; display: none; }
-body.lb2 #lb-game { display: block; }
-#lb-scn { position: absolute; inset: 0; width: 1280px; height: 720px; display: none; }
-body.lb2 #lb-scn { display: block; }
-body.lb2 #scenery > *:not(#lb-scn) { display: none !important; }
-body.lb2 #actors, body.lb2 #actors-wolf, body.lb2 #lb-hugi, body.lb2 #lb-jubi, body.lb2 #lb-drak, body.lb2 #lb-noctus, body.lb2 #lb-shadow { display: none !important; }
 .screen { position: absolute; inset: 0; }
 .screen[hidden] { display: none !important; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -1430,6 +1424,7 @@ function createInitialState() {
     },
     profile: { name: 'Jogador', favoriteHero: STARTING_HERO },
     stats: { matchesPlayed: 0, matchesCounted: 0 },
+    missions: null, // missões do dia e da semana (geradas por missions.js)
     settings: { musicVolume: 0.7, muteEmotes: false },
   };
 }
@@ -1742,6 +1737,7 @@ function sanitize(raw) {
   s.orbs.lockedUntil = Number.isFinite(o.lockedUntil) ? o.lockedUntil : null;
   s.stats.matchesPlayed = num(raw.stats?.matchesPlayed, 0, 1e9, 0);
   s.stats.matchesCounted = num(raw.stats?.matchesCounted, 0, 1e9, 0);
+  { const m = raw.missions; s.missions = m && Array.isArray(m.daily) && Array.isArray(m.weekly) && typeof m.day === 'string' && typeof m.week === 'string' ? m : null; }
   s.settings.muteEmotes = raw.settings?.muteEmotes === true;
   s.settings.musicVolume = Number.isFinite(raw.settings?.musicVolume)
     ? Math.min(1, Math.max(0, raw.settings.musicVolume)) : 0.7;
@@ -3102,7 +3098,7 @@ function createGame(host, A, hooks) {
   const zones = [];                                                  // Noctus: chamas no chão e portais (sincronizados com os amigos)
   const bullets = [], flames = [], waves = [], queue = [], balls = [], missiles = [], booms = [], pops = [];
   // estatísticas da partida por herói (tela de Vitória/Derrota): dano causado, robôs finalizados, vezes que renasceu
-  let atkBy = null; const msOf = (u) => { u = u || hero; return u.ms || (u.ms = { dmg: 0, kills: 0, deaths: 0 }); };
+  let atkBy = null; const msOf = (u) => { u = u || hero; return u.ms || (u.ms = { dmg: 0, kills: 0, deaths: 0, sup: 0, circ: 0 }); };
   const endStats = () => [{ id: NET.seats && NET.seats[0] ? NET.seats[0].id : '', name: (NET.seats && NET.seats[0] && NET.seats[0].name) || 'Jogador', h: hero.id, ...msOf(hero) }, ...bots.map((b) => ({ id: b.rid || '', name: b.name || 'Aliado', h: b.id, ...msOf(b) }))];
   const spec = { watch: null }; let ended = null, endT = 0, endSent = false, specIx = 0; const rfx = [];   // fim da partida ('win'|'lose'); efeitos de renascer
   let dbgBlind = false;                                               // só para testes (?debug): o lobo não enxerga inimigos
@@ -3367,11 +3363,11 @@ function createGame(host, A, hooks) {
   function castSuper(dir, dist) {
     if (NET.role === 'client') {
       if (ended || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
-      const d = dir || autoDir(); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
+      const d = dir || autoDir(); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; msOf(hero).sup++;
       NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; clientSuperSound(); return;
     }
     if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
-    const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; if (TUT) TUT.sp++;
+    const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
     } else if (hero.id === 'drak') {                               // Investida Dracônica: avança em linha reta (200 px em 0,25 s), atravessa e atordoa
@@ -3924,7 +3920,7 @@ function createGame(host, A, hooks) {
       if (FW && o.age > 0.35) { let got = null; for (const b of bots) if (b.dead <= 0 && Math.hypot(b.x - o.x, b.y - o.y) < POWER.pickR) { got = b; break; }
         if (got) { const inc = Math.round(got.baseHp * POWER.hpPct); got.circuits++; got.maxHp += inc; got.hp += inc; orbs.splice(i, 1); if (Math.hypot(got.x - hero.x, got.y - hero.y) < 450) pop(got.x, got.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); continue; } }
       if (hero.dead <= 0 && o.age > 0.35 && Math.hypot(hero.x - o.x, hero.y - o.y) < POWER.pickR) {
-        const inc = Math.round(hero.baseHp * POWER.hpPct); hero.circuits++; hero.maxHp += inc; hero.hp += inc; orbs.splice(i, 1);
+        const inc = Math.round(hero.baseHp * POWER.hpPct); hero.circuits++; msOf(hero).circ++; hero.maxHp += inc; hero.hp += inc; orbs.splice(i, 1);
         pop(hero.x, hero.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); pop(hero.x, hero.y - GM_HERO.height - 42, '+' + POWER.atkAdd + ' FORÇA', '#ffd24a'); gsfx.ready();
       }
     }
@@ -6298,7 +6294,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v188';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v192';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -7278,130 +7274,341 @@ function chestWagon() {
   g.fillStyle = '#c8cfdc'; g.fillRect(0, 205, 340, 5);
   return (chWagonURL = cv.toDataURL());
 }
-// ================================================================ LOBBY 2 — heróis "do jogo" (os mesmos quadros 2D da partida)
-// O lobby original (heróis bonitos em PNG, actors.js) continua intacto; este é um segundo modo, ligado nas Configurações (localStorage nx_lobby2).
-// Desenha o herói selecionado com as mesmas folhas de caminhada usadas em game.js (GM_WALK), parado de frente, respirando;
-// de tempos em tempos vira para os lados e anda no lugar. Jubi aparece com o lobo ao lado.
-const L2 = { x: 640, y: 596, k: 1.9 };
-let l2 = null;
-function lobby2Boot() {
-  if (l2) return l2;
-  const host = document.getElementById('actors').parentElement;
-  const cv = document.createElement('canvas'); cv.id = 'lb-game'; cv.width = 1280; cv.height = 720; cv.setAttribute('aria-hidden', 'true');
-  document.getElementById('actors').after(cv);
-  l2 = { cv, g: cv.getContext('2d'), imgs: {}, on: false, t0: performance.now(), last: 0, side: 'baixo', from: null, ts: 0, nextT: 3.2, step: 0, hero: null };
-  return l2;
-}
-function l2Img(key) { const s = l2; if (!s.imgs[key]) { const im = new Image(); im.src = A[key]; s.imgs[key] = im; } return s.imgs[key]; }
-function lobby2Draw(now) {
-  const s = l2, g = s.g, t = (now - s.t0) / 1000, id = store.get().selectedHero, wk = GM_WALK[id];
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1280, 720);
-  if (!wk) return;
-  const im = l2Img(wk.key); if (!im.complete || !im.naturalWidth) return;
-  const sd = wk.baixo, sdd = sd;                                                  // sempre de frente, parado: só respira
-  const k = L2.k * (sdd.scale / 0.3), fi = sd.idle, ph = Math.sin(t * 2.0), br = 1 + ph * 0.016, bw = 1 - ph * 0.006, bq = (ph + 1) * 1.2;
-  g.fillStyle = 'rgba(20,8,40,.45)'; g.beginPath(); g.ellipse(L2.x, L2.y + 4, 120, 20, 0, 0, 7); g.fill();
-  if (id === 'jubi') {                                                              // lobo ATRÁS da Jubi (desenhado antes dela), espiando pelo lado esquerdo
-    const wf = GM_WOLFWALK, wi = l2Img(wf.key);
-    if (wi.complete && wi.naturalWidth) { const ws = wf.dir, wk2 = L2.k * (ws.scale / 0.3) * 0.96;
-      g.save(); g.translate(L2.x - 105, L2.y - 22); g.scale(1, 1 + Math.sin(t * 2.2 + 1) * 0.014); g.drawImage(wi, ws.idle * wf.cw, ws.row * wf.ch, wf.cw, wf.ch, -ws.ax * wk2, -wf.ay * wk2, wf.cw * wk2, wf.ch * wk2); g.restore(); }
-  }
-  g.save(); g.translate(L2.x, L2.y - bq); g.scale(bw, br);
-  g.drawImage(im, fi * wk.cw, sdd.row * wk.ch, wk.cw, wk.ch, -(sd.ax !== undefined ? sd.ax : wk.ax) * k, -wk.ay * k, wk.cw * k, wk.ch * k);
-  g.restore();
-}
-function lobby2Set(on) {
-  const s = lobby2Boot(); s.on = !!on; document.body.classList.toggle('lb2', s.on);
-  try { localStorage.setItem('nx_lobby2', s.on ? '1' : '0'); } catch (e) {}
-  if (!s.on) { s.g.clearRect(0, 0, 1280, 720); return; }
-  const loop = (now) => { if (!s.on) return; requestAnimationFrame(loop); if (now - s.last < 30 || document.hidden) return; s.last = now; lobby2Scene(now); if (currentScreen === 'lobby') lobby2Draw(now); };
-  requestAnimationFrame(loop);
-}
-function lobby2Saved() { try { return localStorage.getItem('nx_lobby2') === '1'; } catch (e) { return false; } }
+// ================================================================ MISSÕES — diárias (3) e semanais (3), dentro de um vagão de trem
+// Estado em store.get().missions = { day, week, swapUsed, daily:[m], weekly:[m] }; m = { t:tipo, goal, prog, hero?, tier, coins, imp, chest, claimed, seen? }.
+// Renovam à meia-noite do horário do celular (semanais: segunda-feira). Tudo é função pura estado -> estado, igual ao resto da economia.
+const MS_TYPES = {
+  play:   { txt: (g) => `Jogue ${g} partidas`, ev: () => 1 },
+  top5:   { txt: (g) => `Termine em top 5 ${g} ${g > 1 ? 'vezes' : 'vez'}`, ev: (e) => (e.place <= 5 ? 1 : 0) },
+  win:    { txt: (g) => `Vença ${g} ${g > 1 ? 'partidas' : 'partida'}`, ev: (e) => (e.win ? 1 : 0) },
+  kills:  { txt: (g) => `Derrote ${g} inimigos`, ev: (e) => e.kills },
+  dmg:    { txt: (g) => `Cause ${fmt(g)} de dano`, ev: (e) => e.dmg },
+  sup:    { txt: (g) => `Use o Super ${g} vezes`, ev: (e) => e.sup },
+  circ:   { txt: (g) => `Pegue ${g} circuitos de poder`, ev: (e) => e.circ },
+  playH:  { hero: true, txt: (g, h) => `Jogue ${g} partidas com ${heroName(h)}`, ev: (e, m) => (e.hero === m.hero ? 1 : 0) },
+  killsH: { hero: true, txt: (g, h) => `Derrote ${g} inimigos com ${heroName(h)}`, ev: (e, m) => (e.hero === m.hero ? e.kills : 0) },
+  allH:   { seen: true, txt: (g) => `Jogue com ${g} heróis diferentes`, ev: () => 0 },
+};
+// [tipo, meta, nível 0-2]
+const MS_DAILY_POOL = [['play', 2, 0], ['play', 3, 1], ['play', 5, 2], ['top5', 1, 0], ['top5', 2, 1], ['top5', 3, 2], ['win', 1, 2], ['kills', 4, 0], ['kills', 8, 1], ['kills', 14, 2],
+  ['dmg', 8000, 0], ['dmg', 16000, 1], ['dmg', 28000, 2], ['sup', 3, 0], ['sup', 5, 1], ['sup', 8, 2], ['circ', 3, 0], ['circ', 5, 1], ['circ', 8, 2], ['playH', 2, 1], ['killsH', 6, 1]];
+const MS_WEEKLY_POOL = [['play', 12, 1], ['play', 20, 2], ['win', 3, 1], ['win', 6, 2], ['top5', 6, 1], ['top5', 10, 2], ['kills', 30, 1], ['kills', 60, 2], ['dmg', 80000, 1], ['dmg', 150000, 2],
+  ['sup', 25, 1], ['circ', 25, 1], ['allH', 4, 2]];
+const MS_PAY_D = { coins: [180, 300, 450], imp: [20, 40, 70] }, MS_PAY_W = { coins: [0, 700, 1100], imp: [0, 120, 200] };
 
-// ---------------- cenário do lobby 2: redesenhado em código no estilo "3D" das arenas (mesmas peças de arena3d.js) ----------------
-let l2Scn = null;
-const l2O = '#4a1a10';
-function l2Prop(fn, w, h, seed) { const K = 4, c = a3canvas(w * K, h * K), x = c.getContext('2d'); x.scale(K, K); fn(x, w, h, a3rng(seed)); return c; }
-function l2Plank(g, x, y, w, h, c1, c2, vert) {
-  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(x, y, w, h);
-  g.strokeStyle = 'rgba(70,25,8,.45)'; g.lineWidth = 2; if (vert) { for (let i = x + 14; i < x + w; i += 14) { g.beginPath(); g.moveTo(i, y); g.lineTo(i, y + h); g.stroke(); } } else { for (let j = y + 14; j < y + h; j += 14) { g.beginPath(); g.moveTo(x, j); g.lineTo(x + w, j); g.stroke(); } }
+const msPad = (n) => String(n).padStart(2, '0');
+const msDayKey = (d = new Date()) => `${d.getFullYear()}-${msPad(d.getMonth() + 1)}-${msPad(d.getDate())}`;
+function msWeekStart(d = new Date()) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }   // segunda-feira 00:00
+const msWeekKey = (d = new Date()) => msDayKey(msWeekStart(d));
+function msRng(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function msMake(pool, pay, def, st, R) {
+  const [t, goal, tier] = def, m = { t, goal, prog: 0, tier, coins: pay.coins[tier], imp: pay.imp[tier], chest: 0, claimed: false };
+  if (MS_TYPES[t].hero) { const un = HERO_ORDER.filter((h) => st.heroes[h].unlocked); m.hero = un[Math.floor(R() * un.length)] || 'hugi'; }
+  if (MS_TYPES[t].seen) { m.seen = []; m.goal = Math.max(2, Math.min(goal, HERO_ORDER.filter((h) => st.heroes[h].unlocked).length)); }
+  return m;
 }
-function l2Building(g, x, base, w, h, o) {        // casa de madeira: fachada com tábuas, telhado com volume, janelas, porta, varanda e placa
-  const top = base - h, rh = 38;
-  g.save(); g.lineJoin = 'round'; g.strokeStyle = l2O; g.lineWidth = 5;
-  g.fillStyle = 'rgba(70,25,8,.30)'; g.beginPath(); g.ellipse(x + w / 2 + 20, base + 6, w * 0.62, 16, 0, 0, 7); g.fill();     // sombra no chão
-  l2Plank(g, x, top, w, h, o.w1, o.w2, true); g.strokeRect(x, top, w, h);
-  g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x + w - 26, top, 26, h);                                                                // lateral na sombra
-  g.fillStyle = o.roof; g.beginPath(); g.moveTo(x - 16, top + 6); g.lineTo(x + 10, top - rh); g.lineTo(x + w - 10, top - rh); g.lineTo(x + w + 16, top + 6); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = 'rgba(255,230,180,.22)'; g.fillRect(x + 6, top - rh + 3, w - 12, 8);
-  g.strokeStyle = 'rgba(40,10,0,.35)'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(x - 12 + i * 4, top + 4 - i * 8); g.lineTo(x + w + 12 - i * 4, top + 4 - i * 8); g.stroke(); }
-  const wn = Math.max(2, Math.round(w / 110));
-  for (let i = 0; i < wn; i++) { const wx = x + (w / wn) * (i + 0.5) - 24; g.fillStyle = '#7ad4ff'; g.fillRect(wx, top + 22, 48, 54); const sg = g.createLinearGradient(wx, top + 22, wx + 48, top + 76); sg.addColorStop(0, 'rgba(255,255,255,.55)'); sg.addColorStop(0.4, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(wx, top + 22, 48, 54);
-    g.strokeStyle = o.trim; g.lineWidth = 6; g.strokeRect(wx, top + 22, 48, 54); g.beginPath(); g.moveTo(wx + 24, top + 22); g.lineTo(wx + 24, top + 76); g.moveTo(wx, top + 49); g.lineTo(wx + 48, top + 49); g.lineWidth = 3; g.stroke(); g.fillStyle = o.trim; g.fillRect(wx - 6, top + 76, 60, 7); }
-  if (o.door) { const dx = x + w / 2 - 22; g.fillStyle = '#5a2a10'; g.fillRect(dx, base - 70, 44, 70); g.strokeStyle = o.trim; g.lineWidth = 5; g.strokeRect(dx, base - 70, 44, 70); g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(dx + 34, base - 34, 3.5, 0, 7); g.fill(); }
-  if (o.sign) { g.fillStyle = '#3a1a0a'; g.fillRect(x + w / 2 - 70, top - rh - 6, 140, 34); g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.strokeRect(x + w / 2 - 70, top - rh - 6, 140, 34); g.fillStyle = '#ffe9a0'; g.font = '900 24px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(o.sign, x + w / 2, top - rh + 19); }
-  g.fillStyle = '#b4682c'; g.strokeStyle = l2O; g.lineWidth = 4; g.fillRect(x - 12, base - 12, w + 24, 12); g.strokeRect(x - 12, base - 12, w + 24, 12);         // varanda
-  g.restore();
+function msPick(pool, n, pay, st, R, avoid = []) {
+  const out = [], used = new Set(avoid), pl = pool.filter((p) => !(MS_TYPES[p[0]].seen && HERO_ORDER.filter((h) => st.heroes[h].unlocked).length < 2));
+  let guard = 0;
+  while (out.length < n && guard++ < 200) { const d = pl[Math.floor(R() * pl.length)]; if (used.has(d[0])) continue; used.add(d[0]); out.push(msMake(pool, pay, d, st, R)); }
+  return out;
 }
-function l2Mesa(g, x, base, w, h, c1, c2) {
-  g.save(); g.lineJoin = 'round'; const gr = g.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.strokeStyle = l2O; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.06, base - h * 0.7); g.lineTo(x + w * 0.14, base - h); g.lineTo(x + w * 0.86, base - h); g.lineTo(x + w * 0.94, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = 'rgba(255,225,170,.35)'; g.fillRect(x + w * 0.14, base - h, w * 0.72, 7);
-  g.fillStyle = 'rgba(80,20,10,.22)'; g.beginPath(); g.moveTo(x + w * 0.64, base); g.lineTo(x + w * 0.66, base - h * 0.95); g.lineTo(x + w * 0.86, base - h); g.lineTo(x + w * 0.94, base - h * 0.7); g.lineTo(x + w, base); g.fill();
-  g.strokeStyle = 'rgba(80,20,10,.3)'; g.lineWidth = 2; for (let i = 1; i < 4; i++) { const y = base - h * i / 4; g.beginPath(); g.moveTo(x + w * 0.02 * i, y); g.lineTo(x + w - w * 0.02 * i, y); g.stroke(); }
-  g.restore();
+function msGenDaily(st, key, swaps = 0) { return msPick(MS_DAILY_POOL, 3, MS_PAY_D, st, msRng('d' + key + swaps)); }
+function msGenWeekly(st, key) {
+  const R = msRng('w' + key), hard = MS_WEEKLY_POOL.filter((p) => p[2] === 2 && !(MS_TYPES[p[0]].seen && HERO_ORDER.filter((h) => st.heroes[h].unlocked).length < 2));
+  const first = hard[Math.floor(R() * hard.length)], list = [msMake(MS_WEEKLY_POOL, MS_PAY_W, first, st, R)];
+  list[0].chest = 1;                                                                // a missão mais difícil da semana dá 1 baú
+  return list.concat(msPick(MS_WEEKLY_POOL.filter((p) => p[2] === 1), 2, MS_PAY_W, st, R, [first[0]]));
 }
-function l2Cloud(g, x, y, s) { [[0, 0, 40], [38, -12, 34], [76, -4, 38], [110, 6, 28], [-34, 8, 26]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); }
-function l2Build() {
-  const R = a3rng(77), mk = () => { const c = a3canvas(1280, 720); return [c, c.getContext('2d')]; };
-  const [back, b] = mk(), [front, g] = mk();
-  // céu
-  const sk = b.createLinearGradient(0, 0, 0, 380); sk.addColorStop(0, '#2f7cff'); sk.addColorStop(0.6, '#7cc6ff'); sk.addColorStop(1, '#ffe6b8'); b.fillStyle = sk; b.fillRect(0, 0, 1280, 400);
-  const sg = b.createRadialGradient(1090, 70, 4, 1090, 70, 300); sg.addColorStop(0, 'rgba(255,255,255,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = sg; b.fillRect(0, 0, 1280, 400);
-  // montanhas ao longe (3 camadas) e chão
-  [['#e9a070', '#cf7a50', 380, 0.7, 70], ['#dc8a58', '#b8603a', 392, 0.9, 100], ['#c9703f', '#9c4a2a', 404, 1.1, 130]].forEach(([c1, c2, base, hk, hh], l) => { let x = -60 + R() * 40; while (x < 1300) { const w = 150 + R() * 210, h = hh * (0.55 + R() * 0.7) * hk; l2Mesa(g, x, base, w, h, c1, c2); x += w * 0.7 + R() * 60; } });
-  const fl = a3Floor({ w: 1400, mapIdx: 3, atlas: {} }, { walls: [] });
-  g.drawImage(fl, 0, 0, 1400, 420, 0, 400, 1280, 320);
-  const hz = g.createLinearGradient(0, 400, 0, 520); hz.addColorStop(0, 'rgba(255,225,170,.65)'); hz.addColorStop(1, 'rgba(255,225,170,0)'); g.fillStyle = hz; g.fillRect(0, 400, 1280, 120);
-  // cidade ao fundo
-  g.save(); g.fillStyle = 'rgba(70,25,8,.25)'; g.fillRect(0, 410, 1280, 10); g.restore();
-  l2Building(g, 70, 468, 330, 170, { w1: '#c98a4c', w2: '#9a5a2a', roof: '#a8321e', trim: '#f3d9a0', door: true, sign: 'SALOON' });
-  l2Building(g, 420, 452, 190, 120, { w1: '#d79a58', w2: '#a86a30', roof: '#7a3a22', trim: '#f3d9a0', door: true });
-  l2Building(g, 905, 462, 260, 150, { w1: '#c58445', w2: '#965528', roof: '#2f5a9a', trim: '#f3d9a0', door: true, sign: 'XERIFE' });
-  cnWaterTower(g, 1210, 456, 0.9);
-  cnMillTower(g, 800, 462, 0.95);
-  // chão em volta da plataforma: caminho de terra
-  g.save(); g.fillStyle = 'rgba(150,80,30,.22)'; g.beginPath(); g.ellipse(640, 640, 640, 120, 0, 0, 7); g.fill(); g.restore();
-  // plataforma de pedra com estrela (onde o herói fica)
-  const cx = 640, cy = 604;
-  g.save(); g.fillStyle = 'rgba(60,20,8,.4)'; g.beginPath(); g.ellipse(cx + 8, cy + 14, 290, 64, 0, 0, 7); g.fill();
-  const ring = (rx, ry, y, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, y, rx, ry, 0, 0, 7); g.fill(); };
-  ring(280, 62, cy + 14, '#6a3a22'); ring(280, 62, cy, '#d98a56'); g.strokeStyle = l2O; g.lineWidth = 5; g.beginPath(); g.ellipse(cx, cy, 280, 62, 0, 0, 7); g.stroke();
-  for (let i = 0; i < 24; i++) { const a0 = i * Math.PI / 12, a1 = a0 + Math.PI / 12; g.fillStyle = i % 2 ? '#e29a62' : '#cf7a48'; g.beginPath(); g.moveTo(cx + Math.cos(a0) * 215, cy + Math.sin(a0) * 49); g.lineTo(cx + Math.cos(a0) * 278, cy + Math.sin(a0) * 61); g.lineTo(cx + Math.cos(a1) * 278, cy + Math.sin(a1) * 61); g.lineTo(cx + Math.cos(a1) * 215, cy + Math.sin(a1) * 49); g.closePath(); g.fill(); g.strokeStyle = 'rgba(74,26,16,.7)'; g.lineWidth = 2; g.stroke(); }
-  ring(214, 48, cy, '#8a4a2a'); ring(206, 45, cy, '#f3c27a'); g.strokeStyle = l2O; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, 206, 45, 0, 0, 7); g.stroke();
-  g.translate(cx, cy); g.scale(1, 0.22); g.fillStyle = '#e8a030'; g.strokeStyle = '#8a4a10'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 78 : 190; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore();
-  // objetos do jogo (mesmas peças das arenas), ampliados
-  const put = (cv, x, y, s) => { const w = cv.width / 4 * s, h = cv.height / 4 * s; g.save(); g.fillStyle = 'rgba(70,25,8,.3)'; g.beginPath(); g.ellipse(x + 6, y - 2, w * 0.5, w * 0.14, 0, 0, 7); g.fill(); g.restore(); g.drawImage(cv, x - w / 2, y - h, w, h); };
-  const crate = l2Prop(a3Crate, 38, 43, 1), barrel = l2Prop((c, w, h) => a3Barrel(c, w, h, false), 34, 32, 2), tnt = l2Prop((c, w, h) => a3Barrel(c, w, h, true), 34, 46, 3), cact = l2Prop((c, w, h, r) => a3Cactus(c, w, h, r), 36, 51, 4), rock = l2Prop((c, w, h, r) => a3Rock(c, w, h, r), 54, 48, 5), bush = l2Prop((c, w, h, r) => a3Bush(c, w, h, r), 40, 40, 6), fence = l2Prop(a3Fence, 46, 30, 7);
-  for (let i = 0; i < 9; i++) put(fence, 70 + i * 98, 520 + (i % 2) * 2, 2.1);
-  put(cact, 70, 600, 3.6); put(rock, 1190, 610, 2.6); put(cact, 1215, 560, 2.2);
-  put(crate, 270, 588, 2.6); put(crate, 322, 586, 2.6); put(crate, 296, 548, 2.6); put(barrel, 228, 596, 2.4); put(tnt, 380, 598, 2.4);
-  put(bush, 150, 640, 2.4); put(bush, 1100, 650, 2.8); put(rock, 470, 640, 1.7); put(bush, 1010, 600, 2);
-  put(barrel, 960, 590, 2.4); put(crate, 1030, 594, 2.5);
-  // vinheta
-  const vg = g.createRadialGradient(640, 380, 330, 640, 380, 880); vg.addColorStop(0, 'rgba(60,15,5,0)'); vg.addColorStop(1, 'rgba(60,15,5,.38)'); g.fillStyle = vg; g.fillRect(0, 0, 1280, 720);
-  return { back, front, clouds: [[60, 70, 1.1, 5], [380, 40, 0.9, 6], [700, 96, 1.2, 4], [1040, 56, 1, 7], [250, 150, 0.7, 8], [900, 180, 0.6, 9]] };
+const msClone = (m) => JSON.parse(JSON.stringify(m));
+// garante missões do dia/semana atuais (devolve o MESMO estado se nada mudou)
+function msEnsure(st, now = new Date()) {
+  const day = msDayKey(now), week = msWeekKey(now), m = st.missions;
+  if (m && m.day === day && m.week === week) return st;
+  const n = m ? msClone(m) : { swapUsed: false, daily: [], weekly: [] };
+  if (!m || m.day !== day) { n.day = day; n.swapUsed = false; n.daily = msGenDaily(st, day); }
+  if (!m || m.week !== week) { n.week = week; n.weekly = msGenWeekly(st, week); }
+  return { ...st, missions: n };
 }
-function lobby2Scene(now) {
-  const host = document.getElementById('scenery'); if (!host) return;
-  if (!l2Scn) { l2Scn = l2Build(); const c = document.createElement('canvas'); c.id = 'lb-scn'; c.width = 1280; c.height = 720; host.appendChild(c); l2Scn.cv = c; l2Scn.g = c.getContext('2d'); }
-  if (!host.classList.contains('on') || document.hidden) return;
-  const S = l2Scn, g = S.g, t = now / 1000;
-  g.drawImage(S.back, 0, 0); g.fillStyle = 'rgba(255,255,255,.95)';
-  for (const [x, y, sc, sp] of S.clouds) l2Cloud(g, ((x + t * sp * 3) % 1500) - 110, y, sc);
-  g.drawImage(S.front, 0, 0);
-  cnWheel(g, 800, 462 - 240 * 0.95, 70 * 0.95, t * 0.8);
+// fim de partida: e = { place, win, hero, kills, dmg, sup, circ }
+function msApply(st, e) {
+  st = msEnsure(st); const n = msClone(st.missions);
+  for (const m of [...n.daily, ...n.weekly]) {
+    if (m.claimed || m.prog >= m.goal) continue;
+    if (m.seen) { if (e.hero && !m.seen.includes(e.hero)) m.seen.push(e.hero); m.prog = Math.min(m.goal, m.seen.length); continue; }
+    m.prog = Math.min(m.goal, m.prog + Math.max(0, Math.round(MS_TYPES[m.t].ev(e, m) || 0)));
+  }
+  return { ...st, missions: n };
+}
+function msClaim(st, scope, i) {
+  st = msEnsure(st); const n = msClone(st.missions), m = n[scope === 'w' ? 'weekly' : 'daily'][i];
+  if (!m || m.claimed || m.prog < m.goal) return st;
+  m.claimed = true;
+  const o = { ...st.orbs, ready: st.orbs.ready + (m.chest || 0) };
+  return { ...st, coins: Math.min(1e9, st.coins + m.coins), impulse: Math.min(1e9, st.impulse + m.imp), orbs: o, missions: n };
+}
+function msSwap(st, i) {
+  st = msEnsure(st); const n = msClone(st.missions), m = n.daily[i];
+  if (!m || n.swapUsed || m.claimed || m.prog >= m.goal) return st;
+  const have = n.daily.map((x) => x.t), R = msRng('s' + n.day + i + Date.now());
+  const nm = msPick(MS_DAILY_POOL, 1, MS_PAY_D, st, R, have);
+  if (!nm.length) return st;
+  n.daily[i] = nm[0]; n.swapUsed = true; return { ...st, missions: n };
+}
+function msHasReward(st) {
+  const m = st.missions; if (!m || m.day !== msDayKey() || m.week !== msWeekKey()) return false;
+  return [...m.daily, ...m.weekly].some((x) => !x.claimed && x.prog >= x.goal);
+}
+
+// ---------------- visual: dentro de um vagão (parede de madeira, janelas com a paisagem passando, cortinas, lâmpada, piso)
+let msScn = null, msIconCache = {};
+function msBuild() {
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const R = msRng('vagao');
+  const WIN = [[70, 92, 360, 150], [460, 92, 360, 150], [850, 92, 360, 150]];
+  // paisagem (faixas largas que rolam): céu fixo, mesas ao longe (devagar), mesas perto, chão, postes de telégrafo (rápidos)
+  const [sky, s] = mk(360, 150); const sg = s.createLinearGradient(0, 0, 0, 150); sg.addColorStop(0, '#3a86ff'); sg.addColorStop(0.7, '#9bd6ff'); sg.addColorStop(1, '#ffe2b0'); s.fillStyle = sg; s.fillRect(0, 0, 360, 150);
+  const [far, f] = mk(1440, 150), [near, nr] = mk(1440, 150), [gr, gg] = mk(1440, 150), [poles, pp] = mk(1440, 150);
+  const mesa = (g, x, base, w, h, c1, c2) => { const q = g.createLinearGradient(0, base - h, 0, base); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.strokeStyle = '#4a1a10'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.08, base - h * 0.7); g.lineTo(x + w * 0.16, base - h); g.lineTo(x + w * 0.84, base - h); g.lineTo(x + w * 0.92, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,225,170,.35)'; g.fillRect(x + w * 0.16, base - h, w * 0.68, 4); };
+  for (let x = 0; x < 1440; x += 70 + R() * 70) mesa(f, x, 112, 90 + R() * 100, 28 + R() * 30, '#e9a070', '#cf7a50');
+  for (let x = 0; x < 1440; x += 120 + R() * 120) mesa(nr, x, 122, 120 + R() * 130, 36 + R() * 36, '#c9703f', '#9c4a2a');
+  const gp = gg.createLinearGradient(0, 112, 0, 150); gp.addColorStop(0, '#e9a855'); gp.addColorStop(1, '#b8743a'); gg.fillStyle = gp; gg.fillRect(0, 118, 1440, 32);
+  for (let i = 0; i < 90; i++) { gg.fillStyle = 'rgba(110,50,15,.3)'; gg.fillRect(R() * 1440, 122 + R() * 28, 3 + R() * 6, 1.5); }
+  for (let x = 40; x < 1440; x += 360) { pp.strokeStyle = '#3a2414'; pp.lineWidth = 4; pp.beginPath(); pp.moveTo(x, 150); pp.lineTo(x, 40); pp.moveTo(x - 20, 52); pp.lineTo(x + 20, 52); pp.moveTo(x - 14, 64); pp.lineTo(x + 14, 64); pp.stroke(); }
+  // parede do vagão (com buracos nas janelas)
+  const [wall, w] = mk(1280, 720);
+  const wg = w.createLinearGradient(0, 0, 0, 720); wg.addColorStop(0, '#8a4a24'); wg.addColorStop(1, '#5a2a14'); w.fillStyle = wg; w.fillRect(0, 0, 1280, 720);
+  for (let x = 0; x < 1280; x += 46) { w.fillStyle = (x / 46) % 2 ? 'rgba(0,0,0,.10)' : 'rgba(255,220,160,.05)'; w.fillRect(x, 0, 46, 720); w.strokeStyle = 'rgba(40,14,4,.5)'; w.lineWidth = 2; w.beginPath(); w.moveTo(x, 0); w.lineTo(x, 720); w.stroke(); }
+  w.fillStyle = '#3a1808'; w.fillRect(0, 262, 1280, 14); w.fillStyle = '#e8b030'; w.fillRect(0, 262, 1280, 3); w.fillRect(0, 273, 1280, 3);             // moldura de latão
+  w.fillStyle = 'rgba(30,10,2,.35)'; w.fillRect(0, 276, 1280, 360);                                                                                      // painel inferior mais escuro
+  for (let x = 20; x < 1280; x += 130) { w.strokeStyle = 'rgba(232,176,48,.25)'; w.lineWidth = 3; w.strokeRect(x, 296, 110, 320); }
+  const fl = w.createLinearGradient(0, 636, 0, 720); fl.addColorStop(0, '#4a2210'); fl.addColorStop(1, '#2a1208'); w.fillStyle = fl; w.fillRect(0, 636, 1280, 84);
+  for (let i = 0; i < 14; i++) { const y = 636 + i * i * 0.45 + i * 3; w.strokeStyle = 'rgba(0,0,0,.4)'; w.lineWidth = 2; w.beginPath(); w.moveTo(0, y); w.lineTo(1280, y); w.stroke(); }
+  w.fillStyle = '#e8b030'; w.fillRect(0, 634, 1280, 4);
+  // molduras e cortinas das janelas
+  WIN.forEach(([x, y, ww, hh]) => {
+    w.save(); w.globalCompositeOperation = 'destination-out'; w.fillRect(x, y, ww, hh); w.restore();
+    w.strokeStyle = '#2a1006'; w.lineWidth = 16; w.strokeRect(x - 8, y - 8, ww + 16, hh + 16); w.strokeStyle = '#e8b030'; w.lineWidth = 4; w.strokeRect(x - 1, y - 1, ww + 2, hh + 2);
+    w.fillStyle = '#2a1006'; w.fillRect(x + ww / 2 - 5, y, 10, hh);
+    for (const side of [0, 1]) { const cx = side ? x + ww - 44 : x; const cg = w.createLinearGradient(cx, 0, cx + 44, 0); cg.addColorStop(0, '#b02030'); cg.addColorStop(0.5, '#e03848'); cg.addColorStop(1, '#8a1624'); w.fillStyle = cg; w.beginPath(); w.moveTo(cx, y - 6); w.lineTo(cx + 44, y - 6); w.lineTo(cx + (side ? 52 : 34), y + hh + 6); w.lineTo(cx + (side ? 10 : -8), y + hh + 6); w.closePath(); w.fill(); w.strokeStyle = 'rgba(40,0,6,.6)'; w.lineWidth = 2; for (let k = 1; k < 4; k++) { w.beginPath(); w.moveTo(cx + k * 11, y - 6); w.lineTo(cx + k * 11 + (side ? 2 : -2), y + hh + 6); w.stroke(); } }
+    w.fillStyle = '#e8b030'; w.fillRect(x - 14, y - 22, ww + 28, 8);
+  });
+  // lâmpadas penduradas
+  for (const lx of [250, 640, 1030]) { w.strokeStyle = '#2a1006'; w.lineWidth = 3; w.beginPath(); w.moveTo(lx, 0); w.lineTo(lx, 40); w.stroke(); const lg = w.createRadialGradient(lx, 56, 2, lx, 56, 120); lg.addColorStop(0, 'rgba(255,230,150,.55)'); lg.addColorStop(1, 'rgba(255,200,90,0)'); w.fillStyle = lg; w.fillRect(lx - 120, 0, 240, 190); w.fillStyle = '#ffe9a0'; w.strokeStyle = '#8a5a10'; w.lineWidth = 3; w.beginPath(); w.moveTo(lx - 14, 40); w.lineTo(lx + 14, 40); w.lineTo(lx + 20, 66); w.lineTo(lx - 20, 66); w.closePath(); w.fill(); w.stroke(); }
+  const vg = w.createRadialGradient(640, 360, 280, 640, 360, 820); vg.addColorStop(0, 'rgba(20,6,0,0)'); vg.addColorStop(1, 'rgba(20,6,0,.55)'); w.fillStyle = vg; w.fillRect(0, 0, 1280, 720);
+  return { WIN, sky, far, near, gr, poles, wall };
+}
+function msDrawA(g, now) {
+  if (!msScn) msScn = msBuild();
+  const S = msScn, t = now / 1000, sp = 70, jit = Math.sin(t * 23) * 0.8 + Math.sin(t * 9.1) * 0.6;
+  g.clearRect(0, 0, 1280, 720); g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720);
+  S.WIN.forEach(([x, y, w, h], i) => {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y + jit);
+    g.drawImage(S.sky, 0, -2);
+    const off = (v) => -(((t * sp * v + i * 220) % 1080));
+    g.drawImage(S.far, off(0.25), 0); g.drawImage(S.near, off(0.55), 0); g.drawImage(S.gr, off(1.4), 0);
+    g.drawImage(S.poles, off(3.2), 0);
+    const gl = g.createLinearGradient(0, 0, w, h); gl.addColorStop(0, 'rgba(255,255,255,.18)'); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h);
+    g.restore();
+  });
+  g.drawImage(S.wall, 0, 0);
+}
+// ---------------- variantes: A = dentro do vagão (janelas + bilhetes) · B = por fora (trem de lado, um vagão por missão) · C = dentro, cartazes de "procura-se" na parede
+let msVar = 'A', msCur = 'A', msScnB = null, msScnC = null;
+try { msVar = localStorage.getItem('nx_msv') || 'A'; } catch (e) {}
+if (!['A', 'B', 'C'].includes(msVar)) msVar = 'A';
+function msSetVar(v) { msVar = v; try { localStorage.setItem('nx_msv', v); } catch (e) {} }
+const msMk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+function msMesa(g, x, base, w, h, c1, c2, ln) { const q = g.createLinearGradient(0, base - h, 0, base); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.strokeStyle = ln; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.08, base - h * 0.7); g.lineTo(x + w * 0.16, base - h); g.lineTo(x + w * 0.84, base - h); g.lineTo(x + w * 0.92, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,200,160,.3)'; g.fillRect(x + w * 0.16, base - h, w * 0.68, 4); }
+function msLoop(g, img, off, y) { const W = img.width, o = ((off % W) + W) % W; g.drawImage(img, -o, y); g.drawImage(img, W - o, y); }
+function msBuildB() {
+  const R = msRng('fora'), [sky, s] = msMk(1280, 720);
+  let q = s.createLinearGradient(0, 0, 0, 400); q.addColorStop(0, '#262a6e'); q.addColorStop(0.45, '#8a3a8a'); q.addColorStop(0.8, '#ff7a5a'); q.addColorStop(1, '#ffc080'); s.fillStyle = q; s.fillRect(0, 0, 1280, 400);
+  const sg = s.createRadialGradient(980, 330, 10, 980, 330, 230); sg.addColorStop(0, 'rgba(255,235,170,.95)'); sg.addColorStop(1, 'rgba(255,170,100,0)'); s.fillStyle = sg; s.fillRect(700, 90, 560, 320);
+  s.fillStyle = '#fff0b8'; s.beginPath(); s.arc(980, 330, 46, 0, 7); s.fill();
+  s.fillStyle = 'rgba(255,170,150,.45)'; for (let i = 0; i < 7; i++) { const x = R() * 1200, y = 100 + R() * 120; s.beginPath(); s.ellipse(x, y, 90 + R() * 80, 8 + R() * 6, 0, 0, 7); s.fill(); }
+  q = s.createLinearGradient(0, 396, 0, 720); q.addColorStop(0, '#b8683c'); q.addColorStop(1, '#5a2814'); s.fillStyle = q; s.fillRect(0, 396, 1280, 324);
+  const [far, f] = msMk(2560, 200), [near, n] = msMk(2560, 220), [fg, o] = msMk(2560, 70);
+  for (let x = 0; x < 2560; x += 90 + R() * 80) msMesa(f, x, 196, 110 + R() * 130, 30 + R() * 44, '#8a4a7a', '#6a3a6a', '#3a1a3a');
+  for (let x = 0; x < 2560; x += 150 + R() * 150) msMesa(n, x, 218, 150 + R() * 150, 40 + R() * 56, '#b0503e', '#7a2e2a', '#3a1210');
+  for (let x = 60; x < 2560; x += 260 + R() * 260) { if (R() < 0.6) { o.fillStyle = '#2f6a2a'; o.strokeStyle = '#143a12'; o.lineWidth = 3; o.beginPath(); o.roundRect(x, 18, 14, 52, 7); o.roundRect(x - 14, 34, 10, 7, 4); o.roundRect(x - 14, 28, 8, 20, 4); o.roundRect(x + 18, 30, 8, 7, 4); o.roundRect(x + 18, 24, 8, 18, 4); o.fill(); o.stroke(); } else { o.fillStyle = '#8a5a3a'; o.strokeStyle = '#3a1a0a'; o.lineWidth = 3; o.beginPath(); o.ellipse(x, 62, 22, 12, 0, 0, 7); o.fill(); o.stroke(); } }
+  const cols = [['#9a2a1c', '#6a1810'], ['#7a5a1c', '#4a3410'], ['#1c5a7a', '#103a50']], wag = cols.map(([c1, c2]) => {
+    const [c, w] = msMk(390, 412); const bg = w.createLinearGradient(0, 20, 0, 392); bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+    w.fillStyle = bg; w.fillRect(0, 20, 390, 372);
+    for (let x = 0; x < 390; x += 30) { w.strokeStyle = 'rgba(0,0,0,.28)'; w.lineWidth = 2; w.beginPath(); w.moveTo(x, 20); w.lineTo(x, 392); w.stroke(); }
+    w.fillStyle = '#e8b030'; w.fillRect(0, 20, 390, 8); w.fillRect(0, 384, 390, 8);
+    for (let x = 12; x < 390; x += 36) { w.fillStyle = '#fff3c8'; w.beginPath(); w.arc(x, 24, 2.4, 0, 7); w.arc(x, 388, 2.4, 0, 7); w.fill(); }
+    w.strokeStyle = '#2a1006'; w.lineWidth = 5; w.strokeRect(2, 22, 386, 368);
+    const rg = w.createLinearGradient(0, 0, 0, 22); rg.addColorStop(0, '#5a3a28'); rg.addColorStop(1, '#2a1810'); w.fillStyle = rg; w.fillRect(-6, 0, 402, 22); w.strokeStyle = '#1a0a04'; w.lineWidth = 3; w.strokeRect(-5, 1, 400, 20);
+    w.fillStyle = '#ffe9a0'; w.font = '13px sans-serif'; w.textAlign = 'center'; w.fillText('LUME  EXPRESS', 195, 16);
+    w.fillStyle = '#2a1810'; w.fillRect(0, 392, 390, 12); w.fillStyle = '#14100c'; w.fillRect(30, 400, 330, 6);
+    return c; });
+  return { sky, far, near, fg, wag };
+}
+function msDrawB(g, now) {
+  if (!msScnB) msScnB = msBuildB();
+  const S = msScnB, t = now / 1000, jit = (Math.sin(t * 23) * 0.7 + Math.sin(t * 9.1) * 0.5) * 0.7;
+  g.clearRect(0, 0, 1280, 720); g.drawImage(S.sky, 0, 0);
+  msLoop(g, S.far, t * 16, 396 - 196); msLoop(g, S.near, t * 40, 430 - 218);
+  g.fillStyle = '#4a2a14'; for (let x = -(t * 380 % 70); x < 1280; x += 70) g.fillRect(x, 662, 34, 10);
+  g.fillStyle = '#2c2c34'; g.fillRect(0, 654, 1280, 8); g.fillStyle = '#a4a4b4'; g.fillRect(0, 654, 1280, 2);
+  const wx = [25, 445, 865];
+  g.fillStyle = '#14100c'; for (let i = 0; i < 2; i++) { g.fillRect(wx[i] + 386, 590 + jit, 64, 8); g.fillStyle = '#c8a040'; g.beginPath(); g.arc(wx[i] + 418, 594 + jit, 7, 0, 7); g.fill(); g.fillStyle = '#14100c'; }
+  wx.forEach((x, i) => {
+    g.drawImage(S.wag[i], x, 222 + jit);
+    for (const cx of [70, 140, 250, 320]) { const X = x + cx, Y = 634 + jit * 0.4, a = t * 7 + cx; g.fillStyle = '#26262c'; g.strokeStyle = '#0c0c10'; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, 20, 0, 7); g.fill(); g.stroke(); g.strokeStyle = '#8a8a98'; g.lineWidth = 2.5; g.beginPath(); g.arc(X, Y, 14, 0, 7); g.stroke(); g.beginPath(); for (let k = 0; k < 4; k++) { const b = a + k * Math.PI / 2; g.moveTo(X + Math.cos(b) * 14, Y + Math.sin(b) * 14); g.lineTo(X - Math.cos(b) * 14, Y - Math.sin(b) * 14); } g.stroke(); g.fillStyle = '#c8a040'; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fill(); }
+  });
+  msLoop(g, S.fg, t * 300, 650);
+  const dg = g.createLinearGradient(0, 0, 0, 720); dg.addColorStop(0, 'rgba(20,10,50,.25)'); dg.addColorStop(0.5, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(20,6,0,.35)'); g.fillStyle = dg; g.fillRect(0, 0, 1280, 720);
+}
+function msBuildC() {
+  const R = msRng('procura'), WC = [[418, 180, 44, 240], [818, 180, 44, 240]], [wall, w] = msMk(1280, 720);
+  const wg = w.createLinearGradient(0, 0, 0, 720); wg.addColorStop(0, '#7a4424'); wg.addColorStop(1, '#4a2410'); w.fillStyle = wg; w.fillRect(0, 0, 1280, 720);
+  for (let y = 0; y < 640; y += 44) { w.fillStyle = (y / 44) % 2 ? 'rgba(0,0,0,.10)' : 'rgba(255,220,160,.05)'; w.fillRect(0, y, 1280, 44); w.strokeStyle = 'rgba(30,10,2,.55)'; w.lineWidth = 2; w.beginPath(); w.moveTo(0, y); w.lineTo(1280, y); w.stroke(); for (let k = 0; k < 6; k++) { w.fillStyle = 'rgba(30,10,2,.4)'; w.fillRect(R() * 1280, y + 4 + R() * 36, 40 + R() * 90, 1.5); } }
+  for (let y = 22; y < 640; y += 44) for (const x of [14, 1266]) { w.fillStyle = 'rgba(20,6,0,.6)'; w.beginPath(); w.arc(x, y, 3, 0, 7); w.fill(); }
+  const fl = w.createLinearGradient(0, 640, 0, 720); fl.addColorStop(0, '#4a2210'); fl.addColorStop(1, '#2a1208'); w.fillStyle = fl; w.fillRect(0, 640, 1280, 80);
+  for (let i = 0; i < 12; i++) { const y = 640 + i * i * 0.5 + i * 3; w.strokeStyle = 'rgba(0,0,0,.4)'; w.lineWidth = 2; w.beginPath(); w.moveTo(0, y); w.lineTo(1280, y); w.stroke(); }
+  w.fillStyle = '#e8b030'; w.fillRect(0, 637, 1280, 4);
+  const crate = (x, y, cw, ch) => { w.fillStyle = '#a8743a'; w.strokeStyle = '#3a1a08'; w.lineWidth = 4; w.fillRect(x, y, cw, ch); w.strokeRect(x, y, cw, ch); w.lineWidth = 3; w.beginPath(); w.moveTo(x, y); w.lineTo(x + cw, y + ch); w.moveTo(x + cw, y); w.lineTo(x, y + ch); w.stroke(); w.fillStyle = 'rgba(255,230,170,.2)'; w.fillRect(x + 4, y + 4, cw - 8, 5); };
+  crate(24, 572, 82, 66); crate(112, 596, 54, 42); crate(40, 520, 56, 52);
+  w.fillStyle = '#7a3a1c'; w.strokeStyle = '#2a1006'; w.lineWidth = 4; w.beginPath(); w.ellipse(1210, 598, 38, 42, 0, 0, 7); w.fill(); w.stroke(); w.fillStyle = '#9a8a70'; for (const y of [572, 598, 624]) w.fillRect(1173, y - 3, 74, 6);
+  w.fillStyle = '#6a2a1a'; w.strokeStyle = '#2a1006'; w.beginPath(); w.roundRect(1088, 594, 76, 44, 6); w.fill(); w.stroke(); w.fillStyle = '#e8b030'; w.fillRect(1120, 604, 12, 10); w.strokeStyle = '#2a1006'; w.lineWidth = 5; w.beginPath(); w.arc(1126, 592, 14, Math.PI, 0); w.stroke();
+  WC.forEach(([x, y, ww, hh]) => { w.save(); w.globalCompositeOperation = 'destination-out'; w.fillRect(x, y, ww, hh); w.restore(); w.strokeStyle = '#2a1006'; w.lineWidth = 12; w.strokeRect(x - 6, y - 6, ww + 12, hh + 12); w.strokeStyle = '#e8b030'; w.lineWidth = 3; w.strokeRect(x - 1, y - 1, ww + 2, hh + 2); });
+  const vg = w.createRadialGradient(640, 360, 280, 640, 360, 820); vg.addColorStop(0, 'rgba(20,6,0,0)'); vg.addColorStop(1, 'rgba(20,6,0,.55)'); w.fillStyle = vg; w.fillRect(0, 0, 1280, 720);
+  return { WC, wall };
+}
+function msDrawC(g, now) {
+  if (!msScn) msScn = msBuild(); if (!msScnC) msScnC = msBuildC();
+  const S = msScn, C = msScnC, t = now / 1000, jit = Math.sin(t * 23) * 0.8 + Math.sin(t * 9.1) * 0.6;
+  g.clearRect(0, 0, 1280, 720); g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720);
+  C.WC.forEach(([x, y, w, h], i) => {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y + jit); g.scale(1, h / 150); g.drawImage(S.sky, -150, -2);
+    const off = (v) => -(((t * 70 * v + i * 300) % 1080)); g.drawImage(S.far, off(0.25), 0); g.drawImage(S.near, off(0.55), 0); g.drawImage(S.gr, off(1.4), 0); g.drawImage(S.poles, off(3.2), 0); g.restore();
+  });
+  g.drawImage(C.wall, 0, 0);
+  for (const lx of [250, 640, 1030]) {
+    const a = Math.sin(t * 1.6 + lx) * 0.06 + Math.sin(t * 9.3 + lx) * 0.004, fl = 0.5 + Math.sin(t * 13 + lx) * 0.05 + Math.sin(t * 31 + lx) * 0.03;
+    g.save(); g.translate(lx, 0); g.rotate(a); g.strokeStyle = '#1a0a04'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 46); g.stroke();
+    const lg = g.createRadialGradient(0, 70, 2, 0, 70, 190); lg.addColorStop(0, `rgba(255,225,140,${fl})`); lg.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = lg; g.fillRect(-190, -120, 380, 400);
+    g.fillStyle = '#ffe9a0'; g.strokeStyle = '#8a5a10'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 46); g.lineTo(12, 46); g.lineTo(18, 70); g.lineTo(-18, 70); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e8b030'; g.fillRect(-14, 42, 28, 6); g.restore();
+  }
+}
+function msBgDraw(g, now) { (msCur === 'B' ? msDrawB : msCur === 'C' ? msDrawC : msDrawA)(g, now); }
+function msSvg(type, hero) {
+  if (msIconCache[type + (hero || '')]) return msIconCache[type + (hero || '')];
+  const P = {
+    play: '<polygon points="16,10 40,24 16,38" fill="#3d7bff" stroke="#0a1a6a" stroke-width="3" stroke-linejoin="round"/>',
+    top5: ICON.trophy.replace(/^<svg[^>]*>|<\/svg>$/g, ''),
+    win: '<path d="M8 36 L12 14 L20 24 L24 10 L28 24 L36 14 L40 36Z" fill="#ffc21a" stroke="#7a4200" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="36" width="32" height="6" rx="2" fill="#e08a10" stroke="#7a4200" stroke-width="3"/>',
+    kills: '<path d="M24 6C14 6 8 13 8 22c0 6 3 9 6 11v7h20v-7c3-2 6-5 6-11 0-9-6-16-16-16z" fill="#f4f4f4" stroke="#222" stroke-width="3"/><circle cx="17" cy="23" r="4.5" fill="#222"/><circle cx="31" cy="23" r="4.5" fill="#222"/><path d="M21 33v6M27 33v6" stroke="#222" stroke-width="3"/>',
+    dmg: '<polygon points="24,3 29,17 44,12 34,24 46,33 30,32 28,45 22,32 6,36 15,24 4,13 19,17" fill="#ff6a2a" stroke="#7a1a00" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#ffe066"/>',
+    sup: '<polygon points="28,3 10,27 22,27 18,45 38,19 26,19" fill="#ffd93a" stroke="#7a4a00" stroke-width="3" stroke-linejoin="round"/>',
+    circ: '<rect x="11" y="11" width="26" height="26" rx="4" fill="#2a2f6a" stroke="#9be8ff" stroke-width="3"/><rect x="18" y="18" width="12" height="12" rx="2" fill="#9be8ff"/><path d="M16 5v6M24 5v6M32 5v6M16 37v6M24 37v6M32 37v6M5 16h6M5 24h6M5 32h6M37 16h6M37 24h6M37 32h6" stroke="#cfd6e4" stroke-width="3"/>',
+    allH: '<circle cx="16" cy="18" r="7" fill="#7af08f" stroke="#0b4a1d" stroke-width="3"/><circle cx="32" cy="18" r="7" fill="#ff7a6a" stroke="#6a1008" stroke-width="3"/><circle cx="24" cy="31" r="7" fill="#7aa0ff" stroke="#0a1a6a" stroke-width="3"/>',
+  };
+  const key = type === 'playH' ? 'play' : type === 'killsH' ? 'kills' : type;
+  const html = hero ? `<img src="${A['card-' + hero]}" alt="" style="height:72px;border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.35)">` : `<svg viewBox="0 0 48 48" width="64" height="64">${P[key]}</svg>`;
+  return (msIconCache[type + (hero || '')] = html);
+}
+let msChestImg = null;
+function msChestIcon() {
+  if (msChestImg) return msChestImg;
+  const c = document.createElement('canvas'); c.width = 120; c.height = 96; const g = c.getContext('2d'); g.translate(60, 90); g.scale(0.3, 0.3); chDrawChest(g, 'A', 0, 0); return (msChestImg = c.toDataURL());
+}
+
+let msOv = null, msTab = 'd', msRaf = 0, msTick = 0;
+function msFmtLeft(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d}d ${msPad(h)}h ${msPad(m)}m` : `${msPad(h)}:${msPad(m)}:${msPad(x)}`; }
+function msStyle() {
+  if (document.getElementById('ms-css')) return;
+  const s = document.createElement('style'); s.id = 'ms-css';
+  s.textContent = `
+#ms { position: absolute; inset: 0; z-index: 60; background: #1a0a04; overflow: hidden; opacity: 0; transition: opacity .35s; }
+#ms.on { opacity: 1; }
+#ms canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ms .ms-plaque { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 38px 8px; font-size: 40px; color: #fff3c8; background: linear-gradient(#7a3a14, #4a2008); border: 4px solid #e8b030; border-radius: 12px; box-shadow: 0 5px 0 rgba(0,0,0,.5); text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+#ms .ms-back { position: absolute; left: 18px; top: 14px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #5a2f00; background: linear-gradient(#ffd34d, #e0900f); box-shadow: 0 5px 0 #3b1d00; display: flex; align-items: center; justify-content: center; padding: 0; }
+#ms .ms-back svg { width: 34px; height: 34px; }
+#ms .ms-tabs { position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; }
+#ms .ms-tab { height: 50px; padding: 0 20px; font-size: 24px; color: #fff3c8; background: linear-gradient(#6a3014, #3a1806); border: 4px solid #8a5a20; border-radius: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.5); }
+#ms .ms-tab.on { color: #3a2204; background: linear-gradient(#ffd96a, #e0900f); border-color: #5a2f00; }
+#ms .ms-timer { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 22px; color: #ffe9a0; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+#ms .ms-cards { position: absolute; left: 0; right: 0; top: 268px; height: 360px; }
+#ms .ms-card { position: absolute; top: 0; width: 340px; height: 350px; padding: 14px 18px 12px; box-sizing: border-box; background: linear-gradient(#fff4d6, #f0d9a2); color: #3a2204; border: 3px solid #8a5a20; border-radius: 14px; box-shadow: 0 8px 0 rgba(0,0,0,.45); text-align: center; animation: ms-in .5s cubic-bezier(.2,1.4,.4,1) both; -webkit-mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+#ms .ms-card::before { content: ''; position: absolute; left: 14px; right: 14px; top: 44px; border-top: 3px dashed rgba(138,90,32,.55); }
+#ms .ms-kind { display: flex; justify-content: space-between; font-size: 18px; color: #b02030; letter-spacing: 1px; }
+#ms .ms-ic { height: 78px; margin-top: 22px; display: flex; align-items: center; justify-content: center; }
+#ms .ms-tx { font-size: 26px; line-height: 1.05; margin: 6px 4px 0; min-height: 56px; display: flex; align-items: center; justify-content: center; }
+#ms .ms-bar { position: relative; height: 26px; margin: 8px 6px 0; border-radius: 13px; background: #6a4a24; border: 3px solid #3a2204; overflow: hidden; }
+#ms .ms-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#7af08f, #22a845); transition: width .6s; }
+#ms .ms-bar b { position: absolute; inset: 0; font-size: 18px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.7); line-height: 20px; font-weight: normal; }
+#ms .ms-rw { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 8px; font-size: 24px; height: 36px; }
+#ms .ms-rw span { display: flex; align-items: center; gap: 4px; } #ms .ms-rw .ic, #ms .ms-rw img { width: 30px; height: 30px; }
+#ms .ms-btn { position: absolute; left: 18px; right: 18px; bottom: 12px; height: 52px; font-size: 26px; border-radius: 14px; border: 4px solid #5a2f00; box-shadow: 0 5px 0 #3b1d00; background: linear-gradient(#cbb98e, #a89468); color: #6a5a38; }
+#ms .ms-btn.go { background: linear-gradient(#ffd96a, #e0900f); color: #3a2204; animation: ms-pulse 1s ease-in-out infinite; }
+#ms .ms-btn.got { background: linear-gradient(#7af08f, #22a845); color: #fff; border-color: #0b4a1d; box-shadow: 0 5px 0 #063012; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+#ms .ms-swap { position: absolute; right: 12px; top: 56px; font-size: 14px; height: 28px; padding: 0 10px; border-radius: 9px; border: 3px solid #3a2204; background: #e8c880; color: #3a2204; }
+#ms .ms-card.done { box-shadow: 0 0 26px rgba(255,210,70,.8), 0 8px 0 rgba(0,0,0,.45); }
+#ms.vB .ms-cards { top: 258px; } #ms.vC .ms-cards { top: 150px; height: 400px; } #ms.vB .ms-timer { top: 676px; font-size: 20px; } #ms.vC .ms-timer { top: 654px; }
+#ms.vB .ms-card { -webkit-mask: none; mask: none; border-radius: 10px; background: linear-gradient(#f6e6bc, #e0c480); border: 4px solid #2a1006; box-shadow: 0 0 0 3px #e8b030, 0 6px 0 rgba(0,0,0,.5); }
+#ms.vB .ms-card.done { box-shadow: 0 0 0 3px #e8b030, 0 0 28px rgba(255,210,70,.9), 0 6px 0 rgba(0,0,0,.5); }
+#ms.vC .ms-card { -webkit-mask: none; mask: none; height: 382px; border: 2px solid #6a4a24; border-radius: 3px; padding-top: 22px; background: radial-gradient(circle at 20% 15%, rgba(150,100,40,.25), transparent 40%), radial-gradient(circle at 85% 80%, rgba(130,80,30,.3), transparent 45%), linear-gradient(#ead6a4, #d2b678); box-shadow: 0 10px 0 rgba(0,0,0,.4), inset 0 0 0 5px rgba(138,90,32,.18); animation-name: ms-inC; }
+#ms.vC .ms-card::after { content: ''; position: absolute; left: 50%; top: 6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a0, #8a5a10); box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+#ms.vC .ms-card.done { box-shadow: 0 0 26px rgba(255,210,70,.85), 0 10px 0 rgba(0,0,0,.4); }
+#ms.vC .ms-card::before { top: 56px; }
+#ms.vC .ms-kind { font-size: 24px; color: #7a1a10; margin-top: 4px; } #ms.vC .ms-ic { margin-top: 26px; height: 74px; }
+#ms .ms-rwl { display: none; font-size: 16px; color: #7a1a10; letter-spacing: 2px; margin-top: 4px; } #ms.vC .ms-rwl { display: block; } #ms.vC .ms-rw { margin-top: 2px; }
+@keyframes ms-inC { from { transform: translateY(70px) rotate(var(--r)) scale(.9); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+@keyframes ms-in { from { transform: translateY(70px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ms-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.ms-dot { position: absolute; right: -6px; top: -6px; min-width: 30px; height: 30px; border-radius: 15px; background: #e8203a; color: #fff; border: 3px solid #fff; font-size: 20px; line-height: 24px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.4); animation: ms-pulse 1s ease-in-out infinite; pointer-events: none; }
+`;
+  document.head.appendChild(s);
+}
+function msRender() {
+  if (!msOv) return;
+  const st = msEnsure(store.get()); if (st !== store.get()) store.update(() => st);
+  const list = msTab === 'd' ? st.missions.daily : st.missions.weekly, xs = msCur === 'B' ? [50, 470, 890] : [70, 470, 870];
+  msOv.querySelectorAll('.ms-tab').forEach((b) => b.classList.toggle('on', b.dataset.t === msTab));
+  const box = msOv.querySelector('.ms-cards'); box.innerHTML = '';
+  list.forEach((m, i) => {
+    const d = document.createElement('div'), ok = m.prog >= m.goal, T = MS_TYPES[m.t];
+    d.className = 'ms-card d' + (ok && !m.claimed ? ' done' : ''); d.style.left = xs[i] + 'px'; d.style.animationDelay = (i * 0.1) + 's'; d.style.setProperty('--r', ['-2.5deg', '1deg', '2.5deg'][i] || '0deg');
+    const pct = Math.round(100 * m.prog / m.goal);
+    d.innerHTML = `<div class="ms-kind"><span>${msCur === 'B' ? 'VAGÃO' : msCur === 'C' ? 'PROCURA-SE' : 'BILHETE'}${msCur === 'C' ? '' : ' Nº ' + (i + 1)}</span><span>${msTab === 'd' ? 'DIÁRIA' : 'SEMANAL'}</span></div>
+      <div class="ms-ic">${msSvg(m.t, m.hero)}</div><div class="ms-tx">${T.txt(m.goal, m.hero)}</div>
+      <div class="ms-bar"><i style="width:${pct}%"></i><b>${fmt(m.prog)}/${fmt(m.goal)}</b></div>
+      <div class="ms-rwl">RECOMPENSA</div><div class="ms-rw">${m.coins ? `<span>${ICON.coin}${fmt(m.coins)}</span>` : ''}${m.imp ? `<span>${ICON.impulse}${fmt(m.imp)}</span>` : ''}${m.chest ? `<span><img alt="" src="${msChestIcon()}">${m.chest}</span>` : ''}</div>
+      <button class="ms-btn d ${m.claimed ? 'got' : ok ? 'go' : ''}" ${ok && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'COLETADO ✓' : ok ? 'COLETAR' : 'EM ANDAMENTO'}</button>
+      ${msTab === 'd' && !st.missions.swapUsed && !m.claimed && !ok ? '<button class="ms-swap d">TROCAR</button>' : ''}`;
+    const go = d.querySelector('.ms-btn');
+    go.onclick = () => { if (go.disabled) return; const sc = msTab; sfx.item(0); store.update((s) => msClaim(s, sc, i)); renderLobby(); toast(`+${m.coins ? fmt(m.coins) + ' Coins' : ''}${m.imp ? ' +' + fmt(m.imp) + ' Impulso' : ''}${m.chest ? ' +' + m.chest + ' baú' : ''}`.trim()); msRender(); };
+    const sw = d.querySelector('.ms-swap'); if (sw) sw.onclick = () => { sfx.tap(); store.update((s) => msSwap(s, i)); msRender(); };
+    box.appendChild(d);
+  });
+  msTimer();
+}
+function msTimer() {
+  if (!msOv) return; const n = new Date(), nx = msTab === 'd' ? new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) : (() => { const x = msWeekStart(n); x.setDate(x.getDate() + 7); return x; })();
+  msOv.querySelector('.ms-timer').textContent = `${msTab === 'd' ? 'Missões do dia' : 'Missões da semana'} · renova em ${msFmtLeft(nx - n)}${msTab === 'd' && !store.get().missions.swapUsed ? ' · 1 troca disponível hoje' : msTab === 'd' ? ' · troca de hoje já usada' : ''}`;
+}
+function msOpen(v) {
+  if (msOv) return; msStyle(); msTab = 'd'; msCur = ['A', 'B', 'C'].includes(v) ? v : msVar;
+  const root = document.querySelector('#orb-ov').parentElement, ov = document.createElement('div'); ov.id = 'ms'; ov.className = 'v' + msCur;
+  ov.innerHTML = `<canvas width="1280" height="720"></canvas><button class="ms-back" aria-label="Voltar">${ICON.back}</button><div class="ms-plaque d">MISSÕES</div><div class="ms-tabs"><button class="ms-tab d" data-t="d">DIÁRIAS</button><button class="ms-tab d" data-t="w">SEMANAIS</button></div><div class="ms-timer d"></div><div class="ms-cards"></div>`;
+  root.appendChild(ov); msOv = ov; void ov.offsetWidth; ov.classList.add('on');
+  const g = ov.querySelector('canvas').getContext('2d'); let last = 0;
+  const loop = (now) => { if (msOv !== ov) return; msRaf = requestAnimationFrame(loop); if (now - last < 30 || document.hidden) return; last = now; msBgDraw(g, now); };
+  msRaf = requestAnimationFrame(loop);
+  msTick = setInterval(msTimer, 1000);
+  ov.querySelector('.ms-back').onclick = () => { sfx.tap(); msClose(); };
+  ov.querySelectorAll('.ms-tab').forEach((b) => { b.onclick = () => { if (msTab === b.dataset.t) return; sfx.tap(); msTab = b.dataset.t; msRender(); }; });
+  sfx.unlock(); sfx.rumble && sfx.rumble(1.2);
+  msRender();
+}
+function msClose() {
+  const ov = msOv; if (!ov) return; msOv = null; cancelAnimationFrame(msRaf); clearInterval(msTick);
+  ov.classList.remove('on'); setTimeout(() => ov.remove(), 380); renderLobby();
 }
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
@@ -7700,6 +7907,7 @@ function renderLobby() {
   $('#cur-imp').innerHTML = `${ICON.impulse}<span>${fmt(s.impulse)}</span>`;
   $('#cur-coin').innerHTML = `${ICON.coin}<span>${fmt(s.coins)}</span>`;
   renderOrb(); renderParty();
+  { const bm = $('#btn-missions'); if (bm) { let dot = bm.querySelector('.ms-dot'); const has = msHasReward(s); if (has && !dot) { dot = document.createElement('i'); dot.className = 'ms-dot d'; dot.textContent = '!'; bm.appendChild(dot); } else if (!has && dot) dot.remove(); } }
 }
 
 function fmtClock(ms) {
@@ -7753,12 +7961,12 @@ function openSettings() {
     <p style="margin-top:14px"><b>Cena do trem COM cenário em movimento (TESTE)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d cine-mov" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
     <p class="hint">Igual à tela oficial, mas as nuvens se mexem e o cenário ganha velocidade junto com o trem. Só para você comparar; a oficial continua a de cima.</p>
+    <p style="margin-top:14px"><b>Telas de Missões (TESTE)</b></p>
+    <div style="display:flex;gap:8px;margin-top:6px">${[['A', 'DENTRO'], ['B', 'POR FORA'], ['C', 'CARTAZES']].map(([k, n]) => `<button class="pill-btn ${msVar === k ? 'green' : ''} d ms-var" data-v="${k}" style="flex:1;font-size:20px;padding:8px 2px">${k} · ${n}</button>`).join('')}</div>
+    <p class="hint">A: dentro do vagão, janelas e bilhetes. B: o trem por fora, um vagão por missão. C: dentro do vagão, missões como cartazes de procurado. Tocar abre a tela e deixa ela como a do botão Missões do lobby (a verde é a atual).</p>
     <p style="margin-top:14px"><b>Baú de faroeste (abertura)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="pill-btn green d chest-prev" data-k="0" style="flex:1;font-size:19px;padding:8px 2px">SEM HERÓI</button><button class="pill-btn green d chest-prev" data-k="1" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO INÍCIO</button><button class="pill-btn green d chest-prev" data-k="2" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO FIM</button><button class="pill-btn green d chest-prev" data-k="3" style="flex:1;font-size:19px;padding:8px 2px">10 BAÚS</button></div>
     <p class="hint">Abre o baú de teste (não gasta baú nem muda o progresso). O herói aparece no início em alguns baús e no fim em outros; aqui você escolhe para ver os dois.</p>
-    <p style="margin-top:14px"><b>Lobby</b></p>
-    <button id="lobby-mode" class="pill-btn d" style="width:100%;margin-top:6px;font-size:24px;padding:10px 6px"></button>
-    <p class="hint">Escolha como os heróis aparecem no lobby: os bonitos em PNG (o de sempre) ou os heróis do jogo, do mesmo jeito que aparecem na partida.</p>
     <button id="tut-redo" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">REFAZER O TUTORIAL</button>
     <button id="net-dbg" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:8px 6px">DIAGNÓSTICO DE REDE (TESTE)</button>
     <button id="reset-prog" class="pill-btn red d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">ZERAR TODO O PROGRESSO (TESTE)</button>
@@ -7776,9 +7984,8 @@ function openSettings() {
     store.update((st) => { const hs = { ...st.heroes }; for (const id of Object.keys(hs)) hs[id] = { ...hs[id], unlocked: true }; return { ...st, heroes: hs }; });
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
-  { const lm = $('#lobby-mode', w.el), paint = () => { const on = document.body.classList.contains('lb2'); lm.textContent = on ? 'LOBBY: HERÓIS DO JOGO (TOCAR PARA TROCAR)' : 'LOBBY: HERÓIS BONITOS PNG (TOCAR PARA TROCAR)'; lm.style.background = on ? 'linear-gradient(#ffd96a,#e0900f)' : 'linear-gradient(#5be07a,#22a845)'; lm.style.color = on ? '#3a2204' : '#fff'; };
-    paint(); lm.onclick = () => { sfx.tap(); lobby2Set(!document.body.classList.contains('lb2')); paint(); }; }
   w.el.querySelectorAll('.cine-mov').forEach((b) => { b.onclick = async () => { if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock(); try { await heroCine(id, 'C'); } catch (e) { console.error(e); cnBusy = false; document.getElementById('cine') && document.getElementById('cine').remove(); } busy = false; }; });
+  w.el.querySelectorAll('.ms-var').forEach((b) => { b.onclick = () => { const v = b.dataset.v; msSetVar(v); w.close(); sfx.unlock(); msOpen(v); }; });
   w.el.querySelectorAll('.chest-prev').forEach((b) => { b.onclick = async () => {
     if (busy) return; const k = +b.dataset.k; w.close(); sfx.unlock();
     const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }, { type: 'coins', amount: 80, bonus: true }];
@@ -8489,6 +8696,8 @@ function onMatchEnd(win, stats, fwPlace) {
   const before = store.get(), place = fwPlace > 0 ? fwPlace : win ? 1 : 10;                      // vitória = 1º lugar; derrota = 10º (regra do Documento Mestre: só se ganha no 1º ou se perde no 10º)
   const r = finishMatch(before, place);
   store.update(() => r.state);
+  { const arr = (stats && stats.length) ? stats : []; let mi = netMatch ? arr.findIndex((x) => x.id && x.id === Online.id) : 0; if (mi < 0) mi = 0; const me = arr[mi] || {};   // missões: conta o que eu fiz na partida
+    store.update((s) => msApply(s, { place, win, hero: me.h || s.selectedHero, kills: me.kills || 0, dmg: me.dmg || 0, sup: me.sup || 0, circ: me.circ || 0 })); }
   const gained = r.state.trophies - before.trophies, gotOrb = r.state.orbs.ready > before.orbs.ready;
   lastTrophyGain = { before: before.trophies, after: r.state.trophies, gained };
   const box = $('#g-result'); box.className = (win ? 'rs-win' : 'rs-lose') + ' mr'; box.style.backgroundImage = `url(${A[win ? 'res-win' : 'res-lose']})`; box.hidden = false; { const pl = $('#rs-place'); pl.hidden = !(fwPlace > 0); pl.textContent = '#' + place; }
@@ -8958,11 +9167,7 @@ function openProfile() {
   show('profile');
 }
 
-function openMissions() {
-  openModal(`<h2 class="d">MISSÕES</h2><div style="width:520px">
-    <p>As missões diárias e semanais entram numa próxima etapa.</p>
-    <p class="hint">Os objetivos e as recompensas ainda não foram definidos, então nada aqui vale nada por enquanto.</p></div>`);
-}
+function openMissions() { msOpen(); }
 
 // ---------------------------------------------------------------- inicialização
 function wire() {
@@ -8986,8 +9191,7 @@ function wire() {
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
   lobbyChest($('#img-orb')); renderOrb();
-  if (lobby2Saved()) lobby2Set(true);
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__lobby2 = lobby2Set; window.__apply = applyHero; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
+  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__apply = applyHero; window.__ms = { open: msOpen, apply: (e) => store.update((s) => msApply(s, e)) }; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
