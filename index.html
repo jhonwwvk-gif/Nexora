@@ -236,9 +236,10 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .fr-win .on { color: #6cff8a; } .fr-win .off { color: #aab; } .fr-win .msg { min-height: 24px; font-size: 18px; color: #ffd93a; }
 #orb-zone { right: 100px; top: 392px; width: 168px; height: 166px; text-align: center; }
 #orb-btn { width: 168px; height: 124px; position: relative; display: block; }
-#orb-btn .lo { width: 119px; height: 118px; margin: 0 auto; filter: saturate(.6) brightness(.8); transition: filter .3s; }
+#orb-btn .lo { width: 168px; height: 124px; margin: 0 auto; filter: saturate(.55) brightness(.75); transition: filter .3s; }
+#orb-btn .lo canvas { width: 168px; height: 124px; display: block; }
 #orb-zone:not(.ready) #orb-btn .lo * { animation-play-state: paused; }
-#orb-zone.ready #orb-btn .lo { filter: none; animation: orbfloat 2.4s ease-in-out infinite; }
+#orb-zone.ready #orb-btn .lo { filter: none; }
 @keyframes orbfloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
 /* Orbe viva: a arte original + 2 cópias que giram/mudam de cor em fases diferentes + gemas em órbita e brilhos */
 .lo { position: relative; }
@@ -524,19 +525,20 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #tr-world { position: relative; height: 500px; }
 #tr-svg { position: absolute; left: 0; top: 0; }
 .tn { position: absolute; width: 130px; margin-left: -65px; text-align: center; }
-.tn .orbwrap { position: relative; width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #232a7a 0 55%, #0d1040 56%); border: 4px solid #323a9a; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 rgba(0,0,0,.45); }
-.tn .orbwrap img { width: 84px; height: 84px; object-fit: contain; filter: grayscale(1) brightness(.55); }
+.tn .orbwrap { left: 20px; top: -26px; }
+.tn .orbwrap { position: relative; width: 170px; height: 112px; margin: 0 auto 0 -20px; display: flex; align-items: center; justify-content: center; }
+.tn .orbwrap img { width: 170px; height: 112px; object-fit: contain; filter: grayscale(1) brightness(.5) drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
 .tn .num { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 2px 14px; border-radius: 14px; background: #0a0b30; border: 3px solid #323a9a; font-size: 24px; color: #9aa3ff; }
 .tn .num svg { font-size: 22px; filter: grayscale(1) brightness(.8); }
-.tn.done .orbwrap { border-color: var(--gold); background: radial-gradient(circle, #5b3cc8 0 50%, #1d1a68 56%); box-shadow: 0 0 22px rgba(255,200,40,.55), 0 5px 0 rgba(0,0,0,.45); }
-.tn.done .orbwrap img { filter: none; animation: orbfloat 2.6s ease-in-out infinite; }
+.tn.done .orbwrap { filter: drop-shadow(0 0 14px rgba(255,200,40,.6)); }
+.tn.done .orbwrap img { filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
 .tn.done .num { border-color: var(--gold); color: var(--gold); } .tn.done .num svg { filter: none; }
 .tn .ck { position: absolute; right: -2px; top: -2px; width: 34px; height: 34px; border-radius: 50%; background: var(--ok); border: 3px solid #fff; color: #05260f; font-size: 22px; line-height: 28px; display: none; }
 .tn.done .ck { display: block; }
-.tn.next .orbwrap { border-color: #fff; animation: nextpulse 1.4s ease-in-out infinite; }
-.tn.next .orbwrap img { filter: grayscale(.4) brightness(.85); }
+.tn.next .orbwrap { animation: orbfloat 1.6s ease-in-out infinite; }
+.tn.next .orbwrap img { filter: grayscale(.3) brightness(.9) drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
 @keyframes nextpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.7), 0 5px 0 rgba(0,0,0,.45); } 50% { box-shadow: 0 0 0 12px rgba(255,255,255,0), 0 5px 0 rgba(0,0,0,.45); } }
-.tn.last .orbwrap { width: 128px; height: 128px; } .tn.last .orbwrap img { width: 104px; height: 104px; }
+.tn.last .orbwrap { width: 200px; height: 132px; } .tn.last .orbwrap img { width: 200px; height: 132px; }
 .tn .rwd { margin-top: 4px; font-size: 15px; font-weight: 800; color: #7e87d8; letter-spacing: .5px; }
 .tn.done .rwd { color: #ffe9a0; }
 #tr-me { position: absolute; width: 90px; margin-left: -45px; margin-top: -150px; text-align: center; z-index: 3; pointer-events: none; }
@@ -1060,7 +1062,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
     <button class="hud side-btn" id="btn-missions" aria-label="Missões"><img id="img-btn-missions" alt="Missões"></button>
     <button class="hud side-btn" id="btn-friends" aria-label="Amigos"><span class="fr-ic"></span><span class="d fr-tx">AMIGOS</span></button>
     <div class="hud pslot" id="ps0" hidden><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="d ps-tag"></div><div class="d ps-ready">PRONTO!</div></div><div class="hud pslot" id="ps1" hidden><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="d ps-tag"></div><div class="d ps-ready">PRONTO!</div></div><div class="hud" id="lb-me" hidden><div class="d ps-tag"></div><div class="d ps-ready">PRONTO!</div></div>
-    <div class="hud" id="orb-zone"><button id="orb-btn" aria-label="Abrir Orbe"><div id="img-orb" class="lo" role="img" aria-label="Orbe de energia"></div><span id="orb-badge" class="d">0</span></button><div id="orb-label" class="pill d"></div><div id="orb-sub"></div></div>
+    <div class="hud" id="orb-zone"><button id="orb-btn" aria-label="Abrir baú"><div id="img-orb" class="lo" role="img" aria-label="Baú"></div><span id="orb-badge" class="d">0</span></button><div id="orb-label" class="pill d"></div><div id="orb-sub"></div></div>
     <button class="hud cta d" id="btn-play">COMEÇAR<br>PARTIDA<span class="arrow">▶</span></button>
   </section>
 
@@ -1093,7 +1095,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
   <section class="screen" data-screen="trail" id="s-trail" hidden>
     <div class="topbar">
       <button class="round-btn l pill" id="tr-back" aria-label="Voltar"></button>
-      <div id="trail-title"><h2 class="d">CAMINHO DE TROFÉUS</h2><p>A cada 100 troféus, uma Orbe!</p></div>
+      <div id="trail-title"><h2 class="d">CAMINHO DE TROFÉUS</h2><p>A cada 100 troféus, um baú!</p></div>
       <button class="round-btn r pill" id="tr-home" aria-label="Lobby"></button>
     </div>
     <div id="tr-scroll"><div id="tr-world"></div></div>
@@ -6290,7 +6292,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v185';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v186';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -6678,19 +6680,26 @@ function cnWheel(g, x, y, r, rot) {
   for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * Math.PI / 8); g.fillStyle = i % 2 ? '#7a4e30' : '#96623c'; g.strokeStyle = '#2e1a0e'; g.lineWidth = 2; g.beginPath(); g.moveTo(r * 0.28, -r * 0.1); g.lineTo(r, -r * 0.2); g.lineTo(r, r * 0.2); g.lineTo(r * 0.28, r * 0.1); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   g.strokeStyle = '#3a2a1e'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, r * 0.95, 0, 7); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(0, 0, r * 0.14, 0, 7); g.fill(); g.restore();
 }
-function cnScene(dusk) {
-  const [c, g] = cnCanvas(CN.W, CN.H), R = cnRand(dusk ? 21 : 5), HZ = CN.HZ;
+function cnScene(dusk, part) {                                                   // part: undefined = cena inteira; 'sky'|'clouds'|'mesas'|'ground' = camadas largas (cenário em movimento)
+  const WW = part && part !== 'sky' ? 3300 : CN.W, want = (p) => !part || part === p;
+  const [c, g] = cnCanvas(WW, CN.H), R = cnRand(dusk ? 21 : 5), HZ = CN.HZ;
+  if (want('sky')) {
   const sk = g.createLinearGradient(0, 0, 0, HZ);
   if (dusk) { sk.addColorStop(0, '#26124a'); sk.addColorStop(0.55, '#a82e66'); sk.addColorStop(1, '#ffb060'); } else { sk.addColorStop(0, '#0f4fe8'); sk.addColorStop(0.55, '#3f92ff'); sk.addColorStop(1, '#aedcff'); }
   g.fillStyle = sk; g.fillRect(0, 0, CN.W, HZ + 12);
   if (dusk) { const sg = g.createRadialGradient(860, HZ, 10, 860, HZ, 340); sg.addColorStop(0, 'rgba(255,235,150,.95)'); sg.addColorStop(0.4, 'rgba(255,170,90,.4)'); sg.addColorStop(1, 'rgba(255,120,90,0)'); g.fillStyle = sg; g.fillRect(0, 0, CN.W, HZ + 12); g.fillStyle = '#fff3b8'; g.beginPath(); g.arc(860, HZ - 6, 70, 0, 7); g.fill(); }
   else { const sg = g.createRadialGradient(1130, 40, 5, 1130, 40, 320); sg.addColorStop(0, 'rgba(255,255,255,.7)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(0, 0, CN.W, HZ + 12); }
+  }
+  if (want('clouds')) {
   const cloud = (x, y, s) => { [[0, 0, 40], [38, -12, 34], [76, -4, 38], [110, 6, 28], [-34, 8, 26]].forEach(([dx, dy, r]) => { g.fillStyle = dusk ? '#ffd2c2' : '#fff'; g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); g.fillStyle = dusk ? 'rgba(190,90,120,.5)' : 'rgba(150,190,255,.5)'; g.beginPath(); g.ellipse(x + 40 * s, y + 24 * s, 100 * s, 12 * s, 0, 0, 7); g.fill(); };
   [[60, 70, 1.1], [420, 40, 0.9], [760, 96, 1.2], [1100, 56, 1], [250, 150, 0.7], [950, 170, 0.6]].forEach((a) => cloud(...a));
+    if (part) [[60, 70, 1.1], [420, 40, 0.9], [760, 96, 1.2], [1100, 56, 1], [250, 150, 0.7], [950, 170, 0.6]].forEach(([x, y, s]) => cloud(x + 1300, y, s));
+  }
+  if (want('mesas')) {
   const cols = dusk ? ['#9a4070', '#63275c', '#3a174c'] : ['#d673b0', '#e0834a', '#b24a3a'];
   for (let l = 0; l < 3; l++) {
     g.fillStyle = cols[l]; let x = -60 + R() * 50; const base = HZ + 10 + l * 12;
-    while (x < CN.W) {
+    while (x < WW) {
       const w = 110 + R() * 200, h = (50 + R() * 110) * (1 - l * 0.18), top = base - h;
       g.fillStyle = cols[l]; g.beginPath(); g.moveTo(x, base); g.lineTo(x + 10, top + 22); g.lineTo(x + 22, top); g.lineTo(x + w - 22, top); g.lineTo(x + w - 10, top + 22); g.lineTo(x + w, base); g.fill();
       g.fillStyle = 'rgba(70,10,50,.28)'; g.beginPath(); g.moveTo(x + w * 0.62, base); g.lineTo(x + w * 0.62, top + 8); g.lineTo(x + w - 22, top); g.lineTo(x + w - 10, top + 22); g.lineTo(x + w, base); g.fill();
@@ -6699,10 +6708,14 @@ function cnScene(dusk) {
       x += w - 30 + R() * 50;
     }
   }
+  }
+  if (want('ground')) {
   const gr = g.createLinearGradient(0, HZ + 12, 0, CN.H); if (dusk) { gr.addColorStop(0, '#a85a3c'); gr.addColorStop(1, '#4a2230'); } else { gr.addColorStop(0, '#f6c068'); gr.addColorStop(0.5, '#e69a44'); gr.addColorStop(1, '#c0682c'); }
-  g.fillStyle = gr; g.fillRect(0, HZ + 12, CN.W, CN.H - HZ - 12);
-  for (let i = 0; i < 70; i++) { const y = HZ + 20 + Math.pow(R(), 1.5) * 400, x = R() * CN.W, k = 0.4 + (y - HZ) / 300; g.fillStyle = dusk ? 'rgba(90,40,40,.5)' : 'rgba(150,80,40,.5)'; g.beginPath(); g.ellipse(x, y, 9 * k, 4.5 * k, 0, 0, 7); g.fill(); g.fillStyle = dusk ? 'rgba(220,150,120,.4)' : 'rgba(255,220,150,.6)'; g.beginPath(); g.ellipse(x - 2 * k, y - 2 * k, 5 * k, 2 * k, 0, 0, 7); g.fill(); }
+  g.fillStyle = gr; g.fillRect(0, HZ + 12, WW, CN.H - HZ - 12);
+  for (let i = 0; i < (part ? 130 : 70); i++) { const y = HZ + 20 + Math.pow(R(), 1.5) * 400, x = R() * WW, k = 0.4 + (y - HZ) / 300; g.fillStyle = dusk ? 'rgba(90,40,40,.5)' : 'rgba(150,80,40,.5)'; g.beginPath(); g.ellipse(x, y, 9 * k, 4.5 * k, 0, 0, 7); g.fill(); g.fillStyle = dusk ? 'rgba(220,150,120,.4)' : 'rgba(255,220,150,.6)'; g.beginPath(); g.ellipse(x - 2 * k, y - 2 * k, 5 * k, 2 * k, 0, 0, 7); g.fill(); }
   cnWaterTower(g, 130, HZ + 26, 1.15); cnMillTower(g, 1040, HZ + 30, 1.0);
+  if (part) { cnWaterTower(g, 1700, HZ + 26, 1.15); cnMillTower(g, 2340, HZ + 30, 1.0); cnWaterTower(g, 3000, HZ + 26, 1.15); }
+  }
   return c;
 }
 function cnFore(dusk) {                                                          // primeiro plano: cacto, rochas, cerca
@@ -6872,11 +6885,11 @@ function cnStyle() {
 // toca o cinema. variant: 'A' (locomotiva em 3/4, de dia) ou 'B' (trem de lado, entardecer). Resolve ao tocar em CONTINUAR.
 async function heroCine(heroId, variant) {
   if (cnBusy) return; cnBusy = true; cnStyle();
-  const I = HERO_INFO[heroId], col = I.col, side = variant === 'B', root = document.querySelector('#orb-ov').parentElement, HZ = CN.HZ;
+  const I = HERO_INFO[heroId], col = I.col, side = variant === 'B' || variant === 'C', mov = variant === 'C', root = document.querySelector('#orb-ov').parentElement, HZ = CN.HZ;
   const img = await cnLoad(A['sprite-' + heroId]);
   const HH = 560, ar = (img.naturalWidth || 1) / (img.naturalHeight || 1);
   const silBig = cnSil(img, HH), silWin = cnSil(img, 260);
-  const scene = cnScene(side), fore = cnFore(side), trainC = side ? cnTrainSide(silWin) : cnTrainA(silWin), deb = cnDebrisSprites();
+  const scene = cnScene(side), L = mov ? { sky: cnScene(true, 'sky'), clouds: cnScene(true, 'clouds'), mesas: cnScene(true, 'mesas'), ground: cnScene(true, 'ground') } : null, fore = cnFore(side), trainC = side ? cnTrainSide(silWin) : cnTrainA(silWin), deb = cnDebrisSprites();
   const ov = document.createElement('div'); ov.id = 'cine'; ov.className = 'cn-' + (side ? 'B' : 'A'); ov.style.setProperty('--cn-col', col);
   const ST = cnStats(heroId);
   ov.innerHTML = `<canvas width="${CN.W}" height="${CN.H}"></canvas><button class="cn-skip pill-btn d">PULAR</button>
@@ -6907,6 +6920,16 @@ async function heroCine(heroId, variant) {
     for (let i = 0; i < 26; i++) { const a = R() * 6.28, sp = 150 + R() * 520; rings.push({ x: 640, y: 350, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7, r: 30 + R() * 50, age: 0, max: 1.1 + R() * 0.9 }); }
   }
   const puff = (p, dt, up) => { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.99; if (up) p.vy -= 10 * dt; };
+  let off = 0, spd = 0, pt0 = 0;                                                           // cenário em movimento (variante C): acelera junto com o trem
+  function drawMoving() {
+    const k = cnClamp((t - 1.2) / (T_FL - 0.35 - 1.2)); spd = 30 + 1500 * k * k * k + (t < 2.3 ? 120 * (1 - t / 2.3) : 0);
+    const d = Math.min(0.05, Math.max(0, t - pt0)); pt0 = t; off += spd * d;
+    g.drawImage(L.sky, 0, 0);
+    g.drawImage(L.clouds, -(t * 14 + off * 0.12), 0);
+    g.drawImage(L.mesas, -(off * 0.3), 0);
+    g.drawImage(L.ground, -off, 0);
+    cnWheel(g, 1040 - off, 90, 70, t * 0.9 + off * 0.004); cnWheel(g, 2340 - off, 90, 70, t * 0.9 + off * 0.004);
+  }
   function sceneBg(zoom, shiftY) {
     g.save(); g.translate(640, 720); g.scale(zoom, zoom); g.translate(-640, -720 + shiftY); g.drawImage(scene, 0, 0); cnWheel(g, 1040, 90, 70, t * 0.9); g.restore();
   }
@@ -6935,7 +6958,7 @@ async function heroCine(heroId, variant) {
       const t0 = side ? 0 : 0.35, tEnd = T_FL - 0.35, p = cnClamp((t - t0) / (tEnd - t0));
       const shake = (side ? 0.4 : 0.3) * p * p * 9; g.save(); g.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
       if (side) {                                                                 // ===== B: de lado; a câmera entra na janela do herói
-        g.drawImage(scene, 0, 0); cnWheel(g, 1040, 90, 70, t * 0.9);
+        if (mov) drawMoving(); else { g.drawImage(scene, 0, 0); cnWheel(g, 1040, 90, 70, t * 0.9); }
         const tIn = 2.3, s0 = 0.5; let s, fx, fy = 345;
         if (t < tIn) { s = s0; fx = -760 + (640 + 760) * cnOut(t / tIn); } else { const q = cnClamp((t - tIn) / (tEnd - tIn)); s = s0 * Math.exp(Math.log(21) * Math.pow(q, 2.1)); fx = 640; fy = 345 - 30 * q; }
         const sc = t < tIn ? 0 : (t - tIn) * (t - tIn) * 260 * (1 + (t - tIn));
@@ -7129,11 +7152,11 @@ function chBg(g, t, glow, zoom) {
   const vg = g.createRadialGradient(640, 360, 220, 640, 360, 820); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,0,20,.6)'); g.fillStyle = vg; g.fillRect(0, 0, 1280, 720);
 }
 
-async function chestOpen(ver, count) {
+async function chestOpen(ver, label) {
   if (chBusy) return null; chBusy = true; chStyle();
   const root = document.querySelector('#orb-ov').parentElement, A = ver === 'A';
   const ov = document.createElement('div'); ov.id = 'chest';
-  ov.innerHTML = `<canvas width="1280" height="720"></canvas><div class="ch-cnt d"><b>${count}</b> ITENS NESTA CAIXA</div><div class="ch-hint d"></div><div class="ch-white"></div>`;
+  ov.innerHTML = `<canvas width="1280" height="720"></canvas><div class="ch-cnt d">${label}</div><div class="ch-hint d"></div><div class="ch-white"></div>`;
   root.appendChild(ov); void ov.offsetWidth; ov.classList.add('on');
   const cv = ov.querySelector('canvas'), g = cv.getContext('2d'), hint = ov.querySelector('.ch-hint'), wh = ov.querySelector('.ch-white');
   const R = (() => { let s = A ? 11 : 29; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -7208,6 +7231,46 @@ async function chestOpen(ver, count) {
     remove: end,
     fade() { ov.classList.add('out'); setTimeout(end, 650); },
   };
+}
+
+// ---- baú A pequeno no lobby (onde ficava a Orbe): fica parado; com baú ainda fechado dá uns pulinhos querendo abrir
+function lobbyChest(host) {
+  host.innerHTML = '<canvas width="336" height="248"></canvas>';
+  const cv = host.firstChild, g = cv.getContext('2d'); let ready = false, run = false, t0 = performance.now(), lastF = 0;
+  const draw = (th, glow, y, sx, sy, rot) => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 336, 248);
+    g.translate(168, 232 + y); g.rotate(rot); g.scale(0.85 * sx, 0.85 * sy); chDrawChest(g, 'A', th, glow);
+  };
+  const loop = (now) => {
+    if (!host.isConnected || !ready) { run = false; draw(0.03, 0.1, 0, 1, 1, 0); return; }
+    requestAnimationFrame(loop);
+    if (now - lastF < 33 || document.hidden) return; lastF = now;
+    const t = (now - t0) / 1000, c = t % 2.6;                                     // a cada 2,6 s: dois pulinhos com a tampa levantando
+    if (c < 0.9) { const i = c < 0.45 ? 0 : 1, u = (c - i * 0.45) / 0.45, j = Math.sin(Math.PI * u), th = 0.55 * Math.sin(Math.PI * u) * (i ? 1 : 0.8);
+      draw(th, 0.15 + th * 0.9, -30 * j * (i ? 1 : 0.8), 2 - (1 + 0.06 * j), 1 + 0.06 * j - (u > 0.9 ? 0.06 : 0), (i ? 1 : -1) * 0.04 * Math.sin(2 * Math.PI * u)); }
+    else { const b = Math.sin(t * 2.4); draw(0.03, 0.12, b * 1.5, 1, 1, 0); }
+  };
+  host._set = (r) => { r = !!r; if (r === ready && (run || !r)) return; ready = r; if (r) { if (!run) { run = true; requestAnimationFrame(loop); } } else draw(0.03, 0.1, 0, 1, 1, 0); };
+  draw(0.03, 0.1, 0, 1, 1, 0);
+}
+// ---- vagão de carga com o baú A em cima (caminho de troféus)
+let chWagonURL = null;
+function chestWagon() {
+  if (chWagonURL) return chWagonURL;
+  const cv = document.createElement('canvas'); cv.width = 340; cv.height = 224; const g = cv.getContext('2d');
+  g.fillStyle = '#2a2f3a'; g.strokeStyle = '#12151c'; g.lineWidth = 4;
+  g.fillRect(8, 150, 14, 6); g.fillRect(318, 150, 14, 6);                                                  // engates
+  const dg = g.createLinearGradient(0, 130, 0, 168); dg.addColorStop(0, '#8a4a22'); dg.addColorStop(1, '#4a220e');
+  g.fillStyle = dg; g.beginPath(); g.roundRect(24, 130, 292, 38, 5); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; for (let x = 60; x < 310; x += 46) { g.beginPath(); g.moveTo(x, 132); g.lineTo(x, 166); g.stroke(); }
+  g.fillStyle = '#3b414c'; g.fillRect(24, 160, 292, 10); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(24, 131, 292, 4);
+  g.strokeStyle = '#4a2a14'; g.lineWidth = 6; g.lineCap = 'round'; for (const x of [34, 306]) { g.beginPath(); g.moveTo(x, 130); g.lineTo(x, 100); g.stroke(); }
+  chRivets(g, [[48, 164], [292, 164]], 3.5);
+  g.save(); g.translate(170, 128); g.scale(0.58, 0.58); chDrawChest(g, 'A', 0.03, 0.08); g.restore();
+  for (const x of [80, 120, 220, 260]) { g.fillStyle = '#1a1d26'; g.beginPath(); g.arc(x, 186, 20, 0, 7); g.fill(); g.fillStyle = '#9aa4b4'; g.beginPath(); g.arc(x, 186, 14, 0, 7); g.fill(); g.fillStyle = '#1a1d26'; g.beginPath(); g.arc(x, 186, 9, 0, 7); g.fill(); g.fillStyle = '#e8b030'; g.beginPath(); g.arc(x, 186, 4, 0, 7); g.fill();
+    g.strokeStyle = '#9aa4b4'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 9, 186); g.lineTo(x + 9, 186); g.moveTo(x, 177); g.lineTo(x, 195); g.stroke(); }
+  g.fillStyle = '#c8cfdc'; g.fillRect(0, 205, 340, 5);
+  return (chWagonURL = cv.toDataURL());
 }
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
@@ -7519,6 +7582,7 @@ function renderOrb() {
   const zone = $('#orb-zone');
   const locked = isCycleLocked(s);
   zone.classList.toggle('ready', o.ready > 0);
+  { const ic = $('#img-orb'); if (ic && ic._set) ic._set(o.ready > 0); }
   $('#orb-badge').textContent = o.ready;
   const label = $('#orb-label');
   if (o.ready > 0) label.innerHTML = 'ABRIR';
@@ -7526,7 +7590,7 @@ function renderOrb() {
   else label.innerHTML = `${ICON.trophy.replace('class="ic"', 'class="ic" style="font-size:20px"')}<span>${o.progress}/${ORB.matchesPerOrb}</span>`;
   $('#orb-sub').textContent = locked
     ? `Novo ciclo em ${fmtClock(o.lockedUntil - Date.now())}`
-    : `Orbes do ciclo ${o.earnedInCycle}/${ORB.maxOrbsPerCycle}`;
+    : `Baús do ciclo ${o.earnedInCycle}/${ORB.maxOrbsPerCycle}`;
 }
 
 // ---------------------------------------------------------------- janelas
@@ -7549,22 +7613,22 @@ function openSettings() {
     <button id="mute-emo" class="pill-btn d" style="width:100%;margin-top:14px;font-size:24px;padding:10px 6px"></button>
     <p class="hint">Silenciado: você não vê os emotes dos outros jogadores e também não consegue mandar os seus.</p>
     <button id="give-orbs" class="pill-btn green d" style="width:100%;margin-top:14px;font-size:26px;padding:10px 6px">+50 ORBES (TESTE)</button>
-    <p class="hint">Cada toque soma 50 Orbes prontas para abrir. Não muda o ciclo nem os troféus.</p>
+    <p class="hint">Cada toque soma 50 baús prontos para abrir. Não muda o ciclo nem os troféus.</p>
     <button id="unlock-all" class="pill-btn green d" style="width:100%;margin-top:14px;font-size:26px;padding:10px 6px">DESBLOQUEAR TODOS OS HERÓIS (TESTE)</button>
     <p class="hint">Libera Hugi, Drak, Jubi e Noctus de uma vez. Não mexe no nível deles.</p>
     <p style="margin-top:14px"><b>Ver tela de ganhar herói (TESTE)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d prev-hero" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
-    <p class="hint">Mostra a cena do trem e a apresentação do herói. Não gasta Orbe nem muda o progresso.</p>
-    <p style="margin-top:14px"><b>Caixa de faroeste (abertura de item)</b></p>
-    <div style="font-size:15px;margin-top:6px">Qual usar nas Orbes de verdade:</div>
-    <div style="display:flex;gap:8px;margin-top:4px"><button class="pill-btn d chest-pick" data-v="A" style="flex:1;font-size:22px;padding:8px 2px">A · BAÚ</button><button class="pill-btn d chest-pick" data-v="B" style="flex:1;font-size:22px;padding:8px 2px">B · CAIXOTE</button></div>
-    <div style="font-size:15px;margin-top:8px">Ver (de teste, sem gastar Orbe):</div>
-    <div style="display:flex;gap:8px;margin-top:4px"><button class="pill-btn green d chest-prev" data-v="A" data-hero="" style="flex:1;font-size:20px;padding:8px 2px">A</button><button class="pill-btn green d chest-prev" data-v="B" data-hero="" style="flex:1;font-size:20px;padding:8px 2px">B</button><button class="pill-btn green d chest-prev" data-v="A" data-hero="drak" style="flex:1;font-size:20px;padding:8px 2px">A + HERÓI</button><button class="pill-btn green d chest-prev" data-v="B" data-hero="drak" style="flex:1;font-size:20px;padding:8px 2px">B + HERÓI</button></div>
-    <p class="hint">A = baú de madeira com ferro e fecho dourado. B = caixote vermelho do xerife com estrela. Mostra a tela de recompensas no final.</p>
+    <p class="hint">Mostra a cena do trem e a apresentação do herói. Não gasta baú nem muda o progresso.</p>
+    <p style="margin-top:14px"><b>Cena do trem COM cenário em movimento (TESTE)</b></p>
+    <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus'].map((h) => `<button class="pill-btn green d cine-mov" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
+    <p class="hint">Igual à tela oficial, mas as nuvens se mexem e o cenário ganha velocidade junto com o trem. Só para você comparar; a oficial continua a de cima.</p>
+    <p style="margin-top:14px"><b>Baú de faroeste (abertura)</b></p>
+    <div style="display:flex;gap:8px;margin-top:6px"><button class="pill-btn green d chest-prev" data-k="0" style="flex:1;font-size:19px;padding:8px 2px">SEM HERÓI</button><button class="pill-btn green d chest-prev" data-k="1" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO INÍCIO</button><button class="pill-btn green d chest-prev" data-k="2" style="flex:1;font-size:19px;padding:8px 2px">HERÓI NO FIM</button><button class="pill-btn green d chest-prev" data-k="3" style="flex:1;font-size:19px;padding:8px 2px">10 BAÚS</button></div>
+    <p class="hint">Abre o baú de teste (não gasta baú nem muda o progresso). O herói aparece no início em alguns baús e no fim em outros; aqui você escolhe para ver os dois.</p>
     <button id="tut-redo" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">REFAZER O TUTORIAL</button>
     <button id="net-dbg" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:8px 6px">DIAGNÓSTICO DE REDE (TESTE)</button>
     <button id="reset-prog" class="pill-btn red d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">ZERAR TODO O PROGRESSO (TESTE)</button>
-    <p class="hint">Volta o jogo ao começo: troféus, Coins, Impulso, Orbes (contagem e ciclo) e heróis. Só o volume e o nome ficam.</p>
+    <p class="hint">Volta o jogo ao começo: troféus, Coins, Impulso, Baús (contagem e ciclo) e heróis. Só o volume e o nome ficam.</p>
     ${store.persistent ? '' : '<p class="hint" style="color:#ff9aa6">O navegador bloqueou o armazenamento local: o progresso não será salvo ao fechar a página.</p>'}
   </div>`);
   const r = $('#vol', w.el);
@@ -7572,18 +7636,19 @@ function openSettings() {
     paint(); mb.onclick = () => { sfx.tap(); store.update((st) => ({ ...st, settings: { ...st.settings, muteEmotes: !st.settings.muteEmotes } })); closeWheel('lb', true); closeWheel('g', true); syncEmoBtns(); paint(); }; }
   $('#give-orbs', w.el).onclick = () => {
     store.update((st) => ({ ...st, orbs: { ...st.orbs, ready: st.orbs.ready + 50 } }));
-    sfx.up(); renderLobby(); toast(`Você tem ${store.get().orbs.ready} Orbes para abrir.`);
+    sfx.up(); renderLobby(); toast(`Você tem ${store.get().orbs.ready} baús para abrir.`);
   };
   $('#unlock-all', w.el).onclick = () => {
     store.update((st) => { const hs = { ...st.heroes }; for (const id of Object.keys(hs)) hs[id] = { ...hs[id], unlocked: true }; return { ...st, heroes: hs }; });
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
-  { const paint = () => w.el.querySelectorAll('.chest-pick').forEach((b) => { const on = b.dataset.v === chestVer(); b.style.background = on ? 'linear-gradient(#ffd96a,#e0900f)' : ''; b.style.color = on ? '#3a2204' : ''; });
-    paint(); w.el.querySelectorAll('.chest-pick').forEach((b) => { b.onclick = () => { sfx.tap(); try { localStorage.setItem('nx_chest', b.dataset.v); } catch (e) {} paint(); }; }); }
+  w.el.querySelectorAll('.cine-mov').forEach((b) => { b.onclick = async () => { if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock(); try { await heroCine(id, 'C'); } catch (e) { console.error(e); cnBusy = false; document.getElementById('cine') && document.getElementById('cine').remove(); } busy = false; }; });
   w.el.querySelectorAll('.chest-prev').forEach((b) => { b.onclick = async () => {
-    if (busy) return; const v = b.dataset.v, hid = b.dataset.hero; w.close(); sfx.unlock();
-    const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }, { type: 'coins', amount: 80, bonus: true }]; if (hid) its.push({ type: 'hero', heroId: hid });
-    await openOrbFlow({ ver: v, items: its });
+    if (busy) return; const k = +b.dataset.k; w.close(); sfx.unlock();
+    const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }, { type: 'coins', amount: 80, bonus: true }];
+    if (k === 3) return openOrbFlow({ items: [{ type: 'coins', amount: 4520 }, { type: 'impulse', amount: 1130 }, { type: 'hero', heroId: 'jubi' }], n: 10, last: true });
+    if (k) its.push({ type: 'hero', heroId: 'drak' });
+    await openOrbFlow({ items: its, last: k === 2 });
   }; });
   w.el.querySelectorAll('.prev-hero').forEach((b) => { b.onclick = async () => {
     if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock();
@@ -7659,7 +7724,7 @@ function openEvent() {
   const r = trophyRulesText();
   openModal(`<h2 class="d">EVENTO: FAROESTE</h2><div style="width:560px">
     <p>Único evento disponível por enquanto.</p>
-    <p>Cada partida tem <b>10 participantes</b>: você e 9 bots. Termine do 1º ao 5º lugar para contar rumo à próxima Orbe.</p>
+    <p>Cada partida tem <b>10 participantes</b>: você e 9 bots. Termine do 1º ao 5º lugar para contar rumo ao próximo baú.</p>
     <p><b>Troféus que ganha:</b> ${r.gain}.<br><b>Troféus que perde:</b> ${r.lose}. Seus troféus nunca ficam abaixo de 0.</p>
     <p class="hint">O modo de jogo, o objetivo e o mapa ainda estão em definição, e a partida em si ainda não existe nesta versão.</p></div>`);
 }
@@ -7683,17 +7748,21 @@ function renderTrail() {
   const nodes = pts.slice(1).map(([x, y], k) => {
     const m = (k + 1) * TROPHIES.milestoneEvery;
     const cls = `${s.trophies >= m ? 'done' : ''} ${m === next ? 'next' : ''} ${k === n - 1 ? 'last' : ''}`;
-    return `<div class="tn ${cls}" style="left:${x}px;top:${y - 56}px"><div class="orbwrap"><img src="${A.orb}" alt="Orbe"><span class="ck">✔</span></div><div class="num d">${ICON.trophy}${fmt(m)}</div><div class="rwd d">${k === n - 1 ? 'ORBE FINAL' : '+1 ORBE'}</div></div>`;
+    return `<div class="tn ${cls}" style="left:${x}px;top:${y - 56}px"><div class="orbwrap"><img src="${chestWagon()}" alt="Baú"><span class="ck">✔</span></div><div class="num d">${ICON.trophy}${fmt(m)}</div><div class="rwd d">${k === n - 1 ? 'BAÚ FINAL' : '+1 BAÚ'}</div></div>`;
   }).join('');
   $('#tr-world').style.width = W + 'px';
   $('#tr-world').innerHTML = `<svg id="tr-svg" width="${W}" height="${TR.h}" viewBox="0 0 ${W} ${TR.h}">
       <defs><clipPath id="tr-clip"><rect id="tr-clip-r" x="0" y="0" width="0" height="${TR.h}"/></clipPath></defs>
       ${dots}
-      <path d="${d}" fill="none" stroke="#0a0b30" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${d}" fill="none" stroke="#2b3190" stroke-width="30" stroke-linecap="round"/>
-      <path d="${d}" fill="none" stroke="#5560e0" stroke-width="3" stroke-dasharray="4 16" stroke-linecap="round"/>
-      <path id="tr-gold" d="${d}" fill="none" stroke="#ffb81c" stroke-width="30" stroke-linecap="round" clip-path="url(#tr-clip)"/>
-      <path d="${d}" fill="none" stroke="#fff3b0" stroke-width="3" stroke-dasharray="4 16" stroke-linecap="round" clip-path="url(#tr-clip)"/>
+      <path d="${d}" fill="none" stroke="#1a0f0a" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#6b4a2e" stroke-width="38" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#2a1a10" stroke-width="38" stroke-dasharray="7 15"/>
+      <path d="${d}" fill="none" stroke="#a9b3c4" stroke-width="22" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#5a3c24" stroke-width="16" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#2a1a10" stroke-width="16" stroke-dasharray="5 17"/>
+      <path id="tr-gold" d="${d}" fill="none" stroke="#ffd24a" stroke-width="22" stroke-linecap="round" clip-path="url(#tr-clip)"/>
+      <path d="${d}" fill="none" stroke="#6a4a18" stroke-width="16" stroke-linecap="round" clip-path="url(#tr-clip)"/>
+      <path d="${d}" fill="none" stroke="#2a1a10" stroke-width="16" stroke-dasharray="5 17" clip-path="url(#tr-clip)"/>
       <path id="tr-ref" d="${d}" fill="none" stroke="none"/>
     </svg>${nodes}
     <div id="tr-me"><div class="av"><img alt="" src="${cardSrc(s.profile.favoriteHero)}"></div><div class="pt"></div></div>`;
@@ -7709,7 +7778,7 @@ function renderTrail() {
   const me = $('#tr-me'); me.style.left = xc + 'px'; me.style.top = yc + 'px';
   { const r = trophyRulesText(); $('#tr-hint').innerHTML = `Ganha: ${r.gain}.<br>Perde: ${r.lose}. Nunca abaixo de 0.`; }
   $('#tr-big').innerHTML = `${ICON.trophy}<span>${fmt(s.trophies)}</span>`;
-  $('#tr-next').textContent = next ? `Próxima Orbe em ${fmt(next - s.trophies)} troféus (${fmt(next)})` : 'Caminho completo! Todas as Orbes conquistadas.';
+  $('#tr-next').textContent = next ? `Próximo baú em ${fmt(next - s.trophies)} troféus (${fmt(next)})` : 'Caminho completo! Todos os baús conquistados.';
   $('#tr-bar').style.width = (s.trophies >= TROPHIES.max ? 100 : s.trophies % TROPHIES.milestoneEvery) + '%';
   const sc = $('#tr-scroll');
   sc.scrollLeft = Math.max(0, xc - 1280 / 2);
@@ -7953,7 +8022,7 @@ function renderHero(burst, prev) {
   const bar = Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < h.level ? 'on' : ''}"></i>`).join('');
   const arrow = up ? `<span class="pw-up">${ICO_UP}</span>` : '';
   let foot;
-  if (!h.unlocked) foot = `<div id="hr-note">Este herói está <b>bloqueado</b>. Ele pode ser desbloqueado em uma Orbe.</div>`;
+  if (!h.unlocked) foot = `<div id="hr-note">Este herói está <b>bloqueado</b>. Ele pode ser desbloqueado em um Baú.</div>`;
   else if (!up) foot = `<button id="hr-up" class="d no" disabled>NÍVEL MÁXIMO</button>`;
   else { const okC = s.coins >= up.coins, okI = s.impulse >= up.impulse;
     foot = `<button id="hr-up" class="d ${okC && okI ? '' : 'no'}"><small>MELHORAR</small><span class="${okI ? '' : 'bad'}">${ICON.impulse}${fmt(up.impulse)}</span><b class="pl">+</b><span class="${okC ? '' : 'bad'}">${ICON.coin}${fmt(up.coins)}</span></button>`; }
@@ -8315,9 +8384,9 @@ function onMatchEnd(win, stats, fwPlace) {
 function openMatchTester() {
   const r = trophyRulesText();
   const w = openModal(`<span class="badge-test d">FERRAMENTA DE TESTE</span><h2 class="d">PARTIDA NÃO IMPLEMENTADA</h2><div style="width:640px">
-    <p>O modo de jogo, o mapa e os bots ainda estão em definição, então a partida em si ainda não existe. Para testar Troféus e Orbes, escolha uma colocação para simular o resultado:</p>
+    <p>O modo de jogo, o mapa e os bots ainda estão em definição, então a partida em si ainda não existe. Para testar Troféus e Baús, escolha uma colocação para simular o resultado:</p>
     <div class="placements">${Array.from({ length: 10 }, (_, i) => `<button class="d" data-p="${i + 1}">${i + 1}º</button>`).join('')}</div>
-    <p class="hint">Do 1º ao 5º lugar a partida conta rumo à Orbe (5 partidas = 1 Orbe). Ganha: ${r.gain}. Perde: ${r.lose}.</p></div>`, () => { busy = false; renderLobby(); show('lobby'); });
+    <p class="hint">Do 1º ao 5º lugar a partida conta rumo ao baú (5 partidas = 1 baú). Ganha: ${r.gain}. Perde: ${r.lose}.</p></div>`, () => { busy = false; renderLobby(); show('lobby'); });
   w.el.querySelectorAll('[data-p]').forEach((b) => {
     b.onclick = () => {
       const p = Number(b.dataset.p);
@@ -8329,7 +8398,7 @@ function openMatchTester() {
       const gotOrb = r.state.orbs.ready > before.orbs.ready;
       w.close();
       if (gained > 0) { const cw = $('#stage').getBoundingClientRect(); setTimeout(() => flyGain('trophy', { x: cw.left + cw.width / 2, y: cw.top + cw.height * 0.5 }, '#pf-ic', '#pf-tr', before.trophies, r.state.trophies, Math.min(12, Math.max(5, gained))), 250); }
-      toast(`${p}º lugar · ${gained ? sign(gained) + ' troféus' : 'sem troféus'} · ${r.counted ? 'partida contada' : 'partida não contada'}${gotOrb ? ' · você ganhou uma Orbe!' : ''}`);
+      toast(`${p}º lugar · ${gained ? sign(gained) + ' troféus' : 'sem troféus'} · ${r.counted ? 'partida contada' : 'partida não contada'}${gotOrb ? ' · você ganhou um baú!' : ''}`);
     };
   });
 }
@@ -8573,8 +8642,15 @@ async function heroReveal(heroId) {   // tela oficial de ganhar herói: cinema d
   try { await heroCine(heroId, 'B'); } catch (e) { console.error(e); cnBusy = false; const c = document.getElementById('cine'); if (c) c.remove(); }
 }
 
-function chestVer() { try { return localStorage.getItem('nx_chest') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } }
-async function openOrbFlow(pv) {   // pv = { ver, items } só na prévia das Configurações (não gasta Orbe nem grava nada)
+function chestVer() { return 'A'; }   // baú A é o oficial; a versão B (caixote) continua no chest.js, guardada
+// junta várias aberturas numa só lista: um cartão de Coins, um de Impulso e os heróis
+function mergeOrbItems(lists) {
+  let coins = 0, imp = 0; const heroes = [];
+  for (const l of lists) for (const it of l) { if (it.type === 'hero') heroes.push(it); else if (it.type === 'impulse') imp += it.amount; else coins += it.amount; }
+  const out = []; if (coins) out.push({ type: 'coins', amount: coins }); if (imp) out.push({ type: 'impulse', amount: imp });
+  return out.concat(heroes);
+}
+async function openOrbFlow(pv, n = 1) {   // pv = { ver, items, last?, label? } só na prévia das Configurações (não gasta baú nem grava nada); n = quantos baús abrir de uma vez
   if (busy) return;
   sfx.unlock();
   let res;
@@ -8585,13 +8661,16 @@ async function openOrbFlow(pv) {   // pv = { ver, items } só na prévia das Con
       sfx.no();
       const locked = isCycleLocked(st);
       toast(locked
-        ? `Ciclo de Orbes completo. Novo ciclo em ${fmtClock(st.orbs.lockedUntil - Date.now())}.`
-        : `Termine do 1º ao 5º lugar em ${ORB.matchesPerOrb - st.orbs.progress} partida(s) para ganhar a próxima Orbe.`);
+        ? `Ciclo de baús completo. Novo ciclo em ${fmtClock(st.orbs.lockedUntil - Date.now())}.`
+        : `Termine do 1º ao 5º lugar em ${ORB.matchesPerOrb - st.orbs.progress} partida(s) para ganhar o próximo baú.`);
       return;
     }
-    // A Orbe é consumida e as recompensas gravadas na mesma operação: não dá para abrir nem coletar duas vezes.
-    res = openOrb(st);
-    if (!res.ok) return;
+    // O baú é consumido e as recompensas gravadas na mesma operação: não dá para abrir nem coletar duas vezes.
+    n = Math.max(1, Math.min(10, n, st.orbs.ready));
+    let cur = st; const lists = [];
+    for (let i = 0; i < n; i++) { const r = openOrb(cur); if (!r.ok) break; cur = r.state; lists.push(r.items); }
+    if (!lists.length) return;
+    res = { ok: true, items: n > 1 ? mergeOrbItems(lists) : lists[0], state: cur, n: lists.length, total: lists.reduce((a, l) => a + l.length, 0) };
   }
   busy = true;
   if (!pv) store.update(() => res.state);
@@ -8603,29 +8682,37 @@ async function openOrbFlow(pv) {   // pv = { ver, items } só na prévia das Con
   hint.textContent = '';
   $('#ov-hero').style.display = 'none';
 
-  // 1) a caixa de faroeste: aparece, 1º toque ela pula e abre/fecha a tampa, 2º toque ela vem na câmera e dá tela branca
+  // 1) o baú de faroeste: aparece, 1º toque ele pula e abre/fecha a tampa, 2º toque ele vem na câmera e dá tela branca
   ov.className = 'on gone';
+  const nb = pv ? (pv.n || 1) : res.n;
+  const label = pv && pv.label ? pv.label : nb > 1 ? `<b>${nb}</b> BAÚS` : `<b>${res.items.length}</b> ITENS NESTE BAÚ`;
   let ch = null;
-  try { ch = await chestOpen(pv ? pv.ver : chestVer(), res.items.length); } catch (e) { console.error(e); chBusy = false; const c = document.getElementById('chest'); if (c) c.remove(); }
+  try { ch = await chestOpen(chestVer(), label); } catch (e) { console.error(e); chBusy = false; const c = document.getElementById('chest'); if (c) c.remove(); }
 
   let skip = false;
   const tapSkip = () => { skip = true; };
   ov.addEventListener('pointerdown', tapSkip);
   const wait = (ms) => (skip ? Promise.resolve() : sleep(ms));
-  const hero = res.items.find((x) => x.type === 'hero');
-  // 2) herói novo: cinema do trem primeiro (por cima do branco da caixa); ao CONTINUAR volta para a tela de recompensas
-  if (hero) { const c0 = ch; if (c0) setTimeout(() => c0.remove(), 450); ch = null; await heroReveal(hero.heroId); }
+  const heroes = res.items.filter((x) => x.type === 'hero');
+  const normal = res.items.filter((x) => x.type !== 'hero');
+  // o herói às vezes vem logo ao abrir o baú, às vezes só no fim (sorteado)
+  const heroLast = heroes.length > 0 && (pv && pv.last !== undefined ? pv.last : Math.random() < 0.5);
+  if (heroes.length && !heroLast) { const c0 = ch; if (c0) setTimeout(() => c0.remove(), 450); ch = null; for (const h of heroes) await heroReveal(h.heroId); }
   skip = false;
 
-  const normal = res.items.filter((x) => x.type !== 'hero');
   let rwx = []; const mkRw = () => { rwx = ['ov-rwglow', 'ov-rwrays', 'ov-rwtitle'].map((id) => { const e = document.createElement('div'); e.id = id; if (id === 'ov-rwtitle') e.textContent = 'RECOMPENSAS!'; ov.insertBefore(e, items); return e; }); }; mkRw();
-  if (ch) ch.fade();                                                              // o branco da caixa some e aparece a tela de recompensas
-  if (hero) { items.appendChild(heroCard(hero.heroId)); sfx.hero(); await wait(900); }   // foto do herói ganho na tela de recursos
+  if (ch) ch.fade();                                                              // o branco do baú some e aparece a tela de recompensas
+  if (heroes.length && !heroLast) { for (const h of heroes) items.appendChild(heroCard(h.heroId)); sfx.hero(); await wait(900); }   // foto do herói ganho na tela de recursos
   for (let i = 0; i < normal.length; i++) {
     const c = rewardCard(normal[i], i);
     items.appendChild(c);
     sfx.item(i);
     await wait(850);
+  }
+  if (heroes.length && heroLast) {                                                // herói no fim: cinema do trem e volta para as recompensas já com a foto dele
+    await wait(700); rwx.forEach((e) => e.remove());
+    for (const h of heroes) await heroReveal(h.heroId);
+    mkRw(); for (const h of heroes) items.appendChild(heroCard(h.heroId)); sfx.hero(); skip = false; await sleep(700);
   }
   collect.style.display = 'block';
   hint.textContent = '';
@@ -8646,7 +8733,20 @@ async function openOrbFlow(pv) {   // pv = { ver, items } só na prévia das Con
       else { const o = sNow.coins - gc + cc; cc += f.it.amount; flyGain('coin', f, '#cur-coin', '#cur-coin span', o, o + f.it.amount, per); }
     } };
     requestAnimationFrame(() => setTimeout(go, 120)); }   // começa depois do lobby pintar (evita travar no mesmo quadro)
-  if (store.get().orbs.ready > 0) toast(`Você ainda tem ${store.get().orbs.ready} Orbe(s) para abrir.`);
+  if (store.get().orbs.ready > 0) toast(`Você ainda tem ${store.get().orbs.ready} baú(s) para abrir.`);
+}
+
+// toque no baú do lobby: com 2 ou mais, pergunta se abre 1 ou vários (até 10) de uma vez
+function orbTap() {
+  if (busy) return;
+  const r = store.get().orbs.ready, m = Math.min(10, r);
+  if (r < 2) return openOrbFlow(null, 1);
+  sfx.tap();
+  const w = openModal(`<div style="text-align:center"><h2 class="d" style="margin:0 34px 6px 0;font-size:30px">VOCÊ TEM ${r} BAÚS</h2><p class="hint" style="margin:0 0 14px">Abrir muitos de uma vez junta tudo numa tela só.</p>
+    <button class="pill-btn green d" id="op-1" style="width:100%;font-size:28px;padding:10px 6px">ABRIR 1</button>
+    <button class="pill-btn d" id="op-n" style="width:100%;margin-top:10px;font-size:28px;padding:10px 6px;background:linear-gradient(#ffd96a,#e0900f);color:#3a2204">ABRIR ${m}</button></div>`);
+  $('#op-1', w.el).onclick = () => { w.close(); openOrbFlow(null, 1); };
+  $('#op-n', w.el).onclick = () => { w.close(); openOrbFlow(null, m); };
 }
 
 // ---------------------------------------------------------------- perfil
@@ -8749,8 +8849,8 @@ function wire() {
   $('#mc-faroeste').src = A['mode-faroeste'];
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
-  mountLiveOrb($('#img-orb'));
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__chest = (v, hid) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ ver: v, items: its }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
+  lobbyChest($('#img-orb')); renderOrb();
+  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
@@ -8820,8 +8920,8 @@ function wire() {
   press('#hr-pick', () => { store.update((st) => selectHero(st, focusHero)); applyHero(true); renderLobby(); show('lobby'); });
   press('#hs-home', () => show('lobby'));
   $('#btn-play').onclick = onPlayBtn;
-  $('#orb-btn').onclick = openOrbFlow;
-  $('#orb-label').onclick = openOrbFlow;
+  $('#orb-btn').onclick = orbTap;
+  $('#orb-label').onclick = orbTap;
 
   window.addEventListener('resize', fitStage);
   fitStage();
