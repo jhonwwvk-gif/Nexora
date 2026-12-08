@@ -360,6 +360,72 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #s-heroes .card:active { transform: scale(.96); }
 
 
+
+/* ---------- seleção de heróis: 6 variantes de tela (escolha do usuário) ---------- */
+#cv-tog { position: absolute; right: 112px; top: 28px; height: 54px; padding: 0 18px; border-radius: 14px; font-size: 22px; color: #fff; z-index: 9; background: rgba(8,10,40,.75); border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#cv-tog:active { transform: translateY(2px); }
+#s-heroes[data-cv] #cards { row-gap: 56px; }
+#s-heroes[data-cv] #heroes-bg, #s-heroes[data-cv] #hs-rays, #s-heroes[data-cv] #hs-glow { display: none; }
+#s-heroes[data-cv]::before, #s-heroes[data-cv]::after { content: ""; position: absolute; pointer-events: none; }
+#s-heroes[data-cv] .card::before { content: ""; position: absolute; pointer-events: none; display: none; }
+/* 1 · ARENA NEON */
+#s-heroes[data-cv="1"] { background: linear-gradient(#07041a, #170a4a 55%, #2b0e6e); }
+#s-heroes[data-cv="1"]::before { left: -50%; right: -50%; bottom: -8%; height: 62%; background: repeating-linear-gradient(90deg, rgba(0,240,255,.55) 0 2px, transparent 2px 80px), repeating-linear-gradient(0deg, rgba(255,0,200,.5) 0 2px, transparent 2px 46px); transform: perspective(420px) rotateX(64deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); }
+#s-heroes[data-cv="1"]::after { left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 50% 0, rgba(0,240,255,.25), transparent 60%); }
+#s-heroes[data-cv="1"] #heroes-title h2 { color: #eaffff; -webkit-text-stroke: 0; text-shadow: 0 0 6px #00f0ff, 0 0 20px #00f0ff, 3px 3px 0 #ff00c8; }
+#s-heroes[data-cv="1"] #heroes-title p { color: #ff7af0; -webkit-text-stroke: 0; text-shadow: 0 0 10px #ff00c8; letter-spacing: 6px; }
+#s-heroes[data-cv="1"] .card { filter: drop-shadow(0 0 7px rgba(0,240,255,.8)); }
+#s-heroes[data-cv="1"] .card.focus { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 18px #ff00c8); }
+#s-heroes[data-cv="1"] #hs-spk i { background: #00f0ff; }
+/* 2 · FAROESTE */
+#s-heroes[data-cv="2"] { background: radial-gradient(circle at 50% 30%, #fff1a8 0, #ffc864 9%, rgba(255,160,60,0) 28%), linear-gradient(#ff9a52, #e5603a 40%, #8a2f22 75%, #4a1a16); }
+#s-heroes[data-cv="2"]::before { left: -10%; right: -10%; bottom: -4%; height: 38%; background: radial-gradient(ellipse 40% 60% at 20% 100%, #5a2218 0, #5a2218 99%, transparent 100%), radial-gradient(ellipse 45% 75% at 70% 100%, #3d1612 0, #3d1612 99%, transparent 100%); opacity: .85; }
+#s-heroes[data-cv="2"]::after { left: 0; right: 0; top: 0; height: 100px; background: linear-gradient(rgba(60,20,10,.6), transparent); }
+#s-heroes[data-cv="2"] #heroes-title h2 { color: #ffe9b0; -webkit-text-stroke: 9px #4a2410; text-shadow: 0 6px 0 #4a2410; letter-spacing: 3px; }
+#s-heroes[data-cv="2"] #heroes-title p { color: #fff2c8; -webkit-text-stroke: 5px #4a2410; }
+#s-heroes[data-cv="2"] .card::before { display: block; left: -22px; right: -22px; bottom: -40px; height: 16px; z-index: -1; border-radius: 4px; background: linear-gradient(#b5733a, #7a4420); box-shadow: 0 6px 0 #3a1d0c, inset 0 2px 0 #e0a468; }
+#s-heroes[data-cv="2"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 6px 0 rgba(40,10,0,.5)); }
+#s-heroes[data-cv="2"] .card.focus { filter: drop-shadow(0 0 12px #ffe27a) drop-shadow(0 6px 0 rgba(40,10,0,.5)); }
+#s-heroes[data-cv="2"] #hs-spk i { background: #ffe9b0; }
+/* 3 · VITRINE */
+#s-heroes[data-cv="3"] { background: radial-gradient(ellipse at 50% 120%, #2a2f66, #0b0d1f 65%); }
+#s-heroes[data-cv="3"]::before { inset: 0; background: radial-gradient(ellipse 150px 600px at 17.7% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 39.2% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 60.8% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 82.3% -4%, rgba(255,236,170,.34), transparent 72%); }
+#s-heroes[data-cv="3"]::after { left: 0; right: 0; top: 96px; height: 3px; background: linear-gradient(90deg, transparent, #e8c56a 20%, #e8c56a 80%, transparent); box-shadow: 0 0 14px #e8c56a; }
+#s-heroes[data-cv="3"] #heroes-title h2 { color: #f6dc8c; -webkit-text-stroke: 0; text-shadow: 0 3px 0 #5a4210, 0 0 18px rgba(246,220,140,.5); letter-spacing: 6px; font-size: 46px; }
+#s-heroes[data-cv="3"] #heroes-title p { color: #c9cdf2; -webkit-text-stroke: 0; letter-spacing: 8px; font-size: 16px; }
+#s-heroes[data-cv="3"] .card::before { display: block; left: -18px; right: -18px; bottom: -40px; height: 10px; z-index: -1; background: linear-gradient(#fff4c8, #b8923a); border-radius: 3px; box-shadow: 0 0 16px rgba(255,236,170,.55), 0 10px 14px rgba(0,0,0,.6); }
+#s-heroes[data-cv="3"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 10px 10px rgba(0,0,0,.7)); }
+#s-heroes[data-cv="3"] .card.focus { filter: drop-shadow(0 0 16px rgba(255,236,170,.9)) drop-shadow(0 10px 10px rgba(0,0,0,.7)); }
+#s-heroes[data-cv="3"] #hs-spk i { background: #ffe9a8; }
+/* 4 · GALÁXIA */
+#s-heroes[data-cv="4"] { background: radial-gradient(ellipse at 20% 30%, rgba(160,60,255,.55), transparent 50%), radial-gradient(ellipse at 85% 70%, rgba(30,150,255,.5), transparent 55%), #070a26; }
+#s-heroes[data-cv="4"]::before { inset: 0; background: radial-gradient(2px 2px at 8% 20%, #fff, transparent), radial-gradient(2px 2px at 22% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 35% 12%, #cfe, transparent), radial-gradient(2px 2px at 48% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 62% 30%, #fff, transparent), radial-gradient(2px 2px at 75% 82%, #fdf, transparent), radial-gradient(2.5px 2.5px at 90% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 14% 92%, #fff, transparent), radial-gradient(1.5px 1.5px at 56% 55%, #fff, transparent), radial-gradient(2px 2px at 95% 50%, #fff, transparent); }
+#s-heroes[data-cv="4"]::after { right: -60px; bottom: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd9a0, #e0742e 55%, #6a2a5a); box-shadow: inset -26px -18px 40px rgba(0,0,40,.6), 0 0 50px rgba(255,150,80,.35); opacity: .75; }
+#s-heroes[data-cv="4"] #heroes-title h2 { color: #fff; -webkit-text-stroke: 8px #2a1a7a; text-shadow: 0 0 26px #8a6bff; }
+#s-heroes[data-cv="4"] #heroes-title p { color: #bfe6ff; -webkit-text-stroke: 5px #1a1a6a; }
+#s-heroes[data-cv="4"] .card { filter: drop-shadow(0 0 10px rgba(140,110,255,.7)); }
+#s-heroes[data-cv="4"] .card:nth-child(4n+1) { rotate: -2.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n+2) { rotate: 1.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n+3) { rotate: -1.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n) { rotate: 2.5deg; }
+#s-heroes[data-cv="4"] .card.focus { rotate: 0deg; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 20px #9a7bff); }
+/* 5 · FORJA */
+#s-heroes[data-cv="5"] { background: radial-gradient(ellipse 80% 40% at 50% 112%, rgba(255,120,20,.75), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 16px), linear-gradient(#2b2f38, #1a1c22); }
+#s-heroes[data-cv="5"]::before { left: 0; right: 0; top: 0; height: 16px; background: repeating-linear-gradient(-45deg, #ffcf00 0 20px, #15151a 20px 40px); box-shadow: 0 4px 0 rgba(0,0,0,.5); z-index: 1; }
+#s-heroes[data-cv="5"]::after { left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(-45deg, #ffcf00 0 20px, #15151a 20px 40px); z-index: 1; }
+#s-heroes[data-cv="5"] #heroes-title { left: 330px; right: 330px; top: 24px; height: 70px; background: linear-gradient(#5a6070, #3a3e4a); border: 4px solid #15151a; border-radius: 10px; box-shadow: 0 5px 0 #0a0a0e, inset 0 2px 0 rgba(255,255,255,.25); }
+#s-heroes[data-cv="5"] #heroes-title h2 { font-size: 36px; margin: 6px 0 0; color: #ffcf00; -webkit-text-stroke: 5px #15151a; text-shadow: 0 3px 0 #15151a; }
+#s-heroes[data-cv="5"] #heroes-title p { font-size: 13px; margin: 0; color: #e8eaf2; -webkit-text-stroke: 3px #15151a; letter-spacing: 3px; }
+#s-heroes[data-cv="5"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 0 0 #ffcf00) drop-shadow(0 6px 0 rgba(0,0,0,.6)); }
+#s-heroes[data-cv="5"] .card.focus { filter: drop-shadow(0 0 3px #ffcf00) drop-shadow(0 0 16px rgba(255,160,0,.9)) drop-shadow(0 6px 0 rgba(0,0,0,.6)); }
+#s-heroes[data-cv="5"] #hs-spk i { background: #ffa21a; }
+/* 6 · DOCE (adesivos) */
+#s-heroes[data-cv="6"] { background: repeating-linear-gradient(115deg, rgba(255,255,255,.1) 0 36px, transparent 36px 72px), linear-gradient(160deg, #ff6fb0, #9b5cff 55%, #3fb7ff); }
+#s-heroes[data-cv="6"]::before { left: 50%; top: 40px; width: 520px; height: 520px; margin-left: -260px; border-radius: 50%; background: repeating-linear-gradient(0deg, #ffe45a 0 30px, transparent 30px 40px); -webkit-mask-image: linear-gradient(transparent 10%, #000 90%); mask-image: linear-gradient(transparent 10%, #000 90%); opacity: .55; }
+#s-heroes[data-cv="6"] #heroes-title h2 { color: #fff; -webkit-text-stroke: 10px #5a1fa0; text-shadow: 0 6px 0 #5a1fa0; transform: rotate(-2deg); }
+#s-heroes[data-cv="6"] #heroes-title p { color: #ffe45a; -webkit-text-stroke: 5px #5a1fa0; }
+#s-heroes[data-cv="6"] .card { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 9px 0 rgba(70,10,110,.55)); }
+#s-heroes[data-cv="6"] .card:nth-child(odd) { rotate: -2.5deg; } #s-heroes[data-cv="6"] .card:nth-child(even) { rotate: 2.5deg; }
+#s-heroes[data-cv="6"] .card.focus { rotate: 0deg; filter: drop-shadow(3px 0 0 #ffe45a) drop-shadow(-3px 0 0 #ffe45a) drop-shadow(0 3px 0 #ffe45a) drop-shadow(0 -3px 0 #ffe45a) drop-shadow(0 10px 0 rgba(70,10,110,.55)); }
+#s-heroes[data-cv="6"] #hs-spk i { background: #fff; }
+
 /* ---------- pop-up de melhoria: vida ---------- */
 #hr-pop { animation: pop-fade .25s ease-out; }
 @keyframes pop-fade { from { opacity: 0; } }
@@ -513,6 +579,8 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 
 #s-hero { background: radial-gradient(ellipse 34% 62% at 50% 44%, color-mix(in srgb, var(--rc, #2f7bff) 55%, #141a3a) 0, rgba(20,26,58,0) 100%), linear-gradient(#10152e, #1c2a5e 70%, #0d1230); }
 #s-hero::after { content: ""; position: absolute; left: 50%; top: 480px; width: 620px; height: 120px; margin-left: -310px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc, #2f7bff) 80%, #fff) 0, rgba(0,0,0,0) 68%); opacity: .5; pointer-events: none; }
+#s-hero #hr-band, #s-hero #hr-name, #s-hero #hr-rar { pointer-events: none; }
+#s-hero .round-btn { z-index: 6; }
 #s-hero #hr-band { left: 0; right: 0; top: 14px; width: 100%; height: 100px; clip-path: none; background: none; box-shadow: none; }
 #s-hero #hr-name { left: 0; right: 0; top: 4px; text-align: center; transform: none; transform-origin: 50% 50%; font-size: 70px; -webkit-text-stroke: 7px #060a22; }
 #s-hero #hr-rar { left: 50%; right: auto; bottom: -6px; transform: translateX(-50%); font-size: 22px; padding: 2px 22px; border-radius: 14px; background: var(--rc); -webkit-text-stroke: 0; font-style: normal; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
@@ -1118,6 +1186,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
       <div id="heroes-title"><h2 class="d">SELEÇÃO DE HERÓIS</h2><p>ESCOLHA SEU HERÓI</p></div>
       <button class="round-btn r pill" id="hs-home" aria-label="Lobby"></button>
     </div>
+    <button id="cv-tog" class="d" aria-label="Trocar tela"></button>
     <div id="cards"></div>
   </section>
   <section class="screen" data-screen="hero" id="s-hero" hidden>
@@ -6620,7 +6689,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v201';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v202';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8628,8 +8697,11 @@ function heroesFx() {
   const sp = $('#hs-spk'); if (sp.childElementCount) return;
   for (let i = 0; i < 16; i++) { const e = document.createElement('i'); const s = 0.5 + Math.random() * 0.9; e.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${(20 * s).toFixed(0)}px;height:${(20 * s).toFixed(0)}px;animation-duration:${(5 + Math.random() * 5).toFixed(1)}s;animation-delay:${(-Math.random() * 9).toFixed(1)}s`; sp.appendChild(e); }
 }
+let cardView = 1;
+try { cardView = Math.min(6, Math.max(1, +localStorage.getItem('nexora_cv') || 1)); } catch (e) { /* ok */ }
+function paintCardView() { $('#s-heroes').dataset.cv = String(cardView); $('#cv-tog').textContent = 'TELA ' + cardView + '/6 ▸'; }
 function renderHeroes() {
-  heroesFx();
+  heroesFx(); paintCardView();
   const s = store.get();
   $('#cards').innerHTML = CARD_ORDER.map((id) => {
     const h = s.heroes[id], H = HEROES[id];
@@ -9743,6 +9815,7 @@ function wire() {
   press('#pr-cancel', cancelEditName);
   $('#pr-input').onkeydown = (e) => { if (e.key === 'Enter') saveName(); else if (e.key === 'Escape') cancelEditName(); };
   press('#hs-back', () => show('lobby'));
+  press('#cv-tog', () => { cardView = cardView % 6 + 1; try { localStorage.setItem('nexora_cv', String(cardView)); } catch (e) { /* ok */ } paintCardView(); });
   press('#hr-back', () => { renderHeroes(); show('heroes'); });
   press('#hr-pick', () => { store.update((st) => selectHero(st, focusHero)); applyHero(true); renderLobby(); show('lobby'); });
   press('#hs-home', () => show('lobby'));
