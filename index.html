@@ -363,116 +363,15 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 
 
 
-/* ---------- seleção de heróis: 6 variantes de tela (escolha do usuário) ---------- */
-#cv-tog { position: absolute; right: 112px; top: 28px; height: 54px; padding: 0 18px; border-radius: 14px; font-size: 22px; color: #fff; z-index: 9; background: rgba(8,10,40,.75); border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
-#cv-tog:active { transform: translateY(2px); }
-#s-heroes[data-cv] #cards { row-gap: 56px; }
-#s-heroes[data-cv] #heroes-bg, #s-heroes[data-cv] #hs-rays, #s-heroes[data-cv] #hs-glow { display: none; }
-#s-heroes[data-cv]::before, #s-heroes[data-cv]::after { content: ""; position: absolute; pointer-events: none; }
-#s-heroes[data-cv] .card::before { content: ""; position: absolute; pointer-events: none; display: none; }
-/* 1 · ARENA NEON */
-#s-heroes[data-cv="1"] { background: linear-gradient(#07041a, #170a4a 55%, #2b0e6e); }
-#s-heroes[data-cv="1"]::before { left: -50%; right: -50%; bottom: -8%; height: 62%; background: repeating-linear-gradient(90deg, rgba(0,240,255,.55) 0 2px, transparent 2px 80px), repeating-linear-gradient(0deg, rgba(255,0,200,.5) 0 2px, transparent 2px 46px); transform: perspective(420px) rotateX(64deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); }
-#s-heroes[data-cv="1"]::after { left: 0; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 50% 0, rgba(0,240,255,.25), transparent 60%); }
-#s-heroes[data-cv="1"] #heroes-title h2 { color: #eaffff; -webkit-text-stroke: 0; text-shadow: 0 0 6px #00f0ff, 0 0 20px #00f0ff, 3px 3px 0 #ff00c8; }
-#s-heroes[data-cv="1"] #heroes-title p { color: #ff7af0; -webkit-text-stroke: 0; text-shadow: 0 0 10px #ff00c8; letter-spacing: 6px; }
-#s-heroes[data-cv="1"] .card { filter: drop-shadow(0 0 7px rgba(0,240,255,.8)); }
-#s-heroes[data-cv="1"] .card.focus { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 18px #ff00c8); }
-#s-heroes[data-cv="1"] #hs-spk i { background: #00f0ff; }
-/* 2 · FAROESTE */
-#s-heroes[data-cv="2"] { background: radial-gradient(circle at 50% 30%, #fff1a8 0, #ffc864 9%, rgba(255,160,60,0) 28%), linear-gradient(#ff9a52, #e5603a 40%, #8a2f22 75%, #4a1a16); }
-#s-heroes[data-cv="2"]::before { left: -10%; right: -10%; bottom: -4%; height: 38%; background: radial-gradient(ellipse 40% 60% at 20% 100%, #5a2218 0, #5a2218 99%, transparent 100%), radial-gradient(ellipse 45% 75% at 70% 100%, #3d1612 0, #3d1612 99%, transparent 100%); opacity: .85; }
-#s-heroes[data-cv="2"]::after { left: 0; right: 0; top: 0; height: 100px; background: linear-gradient(rgba(60,20,10,.6), transparent); }
-#s-heroes[data-cv="2"] #heroes-title h2 { color: #ffe9b0; -webkit-text-stroke: 9px #4a2410; text-shadow: 0 6px 0 #4a2410; letter-spacing: 3px; }
-#s-heroes[data-cv="2"] #heroes-title p { color: #fff2c8; -webkit-text-stroke: 5px #4a2410; }
-#s-heroes[data-cv="2"] .card::before { display: block; left: -22px; right: -22px; bottom: -40px; height: 16px; z-index: -1; border-radius: 4px; background: linear-gradient(#b5733a, #7a4420); box-shadow: 0 6px 0 #3a1d0c, inset 0 2px 0 #e0a468; }
-#s-heroes[data-cv="2"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 6px 0 rgba(40,10,0,.5)); }
-#s-heroes[data-cv="2"] .card.focus { filter: drop-shadow(0 0 12px #ffe27a) drop-shadow(0 6px 0 rgba(40,10,0,.5)); }
-#s-heroes[data-cv="2"] #hs-spk i { background: #ffe9b0; }
-/* 3 · VITRINE */
-#s-heroes[data-cv="3"] { background: radial-gradient(ellipse at 50% 120%, #2a2f66, #0b0d1f 65%); }
-#s-heroes[data-cv="3"]::before { inset: 0; background: radial-gradient(ellipse 150px 600px at 17.7% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 39.2% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 60.8% -4%, rgba(255,236,170,.34), transparent 72%), radial-gradient(ellipse 150px 600px at 82.3% -4%, rgba(255,236,170,.34), transparent 72%); }
-#s-heroes[data-cv="3"]::after { left: 0; right: 0; top: 96px; height: 3px; background: linear-gradient(90deg, transparent, #e8c56a 20%, #e8c56a 80%, transparent); box-shadow: 0 0 14px #e8c56a; }
-#s-heroes[data-cv="3"] #heroes-title h2 { color: #f6dc8c; -webkit-text-stroke: 0; text-shadow: 0 3px 0 #5a4210, 0 0 18px rgba(246,220,140,.5); letter-spacing: 6px; font-size: 46px; }
-#s-heroes[data-cv="3"] #heroes-title p { color: #c9cdf2; -webkit-text-stroke: 0; letter-spacing: 8px; font-size: 16px; }
-#s-heroes[data-cv="3"] .card::before { display: block; left: -18px; right: -18px; bottom: -40px; height: 10px; z-index: -1; background: linear-gradient(#fff4c8, #b8923a); border-radius: 3px; box-shadow: 0 0 16px rgba(255,236,170,.55), 0 10px 14px rgba(0,0,0,.6); }
-#s-heroes[data-cv="3"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 10px 10px rgba(0,0,0,.7)); }
-#s-heroes[data-cv="3"] .card.focus { filter: drop-shadow(0 0 16px rgba(255,236,170,.9)) drop-shadow(0 10px 10px rgba(0,0,0,.7)); }
-#s-heroes[data-cv="3"] #hs-spk i { background: #ffe9a8; }
-/* 4 · GALÁXIA */
-#s-heroes[data-cv="4"] { background: radial-gradient(ellipse at 20% 30%, rgba(160,60,255,.55), transparent 50%), radial-gradient(ellipse at 85% 70%, rgba(30,150,255,.5), transparent 55%), #070a26; }
-#s-heroes[data-cv="4"]::before { inset: 0; background: radial-gradient(2px 2px at 8% 20%, #fff, transparent), radial-gradient(2px 2px at 22% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 35% 12%, #cfe, transparent), radial-gradient(2px 2px at 48% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 62% 30%, #fff, transparent), radial-gradient(2px 2px at 75% 82%, #fdf, transparent), radial-gradient(2.5px 2.5px at 90% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 14% 92%, #fff, transparent), radial-gradient(1.5px 1.5px at 56% 55%, #fff, transparent), radial-gradient(2px 2px at 95% 50%, #fff, transparent); }
-#s-heroes[data-cv="4"]::after { right: -60px; bottom: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd9a0, #e0742e 55%, #6a2a5a); box-shadow: inset -26px -18px 40px rgba(0,0,40,.6), 0 0 50px rgba(255,150,80,.35); opacity: .75; }
-#s-heroes[data-cv="4"] #heroes-title h2 { color: #fff; -webkit-text-stroke: 8px #2a1a7a; text-shadow: 0 0 26px #8a6bff; }
-#s-heroes[data-cv="4"] #heroes-title p { color: #bfe6ff; -webkit-text-stroke: 5px #1a1a6a; }
-#s-heroes[data-cv="4"] .card { filter: drop-shadow(0 0 10px rgba(140,110,255,.7)); }
-#s-heroes[data-cv="4"] .card:nth-child(4n+1) { rotate: -2.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n+2) { rotate: 1.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n+3) { rotate: -1.5deg; } #s-heroes[data-cv="4"] .card:nth-child(4n) { rotate: 2.5deg; }
-#s-heroes[data-cv="4"] .card.focus { rotate: 0deg; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 20px #9a7bff); }
-/* 5 · FORJA */
-#s-heroes[data-cv="5"] { background: radial-gradient(ellipse 80% 40% at 50% 112%, rgba(255,120,20,.75), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 16px), linear-gradient(#2b2f38, #1a1c22); }
-#s-heroes[data-cv="5"]::before { left: 0; right: 0; top: 0; height: 16px; background: repeating-linear-gradient(-45deg, #ffcf00 0 20px, #15151a 20px 40px); box-shadow: 0 4px 0 rgba(0,0,0,.5); z-index: 1; }
-#s-heroes[data-cv="5"]::after { left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(-45deg, #ffcf00 0 20px, #15151a 20px 40px); z-index: 1; }
-#s-heroes[data-cv="5"] #heroes-title { left: 330px; right: 330px; top: 24px; height: 70px; background: linear-gradient(#5a6070, #3a3e4a); border: 4px solid #15151a; border-radius: 10px; box-shadow: 0 5px 0 #0a0a0e, inset 0 2px 0 rgba(255,255,255,.25); }
-#s-heroes[data-cv="5"] #heroes-title h2 { font-size: 36px; margin: 6px 0 0; color: #ffcf00; -webkit-text-stroke: 5px #15151a; text-shadow: 0 3px 0 #15151a; }
-#s-heroes[data-cv="5"] #heroes-title p { font-size: 13px; margin: 0; color: #e8eaf2; -webkit-text-stroke: 3px #15151a; letter-spacing: 3px; }
-#s-heroes[data-cv="5"] .card { animation: card-in .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * .1s); filter: drop-shadow(0 0 0 #ffcf00) drop-shadow(0 6px 0 rgba(0,0,0,.6)); }
-#s-heroes[data-cv="5"] .card.focus { filter: drop-shadow(0 0 3px #ffcf00) drop-shadow(0 0 16px rgba(255,160,0,.9)) drop-shadow(0 6px 0 rgba(0,0,0,.6)); }
-#s-heroes[data-cv="5"] #hs-spk i { background: #ffa21a; }
-/* 6 · DOCE (adesivos) */
-#s-heroes[data-cv="6"] { background: repeating-linear-gradient(115deg, rgba(255,255,255,.1) 0 36px, transparent 36px 72px), linear-gradient(160deg, #ff6fb0, #9b5cff 55%, #3fb7ff); }
-#s-heroes[data-cv="6"]::before { left: 50%; top: 40px; width: 520px; height: 520px; margin-left: -260px; border-radius: 50%; background: repeating-linear-gradient(0deg, #ffe45a 0 30px, transparent 30px 40px); -webkit-mask-image: linear-gradient(transparent 10%, #000 90%); mask-image: linear-gradient(transparent 10%, #000 90%); opacity: .55; }
-#s-heroes[data-cv="6"] #heroes-title h2 { color: #fff; -webkit-text-stroke: 10px #5a1fa0; text-shadow: 0 6px 0 #5a1fa0; transform: rotate(-2deg); }
-#s-heroes[data-cv="6"] #heroes-title p { color: #ffe45a; -webkit-text-stroke: 5px #5a1fa0; }
-#s-heroes[data-cv="6"] .card { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 9px 0 rgba(70,10,110,.55)); }
-#s-heroes[data-cv="6"] .card:nth-child(odd) { rotate: -2.5deg; } #s-heroes[data-cv="6"] .card:nth-child(even) { rotate: 2.5deg; }
-#s-heroes[data-cv="6"] .card.focus { rotate: 0deg; filter: drop-shadow(3px 0 0 #ffe45a) drop-shadow(-3px 0 0 #ffe45a) drop-shadow(0 3px 0 #ffe45a) drop-shadow(0 -3px 0 #ffe45a) drop-shadow(0 10px 0 rgba(70,10,110,.55)); }
-#s-heroes[data-cv="6"] #hs-spk i { background: #fff; }
-
-#cv-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#cv-deco div { position: absolute; } #cv-deco svg { position: absolute; }
-#cv-deco .tb svg, #cv-deco .tw svg { position: static; display: block; }
-.cvd-sky { left: 0; top: 0; width: 100%; height: 420px; background: linear-gradient(#5db4ee, #aedcf5 60%, #fde9bb); }
-.cvd-sun { left: 1010px; top: 70px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, #fffbe0 0 38%, rgba(255,240,170,.55) 40%, rgba(255,240,170,0) 70%); }
-.cvd-ground { left: 0; top: 400px; width: 100%; height: 320px; background: radial-gradient(ellipse 60% 14% at 25% 22%, rgba(255,225,160,.55), transparent), radial-gradient(ellipse 55% 16% at 78% 52%, rgba(150,90,40,.35), transparent), linear-gradient(#e6b46c, #c98a47 45%, #8f5a2e); }
-.cvd-rail { left: 0; top: 646px; width: 100%; height: 30px; background: linear-gradient(#8a8f9a 0 4px, transparent 4px), repeating-linear-gradient(90deg, #4a2f1a 0 10px, transparent 10px 34px) 0 10px / 100% 16px no-repeat; }
-.cvd-train { left: 0; top: 520px; animation: cv-train 18s linear infinite; will-change: transform; }
-@keyframes cv-train { from { transform: translateX(-1700px); } to { transform: translateX(1300px); } }
-.cv-puff { transform-box: fill-box; transform-origin: center; animation: cv-puff 3.4s ease-out infinite; opacity: 0; }
-@keyframes cv-puff { 0% { transform: translate(0,0) scale(.3); opacity: .9; } 100% { transform: translate(-70px,-70px) scale(1.8); opacity: 0; } }
-.tw { left: 0; animation: cv-tw linear infinite; } @keyframes cv-tw { from { transform: translateX(-140px); } to { transform: translateX(1420px); } }
-.tb { left: 0; top: 0; animation: cv-bounce 1s cubic-bezier(.3,.7,.5,1) infinite; } @keyframes cv-bounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-34px); } }
-.tr { animation: cv-spin 1.2s linear infinite; } @keyframes cv-spin { to { transform: rotate(360deg); } }
-.wd { left: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation: cv-wind 2.6s linear infinite; }
-@keyframes cv-wind { from { transform: translateX(-300px); opacity: 0; } 15% { opacity: 1; } to { transform: translateX(1400px); opacity: 0; } }
-.gr { transform-origin: 50% 100%; animation: cv-sway 1.6s ease-in-out infinite alternate; } @keyframes cv-sway { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
-#s-heroes[data-cv="12"] .cvd-sky { background: radial-gradient(2px 2px at 8% 20%, #fff, transparent), radial-gradient(2px 2px at 22% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 35% 12%, #cfe, transparent), radial-gradient(2px 2px at 48% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 62% 14%, #fff, transparent), radial-gradient(2px 2px at 75% 36%, #fdf, transparent), radial-gradient(2.5px 2.5px at 90% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 14% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 56% 40%, #fff, transparent), radial-gradient(2px 2px at 95% 40%, #fff, transparent), linear-gradient(#040824, #14246a 70%, #2c3f8c); }
-#s-heroes[data-cv="12"] .cvd-moon { left: 150px; top: 56px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #fffbe8, #e9e4c2 70%); box-shadow: 0 0 40px 14px rgba(230,235,255,.4); }
-#s-heroes[data-cv="12"] .cvd-ground { background: linear-gradient(#1a2a66, #0e1740 50%, #070b24); }
-#s-heroes[data-cv="12"] .cvd-rail { background: linear-gradient(#6a7090 0 4px, transparent 4px), repeating-linear-gradient(90deg, #1e1a34 0 10px, transparent 10px 34px) 0 10px / 100% 16px no-repeat; }
-#s-heroes[data-cv="12"] #heroes-title h2, #s-heroes[data-cv="12"] #heroes-title p { color: #fff; -webkit-text-stroke: 8px #0a1250; text-shadow: 0 0 22px #6a8cff; }
-#s-heroes[data-cv="12"] #heroes-title p { -webkit-text-stroke: 5px #0a1250; color: #bcd0ff; }
-#s-heroes[data-cv="10"] #heroes-title h2, #s-heroes[data-cv="11"] #heroes-title h2 { color: #fff3d0; -webkit-text-stroke: 9px #5a2c14; text-shadow: 0 6px 0 #5a2c14; letter-spacing: 3px; }
-#s-heroes[data-cv="10"] #heroes-title p, #s-heroes[data-cv="11"] #heroes-title p { color: #fff3d0; -webkit-text-stroke: 5px #5a2c14; }
-#s-heroes[data-cv="10"] .card, #s-heroes[data-cv="11"] .card { filter: drop-shadow(0 7px 0 rgba(70,30,10,.5)); }
-#s-heroes[data-cv="10"] .card.focus, #s-heroes[data-cv="11"] .card.focus { filter: drop-shadow(0 0 14px #fff3a0) drop-shadow(0 7px 0 rgba(70,30,10,.5)); }
-#s-heroes[data-cv="12"] .card { filter: drop-shadow(0 0 8px rgba(120,150,255,.55)); }
-#s-heroes[data-cv="12"] .card.focus { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 18px #8aa8ff); }
-/* 7 · NEUTRO CLARO */
-#s-heroes[data-cv="7"] { background: radial-gradient(ellipse at 50% 30%, #fbfaf6, rgba(251,250,246,0) 65%), repeating-linear-gradient(45deg, rgba(0,0,0,.025) 0 2px, transparent 2px 14px), linear-gradient(#e6e3db, #c9c5ba); }
-#s-heroes[data-cv="7"] #heroes-title h2 { color: #2a2d36; -webkit-text-stroke: 9px #fff; text-shadow: 0 5px 0 rgba(0,0,0,.18); }
-#s-heroes[data-cv="7"] #heroes-title p { color: #50545f; -webkit-text-stroke: 5px #fff; }
-#s-heroes[data-cv="7"] .card { filter: drop-shadow(0 12px 10px rgba(30,30,40,.4)); }
-#s-heroes[data-cv="7"] .card.focus { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #2f7bff) drop-shadow(0 12px 10px rgba(30,30,40,.4)); }
-#s-heroes[data-cv="7"] #hs-spk i { background: #fff; }
-/* 8 · NEUTRO GRAFITE */
-#s-heroes[data-cv="8"] { background: radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.7px) 0 0 / 26px 26px, radial-gradient(ellipse at 50% 38%, #565b66, #2b2e35 60%, #181a1e); }
-#s-heroes[data-cv="8"] #heroes-title h2 { color: #f2f3f6; -webkit-text-stroke: 8px #14161a; text-shadow: 0 5px 0 #14161a; }
-#s-heroes[data-cv="8"] #heroes-title p { color: #b8bcc8; -webkit-text-stroke: 5px #14161a; }
-#s-heroes[data-cv="8"] .card { filter: drop-shadow(0 10px 10px rgba(0,0,0,.6)); }
-#s-heroes[data-cv="8"] .card.focus { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 16px rgba(255,255,255,.7)) drop-shadow(0 10px 10px rgba(0,0,0,.6)); }
-#s-heroes[data-cv="8"] #hs-spk i { background: #cfd3dd; }
-/* 9 · AZUL CLÁSSICO (fundo original com raios) */
-#s-heroes[data-cv="9"] #heroes-bg { display: block; } #s-heroes[data-cv="9"] #hs-rays, #s-heroes[data-cv="9"] #hs-glow { display: block; }
+/* ---------- seleção de heróis: visual oficial (grafite) ---------- */
+#s-heroes { background: radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.7px) 0 0 / 26px 26px, radial-gradient(ellipse at 50% 38%, #565b66, #2b2e35 60%, #181a1e); }
+#s-heroes #heroes-bg, #s-heroes #hs-rays, #s-heroes #hs-glow { display: none; }
+#s-heroes #cards { row-gap: 56px; }
+#s-heroes #heroes-title h2 { color: #f2f3f6; -webkit-text-stroke: 8px #14161a; text-shadow: 0 5px 0 #14161a; }
+#s-heroes #heroes-title p { color: #b8bcc8; -webkit-text-stroke: 5px #14161a; }
+#s-heroes .card { filter: drop-shadow(0 10px 10px rgba(0,0,0,.6)); }
+#s-heroes .card.focus { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 16px rgba(255,255,255,.7)) drop-shadow(0 10px 10px rgba(0,0,0,.6)); }
+#s-heroes #hs-spk i { background: #cfd3dd; }
 
 /* ---------- pop-up de melhoria: vida ---------- */
 #hr-pop { animation: pop-fade .25s ease-out; }
@@ -1228,13 +1127,12 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
 
   <section class="screen" data-screen="heroes" id="s-heroes" hidden>
     <img id="heroes-bg" alt="">
-    <div id="hs-rays" aria-hidden="true"></div><div id="hs-glow" aria-hidden="true"></div><div id="hs-spk" aria-hidden="true"></div><div id="cv-deco" aria-hidden="true"></div>
+    <div id="hs-rays" aria-hidden="true"></div><div id="hs-glow" aria-hidden="true"></div><div id="hs-spk" aria-hidden="true"></div>
     <div class="topbar">
       <button class="round-btn l pill" id="hs-back" aria-label="Voltar"></button>
       <div id="heroes-title"><h2 class="d">SELEÇÃO DE HERÓIS</h2><p>ESCOLHA SEU HERÓI</p></div>
       <button class="round-btn r pill" id="hs-home" aria-label="Lobby"></button>
     </div>
-    <button id="cv-tog" class="d" aria-label="Trocar tela"></button>
     <div id="cards"></div>
   </section>
   <section class="screen" data-screen="hero" id="s-hero" hidden>
@@ -6750,7 +6648,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v203';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v204';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8760,61 +8658,8 @@ function heroesFx() {
   const sp = $('#hs-spk'); if (sp.childElementCount) return;
   for (let i = 0; i < 16; i++) { const e = document.createElement('i'); const s = 0.5 + Math.random() * 0.9; e.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${(20 * s).toFixed(0)}px;height:${(20 * s).toFixed(0)}px;animation-duration:${(5 + Math.random() * 5).toFixed(1)}s;animation-delay:${(-Math.random() * 9).toFixed(1)}s`; sp.appendChild(e); }
 }
-// ---- decoração animada das telas de card 10..12 (faroeste com vento, trem de dia e trem de noite) ----
-function cvTrainSvg(night) {
-  const win = night ? '#ffd870' : '#cfe9ff', ink = '#1a1210', dk = night ? 0.55 : 1;
-  const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#17171c" stroke="#7c818d" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.3).toFixed(1)}" fill="#9aa0ab"/>`;
-  const planks = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => `<path d="M${x + (i + 1) * w / (n + 1)} ${y + 3}V${y + h - 3}" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`).join('');
-  let s = `<svg width="1640" height="132" viewBox="0 0 1640 132" style="filter:brightness(${dk})">`;
-  // vagão 1: plataforma com barris
-  s += `<rect x="0" y="94" width="200" height="14" rx="3" fill="#4a3220" stroke="${ink}" stroke-width="3"/>`;
-  for (let i = 0; i < 4; i++) s += `<rect x="${14 + i * 46}" y="56" width="38" height="38" rx="9" fill="#b9793a" stroke="${ink}" stroke-width="3"/><path d="M${14 + i * 46} 68H${52 + i * 46}M${14 + i * 46} 82H${52 + i * 46}" stroke="#5a3514" stroke-width="3"/>`;
-  s += wheel(36, 118, 10) + wheel(164, 118, 10);
-  // vagão 2: de carga vermelho
-  s += `<rect x="212" y="44" width="200" height="64" rx="4" fill="#a83a2c" stroke="${ink}" stroke-width="3"/>${planks(212, 44, 200, 64, 7)}<rect x="284" y="52" width="56" height="50" rx="2" fill="#7a2418" stroke="${ink}" stroke-width="3"/><path d="M206 44H418" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>`;
-  s += wheel(248, 118, 10) + wheel(376, 118, 10);
-  // vagão 3: passageiros
-  s += `<rect x="424" y="38" width="200" height="70" rx="6" fill="#3b6a8a" stroke="${ink}" stroke-width="3"/><rect x="420" y="30" width="208" height="12" rx="5" fill="#2a2a34" stroke="${ink}" stroke-width="3"/>`;
-  for (let i = 0; i < 5; i++) s += `<rect x="${438 + i * 36}" y="52" width="26" height="28" rx="4" fill="${win}" stroke="${ink}" stroke-width="3"/>`;
-  s += `<rect x="424" y="90" width="200" height="6" fill="#e8c44a"/>` + wheel(460, 118, 10) + wheel(588, 118, 10);
-  // tender (carvão)
-  s += `<rect x="636" y="64" width="150" height="44" rx="4" fill="#2c2c34" stroke="${ink}" stroke-width="3"/><path d="M644 64Q700 24 780 64Z" fill="#0f0f14" stroke="${ink}" stroke-width="3"/>` + wheel(668, 118, 10) + wheel(754, 118, 10);
-  // locomotiva
-  s += `<rect x="798" y="32" width="86" height="76" rx="5" fill="#7a2a22" stroke="${ink}" stroke-width="3"/><rect x="792" y="24" width="98" height="12" rx="4" fill="#2a2a34" stroke="${ink}" stroke-width="3"/><rect x="814" y="46" width="42" height="30" rx="4" fill="${win}" stroke="${ink}" stroke-width="3"/>`;
-  s += `<rect x="884" y="56" width="190" height="50" rx="20" fill="#2f3a46" stroke="${ink}" stroke-width="3"/><path d="M930 58V104M990 58V104M1050 60V102" stroke="#c9a64a" stroke-width="6"/>`;
-  s += `<path d="M1022 58V30H1002L1008 18H1046L1052 30H1032V58Z" fill="#17171c" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><path d="M944 58Q960 36 976 58Z" fill="#c9a64a" stroke="${ink}" stroke-width="3"/>`;
-  s += `<path d="M1074 80L1112 112H1074Z" fill="#4a4f5a" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><circle cx="1068" cy="74" r="7" fill="#fff3a0" stroke="${ink}" stroke-width="3"/>`;
-  s += wheel(916, 108, 17) + wheel(968, 108, 17) + wheel(1020, 108, 17) + wheel(1062, 114, 11);
-  s += `<path d="M884 110H1070" stroke="#6b6f7a" stroke-width="5"/>`;
-  if (night) s += `<circle cx="1068" cy="74" r="40" fill="#fff3a0" opacity=".22"/>`;
-  for (let i = 0; i < 5; i++) s += `<circle class="cv-puff" style="animation-delay:${(i * 0.7).toFixed(1)}s" cx="1027" cy="14" r="14" fill="${night ? '#c8cfe6' : '#fff'}"/>`;
-  return s + '</svg>';
-}
-function cvWeed(y, sc, dur, delay) {
-  return `<div class="tw" style="top:${y}px;animation-duration:${dur}s;animation-delay:${delay}s"><div class="tb" style="animation-duration:${(0.8 + sc * 0.3).toFixed(2)}s"><svg class="tr" width="${64 * sc}" height="${64 * sc}" viewBox="-32 -32 64 64" fill="none" stroke="#7a4a1e" stroke-width="2.2" stroke-linecap="round" style="animation-duration:${(1.4 / sc).toFixed(2)}s"><circle r="26"/><ellipse rx="26" ry="12"/><ellipse rx="12" ry="26"/><ellipse rx="24" ry="17" transform="rotate(45)"/><ellipse rx="24" ry="17" transform="rotate(-45)"/><path d="M-20 -16Q0 10 22 -14M-22 12Q4 -6 20 18"/></svg></div></div>`;
-}
-function cvDeco(v) {
-  if (v < 10) return '';
-  const night = v === 12;
-  let h = `<div class="cvd-sky"></div>`;
-  h += night ? `<div class="cvd-moon"></div>` : `<div class="cvd-sun"></div>`;
-  h += `<svg style="left:0;top:318px" width="1280" height="100" viewBox="0 0 1280 100"><path d="M0 100V62H70L90 36H210L232 62H330L356 80H440L462 50H520L538 28H650L672 56H760L790 74H880L900 44H1010L1030 66H1130L1156 38H1240L1260 60H1280V100Z" fill="${night ? '#101a48' : '#c9805a'}" opacity="${night ? 1 : .75}"/></svg>`;
-  h += `<div class="cvd-ground"></div>`;
-  for (const x of [90, 330, 560, 830, 1100, 1210]) h += `<svg class="gr" style="left:${x}px;top:${540 + (x % 5) * 22}px" width="46" height="40" viewBox="0 0 46 40" fill="none" stroke="${night ? '#3a4a8a' : '#8a5a2a'}" stroke-width="3" stroke-linecap="round"><path d="M23 40V8M23 40L8 14M23 40L38 12M23 40L2 30M23 40L44 28"/></svg>`;
-  if (v === 12) { h += `<div class="cvd-rail"></div><div class="cvd-train">${cvTrainSvg(true)}</div>`; }
-  else {
-    if (v === 11) h += `<div class="cvd-rail"></div><div class="cvd-train">${cvTrainSvg(false)}</div>`;
-    h += cvWeed(v === 10 ? 470 : 440, 0.7, 12, -3) + cvWeed(v === 10 ? 560 : 470, 1, 9.5, -7) + cvWeed(v === 10 ? 620 : 500, 1.4, 8, -1);
-    if (v === 10) h += cvWeed(520, 0.9, 11, -9) + cvWeed(660, 1.7, 7, -4) + cvWeed(430, 0.55, 14, -11);
-    for (let i = 0; i < 9; i++) h += `<div class="wd" style="top:${120 + i * 62}px;width:${90 + (i * 53) % 130}px;animation-duration:${(2 + (i * 7) % 20 / 10).toFixed(1)}s;animation-delay:${-(i * 0.61).toFixed(2)}s"></div>`;
-  }
-  return h;
-}
-let cardView = 1;
-try { cardView = Math.min(12, Math.max(1, +localStorage.getItem('nexora_cv') || 1)); } catch (e) { /* ok */ }
-function paintCardView() { $('#s-heroes').dataset.cv = String(cardView); $('#cv-tog').textContent = 'TELA ' + cardView + '/12 ▸'; $('#cv-deco').innerHTML = cvDeco(cardView); }
 function renderHeroes() {
-  heroesFx(); paintCardView();
+  heroesFx();
   const s = store.get();
   $('#cards').innerHTML = CARD_ORDER.map((id) => {
     const h = s.heroes[id], H = HEROES[id];
@@ -9018,12 +8863,13 @@ function openEmotes(id) {
 }
 function openHero(id) { focusHero = id; $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
 
-const HR_FIT = { hugi: [0.885, 65.3], drak: [0.85, 79.9], jubi: [0.832, 69.5], noctus: [0.96, 40], kairo: [1.165, -64.4], bangue: [1.156, -64], negrito: [1.16, -64.2], katsun: [1.16, -64.2] };   // [escala, deslocamento Y] da arte do herói na tela do herói: todos com o topo logo abaixo da raridade e a mesma altura
+const HR_FIT = { hugi: [0.885, 65.3], drak: [0.85, 79.9], jubi: [0.832, 69.5], noctus: [0.96, 40], kairo: [1.165, -64.4], bangue: [1.156, -64], negrito: [1.16, -64.2], katsun: [1.16, -64.2] };
+const HR_FIT_L = { hugi: [1.218, -80.1], drak: [1.186, -65.5], jubi: [1.198, -69.5], noctus: [1.156, -64] };   // herói BLOQUEADO: usa a imagem parada (sem a animação por camadas), que tem outro enquadramento   // [escala, deslocamento Y] da arte do herói na tela do herói: todos com o topo logo abaixo da raridade e a mesma altura
 function renderHero(burst, prev) {
   const s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], I = HERO_INFO[id];
   const D = heroDetail(id, h.level), up = h.unlocked && !H.soon ? nextUpgrade(s, id) : null, dn = up ? dmgNext(id, h.level) : null;
   const sc = $('#s-hero'); sc.style.setProperty('--rc', I.col);
-  { const f = HR_FIT[id] || [1, 0]; sc.style.setProperty('--fk', f[0]); sc.style.setProperty('--fy', f[1] + 'px'); }
+  { const f = (!h.unlocked && HR_FIT_L[id]) || HR_FIT[id] || [1, 0]; sc.style.setProperty('--fk', f[0]); sc.style.setProperty('--fy', f[1] + 'px'); }
   $('#hr-name').textContent = H.name.toUpperCase(); $('#hr-rar').textContent = I.rar;
   $('#hr-desc').textContent = I.desc;
   $('#hr-img').src = A['sprite-' + id] || '';
@@ -9936,7 +9782,6 @@ function wire() {
   press('#pr-cancel', cancelEditName);
   $('#pr-input').onkeydown = (e) => { if (e.key === 'Enter') saveName(); else if (e.key === 'Escape') cancelEditName(); };
   press('#hs-back', () => show('lobby'));
-  press('#cv-tog', () => { cardView = cardView % 12 + 1; try { localStorage.setItem('nexora_cv', String(cardView)); } catch (e) { /* ok */ } paintCardView(); });
   press('#hr-back', () => { renderHeroes(); show('heroes'); });
   press('#hr-pick', () => { store.update((st) => selectHero(st, focusHero)); applyHero(true); renderLobby(); show('lobby'); });
   press('#hs-home', () => show('lobby'));
