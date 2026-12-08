@@ -508,68 +508,25 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .pop-hint { position: absolute; left: 22px; bottom: 30px; max-width: 600px; font-weight: 800; font-size: 16px; color: #cfe6ff; text-shadow: 0 1px 0 #0a1a6a; }
 
 
-/* ---------- 3 variações da tela do herói (escolha no botão TELA do canto) ---------- */
-#hr-hv { position: absolute; left: 96px; top: 22px; z-index: 6; height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(8,10,48,.7); color: #fff; font-size: 20px; border: 2px solid rgba(255,255,255,.35); }
-#s-hero[data-hv="1"], #s-hero[data-hv="2"], #s-hero[data-hv="3"] { --rc2: color-mix(in srgb, var(--rc, #2f7bff) 60%, #fff); }
-#s-hero[data-hv="1"] #hr-bg, #s-hero[data-hv="2"] #hr-bg, #s-hero[data-hv="3"] #hr-bg { display: none; }
-#s-hero[data-hv="1"] #hr-band::after, #s-hero[data-hv="2"] #hr-band::after, #s-hero[data-hv="3"] #hr-band::after { display: none; }
-/* 1 · FORJA: metal escuro, brilho da raridade atrás do herói, painéis retos de vidro */
-#s-hero[data-hv="1"] { background: radial-gradient(ellipse 40% 55% at 42% 58%, color-mix(in srgb, var(--rc, #2f7bff) 70%, #0b1022) 0, rgba(11,16,34,0) 100%), repeating-linear-gradient(60deg, rgba(255,255,255,.035) 0 2px, transparent 2px 46px), repeating-linear-gradient(-60deg, rgba(255,255,255,.035) 0 2px, transparent 2px 46px), #0b1022; }
-#s-hero[data-hv="1"] #hr-band { left: 0; top: 84px; width: 470px; height: 118px; clip-path: none; background: linear-gradient(90deg, var(--rc), rgba(0,0,0,0)); box-shadow: none; border-left: 12px solid #fff; }
-#s-hero[data-hv="1"] #hr-name { left: 32px; top: 8px; transform: none; font-size: 68px; -webkit-text-stroke: 6px #060a18; }
-#s-hero[data-hv="1"] #hr-rar { right: auto; left: 36px; bottom: 6px; transform: none; font-size: 22px; letter-spacing: .24em; -webkit-text-stroke: 4px #060a18; font-style: normal; }
-#s-hero[data-hv="1"] #hr-desc { top: 226px; left: 36px; width: 380px; padding-left: 14px; border-left: 3px solid var(--rc); }
-#s-hero[data-hv="1"] #hr-stage { left: 400px; }
-#s-hero[data-hv="1"] #hr-emotes { left: 740px; top: 100px; }
-#s-hero[data-hv="1"] #hr-power { top: 112px; right: 24px; width: 390px; }
-#s-hero[data-hv="1"] .pw-head, #s-hero[data-hv="1"] .pw-body { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 0; }
-#s-hero[data-hv="1"] .pw-head { border-bottom: 0; border-top: 4px solid var(--rc); }
-#s-hero[data-hv="1"] .pw-row { border-radius: 0; background: rgba(0,0,0,.28); border: 0; border-left: 6px solid var(--rc); }
-#s-hero[data-hv="1"] .pw-ic { background: none !important; }
-#s-hero[data-hv="1"] #hr-up { border-radius: 0; }
-#s-hero[data-hv="1"] #hr-pick { border-radius: 0; left: 36px; width: 320px; }
-/* 2 · VITRINE: herói no centro como numa vitrine, status em faixa embaixo */
-#s-hero[data-hv="2"] { background: radial-gradient(ellipse 34% 62% at 50% 44%, color-mix(in srgb, var(--rc, #2f7bff) 55%, #141a3a) 0, rgba(20,26,58,0) 100%), linear-gradient(#10152e, #1c2a5e 70%, #0d1230); }
-#s-hero[data-hv="2"]::after { content: ""; position: absolute; left: 50%; top: 480px; width: 620px; height: 120px; margin-left: -310px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc, #2f7bff) 80%, #fff) 0, rgba(0,0,0,0) 68%); opacity: .5; pointer-events: none; }
-#s-hero[data-hv="2"] #hr-band { left: 0; right: 0; top: 14px; width: 100%; height: 100px; clip-path: none; background: none; box-shadow: none; }
-#s-hero[data-hv="2"] #hr-name { left: 0; right: 0; top: 4px; text-align: center; transform: none; font-size: 70px; -webkit-text-stroke: 7px #060a22; }
-#s-hero[data-hv="2"] #hr-rar { left: 50%; right: auto; bottom: -6px; transform: translateX(-50%); font-size: 22px; padding: 2px 22px; border-radius: 14px; background: var(--rc); -webkit-text-stroke: 0; font-style: normal; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
-#s-hero[data-hv="2"] #hr-desc { left: 34px; top: 150px; width: 290px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.08); font-size: 17px; }
-#s-hero[data-hv="2"] #hr-stage { left: 400px; width: 480px; top: 130px; height: 470px; }
-#s-hero[data-hv="2"] #hr-img { height: 380px; bottom: 40px; }
-#s-hero[data-hv="2"] #hr-emotes { left: 930px; top: 150px; }
-#s-hero[data-hv="2"] #hr-pick { left: auto; right: 34px; bottom: auto; top: 300px; width: 270px; height: 74px; font-size: 32px; }
-#s-hero[data-hv="2"] #hr-power { left: 28px; right: 28px; top: auto; bottom: 20px; width: auto; display: grid; grid-template-columns: 210px 1fr; gap: 12px; }
-#s-hero[data-hv="2"] .pw-head { height: auto; border-radius: 14px; background: rgba(255,255,255,.08); }
-#s-hero[data-hv="2"] .pw-body { display: grid; grid-template-columns: repeat(3, 1fr) 280px; gap: 12px; padding: 0; background: none; }
-#s-hero[data-hv="2"] .pw-row { margin: 0; height: 100%; min-height: 84px; border-radius: 14px; }
-#s-hero[data-hv="2"] #hr-up { height: 100%; margin: 0; }
-#s-hero[data-hv="2"] #hr-note { grid-column: 1 / -1; margin: 0; }
-/* 3 · FIGURINHA: papel creme com pontinhos, painéis estilo adesivo com contorno grosso */
-#s-hero[data-hv="3"] { background: radial-gradient(circle, rgba(200,120,40,.35) 2.5px, rgba(0,0,0,0) 3px) 0 0 / 24px 24px, linear-gradient(#ffe2b0, #ffc783); }
-#s-hero[data-hv="3"]::before { content: ""; position: absolute; left: 520px; top: 80px; width: 470px; height: 470px; border-radius: 50%; background: var(--rc); border: 8px solid #2a1a3a; box-shadow: 10px 10px 0 #2a1a3a; }
-#s-hero[data-hv="3"] #hr-band { left: auto; right: 36px; top: 96px; width: 330px; height: 118px; clip-path: none; background: var(--rc); border: 6px solid #2a1a3a; border-radius: 16px; box-shadow: 7px 7px 0 #2a1a3a; transform: rotate(2.5deg); }
-#s-hero[data-hv="3"] #hr-name { left: 0; right: 0; top: 6px; text-align: center; transform: none; font-size: 56px; -webkit-text-stroke: 7px #2a1a3a; }
-#s-hero[data-hv="3"] #hr-rar { left: 0; right: 0; bottom: 4px; text-align: center; transform: none; font-size: 22px; -webkit-text-stroke: 5px #2a1a3a; }
-#s-hero[data-hv="3"] #hr-desc { left: auto; right: 36px; top: 238px; width: 330px; padding: 12px 14px; border: 5px solid #2a1a3a; border-radius: 14px; background: #fff7e6; color: #2a1a3a; text-shadow: none; box-shadow: 6px 6px 0 #2a1a3a; font-size: 17px; transform: rotate(-1.2deg); }
-#s-hero[data-hv="3"] #hr-stage { left: 490px; width: 440px; }
-#s-hero[data-hv="3"] #hr-shadow { background: radial-gradient(ellipse, rgba(42,26,58,.5), rgba(42,26,58,0) 70%); }
-#s-hero[data-hv="3"] #hr-img { filter: drop-shadow(0 0 0 #2a1a3a) drop-shadow(4px 5px 0 #2a1a3a); }
-#s-hero[data-hv="3"] #hr-emotes { left: 850px; top: 60px; }
-#s-hero[data-hv="3"] #hr-pick { left: auto; right: 36px; bottom: 28px; width: 330px; height: 80px; border-radius: 16px; box-shadow: 6px 6px 0 #2a1a3a; border-color: #2a1a3a; }
-#s-hero[data-hv="3"] #hr-power { left: 26px; right: auto; top: 96px; width: 400px; }
-#s-hero[data-hv="3"] .pw-head, #s-hero[data-hv="3"] .pw-body { background: #fff7e6; border: 5px solid #2a1a3a; box-shadow: 6px 6px 0 #2a1a3a; }
-#s-hero[data-hv="3"] .pw-head { border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: none; }
-#s-hero[data-hv="3"] .pw-body { border-radius: 0 0 16px 16px; }
-#s-hero[data-hv="3"] .pw-t b { color: #2a1a3a; -webkit-text-stroke: 0; }
-#s-hero[data-hv="3"] .pw-t b small { color: #b0580a; }
-#s-hero[data-hv="3"] .pw-bar i { background: #e0cba8; } #s-hero[data-hv="3"] .pw-bar i.on { background: linear-gradient(#ff9a1a, #e8620a); }
-#s-hero[data-hv="3"] .pw-row { background: #ffe9c4; border: 3px solid #2a1a3a; border-radius: 10px; }
-#s-hero[data-hv="3"] .pw-tx small { color: #8a4a10; }
-#s-hero[data-hv="3"] .pw-tx span { color: #2a1a3a; -webkit-text-stroke: 0; }
-#s-hero[data-hv="3"] .pw-tx span em { color: #14a028; }
-#s-hero[data-hv="3"] #hr-note { background: #fff7e6; color: #2a1a3a; text-shadow: none; border: 4px solid #2a1a3a; }
-#s-hero[data-hv="3"] #hr-up { border-color: #2a1a3a; border-radius: 12px; }
+/* ---------- tela do herói (visual "Vitrine", oficial) ---------- */
+#s-hero #hr-bg, #s-hero #hr-band::after { display: none; }
+
+#s-hero { background: radial-gradient(ellipse 34% 62% at 50% 44%, color-mix(in srgb, var(--rc, #2f7bff) 55%, #141a3a) 0, rgba(20,26,58,0) 100%), linear-gradient(#10152e, #1c2a5e 70%, #0d1230); }
+#s-hero::after { content: ""; position: absolute; left: 50%; top: 480px; width: 620px; height: 120px; margin-left: -310px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc, #2f7bff) 80%, #fff) 0, rgba(0,0,0,0) 68%); opacity: .5; pointer-events: none; }
+#s-hero #hr-band { left: 0; right: 0; top: 14px; width: 100%; height: 100px; clip-path: none; background: none; box-shadow: none; }
+#s-hero #hr-name { left: 0; right: 0; top: 4px; text-align: center; transform: none; transform-origin: 50% 50%; font-size: 70px; -webkit-text-stroke: 7px #060a22; }
+#s-hero #hr-rar { left: 50%; right: auto; bottom: -6px; transform: translateX(-50%); font-size: 22px; padding: 2px 22px; border-radius: 14px; background: var(--rc); -webkit-text-stroke: 0; font-style: normal; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+#s-hero #hr-desc { left: 34px; top: 150px; width: 290px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.08); font-size: 17px; }
+#s-hero #hr-stage { left: 400px; width: 480px; top: 130px; height: 470px; transform-origin: 50% 0; transform: translateY(var(--fy, 0px)) scale(var(--fk, 1)); }
+#s-hero #hr-img { height: 380px; bottom: 40px; }
+#s-hero #hr-emotes { left: 930px; top: 150px; }
+#s-hero #hr-pick { left: auto; right: 28px; bottom: 128px; top: auto; width: 280px; height: 68px; font-size: 30px; }
+#s-hero #hr-power { left: 28px; right: 28px; top: auto; bottom: 20px; width: auto; display: grid; grid-template-columns: 210px 1fr; gap: 12px; }
+#s-hero .pw-head { height: auto; border-radius: 14px; background: rgba(255,255,255,.08); }
+#s-hero .pw-body { display: grid; grid-template-columns: repeat(3, 1fr) 280px; gap: 12px; padding: 0; background: none; }
+#s-hero .pw-row { margin: 0; height: 100%; min-height: 84px; border-radius: 14px; }
+#s-hero #hr-up { height: 100%; margin: 0; }
+#s-hero #hr-note { grid-column: 1 / -1; margin: 0; }
 
 /* ---------- perfil ---------- */
 #s-game { background: #000; touch-action: none; z-index: 9; }
@@ -1170,7 +1127,6 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
     <div id="hr-cur"><span id="hr-imp" class="hcur d"></span><span id="hr-coin" class="hcur d"></span></div>
     <div id="hr-band"><div id="hr-name" class="d"></div><div id="hr-rar" class="d"></div></div>
     <p id="hr-desc"></p>
-    <button id="hr-hv" class="d" aria-label="Trocar o visual da tela do herói"></button>
     <button id="hr-pick" class="d"></button>
     <button id="hr-emotes" aria-label="Emotes"><img alt=""></button>
     <div id="hr-stage"><div id="hr-shadow"></div><img id="hr-img" alt="">
@@ -6664,7 +6620,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v200';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v201';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8769,7 +8725,7 @@ function hgPlay(root, nameEl) {
   shine.animate([{ opacity: 0, backgroundPosition: '130% 0' }, { opacity: 1, backgroundPosition: '130% 0', offset: .01 }, { opacity: 1, backgroundPosition: '-30% 0', offset: .55 }, { opacity: 0, backgroundPosition: '-30% 0' }], { duration: 1000, delay: D * .30, easing: 'ease-in-out' });
   face.animate([{ opacity: 0 }, { opacity: 0, offset: .66 }, { opacity: 1, offset: .76 }, { opacity: 1, offset: .94 }, { opacity: 0 }], { duration: D, easing: 'ease-in-out' });
   q('.hg-fl').animate([{ opacity: 0 }, { opacity: 0, offset: .66 }, { opacity: .8, offset: .70 }, { opacity: 0, offset: .82 }, { opacity: 0 }], { duration: D });
-  if (nameEl) nameEl.animate([{ transform: 'rotate(-4deg) scale(1)' }, { transform: 'rotate(-4deg) scale(1.12)', offset: .72 }, { transform: 'rotate(-4deg) scale(1)' }], { duration: D });
+  if (nameEl) nameEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: .72 }, { transform: 'scale(1)' }], { duration: D });
   const spark = (x, y, delay, size) => { const s = document.createElement('div'); s.className = 'hg-spark'; s.style.cssText += `left:${x}%;top:${y}%;width:${size}px;height:${size}px`; root.appendChild(s);
     s.animate([{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(90deg)', offset: .4 }, { opacity: 0, transform: 'scale(0) rotate(180deg)' }], { duration: 600, delay, easing: 'ease-out' }).onfinish = () => s.remove(); };
   [[26, 24, 26], [34, 31, 20]].forEach((p, i) => spark(p[0], p[1], D * .36 + i * 140, p[2]));
@@ -8874,11 +8830,12 @@ function openEmotes(id) {
 }
 function openHero(id) { focusHero = id; $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
 
+const HR_FIT = { hugi: [0.885, 65.3], drak: [0.85, 79.9], jubi: [0.832, 69.5], noctus: [0.96, 40], kairo: [1.165, -64.4], bangue: [1.156, -64] };   // [escala, deslocamento Y] da arte do herói na tela do herói: todos com o topo logo abaixo da raridade e a mesma altura
 function renderHero(burst, prev) {
   const s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], I = HERO_INFO[id];
   const D = heroDetail(id, h.level), up = h.unlocked ? nextUpgrade(s, id) : null, dn = up ? dmgNext(id, h.level) : null;
   const sc = $('#s-hero'); sc.style.setProperty('--rc', I.col);
-  { let hv = '0'; try { hv = localStorage.getItem('nx_hv') || '0'; } catch (e) {} sc.dataset.hv = hv; const hb = $('#hr-hv'); hb.textContent = hv === '0' ? 'TELA: ORIGINAL' : 'TELA: ' + 'ABC'[+hv - 1]; hb.onclick = () => { sfx.tap(); const n = String((+hv + 1) % 4); try { localStorage.setItem('nx_hv', n); } catch (e) {} renderHero(); }; }
+  { const f = HR_FIT[id] || [1, 0]; sc.style.setProperty('--fk', f[0]); sc.style.setProperty('--fy', f[1] + 'px'); }
   $('#hr-name').textContent = H.name.toUpperCase(); $('#hr-rar').textContent = I.rar;
   $('#hr-desc').textContent = I.desc;
   $('#hr-img').src = A['sprite-' + id] || '';
