@@ -1006,6 +1006,67 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
 #g-result.mr #rs-s0 .rs-card .nm, #g-result.mr #rs-s2 .rs-card .nm { font-size: 20px; } #g-result.mr #rs-s0 .rs-card .row, #g-result.mr #rs-s2 .rs-card .row { font-size: 22px; gap: 7px; } #g-result.mr #rs-s0 .rs-card .dmg, #g-result.mr #rs-s2 .rs-card .dmg { font-size: 24px; } #g-result.mr #rs-s0 .rs-card .row svg, #g-result.mr #rs-s2 .rs-card .row svg { width: 22px; height: 22px; }
 #g-result.mr #rs-s1 .rs-card { top: calc(100% + 22px); padding: 9px 14px 10px; border-width: 4px; }
 #g-result.mr #rs-s1 .rs-card .nm { font-size: 29px; } #g-result.mr #rs-s1 .rs-card .row { font-size: 31px; } #g-result.mr #rs-s1 .rs-card .dmg { font-size: 33px; } #g-result.mr #rs-s1 .rs-card .row svg { width: 31px; height: 31px; }
+/* ===== TELAS DE VITÓRIA / DERROTA (6 de cada; prefixo rv- para não colidir com outras classes) ===== */
+#rs-title, #rs-vsel { display: none; }
+#g-result[class*="rv"] #rs-title { display: block; position: absolute; left: var(--tx, 4%); top: var(--ty, 3%); width: var(--tw, 46%); text-align: var(--ta, left); font-size: 84px; line-height: 1; white-space: nowrap; z-index: 5; color: var(--tc, #fff); -webkit-text-stroke: var(--tsw, 7px) var(--ts, #14161a); paint-order: stroke fill; text-shadow: 0 5px 0 rgba(0,0,0,.35); letter-spacing: .03em; animation: rs-pop .6s cubic-bezier(.2,1.6,.4,1) .15s both; }
+#g-result[class*="rv"] #rs-vsel { display: block; position: absolute; right: 14px; top: 12px; z-index: 40; padding: 6px 12px; font-size: 15px; -webkit-text-stroke: 3px #111; color: #fff; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.5); border-radius: 10px; }
+#g-result[class*="rv"] #rs-rays { display: none; }
+#g-result[class*="rv"]::before, #g-result[class*="rv"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; display: block; }
+#g-result[class*="rv"] .rs-num { left: calc(var(--tx, 4%) + 3%); top: 22%; }
+#g-result[class*="rv"] #rs-place { left: var(--px, 4%); top: 25%; }
+#g-result[class*="rv"] .rs-num { left: var(--nx, 21%); top: 26.2%; }
+#g-result[class*="rv"] .rs-num::before { content: '🏆'; font-size: .8em; margin-right: 8px; -webkit-text-stroke: 0; }
+#g-result[class*="rv"].mr .rs-card, #g-result[class*="rv"].mr.rs-lose .rs-card { background: linear-gradient(180deg, rgba(22,24,30,.94), rgba(12,13,17,.94)); border-color: var(--ac, #d8b25a); box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+#g-result[class*="rv"] .rs-card .nm::before { background: var(--ac, #d8b25a); }
+/* V1 — Estação (cinza-grafite, luz quente, trilhos) */
+#g-result.rv1 { --tc: #f3e2b0; --ts: #15171c; --ac: #d8b25a; background: linear-gradient(180deg,#14171d,#222730 62%,#0d0f13); }
+#g-result.rv1::before { background: radial-gradient(ellipse 55% 70% at 50% 38%, rgba(255,214,130,.26), transparent 70%), linear-gradient(100deg, transparent 18%, rgba(255,255,255,.05) 22%, transparent 27%, transparent 70%, rgba(255,255,255,.04) 74%, transparent 79%); }
+#g-result.rv1::after { background: linear-gradient(#a3a9b3,#a3a9b3) 0 86%/100% 3px no-repeat, linear-gradient(#a3a9b3,#a3a9b3) 0 92%/100% 3px no-repeat, repeating-linear-gradient(90deg,#1a1c21 0 16px,transparent 16px 64px) 0 84%/100% 11% no-repeat, linear-gradient(0deg,rgba(0,0,0,.55),transparent 22%); }
+/* V2 — Vagão (aço escuro, janelas acesas, selo âmbar) */
+#g-result.rv2 { --tc: #ffffff; --ts: #1a1d22; --ac: #e0a040; background: linear-gradient(180deg,#1d2127,#2b3038 58%,#12151a); }
+#g-result.rv2::before { background: linear-gradient(#323840,#323840) 0 52%/100% 24% no-repeat, repeating-linear-gradient(90deg,rgba(255,205,120,.55) 0 64px,transparent 64px 150px) 30px 56%/100% 9% no-repeat, linear-gradient(#171a1f,#171a1f) 0 76%/100% 2.5% no-repeat; }
+#g-result.rv2::after { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(0,0,0,0), rgba(0,0,0,.55)), repeating-linear-gradient(90deg,#444a54 0 6px,transparent 6px 150px) 0 56%/100% 20% no-repeat; opacity: .8; }
+/* V3 — Holofote (preto, foco de luz no centro, dourado discreto) */
+#g-result.rv3 { --tc: #ffd86a; --ts: #0b0b0e; --ac: #ffd86a; --tx: 0; --tw: 100%; --ta: center; --px: 36%; --nx: 50%; background: #0c0d11; }
+#g-result.rv3::before { background: conic-gradient(from 180deg at 50% -8%, transparent 0 158deg, rgba(255,255,255,.1) 170deg, rgba(255,255,255,.2) 180deg, rgba(255,255,255,.1) 190deg, transparent 202deg 360deg), radial-gradient(ellipse 38% 12% at 50% 83%, rgba(255,235,190,.35), transparent 70%); }
+#g-result.rv3::after { background: radial-gradient(circle at 20% 30%, rgba(255,216,106,.8) 0 2px, transparent 3px), radial-gradient(circle at 78% 22%, rgba(255,216,106,.7) 0 2px, transparent 3px), radial-gradient(circle at 64% 70%, rgba(255,255,255,.6) 0 1.5px, transparent 3px), radial-gradient(circle at 30% 64%, rgba(255,255,255,.5) 0 1.5px, transparent 3px), radial-gradient(circle at 88% 60%, rgba(255,216,106,.6) 0 2px, transparent 3px); }
+#g-result.rv3 #rs-title { top: 2%; }
+#g-result.rv3 #rs-place { left: 33%; top: 19%; } #g-result.rv3 .rs-num { left: 47%; top: 20.5%; }
+/* V4 — Cartaz de Faroeste (papel envelhecido, tinta preta, selo vermelho) */
+#g-result.rv4 { --tc: #2a1b10; --ts: transparent; --tsw: 0px; --ac: #8a5a2a; background: radial-gradient(ellipse at 50% 45%, #e5d3a8, #c9b280 62%, #8f7648 100%); }
+#g-result.rv4::before { inset: 14px; border: 4px double #4a331c; opacity: .85; background: repeating-linear-gradient(0deg, rgba(90,60,20,.04) 0 2px, transparent 2px 5px); }
+#g-result.rv4::after { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60,35,10,.45)); }
+#g-result.rv4 #rs-title { font-family: Georgia, "Times New Roman", serif; font-weight: 900; text-shadow: 3px 3px 0 rgba(120,80,30,.35); -webkit-text-stroke: 0; font-size: 80px; letter-spacing: .08em; }
+#g-result.rv4 .rs-num { color: #2a1b10; -webkit-text-stroke: 0; text-shadow: none; } #g-result.rv4 .rs-num small { color: #8a1d12; -webkit-text-stroke: 0; }
+#g-result.rv4 #rs-place { background: #8a1d12; clip-path: none; border-radius: 50%; width: 92px; height: 92px; padding: 0; transform: rotate(-10deg); font-size: 38px; -webkit-text-stroke: 4px #3a0a06; border: 4px double #e5d3a8; top: 23%; }
+#g-result.rv4 .rs-card, #g-result.rv4.mr .rs-card, #g-result.rv4.mr.rs-lose .rs-card { background: linear-gradient(180deg, rgba(58,38,18,.93), rgba(34,22,10,.93)); border-color: #e5d3a8; }
+/* V5 — Trilhos em perspectiva (azul-aço, ponto de fuga) */
+#g-result.rv5 { --tc: #e9f1fb; --ts: #0c1118; --ac: #6fb4e8; background: linear-gradient(180deg,#0e141c,#1b2633 55%,#0a0e14); }
+#g-result.rv5::before { background: radial-gradient(ellipse 30% 14% at 50% 56%, rgba(190,225,255,.5), transparent 70%), conic-gradient(from 90deg at 50% 56%, transparent 0 41deg, rgba(140,160,185,.0) 41deg, rgba(150,170,195,.55) 41.6deg, transparent 42.4deg 137.6deg, rgba(150,170,195,.55) 138.4deg, transparent 139.2deg 180deg, transparent 180deg 360deg); }
+#g-result.rv5::after { background: repeating-linear-gradient(0deg, rgba(120,140,165,.18) 0 2px, transparent 2px 38px) 0 56%/100% 44% no-repeat; -webkit-mask: linear-gradient(0deg,#000,transparent); mask: linear-gradient(0deg,#000,transparent); }
+/* V6 — Aço claro (cinza escovado, faixa diagonal, acento verde-água) */
+#g-result.rv6 { --tc: #12181f; --ts: transparent; --tsw: 0px; --ac: #23a39a; --tw: 55%; background: linear-gradient(135deg,#e4e7ea,#c8cdd2 55%,#aeb4ba); }
+#g-result.rv6::before { background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 3px, transparent 3px 22px), linear-gradient(115deg, transparent 62%, rgba(35,163,154,.9) 62.2% 64%, transparent 64.2% 66%, rgba(35,163,154,.55) 66.2% 67%, transparent 67.2%); }
+#g-result.rv6::after { background: linear-gradient(0deg, rgba(20,28,34,.35), transparent 30%); }
+#g-result.rv6 #rs-title { text-shadow: 4px 4px 0 rgba(35,163,154,.55); }
+#g-result.rv6 .rs-num { color: #12181f; -webkit-text-stroke: 0; text-shadow: none; } #g-result.rv6 .rs-num small { color: #15857d; -webkit-text-stroke: 0; }
+#g-result.rv6 #rs-place { background: #12181f; clip-path: none; border-radius: 10px; width: 100px; height: 64px; transform: none; font-size: 34px; -webkit-text-stroke: 0; top: 25%; }
+/* ---- DERROTA: mesma família, mais fria e apagada ---- */
+#g-result.rs-lose.rv1 { --tc: #c9ced6; --ac: #7e8794; background: linear-gradient(180deg,#101318,#1a1e25 62%,#0a0b0e); }
+#g-result.rs-lose.rv1::before { background: repeating-linear-gradient(105deg, rgba(180,195,215,.1) 0 1px, transparent 1px 16px), radial-gradient(ellipse 60% 60% at 50% 40%, rgba(120,140,170,.12), transparent 70%); }
+#g-result.rs-lose.rv2 { --tc: #d6d9de; --ac: #8a929c; background: linear-gradient(180deg,#14171b,#1e2227 58%,#0c0e11); }
+#g-result.rs-lose.rv2::before { background: linear-gradient(#262a30,#262a30) 0 52%/100% 24% no-repeat, repeating-linear-gradient(90deg,rgba(255,205,120,.07) 0 64px,transparent 64px 150px) 30px 56%/100% 9% no-repeat, linear-gradient(#101215,#101215) 0 76%/100% 2.5% no-repeat, radial-gradient(circle at 92% 58%, rgba(255,60,50,.8) 0 5px, rgba(255,60,50,.25) 6px 22px, transparent 24px); }
+#g-result.rs-lose.rv3 { --tc: #aab0ba; --ac: #8e96a3; background: #08090c; }
+#g-result.rs-lose.rv3::before { background: conic-gradient(from 180deg at 50% -8%, transparent 0 165deg, rgba(200,210,225,.07) 173deg, rgba(200,210,225,.13) 180deg, rgba(200,210,225,.07) 187deg, transparent 195deg 360deg), radial-gradient(ellipse 34% 10% at 50% 83%, rgba(190,200,220,.22), transparent 70%); }
+#g-result.rs-lose.rv3::after { background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.65)); }
+#g-result.rs-lose.rv4 { --tc: #3a2a22; background: radial-gradient(ellipse at 50% 45%, #cdbd9c, #a89570 62%, #5e4c2e 100%); }
+#g-result.rs-lose.rv4::before { border-color: #3a2a1a; background: repeating-linear-gradient(0deg, rgba(60,40,10,.06) 0 2px, transparent 2px 5px), linear-gradient(25deg, transparent 48%, rgba(60,40,20,.35) 48.3% 48.8%, transparent 49%); }
+#g-result.rs-lose.rv4 #rs-place { background: #3a3a3a; }
+#g-result.rs-lose.rv5 { --tc: #c4d0de; --ac: #7a8da3; background: linear-gradient(180deg,#0a0d12,#131a22 55%,#07090c); }
+#g-result.rs-lose.rv5::before { background: radial-gradient(circle at 50% 56%, rgba(255,70,60,.75) 0 4px, rgba(255,70,60,.2) 5px 26px, transparent 28px), conic-gradient(from 90deg at 50% 56%, transparent 0 41deg, rgba(110,125,145,.45) 41.6deg, transparent 42.4deg 137.6deg, rgba(110,125,145,.45) 138.4deg, transparent 139.2deg 360deg); }
+#g-result.rs-lose.rv6 { --tc: #1a1f26; --ac: #7f8790; background: linear-gradient(135deg,#c9cdd1,#aeb3b8 55%,#8d9298); }
+#g-result.rs-lose.rv6::before { background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 3px, transparent 3px 22px), linear-gradient(115deg, transparent 62%, rgba(150,60,55,.85) 62.2% 64%, transparent 64.2% 66%, rgba(150,60,55,.5) 66.2% 67%, transparent 67.2%); }
+#g-result.rs-lose.rv6 #rs-title { text-shadow: 4px 4px 0 rgba(150,60,55,.5); } #g-result.rs-lose.rv6 .rs-num small { color: #8c3a35; }
 .rs-btn { position: absolute; border: 0; cursor: pointer; font-family: inherit; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.55); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
 .rs-btn:active { transform: translateY(3px); }
 #rs-again { left: 828px; top: 634px; width: 290px; height: 72px; font-size: 27px; background: linear-gradient(180deg, #ffe23a, #ffa400); box-shadow: 0 6px 0 #a45a00, inset 0 0 0 3px #fff3a0; }
@@ -1224,7 +1285,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
     <button class="emo-btn" id="emo-g" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="ew" id="ew-g" hidden></div>
     <div id="g-tut" hidden><div class="tt-box"><small id="tut-step"></small><div id="tut-txt" class="d"></div><button id="tut-ok" class="pill-btn green d" hidden>COMEÇAR A JOGAR!</button></div><div class="tt-joy"><i></i><b class="d">ARRASTE AQUI</b></div><button id="tut-skip" class="hud pill-btn d">PULAR</button></div>
     <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d" id="bi-ttl">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
-    <div id="g-result" hidden><div id="rs-rays"></div><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
+    <div id="g-result" hidden><div id="rs-rays"></div><div id="rs-title" class="d"></div><button id="rs-vsel" class="d" type="button"></button><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
       <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR DE NOVO</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
     <div id="g-hint" class="d">Arraste à esquerda para andar · arraste o botão vermelho para mirar e solte para atirar</div>
   </section>
@@ -6750,7 +6811,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v206';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v207';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9284,8 +9345,16 @@ function rsCount(delay) {                                                // núm
   const step = (now) => { if (!res) return; const k = Math.max(0, Math.min(1, (now - t0) / 1200)), e = 1 - Math.pow(1 - k, 3); els.forEach((b) => { b.textContent = Math.round(+b.dataset.n * e); }); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+function applyResVariant() {                                           // 0 = tela original (imagem); 1..6 = telas novas (CSS)
+  const box = $('#g-result'), w = !!box.dataset.win; let v = 1; try { v = +localStorage.getItem('nexora_resv'); if (!(v >= 0 && v <= 6)) v = 1; } catch (e) { v = 1; }
+  box.className = (w ? 'rs-win' : 'rs-lose') + ' mr' + (v ? ' rv' + v : '');
+  box.style.backgroundImage = v ? '' : `url(${A[w ? 'res-win' : 'res-lose']})`;
+  $('#rs-title').textContent = w ? 'VITÓRIA' : 'DERROTA';
+  const b = $('#rs-vsel'); b.textContent = v ? 'TELA ' + v + '/6' : 'ORIGINAL';
+  b.onclick = () => { try { localStorage.setItem('nexora_resv', String((v + 1) % 7)); } catch (e) {} applyResVariant(); };
+}
 function rsConfetti(win) {
-  const c = $('#rs-conf'); const cols = win ? ['#ffd23a', '#ffffff', '#4fd0ff', '#ff5ccf', '#6dff7a'] : ['#ff6a4a', '#ffb03a'];
+  const c = $('#rs-conf'), nv = /rv\d/.test($('#g-result').className); const cols = nv ? (win ? ['#f3d98a', '#ffffff', '#bfc7d1'] : ['#7e8794', '#aab0ba']) : win ? ['#ffd23a', '#ffffff', '#4fd0ff', '#ff5ccf', '#6dff7a'] : ['#ff6a4a', '#ffb03a'];
   c.innerHTML = Array.from({ length: win ? 46 : 14 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[(Math.random() * cols.length) | 0]};animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 4}s;width:${6 + Math.random() * 8}px"></i>`).join('');
 }
 function stopRes() { if (res) { clearInterval(res.iv); clearInterval(res.hv); res = null; } }
@@ -9324,7 +9393,7 @@ function onMatchEnd(win, stats, fwPlace) {
   const gained = r.state.trophies - before.trophies, gotOrb = r.state.orbs.ready > before.orbs.ready, gotBig = (r.state.orbs.bigReady || 0) > (before.orbs.bigReady || 0);
   lastTrophyGain = { before: before.trophies, after: r.state.trophies, gained };
   const shownWin = gained > 0 ? true : gained < 0 ? false : win;                                  // o nome da tela segue os troféus: ganhou troféu = VITÓRIA (em qualquer posição); só perdeu troféu = DERROTA
-  const box = $('#g-result'); box.className = (shownWin ? 'rs-win' : 'rs-lose') + ' mr'; box.style.backgroundImage = `url(${A[shownWin ? 'res-win' : 'res-lose']})`; box.hidden = false; { const pl = $('#rs-place'); pl.hidden = !(fwPlace > 0); pl.textContent = '#' + place; }
+  const box = $('#g-result'); box.dataset.win = shownWin ? '1' : ''; applyResVariant(); box.hidden = false; { const pl = $('#rs-place'); pl.hidden = !(fwPlace > 0); pl.textContent = '#' + place; }
   $('#rs-trophy').style.animation = 'none'; void $('#rs-trophy').offsetWidth; $('#rs-trophy').style.animation = 'rs-pop .6s cubic-bezier(.2,1.8,.4,1) .5s both'; $('#rs-trophy').innerHTML = `${gained > 0 ? '+' + gained : gained < 0 ? '−' + Math.abs(gained) : '0'}${gotBig ? '<small>BAÚ GRANDE!</small>' : gotOrb ? '<small>ORBE!</small>' : ''}`;
   // vagas: eu no centro, aliados nas laterais — cada um com o herói que usou na partida, de corpo inteiro e animado como no lobby
   const all0 = (stats && stats.length) ? stats : [{ id: Online.id, name: 'Jogador', h: store.get().selectedHero, dmg: 0, kills: 0, deaths: 0 }];
