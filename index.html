@@ -3410,12 +3410,23 @@ function createGame(host, A, hooks) {
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
-    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } hero.dead = FW ? 1e9 : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (FW) { dropPower(hero, hero.circuits); hero.circuits = 0; hero.maxHp = hero.baseHp; } hero.dead = FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+  }
+  const mateAlive = (u) => u === hero ? bots.some((b) => sameTm(b, hero) && b.dead <= 0) : ((sameTm(hero, u) && hero.dead <= 0) || bots.some((o) => o !== u && sameTm(o, u) && o.dead <= 0));   // dupla: o parceiro ainda está vivo?
+  const DUO_RESPAWN = 15;                                                // dupla (Faroeste): quem cai renasce em 15 s enquanto o parceiro estiver vivo
+  function dropPower(u, n) {                                             // quem cai larga TODOS os Circuitos de Poder que tinha pegado, espalhados ao redor
+    if (!(n > 0) || NET.role === 'client') return;
+    for (let i = 0; i < n; i++) {
+      let x = u.x, y = u.y;
+      for (let k = 0; k < 8; k++) { const a = Math.random() * 6.283, d = 28 + Math.random() * 44, px = u.x + Math.cos(a) * d, py = u.y + Math.sin(a) * d * 0.8; if (!solidAt(grid, px, py)) { x = px; y = py; break; } }
+      orbs.push({ x, y, age: 0, toss: 0.35 });
+    }
   }
   function checkWipe() { if (!FW && !ended && hero.dead > 0 && bots.every((b) => b.dead > 0)) { ended = 'lose'; endT = 1.6; } }   // todos caídos ao mesmo tempo: derrota
   function spawnFx(u) { u.spawn = GM_SPAWNFX; rfx.push({ x: u.x, y: u.y, age: 0, life: 1.1 }); gsfx.wave && gsfx.wave(); }
   function respawn() {
-    const sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
+    let sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
+    { const mt = TEAMS && bots.find((b) => sameTm(b, hero) && b.dead <= 0); if (mt) sp = ar.spawns.reduce((bst, p) => Math.hypot(p[0] - mt.x, p[1] - mt.y) < Math.hypot(bst[0] - mt.x, bst[1] - mt.y) ? p : bst, ar.spawns[0]); }   // dupla: renasce no ponto mais perto do parceiro
     hero.x = sp[0]; hero.y = sp[1]; hero.hp = hero.maxHp; hero.ammo = GM_BARS.max; hero.fuel = GM_FLAME.max; hero.dash = null; hero.dead = 0; hero.reveal = 0; hero.sinceHit = 99; spawnFx(hero);
   }
   function clientAtkSound() {                                       // amigo: o dono calcula o golpe, mas o som do seu ataque sai aqui na hora
@@ -3476,9 +3487,10 @@ function createGame(host, A, hooks) {
     gsfx.nocCast(); src.fireT = performance.now();
   }
   function nocBreak(owner, x, y, r, base, walls) {                    // caixas e barris no raio (e, no Super, paredes quebráveis); só o herói e os amigos quebram (a IA não)
-    if (owner && owner !== hero && !owner.remote) return;
-    const sc = owner && owner !== hero ? owner.lvf : LVF();
+    const isBot = !!(owner && owner !== hero && !owner.remote);         // bot do Noctus também quebra a Caixa Nexo (antes a IA ficava parada atirando e nada acontecia)
+    const sc = owner && owner !== hero ? (owner.lvf || 1) : LVF();
     for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - x, bx.r * AR_T + 16 - y) < r + 20) boxHit(bx.c, bx.r, Math.round(base * sc));
+    if (isBot) return;                                                  // mas a IA não quebra paredes nem acende barril
     for (const k of [0, 0.35, 0.7, 1]) for (let a = 0; a < 8; a++) { const px = x + Math.cos(a * 0.785) * r * k, py = y + Math.sin(a * 0.785) * r * k; if (walls) breakAt(px, py); else if (FW) tntNear(px, py); }
   }
   function nocPool(owner, x, y, r, base, cg) { zones.push({ k: 'fire', x, y, age: 0, life: NA.poolSec + 0.04, r, base, pk: NA.poolPct, cg: cg || 0, tm: new Map(), owner }); }
@@ -3848,7 +3860,7 @@ function createGame(host, A, hooks) {
   function fwPlan(b, dt, nf, nd, hpf) {
     const P = BOT_AI[b.id], g = gas, R = { fight: false, box: null, goal: null, wait: false };
     if (b.want === undefined) { b.want = 3 + ((Math.random() * 3) | 0); b.hider = Math.random() < 0.5; b.hidCd = 0; b.th = Math.random() * 0.4; b.pt = 4 + Math.random() * 5; }
-    b.th -= dt; if (b.hidCd > 0) b.hidCd -= dt;
+    b.th -= dt; if (b.hidCd > 0) b.hidCd -= dt; if (b.skipT > 0) b.skipT -= dt;
     if (b.state === 'retreat') {                                       // RECUO TÁTICO: pouca vida = sai da linha de tiro, usa cobertura/moita e não atira à toa (regenera parado)
       const threat = nf && (nd < P.range * 1.5 || b.sinceHurt < 2.5) ? nf : null;
       if (b.th <= 0) {
@@ -3886,7 +3898,7 @@ function createGame(host, A, hooks) {
       if (best) { b.gmode = 'orb'; b.go = best; b.arrived = false; }
       else if (b.circuits < b.want && !endgame) {
         let bb = null, sc = 1e9;
-        for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const x = bx.c * AR_T + 20, y = bx.r * AR_T + 20; if (gasSafeTarget(x, y)) continue; let d = Math.hypot(x - b.x, y - b.y); for (const o of bots) if (o !== b && o.dead <= 0) { if (o.gbx === bx) d += 140; if (Math.hypot(o.x - x, o.y - y) < 190) d += 260; } if (d < sc) { sc = d; bb = bx; } }
+        for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const x = bx.c * AR_T + 20, y = bx.r * AR_T + 20; if (gasSafeTarget(x, y)) continue; let d = Math.hypot(x - b.x, y - b.y); if (b.skipT > 0 && b.skipBox === bx) d += 5000; for (const o of bots) if (o !== b && o.dead <= 0) { if (o.gbx === bx) d += 140; if (Math.hypot(o.x - x, o.y - y) < 190) d += 260; } if (d < sc) { sc = d; bb = bx; } }
         if (bb) { b.gmode = 'box'; b.gbx = bb; b.arrived = false; }
       }
       if (!best && !b.gbx) {
@@ -3907,7 +3919,12 @@ function createGame(host, A, hooks) {
     }
     if (b.probeP) { b.probeT -= dt; if (b.ammo < b.probeA - 0.5 || b.probeT <= 0 || R.fight) b.probeP = null; else R.probe = b.probeP; }
     if (b.gmode === 'orb' && b.go && orbs.includes(b.go)) { R.goal = [b.go.x, b.go.y]; return R; }
-    if (b.gmode === 'box' && b.gbx && b.gbx.hp > 0) { R.box = b.gbx; return R; }
+    if (b.gmode === 'box' && b.gbx && b.gbx.hp > 0) {
+      if (b.gbxRef !== b.gbx) { b.gbxRef = b.gbx; b.gbxT = 0; b.gbxHp = b.gbx.hp; }                  // travou numa caixa que não perde vida (parede no caminho, nicho...): desiste e escolhe outra
+      else { b.gbxT += dt; if (b.gbx.hp < b.gbxHp - 1) { b.gbxHp = b.gbx.hp; b.gbxT = 0; } }
+      if (b.gbxT > 6) { b.skipBox = b.gbx; b.skipT = 25; b.gbx = null; b.gbxRef = null; b.gmode = 'hunt'; b.th = 0; return R; }
+      R.box = b.gbx; return R;
+    }
     if (b.gmode === 'orb' || b.gmode === 'box') { b.th = 0; b.gmode = 'hunt'; }
     if (b.gmode === 'hide' && b.spot) {
       if (Math.hypot(b.spot[0] - b.x, b.spot[1] - b.y) < 14) { b.arrived = true; R.wait = true; b.ht -= dt; if (b.ht <= 0) { b.hidCd = 14; b.gmode = 'hunt'; b.arrived = false; b.th = 0; } }
@@ -3988,7 +4005,8 @@ function createGame(host, A, hooks) {
         }
       } else if (tg && tg.box) {                                        // farm: chega perto da Caixa Nexo e fica atirando nela
         b.face = tg.x >= b.x ? 1 : -1;
-        if (td > Math.min(P.ideal, 120) + 8) { const [px, py] = pathStep(b.x, b.y, tg.x, tg.y), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; }
+        const clr0 = clearLine(b.x, b.y, b.x + (tg.x - b.x) * Math.max(0, 1 - 28 / (td || 1)), b.y + (tg.y - b.y) * Math.max(0, 1 - 28 / (td || 1)), 3);
+        if (td > Math.min(P.ideal, 120) + 8 || (!clr0 && !tg.probe)) { const [px, py] = pathStep(b.x, b.y, tg.x, tg.y), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; }
       } else if (tg) {
         const ux = (tg.x - b.x) / (td || 1), uy = (tg.y - b.y) / (td || 1); b.face = ux >= 0 ? 1 : -1;
         if (td > P.ideal + 14) { const [px, py] = pathStep(b.x, b.y, tg.x, tg.y), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; }
@@ -4267,7 +4285,8 @@ function createGame(host, A, hooks) {
   }
   function fwOut(b, by) {                                            // eliminado de vez: sem renascer
     if (b.dummy) { b.dead = 1e9; pop(b.x, b.y - GM_HERO.height - 30, 'DERRUBADO!', '#ffd24a'); if (TUT) TUT.k++; return; }
-    b.dead = 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
+    dropPower(b, b.circuits); b.circuits = 0; b.maxHp = b.baseHp || b.maxHp;
+    b.dead = TEAMS && mateAlive(b) ? DUO_RESPAWN : 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
     pop(b.x, b.y - GM_HERO.height - 52, who ? 'por ' + who : 'na tempestade', '#ffd24a'); fwLeft(); b.place = fwAliveN + 1;
   }
   let fwAliveN = 10, fwWon = false, fwPlace = 10, teamPl = {}, pe = {}, peEnded = false;   // teamPl: colocação de cada dupla ao cair; pe: por amigo (id -> colocação)
@@ -4305,6 +4324,8 @@ function createGame(host, A, hooks) {
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0; fwVel(heroP, hero.x, hero.y, dt);
     fwLeft();
     if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
+      if (hero.dead > 0 && hero.dead < 1e8 && !mateAlive(hero)) hero.dead = 1e9;                       // o parceiro caiu enquanto eu esperava renascer: a dupla acabou
+      for (const b of bots) if (b.dead > 0 && b.dead < 1e8 && !mateAlive(b)) b.dead = 1e9;
       const tm = new Set(); if (hero.dead <= 0) tm.add(0); for (const b of bots) if (b.dead <= 0) tm.add(b.team);
       for (let t = 0; t <= 4; t++) if (!tm.has(t) && teamPl[t] === undefined) teamPl[t] = tm.size ? Math.min(9, 2 * (tm.size + 1) - 1) : 1;   // 1ª dupla = 1º lugar; 2ª = 3º; 3ª = 5º; 4ª = 7º; 5ª = 9º (provisório)
       if (tm.size === 1) { const w = [...tm][0]; if (teamPl[w] === undefined) teamPl[w] = 1; }
@@ -5038,11 +5059,41 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
 
+  // ANEL DE BASE: elipse no chão sob o boneco (abaixo do corpo/sombra). Eu = verde, aliado = azul, inimigo = vermelho; Super carregada = dourado pulsando com 3 faíscas.
+  function drawRing(h, x, y, summon, owner) {
+    const own = summon ? (owner || hero) : h;
+    const enemy = FW && own !== hero && !sameTm(own, hero);
+    const c = enemy ? '#FF3333' : own === hero ? '#00FF66' : '#00BFFF';
+    const rg = h._rg || (h._rg = { hp: h.hp, circ: h.circuits || 0, fl: 0, waves: [] });
+    if (!summon) {
+      if (h.hp < rg.hp - 0.5) rg.fl = 0.1;
+      if (h.hp > rg.hp + 0.5 || (h.circuits || 0) > rg.circ) rg.waves.push(t);
+      rg.hp = h.hp; rg.circ = h.circuits || 0;
+    }
+    const dtf = Math.min(0.05, Math.max(0, t - (rg.pt || t))); rg.pt = t; rg.fl = Math.max(0, rg.fl - dtf);
+    const need = h === hero ? supNeed() : (GM_SUP.hits[h.id] || 18);
+    const gold = !summon && h.charge >= need && h.dead <= 0;
+    const aimS = gold && h === hero && aim.on && aim.kind === 'sup';
+    let rx = summon ? 13 : 20, ry = summon ? 9 : 14, a = 1;
+    if (!summon && h.bush && !enemy) a = 0.35;
+    const pul = gold ? 1 + 0.08 * (0.5 + 0.5 * Math.sin(t * (aimS ? 11 : 6))) : 1; rx *= pul; ry *= pul;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.ellipse(x, y + 1, rx, ry, 0, 0, 7);
+    ctx.fillStyle = c; ctx.globalAlpha = a * 0.2; ctx.fill(); ctx.globalAlpha = a;
+    if (gold) { ctx.fillStyle = '#FFD700'; ctx.globalAlpha = a * 0.08; ctx.fill(); ctx.globalAlpha = a; }
+    ctx.shadowColor = gold ? '#FFD700' : c; ctx.shadowBlur = aimS ? 16 : gold ? 9 : 5;
+    ctx.lineWidth = summon ? 2 : 3; ctx.strokeStyle = rg.fl > 0 ? '#ffffff' : gold ? '#FFD700' : c;
+    ctx.stroke(); if (aimS) ctx.stroke(); ctx.shadowBlur = 0;
+    if (gold) { const sp = t * (aimS ? 4.2 : 1.6); ctx.fillStyle = '#fff6b0'; for (let i = 0; i < 3; i++) { const an = sp + i * 2.0944; ctx.beginPath(); ctx.arc(x + Math.cos(an) * rx, y + 1 + Math.sin(an) * ry, 2.2, 0, 7); ctx.fill(); } }
+    for (let i = rg.waves.length - 1; i >= 0; i--) { const k = (t - rg.waves[i]) / 0.55; if (k >= 1) { rg.waves.splice(i, 1); continue; } ctx.globalAlpha = a * (1 - k) * 0.85; ctx.lineWidth = 2; ctx.strokeStyle = '#d8ffe8'; ctx.beginPath(); ctx.ellipse(x, y + 1, rx + k * 22, ry + k * 15, 0, 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
   function drawWolf(w = wolf) {
     if (!w) return;
     const wk = GM_WOLFWALK, wim = sprites.wolfwalk2;
     if (wim && wim.complete) {                                         // lobo 2D novo: 4 direções, andar de 4 patas e mordida
       const x = w.x - cam.x, y = w.y - cam.y, grow = Math.min(1, w.born / 0.25);
+      drawRing(w, x, y, true, w.owner);
       if (w._px === undefined) { w._px = w.x; w._py = w.y; w.side = w.face >= 0 ? 'dir' : 'esq'; w._wk = 0; }
       const dx = w.x - w._px, dy = w.y - w._py, mvd = Math.hypot(dx, dy); w._px = w.x; w._py = w.y;
       if (mvd > 0.15) { w.side = Math.abs(dx) > Math.abs(dy) * 1.15 ? (dx > 0 ? 'dir' : 'esq') : (dy > 0 ? 'baixo' : 'cima'); w._wk += mvd * 0.17; }
@@ -5135,6 +5186,7 @@ function createGame(host, A, hooks) {
     const d3 = GM_3D[h.id];
     const bob = h.moving ? Math.abs(Math.sin(h.walk)) * 5 : Math.sin(t * 2) * 1;
     const x = h.x - cam.x, y = h.y - cam.y;
+    drawRing(h, x, y);
     ctx.save();
     const air = h.dash && h.dash.air ? h.dash.air : 0;
     ctx.globalAlpha = 0.28 * (1 - Math.min(.5, air / 160)); ctx.fillStyle = '#3a1500'; ctx.beginPath(); ctx.ellipse(x, y + 2, 14 - air * .05, 6 - air * .02, 0, 0, 7); ctx.fill();
@@ -5224,7 +5276,7 @@ function createGame(host, A, hooks) {
     ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#fff';
     ctx.strokeText(Math.ceil(h.hp), cx, by - 8); ctx.fillText(Math.ceil(h.hp), cx, by - 8);
     { const nm = h === hero ? myName() : h.name; ctx.font = '800 10px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = h === hero ? '#ffe9a8' : (FW ? (sameTm(h, hero) ? '#9dff8a' : '#ff9a9a') : '#9fe8ff'); ctx.strokeText(nm, cx, by - 21); ctx.fillText(nm, cx, by - 21); ctx.fillStyle = '#fff'; }
-    if (h === hero) { const im = sprites.power, ix2 = bx + bw + 4;                           // Circuitos de Poder da partida, ao lado da barra de vida
+    if (h === hero || (FW && h.circuits > 0)) { const im = sprites.power, ix2 = bx + bw + 4;                           // Circuitos de Poder da partida, ao lado da barra de vida
       if (im && im.complete) ctx.drawImage(im, 3 * 192, 0, 192, 192, ix2, by + bh / 2 - 10, 20, 20);
       ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#9dff8a'; ctx.strokeText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.fillText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.textAlign = 'center'; }
     const ay = fy + 12, aw = 50, ah = 6, ax = cx - aw / 2;
@@ -6648,7 +6700,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v204';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v205';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9221,7 +9273,8 @@ function onMatchEnd(win, stats, fwPlace) {
     store.update((s) => msApply(s, { place, win, hero: me.h || s.selectedHero, kills: me.kills || 0, dmg: me.dmg || 0, sup: me.sup || 0, circ: me.circ || 0, fw: fwPlace > 0, boxes: me.boxes || 0, secs: me.secs || 0 })); }
   const gained = r.state.trophies - before.trophies, gotOrb = r.state.orbs.ready > before.orbs.ready, gotBig = (r.state.orbs.bigReady || 0) > (before.orbs.bigReady || 0);
   lastTrophyGain = { before: before.trophies, after: r.state.trophies, gained };
-  const box = $('#g-result'); box.className = (win ? 'rs-win' : 'rs-lose') + ' mr'; box.style.backgroundImage = `url(${A[win ? 'res-win' : 'res-lose']})`; box.hidden = false; { const pl = $('#rs-place'); pl.hidden = !(fwPlace > 0); pl.textContent = '#' + place; }
+  const shownWin = gained > 0 ? true : gained < 0 ? false : win;                                  // o nome da tela segue os troféus: ganhou troféu = VITÓRIA (em qualquer posição); só perdeu troféu = DERROTA
+  const box = $('#g-result'); box.className = (shownWin ? 'rs-win' : 'rs-lose') + ' mr'; box.style.backgroundImage = `url(${A[shownWin ? 'res-win' : 'res-lose']})`; box.hidden = false; { const pl = $('#rs-place'); pl.hidden = !(fwPlace > 0); pl.textContent = '#' + place; }
   $('#rs-trophy').style.animation = 'none'; void $('#rs-trophy').offsetWidth; $('#rs-trophy').style.animation = 'rs-pop .6s cubic-bezier(.2,1.8,.4,1) .5s both'; $('#rs-trophy').innerHTML = `${gained > 0 ? '+' + gained : gained < 0 ? '−' + Math.abs(gained) : '0'}${gotBig ? '<small>BAÚ GRANDE!</small>' : gotOrb ? '<small>ORBE!</small>' : ''}`;
   // vagas: eu no centro, aliados nas laterais — cada um com o herói que usou na partida, de corpo inteiro e animado como no lobby
   const all0 = (stats && stats.length) ? stats : [{ id: Online.id, name: 'Jogador', h: store.get().selectedHero, dmg: 0, kills: 0, deaths: 0 }];
@@ -9236,7 +9289,7 @@ function onMatchEnd(win, stats, fwPlace) {
     sl.el.style.animation = 'none'; void sl.el.offsetWidth; sl.el.style.animation = '';                 // reinicia a entrada animada
     sl.card.classList.toggle('me', isMe); sl.card.innerHTML = rsCard(u, isMe, isBest(u)); rsFig(sl, u.h);
   });
-  rsConfetti(win);
+  rsConfetti(shownWin);
   $('#rs-emotes').innerHTML = ''; const bt = $('#rs-again'); bt.classList.remove('off', 'wait');
   stopRes(); res = { t0: performance.now(), pressed: false, done: false, ek: '', iv: setInterval(rsTick, 250), hv: setInterval(() => RSL.forEach((sl) => { if (sl && !sl.el.hidden && sl.key === 'hugi') hgPlay(sl.hg); }), 6000) }; rsTick(); rsCount(900);
   sfx.boom && sfx.boom();
