@@ -3612,7 +3612,9 @@ function createGame(host, A, hooks) {
     const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
-    } else if (hero.id === 'drak' || hero.id === 'kairo') {        // Drak: Investida Dracônica / Kairo: pula no inimigo (Impacto Titânico)
+    } else if (hero.id === 'drak') {                               // Drak: Garra de Brasa
+      garraCast(hero, d, true);
+    } else if (hero.id === 'kairo') {        // Kairo: pula no inimigo (Impacto Titânico)
       const len = drakLen(d, dir, dist);
       startDash(hero, d, len, true);
     } else if (hero.id === 'bangue') {                             // Chuva de Pólvora
@@ -3700,6 +3702,55 @@ function createGame(host, A, hooks) {
     dfx.push({ k: 'kring', x: u.x, y: u.y, age: 0, life: .55 }); for (let i = 0; i < 14; i++) dfx.push({ k: 'dust', x: u.x, y: u.y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 120, age: 0, life: .45 + Math.random() * .3 });
     shakeT = 0.28; gsfx.boom && gsfx.boom(0);
   }
+  // ---- Drak: Super GARRA DE BRASA (disparo linear de 240x28 px; para em parede; puxa o inimigo a 45 px em 0,25 s) ----
+  const GARRA = { L: 240, W: 28, pull: 0.25, stop: 45, dmg: [600, 638, 675, 713, 750], burn: [80, 85, 90, 95, 100] };
+  const pulls = [], garras = [];
+  function garraCast(u, d, isHero) {
+    let L = GARRA.L; for (let sd = 8; sd <= GARRA.L; sd += 4) if (solidAt(grid, u.x + d[0] * sd, u.y + d[1] * sd)) { L = sd - 4; break; }
+    const lv = Math.max(1, Math.min(5, isHero ? (hero.lvl || 5) : 5)) - 1, dm = isHero ? GARRA.dmg[lv] : GARRA.dmg[4], bt = isHero ? GARRA.burn[lv] : Math.round(GARRA.burn[4] * (u.lvf || 1));
+    let best = null, bp = 1e9;
+    for (const e of botFoes()) { const vx = e.x - u.x, vy = e.y - u.y, p = vx * d[0] + vy * d[1]; if (p < 0 || p > L + e.r) continue; if (Math.abs(vx * d[1] - vy * d[0]) > GARRA.W / 2 + e.r * 0.7) continue; if (p < bp) { bp = p; best = e; } }
+    let box = null; for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const vx = bx.c * AR_T + 20 - u.x, vy = bx.r * AR_T + 16 - u.y, p = vx * d[0] + vy * d[1]; if (p < 0 || p > L + 10 || Math.abs(vx * d[1] - vy * d[0]) > 24) continue; if (p < bp) { bp = p; box = bx; best = null; } }
+    const g = { u, x: u.x, y: u.y - GM_HERO.height * 0.42, d, L: best || box ? Math.min(L, bp) : L, age: 0, hit: !!best, tgt: best };
+    garras.push(g); gsfx.claw && gsfx.claw(2);
+    if (box) { boxHit(box.c, box.r, isHero ? dm : rdm(u, dm)); return; }
+    if (!best) return;
+    if (isHero) { if (best === robot) hitRobot(dm, false); else hitMini(best, dm, false); } else botHit(u, best, dm, 0);
+    applyBurn(best, bt, isHero ? null : u);
+    if (best === robot) return;
+    const real = best.bot || (best === heroP ? hero : best);
+    let tx = u.x + d[0] * GARRA.stop, ty = u.y + d[1] * GARRA.stop;
+    for (let k = GARRA.stop; k > 0; k -= 5) { tx = u.x + d[0] * k; ty = u.y + d[1] * k; if (!circleHitsSolid(grid, tx, ty, best.r || GM_HERO.radius)) break; }
+    if (real.burst) real.burst = 0; if (real.cd !== undefined) real.cd = Math.max(real.cd, 0.45); if (best !== heroP && !best.bot) best.stun = 0.4;
+    if (real === hero) { hero.dash = null; queue.length = 0; }
+    for (let i = pulls.length - 1; i >= 0; i--) if (pulls[i].real === real) pulls.splice(i, 1);
+    pulls.push({ real, mini: best, t: 0, sx: real.x, sy: real.y, tx, ty });
+  }
+  function stepPulls(dt) {
+    for (let i = pulls.length - 1; i >= 0; i--) {
+      const q = pulls[i]; q.t += dt; const f = Math.min(1, q.t / GARRA.pull), e = 1 - Math.pow(1 - f, 2);
+      if (q.real.dead > 0 || (q.mini && q.mini.alive === false)) { pulls.splice(i, 1); continue; }
+      q.real.x = q.sx + (q.tx - q.sx) * e; q.real.y = q.sy + (q.ty - q.sy) * e; if (q.mini && q.mini !== q.real) { q.mini.x = q.real.x; q.mini.y = q.real.y; }
+      if (f >= 1) pulls.splice(i, 1);
+    }
+    for (let i = garras.length - 1; i >= 0; i--) { garras[i].age += dt; if (garras[i].age > 0.12 + GARRA.pull + 0.12) garras.splice(i, 1); }
+  }
+  function drawGarras() {
+    for (const g of garras) {
+      const o = g.u, ox = o.x - cam.x, oy = o.y - GM_HERO.height * 0.42 - cam.y, a = g.age, out = Math.min(1, a / 0.12), back = g.hit ? Math.max(0, Math.min(1, (a - 0.12) / GARRA.pull)) : Math.max(0, Math.min(1, (a - 0.12) / 0.12));
+      const fade = a > 0.12 + (g.hit ? GARRA.pull : 0.12) ? 0 : 1; if (!fade) continue;
+      let tipD = g.L * out; if (g.hit) tipD = Math.max(GARRA.stop, g.L - (g.L - GARRA.stop) * (1 - Math.pow(1 - back, 2))) * Math.min(1, out + back); else tipD = g.L * (1 - back) * out;
+      const tx = ox + g.d[0] * tipD, ty = oy + g.d[1] * tipD, ang = Math.atan2(g.d[1], g.d[0]);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(255,85,0,.85)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+      for (let k = 0; k < 9; k++) { const f = (k + 0.5) / 9, sx = ox + (tx - ox) * f + Math.sin(a * 40 + k * 7) * 4, sy = oy + (ty - oy) * f + Math.cos(a * 33 + k * 5) * 4; ctx.fillStyle = k % 2 ? '#FFD700' : '#FF5500'; ctx.beginPath(); ctx.arc(sx, sy, 2.2 + (k % 3) * .6, 0, 7); ctx.fill(); }
+      ctx.translate(tx, ty); ctx.rotate(ang);                                    // garra: 3 dedos em arco, ponta amarela
+      ctx.fillStyle = 'rgba(255,85,0,.9)'; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(0, -17, 16, -12); ctx.quadraticCurveTo(6, -4, 12, 0); ctx.quadraticCurveTo(6, 4, 16, 12); ctx.quadraticCurveTo(0, 17, -8, 0); ctx.fill();
+      ctx.fillStyle = '#FFD700'; ctx.beginPath(); ctx.ellipse(2, 0, 6, 4, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
   function startDash(u, d, len, isHero) {                            // SUPER DO DRAK: salto por cima de muros e de tudo; pousa onde mirou (ou no ponto livre mais longe)
     let L = len, tx = u.x + d[0] * L, ty = u.y + d[1] * L;
     for (; L > 0; L -= 4) { tx = u.x + d[0] * L; ty = u.y + d[1] * L; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) break; }
@@ -3735,8 +3786,8 @@ function createGame(host, A, hooks) {
     if (keys.has('d') || keys.has('arrowright')) x += 1;
     if (keys.has('w') || keys.has('arrowup')) y -= 1;
     if (keys.has('s') || keys.has('arrowdown')) y += 1;
-    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
-    return [x, y];
+    const m = Math.hypot(x, y); if (m < 0.1) return [0, 0];            // zona morta mínima (10% do raio); fora dela: velocidade SEMPRE 100%, o analógico só dá o ângulo
+    return [x / m, y / m];
   }
 
   // caminho do lobo: mapa de distâncias em células de 20 px (a partir do alvo), para contornar paredes em vez de encostar nelas
@@ -3814,10 +3865,7 @@ function createGame(host, A, hooks) {
       else if (b.cd <= 0 && b.ammo >= 1 && !b.burst) { b.ammo -= 1; b.burst = GM_BURST.n; b.bsup = false; b.bgap = GM_BURST.gap; b.bt = 0; b.bdir = [ux, uy]; b.cd = GM_ATK.cooldown; }
     } else if (b.id === 'drak') {
       if (sup) {
-        let len = GM_DASH.range;
-        if (dist != null) len = Math.max(40, Math.min(len, len * Math.max(0.2, Math.min(1, dist / 90))));
-        else { let nd = 1e9; for (const e of botFoes()) { const dd = Math.hypot(e.x - b.x, e.y - b.y) - e.r - GM_HERO.radius; if (dd < nd && (e.x - b.x) * ux + (e.y - b.y) * uy > 0) nd = dd; } if (nd < len) len = Math.max(30, nd + 16); }
-        b.charge = 0; startDash(b, [ux, uy], len, false);
+        b.charge = 0; garraCast(b, [ux, uy], false);
       }
       else if (b.cd <= 0 && b.ammo >= 1) {
         b.fireT = performance.now(); b.ammo -= 1; b.cd = GM_ATK.cooldown; const dm = D.drak.attack.damageLevel5, bt = Math.round(D.drak.attack.burnTotalLevel5 * b.lvf);
@@ -4044,7 +4092,7 @@ function createGame(host, A, hooks) {
           if (sup && !b.burst) { b.charge = 0; b.burst = 8; b.bsup = true; b.bgap = 0.11; b.bt = 0; b.bdir = [ux, uy]; b.cd = 1.2; }
           else if (b.cd <= 0 && b.ammo >= 1 && !b.burst) { b.ammo -= 1; b.burst = GM_BURST.n; b.bsup = false; b.bgap = GM_BURST.gap; b.bt = 0; b.bdir = [ux, uy]; b.cd = 0.5; }
         } else if (b.id === 'drak') {
-          if (sup && td < GM_DASH.range * 0.95) { b.charge = 0; startDash(b, [ux, uy], Math.max(30, Math.min(GM_DASH.range, td - 12)), false); }   // Investida em cima do alvo
+          if (sup && td < GARRA.L * 0.95) { b.charge = 0; garraCast(b, [ux, uy], false); }   // Garra de Brasa no alvo
           else if (b.cd <= 0 && b.ammo >= 1 && td < GM_CLAW.range + tg.r + 6) {                  // 2 arranhões em leque + queimadura
             b.fireT = performance.now(); b.ammo -= 1; b.cd = 0.8; const dm = D.drak.attack.damageLevel5, bt = D.drak.attack.burnTotalLevel5;
             for (let n = 1; n <= 2; n++) { claws.push({ x: b.x, y: b.y - GM_HERO.height * 0.42, a: Math.atan2(uy, ux), n, age: n === 1 ? 0 : -GM_CLAW.gap }); let hit = 0;
@@ -4861,6 +4909,7 @@ function createGame(host, A, hooks) {
     const alive = !(hero.dead > 0);
     updateRumble(dt);
     if (hero.dash) { if (alive) stepDash(hero, dt); else hero.dash = null; }
+    stepPulls(dt);
     const [ix, iy] = alive && !intro && !hero.dash && !ended ? input() : [0, 0];
     const sp = GM_HERO.baseSpeed * hero.speed;
     if (ix || iy) {
@@ -5466,16 +5515,17 @@ function createGame(host, A, hooks) {
       if (sup && (jubi || noc)) {                                           // Super da Jubi / Noctus: sem direção, só mostra onde o lobo aparece
         ctx.rotate(-Math.atan2(dy, dx)); const jl = noc ? nocLen(aim.dist > 8 ? aim.dist : null) : (aim.dist > 8 ? jubiLen(aim.dist) : 26), nr = noc ? NOC.super.radiusPx : 34, nk = (aim.dist > 8 || noc) ? 1 : 0; ctx.strokeStyle = 'rgba(210,150,255,.8)'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); if (aim.dist > 8 || noc) { ctx.beginPath(); ctx.moveTo(0, GM_HERO.height * 0.42 - 4); ctx.lineTo(dx * jl, GM_HERO.height * 0.42 - 4 + dy * jl); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(dx * jl * nk, GM_HERO.height * 0.42 - 4 + dy * jl * nk, nr, nr * 0.64, 0, 0, 7); ctx.stroke();
       } else {
-        const L = sup ? (drak ? drakLen(dir, aim.dist > 8 ? dir : null, aim.dist > 8 ? aim.dist : null) : GM_ATK.range * FX.hugiSuper.range) : drak ? (kai ? KA.rangePx : GM_CLAW.range) : jubi ? GM_WAVE.range : noc ? GM_ATK.range * FX.noctus.range : GM_ATK.range * FX.hugi.range;   // igual ao alcance real
+        const L = sup ? (drak ? (kai ? drakLen(dir, aim.dist > 8 ? dir : null, aim.dist > 8 ? aim.dist : null) : GARRA.L) : GM_ATK.range * FX.hugiSuper.range) : drak ? (kai ? KA.rangePx : GM_CLAW.range) : jubi ? GM_WAVE.range : noc ? GM_ATK.range * FX.noctus.range : GM_ATK.range * FX.hugi.range;   // igual ao alcance real
         const g2 = ctx.createLinearGradient(0, 0, L, 0); g2.addColorStop(0, sup ? 'rgba(255,225,90,.6)' : 'rgba(255,255,255,.55)'); g2.addColorStop(1, sup ? 'rgba(255,225,90,.15)' : 'rgba(255,255,255,.12)');
         ctx.fillStyle = g2; ctx.beginPath();
-        if (sup && drak) { ctx.moveTo(0, -11); ctx.lineTo(L - 16, -11); ctx.lineTo(L - 16, -22); ctx.lineTo(L + 4, 0); ctx.lineTo(L - 16, 22); ctx.lineTo(L - 16, 11); ctx.lineTo(0, 11); }   // Super do Drak: seta reta até onde ele vai chegar (investida)
+        if (sup && drak && !kai) { ctx.moveTo(0, -GARRA.W / 2); ctx.lineTo(L, -GARRA.W / 2); ctx.lineTo(L, GARRA.W / 2); ctx.lineTo(0, GARRA.W / 2); }
+        else if (sup && drak) { ctx.moveTo(0, -11); ctx.lineTo(L - 16, -11); ctx.lineTo(L - 16, -22); ctx.lineTo(L + 4, 0); ctx.lineTo(L - 16, 22); ctx.lineTo(L - 16, 11); ctx.lineTo(0, 11); }   // Super do Drak: seta reta até onde ele vai chegar (investida)
         else if (sup) { ctx.moveTo(0, -12); ctx.lineTo(L, -16); ctx.lineTo(L, 16); ctx.lineTo(0, 12); }              // Super do Hugi: faixa grossa e longa
         else if (drak) { const ar2 = kai ? KARC : GM_CLAW.arc; ctx.moveTo(0, 0); ctx.arc(0, 0, L, -ar2 / 2, ar2 / 2); }   // leque (setor circular de 100°) com o alcance dos arranhões
         else if (jubi) { ctx.moveTo(0, -GM_WAVE.w0); ctx.lineTo(L, -GM_WAVE.w1); ctx.lineTo(L, GM_WAVE.w1); ctx.lineTo(0, GM_WAVE.w0); }   // faixa curta e larga (estilo Nita)
         else { ctx.moveTo(0, -7); ctx.lineTo(L, -11); ctx.lineTo(L, 11); ctx.lineTo(0, 7); }                                                // linha reta
         ctx.closePath(); ctx.fill();
-        if (sup && drak) { ctx.rotate(-Math.atan2(dy, dx)); ctx.translate(dx * L, dy * L); ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,150,60,.9)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, kai ? KS.areaPx : GM_DASH.area, (kai ? KS.areaPx : GM_DASH.area) * .6, 0, 0, 7); ctx.stroke(); }
+        if (sup && kai) { ctx.rotate(-Math.atan2(dy, dx)); ctx.translate(dx * L, dy * L); ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,150,60,.9)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, kai ? KS.areaPx : GM_DASH.area, (kai ? KS.areaPx : GM_DASH.area) * .6, 0, 0, 7); ctx.stroke(); }
       }
       ctx.restore();
     }
@@ -5531,7 +5581,7 @@ function createGame(host, A, hooks) {
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
     arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, { y: -1e9, draw: drawDrakGround }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...(TUT ? [{ y: -1e9, draw: drawTutGround }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => (b.dummy ? drawDummy(b) : drawHero(b)) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
     if (TUT) drawTutShields();
-    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
+    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
 
@@ -5775,7 +5825,7 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
-      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
+      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       if (TUT) { pass = null; pcache.clear(); tutShow(); }
@@ -6700,7 +6750,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v205';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v206';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
