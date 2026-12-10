@@ -1530,7 +1530,38 @@ const HEROES = Object.freeze({
       range: 'médio',
     }),
   }),
-  katsun: Object.freeze({ id: 'katsun', name: 'Katsun', startsUnlocked: false, soon: true, hp: 0, speed: 1.0 }),
+  katsun: Object.freeze({
+    id: 'katsun',
+    name: 'Katsun',
+    startsUnlocked: false,
+    hp: 6400, // NÍVEL 5 (escala 80–100%: 5120 … 6400)
+    speed: 1.0,
+    attack: Object.freeze({
+      kind: 'doubleSlash', // Corte Duplo: 2 cortes por barra, 0,12 s de intervalo; 2º com passo de 20 px
+      damageLevel5: 850, // POR CORTE
+      ammoBars: 3,
+      reloadPerBarSec: 1.15,
+      gapSec: 0.12,
+      range1: 115,
+      arc1: 100,
+      range2: 135,
+      arc2: 70,
+      stepPx: 20,
+      range: 'curto/médio',
+    }),
+    super: Object.freeze({
+      kind: 'bladeSpin', // Giro das Duas Katanas: 2,4 s, raio 135 px, 4 pulsos (a cada 0,6 s), lentidão 25% por 0,7 s
+      damageLevel5: 450, // POR PULSO
+      spinSec: 2.4,
+      pulseSec: 0.6,
+      pulses: 4,
+      radiusPx: 135,
+      slowPct: 0.25,
+      slowSec: 0.7,
+      chargeHits: 12, // PROVISÓRIO: a ficha não diz quanto carrega; cada corte que acerta = 1 (6 barras acertadas)
+      range: 'curto',
+    }),
+  }),
 });
 
 const HERO_ORDER = Object.freeze(['hugi', 'drak', 'jubi', 'noctus', 'kairo', 'bangue', 'negrito', 'katsun']);
@@ -3209,7 +3240,7 @@ const GM_ATK = { x: 1140, y: 556, r: 64, grab: 110, cooldown: 0.5, speed: 620, r
 const GM_FLAME = { max: 40, drain: 10, refill: 40 / 8, speed: 560, life: 0.42, step: 0.03, spread: 0.2 };   // Drak: tanque único de 40; recarga cheia em 8 s (doc); 10/s de gasto = 4 s de fogo (PROVISÓRIO)
 const GM_WAVE = { range: 200, speed: 300, w0: 9, w1: 22 };                                    // Jubi: onda de choque curta pelo chão, estilo Nita (alcance e largura PROVISÓRIOS, sem dano ainda)
 const GM_BURST = { n: 6, gap: 0.055 };                                                         // Hugi (estilo Colt): 6 balas seguidas em linha reta, uma atrás da outra (o documento diz 5: aguardando confirmação)
-const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits, negrito: HEROES.negrito.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
+const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits, negrito: HEROES.negrito.super.chargeHits, katsun: HEROES.katsun.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
 const GM_CANCEL = 24;                                                                          // arrastar de volta para dentro deste raio (px do palco) cancela o ataque/Super
 const GM_ROBOT = { x: 640, y: 520, r: 62, h: 150, hp: 100000, cd: 2, range: 330, speed: 300, dmg: 1500, radius: 46 };   // robô de teste parado; mísseis PROVISÓRIOS
 const POWER = { boxHp: 4000, hpPct: 0.05, atkAdd: 50, pickR: 28 };                        // Caixa Nexo: 4000 de vida; cada Circuito de Poder dá +5% da vida base e +50 no ataque básico
@@ -3230,7 +3261,7 @@ const GM_WAVE2 = { gap: 0.40, less: 150 };                                      
 const GM_SUPBURST = { n: 8, gap: 0.11 };                                 // Super do Hugi: 3 balas grandes douradas, cada uma tira 1200
 const GM_CLAW = { range: HEROES.drak.attack.rangePx, arc: HEROES.drak.attack.arcDeg * Math.PI / 180, gap: 0.14, burnTick: 0.5 };   // Drak: leque de 100°, 75 px (37,5% do alcance da Jubi); 2º arranhão 0,14 s depois do 1º (PROVISÓRIO)
 const GM_DASH = { range: HEROES.drak.super.rangePx, time: 0.42, stun: HEROES.drak.super.stunSec, area: 58 };   // Investida: 200 px (= alcance da Jubi) em 0,25 s
-const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noctus.attack.reloadPerBarSec, kairo: HEROES.kairo.attack.reloadPerBarSec, bangue: HEROES.bangue.attack.reloadPerBarSec, negrito: HEROES.negrito.attack.reloadPerBarSec };                                // recarga por barra de cada herói (os outros usam GM_BARS.reload)
+const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noctus.attack.reloadPerBarSec, kairo: HEROES.kairo.attack.reloadPerBarSec, bangue: HEROES.bangue.attack.reloadPerBarSec, negrito: HEROES.negrito.attack.reloadPerBarSec, katsun: HEROES.katsun.attack.reloadPerBarSec };                                // recarga por barra de cada herói (os outros usam GM_BARS.reload)
 const reloadOf = (id) => GM_RELOAD[id] || GM_BARS.reload;
 const GM_DRAKSUP = { range: 250, time: 0.9, spread: 0.1, fizzle: 0.5 };                        // Drak Super: 2 bolas, 3 saltos, alcance curto/médio
 const GM_RESPAWN = 8, GM_SPAWNFX = 0.7;   // tempo morto (s) até renascer; duração da queda do herói ao renascer
@@ -3506,6 +3537,7 @@ function createGame(host, A, hooks) {
     const d = dir || autoDir();
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
     hero.face = d[0] >= 0 ? 1 : -1;
+    if (hero.id === 'katsun') { katsunCut(d, 0); ktQ.push({ t: KT.gapSec, d }); return; }
     if (hero.id === 'negrito') { smokeCast(d); return; }
     if (hero.id === 'kairo') { for (let i = 0; i < KA.punches; i++) kBurst.push({ t: i * KA.gapSec, d, i }); return; }
     if (hero.id === 'drak') { doClaw(d, 1); queue.push({ t: GM_CLAW.gap, d, claw: 2 }); return; }   // 2 arranhões seguidos em leque
@@ -3671,6 +3703,8 @@ function createGame(host, A, hooks) {
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
     } else if (hero.id === 'drak') {                               // Drak: Garra de Brasa
       garraCast(hero, d, true);
+    } else if (hero.id === 'katsun') {                             // Giro das Duas Katanas
+      hero.spin = KU.spinSec; hero.spinT = 0; hero.spinN = 0;
     } else if (hero.id === 'negrito') {                            // Miragem do Deserto
       negritoSuper(d, dir ? dist : null);
     } else if (hero.id === 'kairo') {        // Kairo: pula no inimigo (Impacto Titânico)
@@ -3852,6 +3886,35 @@ function createGame(host, A, hooks) {
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 15, y - GM_HERO.height - 10, 30, 4); ctx.fillStyle = '#72EFDD'; ctx.fillRect(x - 15, y - GM_HERO.height - 10, 30 * Math.max(0, c.hp / c.max), 4); ctx.restore();
     }
   }
+  // ---- KATSUN (espadachim): Corte Duplo (2 katanas) + Super Giro das Duas Katanas ----
+  const KT = HEROES.katsun.attack, KU = HEROES.katsun.super, ktQ = [];
+  function katsunCut(d, n) {
+    if (n === 1) { for (let s = KT.stepPx; s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
+    const R = n ? KT.range2 : KT.range1, arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
+    hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.claw(n + 1);
+    dfx.push({ k: 'slash', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: n ? -1 : 1, R, arc, age: 0, life: .2 });
+    fwSelf = hero;
+    for (const e of botFoes()) if (clawIn(hero.x, hero.y, d[0], d[1], e, R, arc)) { ngHurt(e, dm); hit++; }
+    for (const bx of ar.boxes) if (bx.hp > 0 && clawIn(hero.x, hero.y, d[0], d[1], { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, R, arc)) boxHit(bx.c, bx.r, dm);
+    if (hit) { gainCharge(1); gsfx.hit && gsfx.hit(false); }
+  }
+  function katsunPulse() {
+    const dm = Math.round(KU.damageLevel5 * LVF()), R = KU.radiusPx; fwSelf = hero;
+    for (const e of botFoes()) if (Math.hypot(e.x - hero.x, e.y - hero.y) < R + (e.r || 12) * 0.5) { ngHurt(e, dm); if (e.bot) e.bot.slowT = KU.slowSec; else e.slow = KU.slowSec; if (e !== robot) { gainCharge(0); } }
+    for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - hero.x, bx.r * AR_T + 16 - hero.y) < R + 20) boxHit(bx.c, bx.r, dm);
+    dfx.push({ k: 'kring', x: hero.x, y: hero.y, age: 0, life: .35 }); gsfx.claw && gsfx.claw(2);
+  }
+  function stepKatsun(dt) {
+    for (let i = ktQ.length - 1; i >= 0; i--) { const q = ktQ[i]; q.t -= dt; if (q.t <= 0) { ktQ.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) katsunCut(q.d, 1); } }
+    if (hero.spin > 0) { if (hero.dead > 0) { hero.spin = 0; return; } hero.spin -= dt; hero.spinT += dt; while (hero.spinN < KU.pulses && hero.spinT >= (hero.spinN + 1) * KU.pulseSec - 1e-6) { hero.spinN++; katsunPulse(); } }
+  }
+  function drawKatsun() {
+    if (!(hero.spin > 0) || hero.dead > 0) return; const tt = performance.now() / 1000, x = hero.x - cam.x, y = hero.y - cam.y, R = KU.radiusPx, k = Math.min(1, hero.spin / 0.25);
+    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(190,120,255,.12)'; ctx.beginPath(); ctx.ellipse(x, y, R, R * .6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,215,100,.6)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (let i = 0; i < 2; i++) { const a = tt * 15 + i * Math.PI; for (const [col, w, rr] of [['rgba(190,120,255,.7)', 9, 0], ['rgba(255,255,255,.95)', 3, 0]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, R * .96, R * .58, 0, a - 0.9, a); ctx.stroke(); } const bx = x + Math.cos(a) * R * .96, by = y + Math.sin(a) * R * .58; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 20, y - GM_HERO.height * .35 + Math.sin(a) * 12); ctx.lineTo(bx, by - 6); ctx.stroke(); }
+    ctx.restore();
+  }
   // ---- Drak: Super GARRA DE BRASA (disparo linear de 240x28 px; para em parede; puxa o inimigo a 45 px em 0,25 s) ----
   const GARRA = { L: 240, W: 28, pull: 0.25, stop: 45, dmg: [600, 638, 675, 713, 750], burn: [80, 85, 90, 95, 100] };
   const pulls = [], garras = [];
@@ -3877,7 +3940,7 @@ function createGame(host, A, hooks) {
     pulls.push({ real, mini: best, t: 0, sx: real.x, sy: real.y, tx, ty });
   }
   function stepPulls(dt) {
-    stepNegrito(dt);
+    stepNegrito(dt); stepKatsun(dt);
     for (let i = kBurst.length - 1; i >= 0; i--) { const q = kBurst[i]; q.t -= dt; if (q.t <= 0) { kBurst.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) doPunch(q.d, q.i); } }
     for (let i = pulls.length - 1; i >= 0; i--) {
       const q = pulls[i]; q.t += dt; const f = Math.min(1, q.t / GARRA.pull), e = 1 - Math.pow(1 - f, 2);
@@ -4171,7 +4234,7 @@ function createGame(host, A, hooks) {
       if (b.dash) { stepDash(b, dt); b.moving = true; b.walk += dt * 11; b.sinceAtk = 0; continue; }   // investida do Drak: só se move
       const rem = b.remote && performance.now() - b.rt < 4000;          // amigo conectado: ele controla; sem controles por 4 s, a IA assume
       let mx = 0, my = 0;
-      const P = BOT_AI[b.id], need = GM_SUP.hits[b.id], hpf = b.hp / b.maxHp; b.cd -= dt; b.moving = false; b.burning = false; b.sinceHurt += dt; b.sinceAtk += dt;
+      const P = BOT_AI[b.id], need = GM_SUP.hits[b.id], hpf = b.hp / b.maxHp; b.cd -= dt; if (b.slowT > 0) b.slowT -= dt; b.moving = false; b.burning = false; b.sinceHurt += dt; b.sinceAtk += dt;
       b.ammo = Math.min(GM_BARS.max, b.ammo + dt / reloadOf(b.id));
       if (b.sinceHurt > 2.5 && b.sinceAtk > 2) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.07 * dt);   // parado e sem atacar/ser atacado: recupera vida
       if (rem) {                                                          // controles do amigo: andar + ataque + Super (mesmos ataques dos aliados)
@@ -4274,7 +4337,7 @@ function createGame(host, A, hooks) {
         else { b.fireT = performance.now(); bbul.push({ x: b.x + d[0] * 12, y: b.y - GM_HERO.height * 0.42 + d[1] * 12, dx: d[0], dy: d[1], left: 300, sp: 420, dmg: D.hugi.attack.damageLevel5, owner: b }); }
         gsfx.shot(); } }
       if (b.id === 'drak' && !b.burning) b.fuel = Math.min(GM_FLAME.max, b.fuel + GM_FLAME.refill * dt);
-      if (mx || my) { const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; } const spk = rem ? 1 / BOT_SPEED : 1, p = moveCircle(grid, b.x, b.y, mx * sp * spk * HEROES[b.id].speed * dt, my * sp * spk * HEROES[b.id].speed * dt, GM_HERO.radius); b.moving = Math.hypot(p.x - b.x, p.y - b.y) > 0.2; b.x = p.x; b.y = p.y; b.walk += dt * 11; }
+      if (mx || my) { const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; } const spk = rem ? 1 / BOT_SPEED : 1, p = moveCircle(grid, b.x, b.y, mx * sp * spk * HEROES[b.id].speed * (b.slowT > 0 ? 1 - KU.slowPct : 1) * dt, my * sp * spk * HEROES[b.id].speed * (b.slowT > 0 ? 1 - KU.slowPct : 1) * dt, GM_HERO.radius); b.moving = Math.hypot(p.x - b.x, p.y - b.y) > 0.2; b.x = p.x; b.y = p.y; b.walk += dt * 11; }
       if (robot) { const dx = b.x - robot.x, dy = b.y - robot.y, dd = Math.hypot(dx, dy), mn = robot.r + GM_HERO.radius; if (dd < mn && dd > 0) { b.x = robot.x + dx / dd * mn; b.y = robot.y + dy / dd * mn; } }   // o robô é sólido
       if (!GM_WALK[b.id]) b.side = null;
       else if (!GM_HUGI2D) b.side = b.face >= 0 ? 'dir' : 'esq';
@@ -5599,6 +5662,7 @@ function createGame(host, A, hooks) {
       else if (f.k === 'pring') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(205,130,255,${.9 * (1 - u)})`; ctx.lineWidth = 5 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 10 + u * 56, (10 + u * 56) * 0.45, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - u)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 6 + u * 38, (6 + u * 38) * 0.45, 0, 0, 7); ctx.stroke(); }
       else if (f.k === 'psmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.4); ctx.globalAlpha = .55 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); g3.addColorStop(0, 'rgba(225,175,255,.95)'); g3.addColorStop(.5, 'rgba(130,60,210,.6)'); g3.addColorStop(1, 'rgba(60,20,110,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 10, R, 0, 7); ctx.fill(); }
       else if (f.k === 'punch') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = KA.rangePx * (0.55 + 0.5 * Math.min(1, u * 2.2)); for (const [col, w, rd] of [['rgba(30,107,255,' + (.8 * (1 - u)) + ')', 9, 0], ['rgba(255,122,0,' + (.95 * (1 - u)) + ')', 4, -3]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); const ly = (f.s || 0) * 9 + rd; ctx.beginPath(); ctx.moveTo(12, ly); ctx.lineTo(R2, ly); ctx.stroke(); ctx.beginPath(); ctx.arc(R2, ly, 6 * (1 - u * .5), 0, 7); ctx.stroke(); } }
+      else if (f.k === 'slash') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = f.R * (0.7 + 0.3 * Math.min(1, u * 3)), sw = f.s * (u - .5) * .5; for (const [col, w, rd] of [['rgba(190,120,255,' + (.8 * (1 - u)) + ')', 10, -3], ['rgba(255,255,255,' + (.95 * (1 - u)) + ')', 4, 0]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); ctx.beginPath(); ctx.arc(0, 0, R2 + rd, -f.arc / 2 + sw, f.arc / 2 + sw); ctx.stroke(); } }
       else if (f.k === 'kring') { ctx.globalCompositeOperation = 'lighter'; for (const [col, k2] of [['30,107,255', 1], ['255,122,0', .7]]) { ctx.strokeStyle = `rgba(${col},${.9 * (1 - u)})`; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, (14 + u * KS.areaPx * 1.3) * k2, (14 + u * KS.areaPx * 1.3) * k2 * 0.45, 0, 0, 7); ctx.stroke(); } }
       else if (f.k === 'bexp') { ctx.globalCompositeOperation = 'lighter'; const R = f.r * (0.55 + 0.85 * Math.min(1, u * 1.6)), gx = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); gx.addColorStop(0, `rgba(255,250,200,${.95 * (1 - u)})`); gx.addColorStop(.35, `rgba(255,190,60,${.85 * (1 - u)})`); gx.addColorStop(.75, `rgba(255,80,20,${.55 * (1 - u)})`); gx.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = gx; ctx.beginPath(); ctx.ellipse(sx, sy - 10, R, R * .85, 0, 0, 7); ctx.fill(); }
       else if (f.k === 'bsmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.5); ctx.globalAlpha = .6 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 12, 0, sx, sy - 12, R); g3.addColorStop(0, 'rgba(95,88,100,.95)'); g3.addColorStop(1, 'rgba(45,40,52,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 12, R, 0, 7); ctx.fill(); }
@@ -5660,14 +5724,17 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   function drawShots() {
-    const sup = aim.kind === 'sup', neg = hero.id === 'negrito', kai = hero.id === 'kairo', drak = hero.id === 'drak' || kai, jubi = hero.id === 'jubi', noc = hero.id === 'noctus';
+    const sup = aim.kind === 'sup', kts = hero.id === 'katsun', neg = hero.id === 'negrito', kai = hero.id === 'kairo', drak = hero.id === 'drak' || kai, jubi = hero.id === 'jubi', noc = hero.id === 'noctus';
     if (aim.on && !cancelZone() && hero.id === 'bangue') drawBgAim(sup);
     else if (aim.on && !cancelZone() && noc) drawNocAim(sup);
     else if (aim.on && !cancelZone() && (aim.dist > 8 || (drak && !sup) || sup)) {   // mira: cada herói tem a sua forma e alcance; voltar ao botão esconde (cancelar)
       const x = hero.x - cam.x, y = hero.y - cam.y - GM_HERO.height * 0.42;
       const dir = aim.dist > 8 ? [aim.dx, aim.dy] : (sup || drak) ? autoDir() : [hero.face, 0], dx = dir[0], dy = dir[1];
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
-      if (neg) {
+      if (kts) {
+        if (sup) { ctx.rotate(-Math.atan2(dy, dx)); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,215,100,.9)'; ctx.fillStyle = 'rgba(190,120,255,.15)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, KU.radiusPx, KU.radiusPx * .6, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+        else { const a1 = KT.arc1 * Math.PI / 180 / 2; ctx.fillStyle = 'rgba(190,120,255,.35)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, KT.range1, -a1, a1); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; const a2 = KT.arc2 * Math.PI / 180 / 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, KT.range2, -a2, a2); ctx.closePath(); ctx.fill(); }
+      } else if (neg) {
         ctx.rotate(-Math.atan2(dy, dx));
         if (sup) { const rl = aim.dist > 8 ? Math.max(30, Math.min(NSP.rangePx, NSP.rangePx * Math.max(0.15, Math.min(1, aim.dist / 90)))) : NSP.tapPx; ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(199,125,255,.55)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, NSP.rangePx, NSP.rangePx * .6, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(114,239,221,.95)'; ctx.fillStyle = 'rgba(114,239,221,.18)'; ctx.beginPath(); ctx.ellipse(dx * rl, dy * rl * .6 + GM_HERO.height * 0.42, 38, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); }
         else { ctx.rotate(Math.atan2(dy, dx)); const L2 = NG.rangePx, g3 = ctx.createLinearGradient(0, 0, L2, 0); g3.addColorStop(0, 'rgba(199,125,255,.55)'); g3.addColorStop(1, 'rgba(199,125,255,.15)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.moveTo(0, -NG.w0 / 2); ctx.lineTo(L2, -NG.w1 / 2); ctx.lineTo(L2, NG.w1 / 2); ctx.lineTo(0, NG.w0 / 2); ctx.closePath(); ctx.fill(); }
@@ -5741,7 +5808,7 @@ function createGame(host, A, hooks) {
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
     arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, { y: -1e9, draw: drawDrakGround }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...(TUT ? [{ y: -1e9, draw: drawTutGround }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => (b.dummy ? drawDummy(b) : drawHero(b)) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
     if (TUT) drawTutShields();
-    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawNegrito(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
+    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawNegrito(); drawKatsun(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
 
@@ -5985,7 +6052,7 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
-      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
+      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; ktQ.length = 0; hero.spin = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       if (TUT) { pass = null; pcache.clear(); tutShow(); }
@@ -6910,7 +6977,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v210';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v211';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8965,17 +9032,25 @@ function heroTexts(id, lvl) {
       sup: `Lança <b>3 explosivos</b> numa região grande: <b>${fmt(H.super.byLevel[L - 1])}</b> cada (${fmt(H.super.totalByLevel[L - 1])} se os três acertarem o mesmo alvo).`,
     };
   }
+  if (id === 'katsun') {
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    return {
+      atk: `2 cortes rápidos por barra: <b>${fmt(Math.round(A2.damageLevel5 * f))}</b> cada. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
+      sup: `Gira as katanas por 2,4 s: <b>${fmt(Math.round(S2.damageLevel5 * f))}</b> por pulso (4 pulsos) e deixa os inimigos 25% mais lentos.`,
+    };
+  }
   if (id === 'negrito') {
     const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
     return {
-      atk: { desc: 'Sopra uma onda de fumaça em meia-lua que atravessa os inimigos e vai se abrindo. No fim do alcance vira uma nuvem no chão que machuca quem ficar dentro.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano da onda (perto)'], extra: [['Dano da nuvem', fmt(Math.round(A2.cloudDmg * f)) + ' A CADA 0,5 S'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
-      sup: { desc: 'Fica invisível por 1,2 s e cria 2 clones etéreos que perseguem o inimigo mais perto e explodem em fumaça.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Explosão de cada clone'], extra: [['Vida de cada clone', fmt(Math.round(S2.cloneHp * f))], ['Duração dos clones', '5 S']] } };
+      atk: `Sopro de fumaça em meia-lua que atravessa: <b>${fmt(Math.round(A2.damageLevel5 * f))}</b> perto. Vira nuvem no chão: <b>${fmt(Math.round(A2.cloudDmg * f))}</b> a cada 0,5 s. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
+      sup: `Fica invisível 1,2 s e cria 2 clones etéreos que explodem: <b>${fmt(Math.round(S2.damageLevel5 * f))}</b> cada.`,
+    };
   }
   if (id === 'kairo') {
     const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
     return {
-      atk: `Soco curto em leque: <b>${fmt(A2.byLevel[L - 1])}</b> por soco. O 3º soco no mesmo inimigo causa <b>+${fmt(A2.pushDamageByLevel[L - 1])}</b> e empurra. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
-      sup: `Pula em cima do inimigo e cai com <b>${fmt(d(H.super.damageLevel5))}</b> de dano em área e empurrão.`,
+      atk: `Rajada de 4 socos retos: <b>${fmt(A2.byLevel[L - 1])}</b> por soco. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
+      sup: `Salta imune por cima de tudo e cai com <b>${fmt(d(H.super.damageLevel5))}</b> de dano em área e empurrão.`,
     };
   }
   const w = H.super.wolf;
@@ -9028,7 +9103,7 @@ const HERO_INFO = {
   bangue: { rar: 'RARO', col: '#2f7bff', desc: 'Um minerador excêntrico e meio maluco que resolve tudo com explosivos. Arremessa dinamites em arco e, na Super, faz chover pólvora sobre uma região inteira.', atkName: 'Dinamite Maluca', supName: 'Chuva de Pólvora' },
   kairo: { rar: 'RARO', col: '#2f7bff', desc: 'Um tanque encapuzado com punhos gigantes. Solta uma rajada de 4 socos rápidos de perto e aguenta muito dano. Na Super, ele salta bem alto e cai esmagando tudo em volta.', atkName: 'Rajada de socos', supName: 'Salto Titânico' },
   negrito: { rar: 'MÍTICO', col: '#ef3b52', desc: 'Um gênio rabugento de turbante e bigode, dono de uma lâmpada mágica. Sopra fumaça roxa que vira nuvem e, na Super, some e manda dois clones fantasmas explodirem nos inimigos.', atkName: 'Sopro de Fumaça', supName: 'Miragem do Deserto' },
-  katsun: { rar: 'LENDÁRIO', col: '#ffc61a', desc: 'Um jovem ninja de cabelo cacheado e duas lâminas curvas. Os poderes dele ainda estão sendo preparados.', atkName: 'Em breve', supName: 'Em breve' },
+  katsun: { rar: 'LENDÁRIO', col: '#ffc61a', desc: 'Um jovem espadachim de cabelo cacheado e duas katanas. Dá dois cortes rápidos de perto e, na Super, gira as lâminas e fatia todo mundo em volta.', atkName: 'Corte Duplo', supName: 'Giro das Duas Katanas' },
   noctus: { rar: 'MÍTICO', col: '#ef3b52', desc: 'O Mago do Eclipse. Controla o campo de batalha com orbes de chama espectral lançados de longe e o cataclismo que faz chover caveiras sobre o campo.', atkName: 'Orbe de Chama Espectral', supName: 'Cataclismo Abissal' },
   jubi: { rar: 'SUPER RARO', col: '#34c24a', desc: 'Uma maga que não anda sozinha. Solta um circuito de energia pelo chão e, quando a coisa aperta, invoca o seu lobo para caçar os inimigos.', atkName: 'Circuito de energia', supName: 'Invocar o lobo' },
 };
@@ -9055,6 +9130,18 @@ function heroDetail(id, lvl) {
     return {
       atk: { desc: 'Segure e arraste: o círculo mostra o alcance e a mira de explosão se move dentro dele. Arremessa uma dinamite em arco que explode ao cair e machuca todo mundo na área.', dmg: [A2.byLevel[L - 1], A2.damageLevel5, 'Dano da explosão'], extra: [['Alcance', 'LONGO'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
       sup: { desc: 'Mire uma região grande: 3 explosivos caem em sequência. O dano total vale se os três acertarem o mesmo alvo.', dmg: [S2.byLevel[L - 1], S2.damageLevel5, 'Dano de cada explosivo'], extra: [['Explosivos', '3'], ['Dano total (3 acertos)', fmt(S2.totalByLevel[L - 1])]] } };
+  }
+  if (id === 'katsun') {
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    return {
+      atk: { desc: 'Dois cortes rápidos com as katanas. O 2º corte dá um passo à frente e alcança um pouco mais longe.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano por corte'], extra: [['Cortes por barra', '2'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Gira as duas katanas por 2,4 s, cortando tudo em volta enquanto se move e deixando os inimigos mais lentos.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Dano por pulso (4 pulsos)'], extra: [['Raio', '135 PX'], ['Lentidão', '25% POR 0,7 S']] } };
+  }
+  if (id === 'negrito') {
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    return {
+      atk: { desc: 'Sopra uma onda de fumaça em meia-lua que atravessa os inimigos e vai se abrindo. No fim do alcance vira uma nuvem no chão que machuca quem ficar dentro.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano da onda (perto)'], extra: [['Dano da nuvem', fmt(Math.round(A2.cloudDmg * f)) + ' A CADA 0,5 S'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Fica invisível por 1,2 s e cria 2 clones etéreos que perseguem o inimigo mais perto e explodem em fumaça.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Explosão de cada clone'], extra: [['Vida de cada clone', fmt(Math.round(S2.cloneHp * f))], ['Duração dos clones', '5 S']] } };
   }
   if (id === 'kairo') {
     const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
