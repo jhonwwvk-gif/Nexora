@@ -1006,67 +1006,18 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
 #g-result.mr #rs-s0 .rs-card .nm, #g-result.mr #rs-s2 .rs-card .nm { font-size: 20px; } #g-result.mr #rs-s0 .rs-card .row, #g-result.mr #rs-s2 .rs-card .row { font-size: 22px; gap: 7px; } #g-result.mr #rs-s0 .rs-card .dmg, #g-result.mr #rs-s2 .rs-card .dmg { font-size: 24px; } #g-result.mr #rs-s0 .rs-card .row svg, #g-result.mr #rs-s2 .rs-card .row svg { width: 22px; height: 22px; }
 #g-result.mr #rs-s1 .rs-card { top: calc(100% + 22px); padding: 9px 14px 10px; border-width: 4px; }
 #g-result.mr #rs-s1 .rs-card .nm { font-size: 29px; } #g-result.mr #rs-s1 .rs-card .row { font-size: 31px; } #g-result.mr #rs-s1 .rs-card .dmg { font-size: 33px; } #g-result.mr #rs-s1 .rs-card .row svg { width: 31px; height: 31px; }
-/* ===== TELAS DE VITÓRIA / DERROTA (6 de cada; prefixo rv- para não colidir com outras classes) ===== */
-#rs-title, #rs-vsel { display: none; }
-#g-result[class*="rv"] #rs-title { display: block; position: absolute; left: var(--tx, 4%); top: var(--ty, 3%); width: var(--tw, 46%); text-align: var(--ta, left); font-size: 84px; line-height: 1; white-space: nowrap; z-index: 5; color: var(--tc, #fff); -webkit-text-stroke: var(--tsw, 7px) var(--ts, #14161a); paint-order: stroke fill; text-shadow: 0 5px 0 rgba(0,0,0,.35); letter-spacing: .03em; animation: rs-pop .6s cubic-bezier(.2,1.6,.4,1) .15s both; }
-#g-result[class*="rv"] #rs-vsel { display: block; position: absolute; right: 14px; top: 12px; z-index: 40; padding: 6px 12px; font-size: 15px; -webkit-text-stroke: 3px #111; color: #fff; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.5); border-radius: 10px; }
-#g-result[class*="rv"] #rs-rays { display: none; }
-#g-result[class*="rv"]::before, #g-result[class*="rv"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; display: block; }
-#g-result[class*="rv"] .rs-num { left: calc(var(--tx, 4%) + 3%); top: 22%; }
-#g-result[class*="rv"] #rs-place { left: var(--px, 4%); top: 25%; }
-#g-result[class*="rv"] .rs-num { left: var(--nx, 21%); top: 26.2%; }
-#g-result[class*="rv"] .rs-num::before { content: '🏆'; font-size: .8em; margin-right: 8px; -webkit-text-stroke: 0; }
-#g-result[class*="rv"].mr .rs-card, #g-result[class*="rv"].mr.rs-lose .rs-card { background: linear-gradient(180deg, rgba(22,24,30,.94), rgba(12,13,17,.94)); border-color: var(--ac, #d8b25a); box-shadow: 0 8px 18px rgba(0,0,0,.45); }
-#g-result[class*="rv"] .rs-card .nm::before { background: var(--ac, #d8b25a); }
-/* V1 — Estação (cinza-grafite, luz quente, trilhos) */
-#g-result.rv1 { --tc: #f3e2b0; --ts: #15171c; --ac: #d8b25a; background: linear-gradient(180deg,#14171d,#222730 62%,#0d0f13); }
-#g-result.rv1::before { background: radial-gradient(ellipse 55% 70% at 50% 38%, rgba(255,214,130,.26), transparent 70%), linear-gradient(100deg, transparent 18%, rgba(255,255,255,.05) 22%, transparent 27%, transparent 70%, rgba(255,255,255,.04) 74%, transparent 79%); }
-#g-result.rv1::after { background: linear-gradient(#a3a9b3,#a3a9b3) 0 86%/100% 3px no-repeat, linear-gradient(#a3a9b3,#a3a9b3) 0 92%/100% 3px no-repeat, repeating-linear-gradient(90deg,#1a1c21 0 16px,transparent 16px 64px) 0 84%/100% 11% no-repeat, linear-gradient(0deg,rgba(0,0,0,.55),transparent 22%); }
-/* V2 — Vagão (aço escuro, janelas acesas, selo âmbar) */
-#g-result.rv2 { --tc: #ffffff; --ts: #1a1d22; --ac: #e0a040; background: linear-gradient(180deg,#1d2127,#2b3038 58%,#12151a); }
-#g-result.rv2::before { background: linear-gradient(#323840,#323840) 0 52%/100% 24% no-repeat, repeating-linear-gradient(90deg,rgba(255,205,120,.55) 0 64px,transparent 64px 150px) 30px 56%/100% 9% no-repeat, linear-gradient(#171a1f,#171a1f) 0 76%/100% 2.5% no-repeat; }
-#g-result.rv2::after { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(0,0,0,0), rgba(0,0,0,.55)), repeating-linear-gradient(90deg,#444a54 0 6px,transparent 6px 150px) 0 56%/100% 20% no-repeat; opacity: .8; }
-/* V3 — Holofote (preto, foco de luz no centro, dourado discreto) */
-#g-result.rv3 { --tc: #ffd86a; --ts: #0b0b0e; --ac: #ffd86a; --tx: 0; --tw: 100%; --ta: center; --px: 36%; --nx: 50%; background: #0c0d11; }
-#g-result.rv3::before { background: conic-gradient(from 180deg at 50% -8%, transparent 0 158deg, rgba(255,255,255,.1) 170deg, rgba(255,255,255,.2) 180deg, rgba(255,255,255,.1) 190deg, transparent 202deg 360deg), radial-gradient(ellipse 38% 12% at 50% 83%, rgba(255,235,190,.35), transparent 70%); }
-#g-result.rv3::after { background: radial-gradient(circle at 20% 30%, rgba(255,216,106,.8) 0 2px, transparent 3px), radial-gradient(circle at 78% 22%, rgba(255,216,106,.7) 0 2px, transparent 3px), radial-gradient(circle at 64% 70%, rgba(255,255,255,.6) 0 1.5px, transparent 3px), radial-gradient(circle at 30% 64%, rgba(255,255,255,.5) 0 1.5px, transparent 3px), radial-gradient(circle at 88% 60%, rgba(255,216,106,.6) 0 2px, transparent 3px); }
-#g-result.rv3 #rs-title { top: 2%; }
-#g-result.rv3 #rs-place { left: 33%; top: 19%; } #g-result.rv3 .rs-num { left: 47%; top: 20.5%; }
-/* V4 — Cartaz de Faroeste (papel envelhecido, tinta preta, selo vermelho) */
-#g-result.rv4 { --tc: #2a1b10; --ts: transparent; --tsw: 0px; --ac: #8a5a2a; background: radial-gradient(ellipse at 50% 45%, #e5d3a8, #c9b280 62%, #8f7648 100%); }
-#g-result.rv4::before { inset: 14px; border: 4px double #4a331c; opacity: .85; background: repeating-linear-gradient(0deg, rgba(90,60,20,.04) 0 2px, transparent 2px 5px); }
-#g-result.rv4::after { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60,35,10,.45)); }
-#g-result.rv4 #rs-title { font-family: Georgia, "Times New Roman", serif; font-weight: 900; text-shadow: 3px 3px 0 rgba(120,80,30,.35); -webkit-text-stroke: 0; font-size: 80px; letter-spacing: .08em; }
-#g-result.rv4 .rs-num { color: #2a1b10; -webkit-text-stroke: 0; text-shadow: none; } #g-result.rv4 .rs-num small { color: #8a1d12; -webkit-text-stroke: 0; }
-#g-result.rv4 #rs-place { background: #8a1d12; clip-path: none; border-radius: 50%; width: 92px; height: 92px; padding: 0; transform: rotate(-10deg); font-size: 38px; -webkit-text-stroke: 4px #3a0a06; border: 4px double #e5d3a8; top: 23%; }
-#g-result.rv4 .rs-card, #g-result.rv4.mr .rs-card, #g-result.rv4.mr.rs-lose .rs-card { background: linear-gradient(180deg, rgba(58,38,18,.93), rgba(34,22,10,.93)); border-color: #e5d3a8; }
-/* V5 — Trilhos em perspectiva (azul-aço, ponto de fuga) */
-#g-result.rv5 { --tc: #e9f1fb; --ts: #0c1118; --ac: #6fb4e8; background: linear-gradient(180deg,#0e141c,#1b2633 55%,#0a0e14); }
-#g-result.rv5::before { background: radial-gradient(ellipse 30% 14% at 50% 56%, rgba(190,225,255,.5), transparent 70%), conic-gradient(from 90deg at 50% 56%, transparent 0 41deg, rgba(140,160,185,.0) 41deg, rgba(150,170,195,.55) 41.6deg, transparent 42.4deg 137.6deg, rgba(150,170,195,.55) 138.4deg, transparent 139.2deg 180deg, transparent 180deg 360deg); }
-#g-result.rv5::after { background: repeating-linear-gradient(0deg, rgba(120,140,165,.18) 0 2px, transparent 2px 38px) 0 56%/100% 44% no-repeat; -webkit-mask: linear-gradient(0deg,#000,transparent); mask: linear-gradient(0deg,#000,transparent); }
-/* V6 — Aço claro (cinza escovado, faixa diagonal, acento verde-água) */
-#g-result.rv6 { --tc: #12181f; --ts: transparent; --tsw: 0px; --ac: #23a39a; --tw: 55%; background: linear-gradient(135deg,#e4e7ea,#c8cdd2 55%,#aeb4ba); }
-#g-result.rv6::before { background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 3px, transparent 3px 22px), linear-gradient(115deg, transparent 62%, rgba(35,163,154,.9) 62.2% 64%, transparent 64.2% 66%, rgba(35,163,154,.55) 66.2% 67%, transparent 67.2%); }
-#g-result.rv6::after { background: linear-gradient(0deg, rgba(20,28,34,.35), transparent 30%); }
-#g-result.rv6 #rs-title { text-shadow: 4px 4px 0 rgba(35,163,154,.55); }
-#g-result.rv6 .rs-num { color: #12181f; -webkit-text-stroke: 0; text-shadow: none; } #g-result.rv6 .rs-num small { color: #15857d; -webkit-text-stroke: 0; }
-#g-result.rv6 #rs-place { background: #12181f; clip-path: none; border-radius: 10px; width: 100px; height: 64px; transform: none; font-size: 34px; -webkit-text-stroke: 0; top: 25%; }
-/* ---- DERROTA: mesma família, mais fria e apagada ---- */
-#g-result.rs-lose.rv1 { --tc: #c9ced6; --ac: #7e8794; background: linear-gradient(180deg,#101318,#1a1e25 62%,#0a0b0e); }
-#g-result.rs-lose.rv1::before { background: repeating-linear-gradient(105deg, rgba(180,195,215,.1) 0 1px, transparent 1px 16px), radial-gradient(ellipse 60% 60% at 50% 40%, rgba(120,140,170,.12), transparent 70%); }
-#g-result.rs-lose.rv2 { --tc: #d6d9de; --ac: #8a929c; background: linear-gradient(180deg,#14171b,#1e2227 58%,#0c0e11); }
-#g-result.rs-lose.rv2::before { background: linear-gradient(#262a30,#262a30) 0 52%/100% 24% no-repeat, repeating-linear-gradient(90deg,rgba(255,205,120,.07) 0 64px,transparent 64px 150px) 30px 56%/100% 9% no-repeat, linear-gradient(#101215,#101215) 0 76%/100% 2.5% no-repeat, radial-gradient(circle at 92% 58%, rgba(255,60,50,.8) 0 5px, rgba(255,60,50,.25) 6px 22px, transparent 24px); }
-#g-result.rs-lose.rv3 { --tc: #aab0ba; --ac: #8e96a3; background: #08090c; }
-#g-result.rs-lose.rv3::before { background: conic-gradient(from 180deg at 50% -8%, transparent 0 165deg, rgba(200,210,225,.07) 173deg, rgba(200,210,225,.13) 180deg, rgba(200,210,225,.07) 187deg, transparent 195deg 360deg), radial-gradient(ellipse 34% 10% at 50% 83%, rgba(190,200,220,.22), transparent 70%); }
-#g-result.rs-lose.rv3::after { background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.65)); }
-#g-result.rs-lose.rv4 { --tc: #3a2a22; background: radial-gradient(ellipse at 50% 45%, #cdbd9c, #a89570 62%, #5e4c2e 100%); }
-#g-result.rs-lose.rv4::before { border-color: #3a2a1a; background: repeating-linear-gradient(0deg, rgba(60,40,10,.06) 0 2px, transparent 2px 5px), linear-gradient(25deg, transparent 48%, rgba(60,40,20,.35) 48.3% 48.8%, transparent 49%); }
-#g-result.rs-lose.rv4 #rs-place { background: #3a3a3a; }
-#g-result.rs-lose.rv5 { --tc: #c4d0de; --ac: #7a8da3; background: linear-gradient(180deg,#0a0d12,#131a22 55%,#07090c); }
-#g-result.rs-lose.rv5::before { background: radial-gradient(circle at 50% 56%, rgba(255,70,60,.75) 0 4px, rgba(255,70,60,.2) 5px 26px, transparent 28px), conic-gradient(from 90deg at 50% 56%, transparent 0 41deg, rgba(110,125,145,.45) 41.6deg, transparent 42.4deg 137.6deg, rgba(110,125,145,.45) 138.4deg, transparent 139.2deg 360deg); }
-#g-result.rs-lose.rv6 { --tc: #1a1f26; --ac: #7f8790; background: linear-gradient(135deg,#c9cdd1,#aeb3b8 55%,#8d9298); }
-#g-result.rs-lose.rv6::before { background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 3px, transparent 3px 22px), linear-gradient(115deg, transparent 62%, rgba(150,60,55,.85) 62.2% 64%, transparent 64.2% 66%, rgba(150,60,55,.5) 66.2% 67%, transparent 67.2%); }
-#g-result.rs-lose.rv6 #rs-title { text-shadow: 4px 4px 0 rgba(150,60,55,.5); } #g-result.rs-lose.rv6 .rs-num small { color: #8c3a35; }
+/* ===== TELAS DE VITÓRIA / DERROTA: fundo procedural em canvas (src/resbg.js), 5 de cada, sorteado a cada partida ===== */
+#rs-title, #rs-bg { display: none; }
+#g-result.rvx { background: #000; }
+#g-result.rvx #rs-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+#g-result.rvx #rs-rays, #g-result.rvx #rs-conf { display: none; }
+#g-result.rvx::before, #g-result.rvx::after { display: none; }
+#g-result.rvx #rs-title { display: block; position: absolute; left: 4%; top: 3%; width: 46%; font-size: 84px; line-height: 1; white-space: nowrap; z-index: 5; letter-spacing: .03em; paint-order: stroke fill; -webkit-text-stroke: 9px #1a1208; text-shadow: 0 5px 0 rgba(0,0,0,.35); animation: rs-pop .6s cubic-bezier(.2,1.6,.4,1) .15s both; }
+#g-result.rvx.rs-win #rs-title { color: #ffd23a; background: linear-gradient(180deg, #fff3b0, #ffc21a 55%, #f59a00); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 0 #1a1208); -webkit-text-stroke: 0; }
+#g-result.rvx.rs-lose #rs-title { color: #dfe3ea; -webkit-text-stroke-color: #0e0f14; }
+#g-result.rvx .rs-num { left: 21%; top: 26.2%; }
+#g-result.rvx .rs-num::before { content: '🏆'; font-size: .8em; margin-right: 8px; -webkit-text-stroke: 0; }
+#g-result.rvx #rs-place { left: 4%; top: 25%; }
 .rs-btn { position: absolute; border: 0; cursor: pointer; font-family: inherit; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.55); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
 .rs-btn:active { transform: translateY(3px); }
 #rs-again { left: 828px; top: 634px; width: 290px; height: 72px; font-size: 27px; background: linear-gradient(180deg, #ffe23a, #ffa400); box-shadow: 0 6px 0 #a45a00, inset 0 0 0 3px #fff3a0; }
@@ -1285,7 +1236,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
     <button class="emo-btn" id="emo-g" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="ew" id="ew-g" hidden></div>
     <div id="g-tut" hidden><div class="tt-box"><small id="tut-step"></small><div id="tut-txt" class="d"></div><button id="tut-ok" class="pill-btn green d" hidden>COMEÇAR A JOGAR!</button></div><div class="tt-joy"><i></i><b class="d">ARRASTE AQUI</b></div><button id="tut-skip" class="hud pill-btn d">PULAR</button></div>
     <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d" id="bi-ttl">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
-    <div id="g-result" hidden><div id="rs-rays"></div><div id="rs-title" class="d"></div><button id="rs-vsel" class="d" type="button"></button><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
+    <div id="g-result" hidden><canvas id="rs-bg" width="1280" height="720"></canvas><div id="rs-rays"></div><div id="rs-title" class="d"></div><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
       <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR DE NOVO</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
     <div id="g-hint" class="d">Arraste à esquerda para andar · arraste o botão vermelho para mirar e solte para atirar</div>
   </section>
@@ -1476,29 +1427,33 @@ const HEROES = Object.freeze({
     id: 'kairo',
     name: 'Kairo',
     startsUnlocked: false,
-    hp: 5800, // NÍVEL 5
-    hpByLevel: Object.freeze([3800, 4100, 4800, 5250, 5800]), // tabela própria (decisão do Jhon), não usa a escala 80–100%
+    hp: 8000, // NÍVEL 5
+    hpByLevel: Object.freeze([6400, 6800, 7200, 7600, 8000]), // tabela própria (decisão do Jhon)
     speed: 1.0,
     attack: Object.freeze({
-      kind: 'punchCombo', // soco; o 3º soco acertado no mesmo inimigo causa dano extra + empurrão (barra de marca)
-      damageLevel5: 980,
-      byLevel: Object.freeze([600, 750, 820, 900, 980]),
-      pushDamageByLevel: Object.freeze([100, 150, 180, 200, 220]), // dano extra fundido no 3º soco
-      hitsToMark: 3,
-      pushPx: 80,
+      kind: 'punchBurst', // rajada de 4 socos retos (1 a cada 100 ms, manoplas alternadas); retângulo curto à frente
+      damageLevel5: 550, // POR SOCO (4 por barra)
+      byLevel: Object.freeze([440, 468, 495, 523, 550]),
+      punches: 4,
+      gapSec: 0.1,
       ammoBars: 3,
-      reloadPerBarSec: 1.6,
+      reloadPerBarSec: 0.85,
       arcDeg: 90,
-      rangePx: 80,
+      rangePx: 110,
+      widthPx: 45,
       range: 'curto (corpo a corpo)',
     }),
     super: Object.freeze({
-      kind: 'titanLeap', // Impacto Titânico: pula no inimigo e cai com dano em área + empurrão
-      damageLevel5: 1250,
-      rangePx: 220,
-      areaPx: 72,
-      pushPx: 90,
-      chargeHits: 12,
+      kind: 'titanLeap', // Salto Titânico: voo com delay (0,35 s colado ... 1,05 s no alcance máximo), imune no ar; pouso em área
+      damageLevel5: 1400, // 1120 / 1190 / 1260 / 1330 / 1400 pela escala 80–100%
+      rangePx: 320,
+      areaPx: 110,
+      pushPx: 70,
+      airMin: 0.35,
+      airMax: 0.70,
+      landRefund: 0.30, // acertar a queda devolve 30% da Super
+      chargeHits: 100 / 11.2, // cada soco acertado = 11,2% (9 socos = 100%)
+      chargePer1000Damage: 0.12, // Passiva de Tanque: +12% a cada 1.000 de dano sofrido
       range: 'médio',
     }),
   }),
@@ -1536,7 +1491,45 @@ const HEROES = Object.freeze({
     }),
   }),
   // NEGRITO e KATSUN: só cadastro (cartão, arte, raridade). Poderes e números virão do documento do usuário; enquanto isso `soon: true` bloqueia o COMEÇAR.
-  negrito: Object.freeze({ id: 'negrito', name: 'Negrito', startsUnlocked: false, soon: true, hp: 0, speed: 1.0 }),
+  negrito: Object.freeze({
+    id: 'negrito',
+    name: 'Negrito',
+    startsUnlocked: false,
+    hp: 6500, // NÍVEL 5 (escala 80–100%: 5200 … 6500)
+    speed: 1.0,
+    attack: Object.freeze({
+      kind: 'smokeArc', // Sopro de Fumaça: onda em meia-lua que atravessa e vira nuvem residual no fim do alcance
+      damageLevel5: 1150, // perto (100%) → 75% na ponta larga
+      minPct: 0.75,
+      ammoBars: 3,
+      reloadPerBarSec: 1.9,
+      rangePx: 250,
+      speed: 430,
+      w0: 45,
+      w1: 130,
+      cloudR: 90,
+      cloudSec: 2.0,
+      tickSec: 0.5,
+      cloudDmg: 175, // por tick, nível 5 (4 ticks)
+      chargeWave: 0.22,
+      chargeTick: 0.06,
+      range: 'médio',
+    }),
+    super: Object.freeze({
+      kind: 'mirage', // Miragem do Deserto: invisível 1,2 s + 2 clones etéreos que perseguem e explodem
+      damageLevel5: 800, // explosão de cada clone, nível 5
+      rangePx: 260,
+      tapPx: 80,
+      cloakSec: 1.2,
+      cloneHp: 1500, // nível 5
+      cloneSpeed: 105,
+      cloneSec: 5.0,
+      cloneR: 75,
+      cloneGap: 45,
+      chargeHits: 10, // a Super carrega por % (22% onda, 6% tick), não por contagem de acertos
+      range: 'médio',
+    }),
+  }),
   katsun: Object.freeze({ id: 'katsun', name: 'Katsun', startsUnlocked: false, soon: true, hp: 0, speed: 1.0 }),
 });
 
@@ -3216,7 +3209,7 @@ const GM_ATK = { x: 1140, y: 556, r: 64, grab: 110, cooldown: 0.5, speed: 620, r
 const GM_FLAME = { max: 40, drain: 10, refill: 40 / 8, speed: 560, life: 0.42, step: 0.03, spread: 0.2 };   // Drak: tanque único de 40; recarga cheia em 8 s (doc); 10/s de gasto = 4 s de fogo (PROVISÓRIO)
 const GM_WAVE = { range: 200, speed: 300, w0: 9, w1: 22 };                                    // Jubi: onda de choque curta pelo chão, estilo Nita (alcance e largura PROVISÓRIOS, sem dano ainda)
 const GM_BURST = { n: 6, gap: 0.055 };                                                         // Hugi (estilo Colt): 6 balas seguidas em linha reta, uma atrás da outra (o documento diz 5: aguardando confirmação)
-const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
+const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits, negrito: HEROES.negrito.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
 const GM_CANCEL = 24;                                                                          // arrastar de volta para dentro deste raio (px do palco) cancela o ataque/Super
 const GM_ROBOT = { x: 640, y: 520, r: 62, h: 150, hp: 100000, cd: 2, range: 330, speed: 300, dmg: 1500, radius: 46 };   // robô de teste parado; mísseis PROVISÓRIOS
 const POWER = { boxHp: 4000, hpPct: 0.05, atkAdd: 50, pickR: 28 };                        // Caixa Nexo: 4000 de vida; cada Circuito de Poder dá +5% da vida base e +50 no ataque básico
@@ -3237,7 +3230,7 @@ const GM_WAVE2 = { gap: 0.40, less: 150 };                                      
 const GM_SUPBURST = { n: 8, gap: 0.11 };                                 // Super do Hugi: 3 balas grandes douradas, cada uma tira 1200
 const GM_CLAW = { range: HEROES.drak.attack.rangePx, arc: HEROES.drak.attack.arcDeg * Math.PI / 180, gap: 0.14, burnTick: 0.5 };   // Drak: leque de 100°, 75 px (37,5% do alcance da Jubi); 2º arranhão 0,14 s depois do 1º (PROVISÓRIO)
 const GM_DASH = { range: HEROES.drak.super.rangePx, time: 0.42, stun: HEROES.drak.super.stunSec, area: 58 };   // Investida: 200 px (= alcance da Jubi) em 0,25 s
-const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noctus.attack.reloadPerBarSec, kairo: HEROES.kairo.attack.reloadPerBarSec, bangue: HEROES.bangue.attack.reloadPerBarSec };                                // recarga por barra de cada herói (os outros usam GM_BARS.reload)
+const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noctus.attack.reloadPerBarSec, kairo: HEROES.kairo.attack.reloadPerBarSec, bangue: HEROES.bangue.attack.reloadPerBarSec, negrito: HEROES.negrito.attack.reloadPerBarSec };                                // recarga por barra de cada herói (os outros usam GM_BARS.reload)
 const reloadOf = (id) => GM_RELOAD[id] || GM_BARS.reload;
 const GM_DRAKSUP = { range: 250, time: 0.9, spread: 0.1, fizzle: 0.5 };                        // Drak Super: 2 bolas, 3 saltos, alcance curto/médio
 const GM_RESPAWN = 8, GM_SPAWNFX = 0.7;   // tempo morto (s) até renascer; duração da queda do herói ao renascer
@@ -3468,8 +3461,10 @@ function createGame(host, A, hooks) {
   }
   function hurtHero(dmg, by) {
     if (TUT || hero.dead > 0 || (by && sameTm(by, hero))) return;
+    if (hero.id === 'kairo' && hero.dash) return;                  // Salto Titânico: imune a tiros enquanto está no ar
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
+    if (hero.id === 'kairo') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.chargePer1000Damage * dmg / 1000);   // Passiva de Tanque: +12% a cada 1.000 de dano sofrido
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
     if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (FW) { dropPower(hero, hero.circuits); hero.circuits = 0; hero.maxHp = hero.baseHp; } hero.dead = FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
   }
@@ -3511,7 +3506,8 @@ function createGame(host, A, hooks) {
     const d = dir || autoDir();
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
     hero.face = d[0] >= 0 ? 1 : -1;
-    if (hero.id === 'kairo') { doPunch(d); return; }
+    if (hero.id === 'negrito') { smokeCast(d); return; }
+    if (hero.id === 'kairo') { for (let i = 0; i < KA.punches; i++) kBurst.push({ t: i * KA.gapSec, d, i }); return; }
     if (hero.id === 'drak') { doClaw(d, 1); queue.push({ t: GM_CLAW.gap, d, claw: 2 }); return; }   // 2 arranhões seguidos em leque
     if (hero.id === 'jubi') { gsfx.wave(); hero.fireT = performance.now(); const tok = { c: false }; waves.push({ x: hero.x + d[0] * 12, y: hero.y + d[1] * 12, dx: d[0], dy: d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi'), tok }); return; }   // 1 circuito de energia
     if (hero.id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * GM_BURST.gap, d }); return; }
@@ -3675,6 +3671,8 @@ function createGame(host, A, hooks) {
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
     } else if (hero.id === 'drak') {                               // Drak: Garra de Brasa
       garraCast(hero, d, true);
+    } else if (hero.id === 'negrito') {                            // Miragem do Deserto
+      negritoSuper(d, dir ? dist : null);
     } else if (hero.id === 'kairo') {        // Kairo: pula no inimigo (Impacto Titânico)
       const len = drakLen(d, dir, dist);
       startDash(hero, d, len, true);
@@ -3728,40 +3726,131 @@ function createGame(host, A, hooks) {
     if (hit) gainCharge(1);                                          // cada arranhão que acerta um INIMIGO enche 10% do Super (10 = 100%)
   }
   // ---- Kairo: soco com barra de marca (3 socos no mesmo inimigo = dano extra + empurrão) e Impacto Titânico (pulo) ----
-  const KA = HEROES.kairo.attack, KS = HEROES.kairo.super, KARC = KA.arcDeg * Math.PI / 180;
+  const KA = HEROES.kairo.attack, KS = HEROES.kairo.super, KARC = KA.arcDeg * Math.PI / 180, kBurst = [];
+  const inRect = (u, d, e, L, W) => { const vx = e.x - u.x, vy = e.y - u.y, p = vx * d[0] + vy * d[1], r = e.r || 0; return p > -r * 0.5 && p < L + r * 0.5 && Math.abs(vx * d[1] - vy * d[0]) < W / 2 + r * 0.6; };
   function knockFoe(e, d, px) {                                      // empurra o alvo na direção do golpe, parando antes de parede (robô não sai do lugar)
     if (e === robot) return;
     for (let L = px; L > 0; L -= 6) { const tx = e.x + d[0] * L, ty = e.y + d[1] * L; if (!circleHitsSolid(grid, tx, ty, e.r || GM_HERO.radius)) { e.x = tx; e.y = ty; break; } }
     for (let i = 0; i < 6; i++) dfx.push({ k: 'dust', x: e.x, y: e.y, vx: (Math.random() - .5) * 150, vy: (Math.random() - .5) * 70, age: 0, life: .3 + Math.random() * .2 });
   }
-  function doPunch(d) {                                              // um soco: acerta todos no leque curto; o 3º acertado no mesmo inimigo empurra e causa dano extra
+  function doPunch(d, idx) {                                         // um soco da rajada: retângulo 110x45 à frente, acerta todos que estiverem dentro
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.claw(1);
-    dfx.push({ k: 'punch', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), age: 0, life: .22 });
-    const lvl = hero.lvl || 5, base = atk('kairo'), extra = KA.pushDamageByLevel[lvl - 1]; let hit = 0, pushed = false;
-    const one = (e, isRobot) => {
-      e.kMark = (e.kMark || 0) + 1; let dm = base;
-      if (e.kMark >= KA.hitsToMark) { e.kMark = 0; dm += extra; pushed = true; }
-      if (isRobot) hitRobot(dm, false); else hitMini(e, dm, false);
-      if (dm > base) { knockFoe(e, d, KA.pushPx); pop(e.x, e.y - (e.h || GM_ROBOT.h) - 26, 'IMPACTO!', '#ffb24a'); }
-      hit++;
-    };
-    if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, KA.rangePx, KARC)) one(robot, true);
-    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, KA.rangePx, KARC)) one(m, false);
-    for (const bx of ar.boxes) { if (bx.hp > 0 && clawIn(hero.x, hero.y, d[0], d[1], { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, KA.rangePx, KARC)) boxHit(bx.c, bx.r, base); }
-    if (FW) { const rg = KA.rangePx + 20, c0 = Math.floor((hero.x - rg) / AR_T), c1 = Math.floor((hero.x + rg) / AR_T), r0 = Math.floor((hero.y - rg) / AR_T), r1 = Math.floor((hero.y + rg) / AR_T);
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && clawIn(hero.x, hero.y, d[0], d[1], { x: c * AR_T + 20, y: r * AR_T + 20, r: 16 }, KA.rangePx, KARC)) breakAt(c * AR_T + 20, r * AR_T + 20); }
-    if (hit) gainCharge(1);
-    if (pushed) { shakeT = Math.max(shakeT, 0.14); gsfx.hit(true); }
+    dfx.push({ k: 'punch', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: idx % 2 ? 1 : -1, age: 0, life: .16 });
+    const base = atk('kairo'), L = KA.rangePx, W = KA.widthPx; let hit = 0;
+    if (robot && robot.down <= 0 && inRect(hero, d, robot, L, W)) { hitRobot(base, false); hit++; }
+    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && inRect(hero, d, { x: m.x, y: m.y, r: m.r + 4 }, L, W)) { hitMini(m, base, false); hit++; }
+    for (const bx of ar.boxes) { if (bx.hp > 0 && inRect(hero, d, { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, L, W)) boxHit(bx.c, bx.r, base); }
+    if (FW) { const rg = L + 20, c0 = Math.floor((hero.x - rg) / AR_T), c1 = Math.floor((hero.x + rg) / AR_T), r0 = Math.floor((hero.y - rg) / AR_T), r1 = Math.floor((hero.y + rg) / AR_T);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && inRect(hero, d, { x: c * AR_T + 20, y: r * AR_T + 20, r: 16 }, L, W)) breakAt(c * AR_T + 20, r * AR_T + 20); }
+    if (hit) { gainCharge(1); gsfx.hit && gsfx.hit(false); }                // cada soco que acerta um inimigo = 11,2% da Super
   }
-  function kairoLand(u) {                                            // pouso do Impacto Titânico: dano em área + empurrão para fora
-    const dm = Math.round(KS.damageLevel5 * LVF()), R = KS.areaPx;
+  function kairoLand(u) {                                            // pouso do Salto Titânico: 110 px de raio, empurra 70 px, interrompe, quebra paredes e caixas
+    const dm = Math.round(KS.damageLevel5 * LVF()), R = KS.areaPx; let hitFoe = false;
     for (const en of botFoes()) if (Math.hypot(en.x - u.x, en.y - u.y) < en.r + R) {
-      if (en === robot) hitRobot(dm, false); else hitMini(en, dm, false);
+      if (en === robot) hitRobot(dm, false); else hitMini(en, dm, false); hitFoe = true;
       const vx = en.x - u.x, vy = en.y - u.y, l = Math.hypot(vx, vy) || 1; knockFoe(en, [vx / l, vy / l], KS.pushPx);
+      if (en !== robot) { const real = en.bot || en; if (real.burst) real.burst = 0; if (real.cd !== undefined) real.cd = Math.max(real.cd, 0.45); if (!en.bot) en.stun = 0.4; }
     }
     for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - u.x, bx.r * AR_T + 16 - u.y) < R + 30) boxHit(bx.c, bx.r, dm);
-    dfx.push({ k: 'kring', x: u.x, y: u.y, age: 0, life: .55 }); for (let i = 0; i < 14; i++) dfx.push({ k: 'dust', x: u.x, y: u.y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 120, age: 0, life: .45 + Math.random() * .3 });
-    shakeT = 0.28; gsfx.boom && gsfx.boom(0);
+    { const rg = R + 20, c0 = Math.floor((u.x - rg) / AR_T), c1 = Math.floor((u.x + rg) / AR_T), r0 = Math.floor((u.y - rg) / AR_T), r1 = Math.floor((u.y + rg) / AR_T);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && Math.hypot(c * AR_T + 20 - u.x, r * AR_T + 20 - u.y) < R + 8) breakAt(c * AR_T + 20, r * AR_T + 20); }
+    if (hitFoe) hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.landRefund);       // acertou a queda: devolve 30% da Super
+    dfx.push({ k: 'kring', x: u.x, y: u.y, age: 0, life: .6 }); for (let i = 0; i < 22; i++) dfx.push({ k: 'dust', x: u.x, y: u.y, vx: (Math.random() - .5) * 300, vy: (Math.random() - .5) * 150, age: 0, life: .45 + Math.random() * .3 });
+    shakeT = 0.32; gsfx.boom && gsfx.boom(0);
+  }
+  // ---- NEGRITO (controle/suporte): Sopro de Fumaça em arco + Nuvem Residual; Super Miragem do Deserto (invisível 1,2 s + 2 clones etéreos) ----
+  const NG = HEROES.negrito.attack, NSP = HEROES.negrito.super;
+  const smokeW = [], smokeC = [], clones = [];
+  function ngHurt(e, dm) { if (e === robot) hitRobot(dm, false); else hitMini(e, dm, false); }
+  function smokeCast(d) {
+    let stop = NG.rangePx; for (let s = 10; s <= NG.rangePx; s += 6) if (solidAt(grid, hero.x + d[0] * s, hero.y + d[1] * s)) { stop = Math.max(0, s - 8); break; }
+    smokeW.push({ x0: hero.x, y0: hero.y, d, s: 0, stop, hit: new Set(), got: false, age: 0 });
+    hero.cloak = 0; hero.reveal = 2; hero.fireT = performance.now(); gsfx.wave && gsfx.wave();
+  }
+  function ngCloud(x, y) {
+    for (const c of smokeC) if (Math.hypot(c.x - x, c.y - y) < 10) { c.t = NG.cloudSec; return; }       // mesma posição: só renova o tempo (sem dano duplo)
+    smokeC.push({ x, y, t: NG.cloudSec, tk: NG.tickSec, age: 0 });
+  }
+  function stepNegrito(dt) {
+    fwSelf = hero;
+    if (hero.cloak > 0) hero.cloak -= dt;
+    const lf = LVF();
+    for (let i = smokeW.length - 1; i >= 0; i--) {
+      const w = smokeW[i]; w.age += dt; w.s = Math.min(w.stop, w.s + NG.speed * dt);
+      const wd = NG.w0 + (NG.w1 - NG.w0) * Math.min(1, w.s / NG.rangePx);
+      for (const e of botFoes()) { if (w.hit.has(e)) continue; const vx = e.x - w.x0, vy = e.y - w.y0, p = vx * w.d[0] + vy * w.d[1]; if (p < w.s - 50 || p > w.s + 12 || Math.abs(vx * w.d[1] - vy * w.d[0]) > wd / 2 + (e.r || 12) * 0.6) continue;
+        w.hit.add(e); ngHurt(e, Math.round(NG.damageLevel5 * lf * (1 - (1 - NG.minPct) * Math.min(1, p / NG.rangePx)))); w.got = true; }
+      for (const bx of ar.boxes) { if (bx.hp <= 0 || w.hit.has(bx)) continue; const vx = bx.c * AR_T + 20 - w.x0, vy = bx.r * AR_T + 16 - w.y0, p = vx * w.d[0] + vy * w.d[1]; if (p < w.s - 50 || p > w.s + 12 || Math.abs(vx * w.d[1] - vy * w.d[0]) > wd / 2 + 20) continue; w.hit.add(bx); boxHit(bx.c, bx.r, Math.round(NG.damageLevel5 * lf)); }
+      if (w.got && !w.gain) { w.gain = true; gainCharge(supNeed() * NG.chargeWave); }          // acertar a onda = 22% da Super
+      if (w.s >= w.stop) { ngCloud(w.x0 + w.d[0] * w.s, w.y0 + w.d[1] * w.s); smokeW.splice(i, 1); }
+    }
+    for (let i = smokeC.length - 1; i >= 0; i--) {
+      const c = smokeC[i]; c.t -= dt; c.tk -= dt; c.age += dt;
+      if (c.tk <= 0) { c.tk += NG.tickSec; let any = false; const dm = Math.round(NG.cloudDmg * lf);
+        for (const e of botFoes()) if (Math.hypot(e.x - c.x, e.y - c.y) < NG.cloudR + (e.r || 12) * 0.5) { ngHurt(e, dm); any = true; }
+        for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - c.x, bx.r * AR_T + 16 - c.y) < NG.cloudR + 20) boxHit(bx.c, bx.r, dm);
+        if (any) gainCharge(supNeed() * NG.chargeTick); }                                        // cada tick que acerta = 6% da Super
+      if (c.t <= 0) smokeC.splice(i, 1);
+    }
+    for (let i = clones.length - 1; i >= 0; i--) {
+      const c = clones[i]; c.age += dt; c.t -= dt; c.walk += dt * 9; if (c.born > 0) c.born -= dt;
+      let tg = null, td = 1e9; for (const e of botFoes()) { const dd = Math.hypot(e.x - c.x, e.y - c.y) - (e.r || 12); if (dd < td) { td = dd; tg = e; } }
+      let boom = c.hp <= 0;
+      if (tg && c.born <= 0) { const dx = tg.x - c.x, dy = tg.y - c.y, l = Math.hypot(dx, dy) || 1; c.face = dx >= 0 ? 1 : -1; c.moving = true;
+        const p = moveCircle(grid, c.x, c.y, dx / l * NSP.cloneSpeed * dt, dy / l * NSP.cloneSpeed * dt, 11); c.x = p.x; c.y = p.y;
+        if (td < 14) boom = true; } else c.moving = false;
+      if (Math.random() < dt * 30) dfx.push({ k: 'psmoke', x: c.x + (Math.random() - .5) * 14, y: c.y - 6 - Math.random() * 30, vx: (Math.random() - .5) * 30, vy: -20 - Math.random() * 25, r: 4 + Math.random() * 5, age: 0, life: .5 });
+      if (boom) {
+        const dm = Math.round(NSP.damageLevel5 * lf);
+        for (const e of botFoes()) if (Math.hypot(e.x - c.x, e.y - c.y) < NSP.cloneR + (e.r || 12) * 0.5) ngHurt(e, dm);
+        for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - c.x, bx.r * AR_T + 16 - c.y) < NSP.cloneR + 20) boxHit(bx.c, bx.r, dm);
+        dfx.push({ k: 'pring', x: c.x, y: c.y, age: 0, life: .5 }); for (let q = 0; q < 14; q++) { const a = Math.random() * 6.283, sp = 50 + Math.random() * 110; dfx.push({ k: 'psmoke', x: c.x, y: c.y - 14, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5 - 20, r: 8 + Math.random() * 9, age: -Math.random() * .05, life: .6 + Math.random() * .3 }); }
+        shakeT = Math.max(shakeT, 0.12); gsfx.boom && gsfx.boom(0); clones.splice(i, 1);
+      } else if (c.t <= 0) clones.splice(i, 1);
+    }
+  }
+  function negritoSuper(d, dist, tap) {
+    const reach = dist != null ? Math.max(30, Math.min(NSP.rangePx, NSP.rangePx * Math.max(0.15, Math.min(1, dist / 90)))) : NSP.tapPx;
+    let px = hero.x + d[0] * reach, py = hero.y + d[1] * reach;
+    for (let L = reach; L >= 0; L -= 6) { px = hero.x + d[0] * L; py = hero.y + d[1] * L; if (!circleHitsSolid(grid, px, py, 12)) break; }
+    hero.cloak = NSP.cloakSec;
+    const puff = (x, y) => { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, sp = 30 + Math.random() * 90; dfx.push({ k: 'psmoke', x: x + Math.cos(a) * 8, y: y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .45 - 22, r: 9 + Math.random() * 10, age: -Math.random() * .08, life: .7 + Math.random() * .4 }); } };
+    puff(hero.x, hero.y); puff(px, py); gsfx.howl && gsfx.howl(); shakeT = Math.max(shakeT, 0.08);
+    const hpv = Math.round(NSP.cloneHp * LVF());
+    for (const sx of [-NSP.cloneGap / 2, NSP.cloneGap / 2]) { let cx = px + sx, cy = py; if (circleHitsSolid(grid, cx, cy, 11)) { cx = px; cy = py; }
+      clones.push({ x: cx, y: cy, hp: hpv, max: hpv, t: NSP.cloneSec, age: 0, walk: 0, face: 1, moving: false, born: 0.35, r: 12 }); }
+    ensureSprites('negrito');
+  }
+  let ngTc = null;
+  function ngTint(im) {                                              // silhueta etérea: o desenho do Negrito pintado de lilás (#C77DFF) → ciano (#72EFDD)
+    if (ngTc && ngTc.src === im) return ngTc.cv;
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const q = cv.getContext('2d');
+    q.globalAlpha = .35; q.drawImage(im, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-atop';
+    const gr = q.createLinearGradient(0, 0, 0, cv.height); gr.addColorStop(0, 'rgba(199,125,255,.85)'); gr.addColorStop(1, 'rgba(114,239,221,.9)'); q.fillStyle = gr; q.fillRect(0, 0, cv.width, cv.height);
+    ngTc = { src: im, cv }; return cv;
+  }
+  function drawNegrito() {
+    const tt = performance.now() / 1000;
+    for (const c of smokeC) {                                        // nuvem roxa/dourada no chão
+      const k = Math.min(1, c.t / 0.4), x = c.x - cam.x, y = c.y - cam.y;
+      ctx.save(); ctx.globalAlpha = 0.85 * k; ctx.beginPath(); ctx.ellipse(x, y, NG.cloudR, NG.cloudR * .62, 0, 0, 7); ctx.fillStyle = 'rgba(110,40,170,.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,215,100,.5)'; ctx.lineWidth = 2; ctx.stroke();
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + tt * .5, rr = NG.cloudR * (.25 + .5 * ((i * 37) % 10) / 10), px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * .6 - 6 - 6 * Math.sin(tt * 2 + i), pr = 20 + (i % 3) * 7; const g = ctx.createRadialGradient(px, py, 2, px, py, pr); g.addColorStop(0, i % 4 ? 'rgba(160,80,230,.55)' : 'rgba(255,215,110,.4)'); g.addColorStop(1, 'rgba(120,50,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, pr, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+    for (const w of smokeW) {                                        // onda crescente em meia-lua
+      const wd = NG.w0 + (NG.w1 - NG.w0) * Math.min(1, w.s / NG.rangePx), x = w.x0 + w.d[0] * w.s - cam.x, y = w.y0 + w.d[1] * w.s - cam.y - GM_HERO.height * 0.35, a = Math.atan2(w.d[1], w.d[0]);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i++) { const f = i / 13 - .5, py = f * wd, px = -Math.abs(f) * wd * .5 - (i % 2) * 8, pr = 12 + (i % 3) * 5; const g = ctx.createRadialGradient(px, py, 1, px, py, pr); g.addColorStop(0, i % 3 ? 'rgba(170,90,245,.7)' : 'rgba(255,215,100,.65)'); g.addColorStop(1, 'rgba(120,50,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, pr, 0, 7); ctx.fill(); }
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,215,100,.55)'; ctx.beginPath(); ctx.ellipse(-wd * .25, 0, wd * .25, wd / 2, 0, -1.2, 1.2); ctx.stroke(); ctx.restore();
+    }
+    for (const c of clones) {                                        // clones etéreos lilás-ciano
+      const im = sprites.negrito; if (!im || !im.complete) continue; const x = c.x - cam.x, y = c.y - cam.y, sc = GM_HERO.height / 820, w = im.naturalWidth * sc, hh = im.naturalHeight * sc, pul = .5 + .5 * Math.sin(tt * 7 + c.x), bob = Math.sin(c.walk) * 3;
+      ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#72EFDD'; ctx.beginPath(); ctx.ellipse(x, y + 2, 13, 5, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = (c.born > 0 ? 0.7 * (1 - c.born / .35) : 0.7) * (c.t < .6 ? c.t / .6 : 1); ctx.translate(x, y - 6 - bob); ctx.scale(c.face, 1);
+      ctx.shadowColor = '#C77DFF'; ctx.shadowBlur = 10 + 10 * pul;
+      const tc = ngTint(im); ctx.drawImage(tc, -w / 2, -hh + 3, w, hh); ctx.shadowColor = '#72EFDD'; ctx.shadowBlur = 8 + 10 * (1 - pul); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.35; ctx.drawImage(im, -w / 2, -hh + 3, w, hh); ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 15, y - GM_HERO.height - 10, 30, 4); ctx.fillStyle = '#72EFDD'; ctx.fillRect(x - 15, y - GM_HERO.height - 10, 30 * Math.max(0, c.hp / c.max), 4); ctx.restore();
+    }
   }
   // ---- Drak: Super GARRA DE BRASA (disparo linear de 240x28 px; para em parede; puxa o inimigo a 45 px em 0,25 s) ----
   const GARRA = { L: 240, W: 28, pull: 0.25, stop: 45, dmg: [600, 638, 675, 713, 750], burn: [80, 85, 90, 95, 100] };
@@ -3788,6 +3877,8 @@ function createGame(host, A, hooks) {
     pulls.push({ real, mini: best, t: 0, sx: real.x, sy: real.y, tx, ty });
   }
   function stepPulls(dt) {
+    stepNegrito(dt);
+    for (let i = kBurst.length - 1; i >= 0; i--) { const q = kBurst[i]; q.t -= dt; if (q.t <= 0) { kBurst.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) doPunch(q.d, q.i); } }
     for (let i = pulls.length - 1; i >= 0; i--) {
       const q = pulls[i]; q.t += dt; const f = Math.min(1, q.t / GARRA.pull), e = 1 - Math.pow(1 - f, 2);
       if (q.real.dead > 0 || (q.mini && q.mini.alive === false)) { pulls.splice(i, 1); continue; }
@@ -3816,12 +3907,13 @@ function createGame(host, A, hooks) {
     let L = len, tx = u.x + d[0] * L, ty = u.y + d[1] * L;
     for (; L > 0; L -= 4) { tx = u.x + d[0] * L; ty = u.y + d[1] * L; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) break; }
     if (L <= 0) { tx = u.x; ty = u.y; }
-    u.dash = { dx: d[0], dy: d[1], sx: u.x, sy: u.y, tx, ty, t: 0, air: 0, hero: isHero }; if (isHero) u.face = d[0] >= 0 ? 1 : -1; gsfx.dash();
+    u.dash = { dx: d[0], dy: d[1], sx: u.x, sy: u.y, tx, ty, t: 0, air: 0, hero: isHero };
+    if (isHero && u.id === 'kairo') { u.dash.dur = KS.airMin + (L / KS.rangePx) * KS.airMax; u.dash.h = 46 + (L / KS.rangePx) * 84; }   // perto = rápido e baixo · longe = alto e lento (0,35 s … 1,05 s) if (isHero) u.face = d[0] >= 0 ? 1 : -1; gsfx.dash();
     for (let i = 0; i < 7; i++) dfx.push({ k: 'dust', x: u.x, y: u.y, vx: (Math.random() - .5) * 150, vy: (Math.random() - .5) * 70, age: 0, life: .35 + Math.random() * .2 });
   }
   function stepDash(u, dt) {
-    const k = u.dash; k.t += dt; const f = Math.min(1, k.t / GM_DASH.time), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // sobe e desce suave
-    u.x = k.sx + (k.tx - k.sx) * e; u.y = k.sy + (k.ty - k.sy) * e; k.air = Math.sin(Math.PI * f) * 78; u.reveal = 2; u.moving = false;
+    const k = u.dash; k.t += dt; const f = Math.min(1, k.t / (k.dur || GM_DASH.time)), e = k.dur ? f : f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // sobe e desce suave
+    u.x = k.sx + (k.tx - k.sx) * e; u.y = k.sy + (k.ty - k.sy) * e; k.air = Math.sin(Math.PI * f) * (k.h || 78); u.reveal = 2; u.moving = false;
     if (f < 1) return;
     if (k.hero && u.id === 'kairo') { kairoLand(u); u.dash = null; return; }
     const dm = k.hero ? Math.round(D.drak.super.damageLevel5 * LVF()) : D.drak.super.damageLevel5, R = GM_DASH.area;   // pousou: dano em área + atordoa + marca o chão
@@ -4050,6 +4142,7 @@ function createGame(host, A, hooks) {
       const by = b.y + (b.fire ? 0 : GM_HERO.height * 0.42);
       if (FW && b.owner && !gone) { const bxn = boxNear(b.x, by, b.y); if (bxn && !(b.hit && b.hit.has(bxn))) { boxHit(bxn.c, bxn.r, rdm(b.owner, b.dmg)); if (b.big) b.hit.add(bxn); else gone = true; } }
       if (!gone) for (const m of minis) if (m.alive && !m.returning && m.bot !== b.owner && !(m.wolfOf && m.wolfOf.owner === b.owner) && !(b.hit && b.hit.has(m)) && Math.hypot(b.x - m.x, by - m.y) < m.r + rr0) { botHit(b.owner, m, m.bot && b.big ? Math.round(b.dmg * 0.6) : b.dmg, b.big ? 0 : 1); if (b.noc) { b.dn = 1; nocPassive(b.owner, m); } if (b.big) b.hit.add(m); else { gone = true; break; } }
+      if (!gone && clones.length) for (const c of clones) if (!(b.hit && b.hit.has(c)) && Math.hypot(b.x - c.x, by - (c.y - GM_HERO.height * 0.4)) < 14 + rr0) { c.hp -= b.dmg; pop(c.x, c.y - GM_HERO.height - 6, b.dmg, '#72EFDD'); if (b.big) b.hit.add(c); else { gone = true; break; } }
       if (!gone && FW && wolf && !(b.hit && b.hit.has(wolf)) && Math.hypot(b.x - wolf.x, by - wolf.y) < GM_WOLF.r + rr0) { hurtWolf(b.dmg); if (b.big) b.hit.add(wolf); else gone = true; }   // lobo do jogador também leva tiro dos bots
       if (!gone && FW && hero.dead <= 0 && !(b.hit && b.hit.has(heroP)) && Math.hypot(b.x - hero.x, by - hero.y) < GM_HERO.radius + rr0) { botHit(b.owner, heroP, b.dmg, b.big ? 0 : 1); if (b.noc) b.dn = 1; if (b.big) b.hit.add(heroP); else gone = true; }
       if (!gone && robot && robot.down <= 0 && !(b.hit && b.hit.has(robot)) && Math.hypot(b.x - robot.x, by - robot.y) < robot.r + rr0) { botHit(b.owner, robot, b.dmg, b.big ? 0 : 1); if (b.noc) { b.dn = 1; nocPassive(b.owner, robot); } if (b.big) b.hit.add(robot); else gone = true; }
@@ -4095,7 +4188,7 @@ function createGame(host, A, hooks) {
       let tg = null, td = 1e9, nf = null, nd = 1e9;
       fwSelf = b;
       for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b && !m.wolfOf && !sameTm(m.bot, b)) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
-      if (FW && hero.dead <= 0 && !sameTm(b, hero)) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
+      if (FW && hero.dead <= 0 && !(hero.cloak > 0) && !sameTm(b, hero)) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
       const canRobot = !!robot && robot.down <= 0;                       // sempre avança no mega robô; antes limpa os robôs/combos que estão perto
       let G = null;
       if (FW) { G = fwPlan(b, dt, nf, nd, hpf); if (G.fight && (G.tgt || nf)) { tg = G.tgt || nf; td = Math.hypot(tg.x - b.x, tg.y - b.y); } else if (G.box) { tg = { x: G.box.c * AR_T + 20, y: G.box.r * AR_T + 20, r: 22, box: G.box }; td = Math.hypot(tg.x - b.x, tg.y - b.y); } }
@@ -4430,7 +4523,7 @@ function createGame(host, A, hooks) {
       m.alive = !w.dead; m.x = m.lx = w.x; m.y = m.ly = w.y; m.face = w.face;
     }
     for (let i = minis.length - 1; i >= 0; i--) if (minis[i].wolfOf && (minis[i].wolfOf.dead || !bwolves.includes(minis[i].wolfOf))) minis.splice(i, 1);
-    heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0; fwVel(heroP, hero.x, hero.y, dt);
+    heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0 && !(hero.cloak > 0); fwVel(heroP, hero.x, hero.y, dt);
     fwLeft();
     if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
       if (hero.dead > 0 && hero.dead < 1e8 && !mateAlive(hero)) hero.dead = 1e9;                       // o parceiro caiu enquanto eu esperava renascer: a dupla acabou
@@ -5302,7 +5395,8 @@ function createGame(host, A, hooks) {
     ctx.globalAlpha = 0.28 * (1 - Math.min(.5, air / 160)); ctx.fillStyle = '#3a1500'; ctx.beginPath(); ctx.ellipse(x, y + 2, 14 - air * .05, 6 - air * .02, 0, 0, 7); ctx.fill();
     if (h.spawn > 0) { const k = h.spawn / GM_SPAWNFX; ctx.translate(0, -k * k * 150); }   // renascendo: cai do alto até o chão
     if (air) ctx.translate(0, -air);
-    ctx.globalAlpha = h.bush ? 0.5 : 1;
+    if (air && h.dash && h.dash.dur) { const s = 1 + 0.35 * Math.sin(Math.PI * Math.min(1, h.dash.t / h.dash.dur)); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }   // cresce subindo, encolhe descendo
+    ctx.globalAlpha = h === hero && h.cloak > 0 ? 0.4 : h.bush ? 0.5 : 1;
     if (GM_HUGI_NOVO && h.id === 'hugi') {                             // Hugi novo: corpo gira suave pelas 8 direções (movimento; ao atirar, olha para a mira)
       const z = h._lz || (h._lz = { tF: false, a: Math.PI / 2, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
@@ -5504,7 +5598,7 @@ function createGame(host, A, hooks) {
       if (f.k === 'trail') { ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(sx, sy - 26, 0, sx, sy - 26, 22); g2.addColorStop(0, `rgba(255,230,160,${.55 * (1 - u)})`); g2.addColorStop(.5, `rgba(255,80,40,${.4 * (1 - u)})`); g2.addColorStop(1, 'rgba(255,40,20,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(sx, sy - 26, 22, 0, 7); ctx.fill(); }
       else if (f.k === 'pring') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(205,130,255,${.9 * (1 - u)})`; ctx.lineWidth = 5 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 10 + u * 56, (10 + u * 56) * 0.45, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - u)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 6 + u * 38, (6 + u * 38) * 0.45, 0, 0, 7); ctx.stroke(); }
       else if (f.k === 'psmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.4); ctx.globalAlpha = .55 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); g3.addColorStop(0, 'rgba(225,175,255,.95)'); g3.addColorStop(.5, 'rgba(130,60,210,.6)'); g3.addColorStop(1, 'rgba(60,20,110,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 10, R, 0, 7); ctx.fill(); }
-      else if (f.k === 'punch') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = KA.rangePx * (0.55 + 0.5 * Math.min(1, u * 2.2)); for (const [col, w, rd] of [['rgba(30,107,255,' + (.8 * (1 - u)) + ')', 9, 0], ['rgba(255,122,0,' + (.95 * (1 - u)) + ')', 4, -3]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); ctx.beginPath(); ctx.arc(0, 0, R2 + rd, -KARC / 2, KARC / 2); ctx.stroke(); } }
+      else if (f.k === 'punch') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = KA.rangePx * (0.55 + 0.5 * Math.min(1, u * 2.2)); for (const [col, w, rd] of [['rgba(30,107,255,' + (.8 * (1 - u)) + ')', 9, 0], ['rgba(255,122,0,' + (.95 * (1 - u)) + ')', 4, -3]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); const ly = (f.s || 0) * 9 + rd; ctx.beginPath(); ctx.moveTo(12, ly); ctx.lineTo(R2, ly); ctx.stroke(); ctx.beginPath(); ctx.arc(R2, ly, 6 * (1 - u * .5), 0, 7); ctx.stroke(); } }
       else if (f.k === 'kring') { ctx.globalCompositeOperation = 'lighter'; for (const [col, k2] of [['30,107,255', 1], ['255,122,0', .7]]) { ctx.strokeStyle = `rgba(${col},${.9 * (1 - u)})`; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, (14 + u * KS.areaPx * 1.3) * k2, (14 + u * KS.areaPx * 1.3) * k2 * 0.45, 0, 0, 7); ctx.stroke(); } }
       else if (f.k === 'bexp') { ctx.globalCompositeOperation = 'lighter'; const R = f.r * (0.55 + 0.85 * Math.min(1, u * 1.6)), gx = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); gx.addColorStop(0, `rgba(255,250,200,${.95 * (1 - u)})`); gx.addColorStop(.35, `rgba(255,190,60,${.85 * (1 - u)})`); gx.addColorStop(.75, `rgba(255,80,20,${.55 * (1 - u)})`); gx.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = gx; ctx.beginPath(); ctx.ellipse(sx, sy - 10, R, R * .85, 0, 0, 7); ctx.fill(); }
       else if (f.k === 'bsmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.5); ctx.globalAlpha = .6 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 12, 0, sx, sy - 12, R); g3.addColorStop(0, 'rgba(95,88,100,.95)'); g3.addColorStop(1, 'rgba(45,40,52,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 12, R, 0, 7); ctx.fill(); }
@@ -5566,14 +5660,18 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   function drawShots() {
-    const sup = aim.kind === 'sup', kai = hero.id === 'kairo', drak = hero.id === 'drak' || kai, jubi = hero.id === 'jubi', noc = hero.id === 'noctus';
+    const sup = aim.kind === 'sup', neg = hero.id === 'negrito', kai = hero.id === 'kairo', drak = hero.id === 'drak' || kai, jubi = hero.id === 'jubi', noc = hero.id === 'noctus';
     if (aim.on && !cancelZone() && hero.id === 'bangue') drawBgAim(sup);
     else if (aim.on && !cancelZone() && noc) drawNocAim(sup);
     else if (aim.on && !cancelZone() && (aim.dist > 8 || (drak && !sup) || sup)) {   // mira: cada herói tem a sua forma e alcance; voltar ao botão esconde (cancelar)
       const x = hero.x - cam.x, y = hero.y - cam.y - GM_HERO.height * 0.42;
       const dir = aim.dist > 8 ? [aim.dx, aim.dy] : (sup || drak) ? autoDir() : [hero.face, 0], dx = dir[0], dy = dir[1];
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
-      if (sup && (jubi || noc)) {                                           // Super da Jubi / Noctus: sem direção, só mostra onde o lobo aparece
+      if (neg) {
+        ctx.rotate(-Math.atan2(dy, dx));
+        if (sup) { const rl = aim.dist > 8 ? Math.max(30, Math.min(NSP.rangePx, NSP.rangePx * Math.max(0.15, Math.min(1, aim.dist / 90)))) : NSP.tapPx; ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(199,125,255,.55)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, NSP.rangePx, NSP.rangePx * .6, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(114,239,221,.95)'; ctx.fillStyle = 'rgba(114,239,221,.18)'; ctx.beginPath(); ctx.ellipse(dx * rl, dy * rl * .6 + GM_HERO.height * 0.42, 38, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+        else { ctx.rotate(Math.atan2(dy, dx)); const L2 = NG.rangePx, g3 = ctx.createLinearGradient(0, 0, L2, 0); g3.addColorStop(0, 'rgba(199,125,255,.55)'); g3.addColorStop(1, 'rgba(199,125,255,.15)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.moveTo(0, -NG.w0 / 2); ctx.lineTo(L2, -NG.w1 / 2); ctx.lineTo(L2, NG.w1 / 2); ctx.lineTo(0, NG.w0 / 2); ctx.closePath(); ctx.fill(); }
+      } else if (sup && (jubi || noc)) {                                           // Super da Jubi / Noctus: sem direção, só mostra onde o lobo aparece
         ctx.rotate(-Math.atan2(dy, dx)); const jl = noc ? nocLen(aim.dist > 8 ? aim.dist : null) : (aim.dist > 8 ? jubiLen(aim.dist) : 26), nr = noc ? NOC.super.radiusPx : 34, nk = (aim.dist > 8 || noc) ? 1 : 0; ctx.strokeStyle = 'rgba(210,150,255,.8)'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); if (aim.dist > 8 || noc) { ctx.beginPath(); ctx.moveTo(0, GM_HERO.height * 0.42 - 4); ctx.lineTo(dx * jl, GM_HERO.height * 0.42 - 4 + dy * jl); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(dx * jl * nk, GM_HERO.height * 0.42 - 4 + dy * jl * nk, nr, nr * 0.64, 0, 0, 7); ctx.stroke();
       } else {
         const L = sup ? (drak ? (kai ? drakLen(dir, aim.dist > 8 ? dir : null, aim.dist > 8 ? aim.dist : null) : GARRA.L) : GM_ATK.range * FX.hugiSuper.range) : drak ? (kai ? KA.rangePx : GM_CLAW.range) : jubi ? GM_WAVE.range : noc ? GM_ATK.range * FX.noctus.range : GM_ATK.range * FX.hugi.range;   // igual ao alcance real
@@ -5582,7 +5680,8 @@ function createGame(host, A, hooks) {
         if (sup && drak && !kai) { ctx.moveTo(0, -GARRA.W / 2); ctx.lineTo(L, -GARRA.W / 2); ctx.lineTo(L, GARRA.W / 2); ctx.lineTo(0, GARRA.W / 2); }
         else if (sup && drak) { ctx.moveTo(0, -11); ctx.lineTo(L - 16, -11); ctx.lineTo(L - 16, -22); ctx.lineTo(L + 4, 0); ctx.lineTo(L - 16, 22); ctx.lineTo(L - 16, 11); ctx.lineTo(0, 11); }   // Super do Drak: seta reta até onde ele vai chegar (investida)
         else if (sup) { ctx.moveTo(0, -12); ctx.lineTo(L, -16); ctx.lineTo(L, 16); ctx.lineTo(0, 12); }              // Super do Hugi: faixa grossa e longa
-        else if (drak) { const ar2 = kai ? KARC : GM_CLAW.arc; ctx.moveTo(0, 0); ctx.arc(0, 0, L, -ar2 / 2, ar2 / 2); }   // leque (setor circular de 100°) com o alcance dos arranhões
+        else if (kai) { ctx.moveTo(0, -KA.widthPx / 2); ctx.lineTo(L, -KA.widthPx / 2); ctx.lineTo(L, KA.widthPx / 2); ctx.lineTo(0, KA.widthPx / 2); }
+        else if (drak) { const ar2 = GM_CLAW.arc; ctx.moveTo(0, 0); ctx.arc(0, 0, L, -ar2 / 2, ar2 / 2); }   // leque (setor circular de 100°) com o alcance dos arranhões
         else if (jubi) { ctx.moveTo(0, -GM_WAVE.w0); ctx.lineTo(L, -GM_WAVE.w1); ctx.lineTo(L, GM_WAVE.w1); ctx.lineTo(0, GM_WAVE.w0); }   // faixa curta e larga (estilo Nita)
         else { ctx.moveTo(0, -7); ctx.lineTo(L, -11); ctx.lineTo(L, 11); ctx.lineTo(0, 7); }                                                // linha reta
         ctx.closePath(); ctx.fill();
@@ -5642,7 +5741,7 @@ function createGame(host, A, hooks) {
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
     arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, { y: -1e9, draw: drawDrakGround }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...(TUT ? [{ y: -1e9, draw: drawTutGround }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => (b.dummy ? drawDummy(b) : drawHero(b)) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
     if (TUT) drawTutShields();
-    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
+    drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawNegrito(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
   }
 
@@ -5886,7 +5985,7 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
-      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
+      cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       if (TUT) { pass = null; pcache.clear(); tutShow(); }
@@ -6811,7 +6910,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v207';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v210';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8229,6 +8328,79 @@ function shopOpen(sec) {
   if (sec) setTimeout(() => shGoto(sec, false), 30);
 }
 function shopClose() { const ov = shOv; if (!ov) return; shOv = null; clearInterval(shTick); ov.classList.remove('on'); setTimeout(() => ov.remove(), 320); renderLobby(); }
+// Fundos procedurais das telas de VITÓRIA (5) e DERROTA (5): cada um = camada estática (desenhada uma vez) + camada animada (raios, confete, poeira...).
+const ResBg = (() => {
+  const W = 1280, H = 720;
+  let raf = 0, cv = null, bgc = null, S = null, sc = null, t0 = 0, last = 0, alive = false;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const lg = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const sky = (c, st, y1 = H) => { c.fillStyle = lg(c, 0, 0, 0, y1, st); c.fillRect(0, 0, W, H); };
+  const cloud = (c, x, y, s, col) => { c.fillStyle = col; c.beginPath(); for (const [dx, dy, r] of [[0, 0, 34], [38, -14, 42], [82, -2, 36], [118, 6, 26], [-34, 8, 24]]) c.arc(x + dx * s, y + dy * s, r * s, 0, 7); c.fill(); c.fillRect(x - 40 * s, y + 6 * s, 170 * s, 28 * s); };
+  const mesa = (c, x, base, w, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x, base); c.lineTo(x + w * .08, base - h * .8); c.lineTo(x + w * .18, base - h); c.lineTo(x + w * .82, base - h); c.lineTo(x + w * .92, base - h * .78); c.lineTo(x + w, base); c.closePath(); c.fill(); };
+  const cactus = (c, x, base, s, col) => { c.fillStyle = col; const rr = (a, b, w, h) => { c.beginPath(); c.roundRect ? c.roundRect(a, b, w, h, w / 2) : c.rect(a, b, w, h); c.fill(); }; rr(x - 9 * s, base - 110 * s, 18 * s, 110 * s); rr(x - 40 * s, base - 80 * s, 14 * s, 44 * s); rr(x - 40 * s, base - 50 * s, 40 * s, 13 * s); rr(x + 26 * s, base - 95 * s, 14 * s, 50 * s); rr(x, base - 62 * s, 40 * s, 13 * s); };
+  const wagon = (c, x, base, w, h, body, roof, win) => { c.fillStyle = body; c.fillRect(x, base - h - 14, w, h); c.fillStyle = roof; c.fillRect(x - 4, base - h - 22, w + 8, 10); c.fillStyle = '#15110e'; c.fillRect(x, base - 14, w, 6); if (win) { c.fillStyle = win; for (let i = 0; i < Math.floor(w / 46); i++) c.fillRect(x + 14 + i * 46, base - h + 6, 24, h * .32); } c.fillStyle = '#0e0b09'; for (const wx of [x + w * .16, x + w * .3, x + w * .7, x + w * .84]) { c.beginPath(); c.arc(wx, base - 6, 9, 0, 7); c.fill(); } };
+  const post = (c, x, base, h, col) => { c.fillStyle = col; c.fillRect(x - 9, base - h, 18, h); c.fillRect(x - 28, base - h + 10, 56, 10); c.fillRect(x - 28, base - h + 20, 8, 28); };
+  const lamp = (c, x, base, h, glow) => { c.fillStyle = '#0d1120'; c.fillRect(x - 4, base - h, 8, h); c.fillRect(x - 4, base - h, 26, 5); c.fillStyle = glow; c.beginPath(); c.arc(x + 20, base - h + 14, 7, 0, 7); c.fill(); const g = c.createRadialGradient(x + 20, base - h + 14, 2, x + 20, base - h + 14, 90); g.addColorStop(0, glow + '66'); g.addColorStop(1, glow + '00'); c.fillStyle = g; c.fillRect(x - 80, base - h - 80, 200, 200); };
+  const rails = (c, vx, vy, y0, rail, sleeper, dirt) => {              // trilhos em perspectiva até o ponto de fuga
+    c.fillStyle = dirt; c.fillRect(0, vy, W, H - vy);
+    c.fillStyle = sleeper; for (let i = 0; i < 16; i++) { const k = Math.pow(i / 15, 2.1), y = vy + (y0 - vy) * k, w = 40 + 640 * k; c.fillRect(vx - w / 2, y, w, 3 + 10 * k); }
+    c.strokeStyle = rail; c.lineCap = 'round'; for (const sd of [-1, 1]) { c.lineWidth = 7; c.beginPath(); c.moveTo(vx + sd * 6, vy); c.lineTo(vx + sd * 330, y0 + 20); c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(vx + sd * 6 - 2, vy); c.lineTo(vx + sd * 330 - 4, y0 + 20); c.stroke(); c.strokeStyle = rail; }
+  };
+  const rays = (c, cx, cy, t, n, spd, cols) => { const a0 = t * spd; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, b = a + 6.2832 / n * .5; c.fillStyle = cols[i % cols.length]; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * 1600, cy + Math.sin(a) * 1600); c.lineTo(cx + Math.cos(b) * 1600, cy + Math.sin(b) * 1600); c.closePath(); c.fill(); } };
+  const puff = (c, x, y, r, col) => { const g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const planks = (c, y0, col, line) => { c.fillStyle = col; c.fillRect(0, y0, W, H - y0); c.strokeStyle = line; c.lineWidth = 3; for (let y = y0 + 26; y < H; y += 26 + (y - y0) * .12) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } for (let x = -20; x < W; x += 170) { c.beginPath(); c.moveTo(x, y0); c.lineTo(x - 60 + (x - 640) * .25, H); c.stroke(); } };
+  const confetti = (n, cols) => Array.from({ length: n }, () => ({ x: R(0, W), y: R(-H, H), vy: R(60, 150), vx: R(-20, 20), rot: R(0, 6), vr: R(-4, 4), w: R(6, 11), col: cols[(Math.random() * cols.length) | 0], ph: R(0, 6) }));
+  const dust = (n, cols, vx, vy) => Array.from({ length: n }, () => ({ x: R(0, W), y: R(0, H), vx: vx * R(.6, 1.4), vy: vy * R(.6, 1.4), r: R(1, 3), col: cols[(Math.random() * cols.length) | 0], len: R(10, 60) }));
+  const stepConf = (c, a, dt, t) => { for (const p of a) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * 2 + p.ph) * 22) * dt; p.rot += p.vr * dt; if (p.y > H + 20) { p.y = -20; p.x = R(0, W); } c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2 * Math.abs(Math.cos(p.rot * 2)) + 1); c.restore(); } };
+  const stepDust = (c, a, dt, streak) => { for (const p of a) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.x > W + 70) { p.x = -70; p.y = R(0, H); } if (p.x < -70) { p.x = W + 70; p.y = R(0, H); } if (p.y < -10) p.y = H + 10; c.strokeStyle = p.col; c.fillStyle = p.col; if (streak) { c.lineWidth = p.r; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.len * Math.sign(p.vx || 1), p.y); c.stroke(); } else { c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } } };
+  const sparks = (n, col) => Array.from({ length: n }, () => ({ x: R(0, W), y: R(0, H), vy: -R(30, 90), r: R(1.5, 3.5), col, ph: R(0, 6) }));
+  const stepSparks = (c, a, dt, t) => { for (const p of a) { p.y += p.vy * dt; if (p.y < -10) { p.y = H + 10; p.x = R(0, W); } c.globalAlpha = .5 + .5 * Math.sin(t * 5 + p.ph); c.fillStyle = p.col; c.beginPath(); c.arc(p.x + Math.sin(t + p.ph) * 8, p.y, p.r, 0, 7); c.fill(); } c.globalAlpha = 1; };
+  const vign = (c, a) => { const g = c.createRadialGradient(W / 2, H * .48, H * .35, W / 2, H * .5, H * .95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  const tumble = (c, x, y, r, rot) => { c.save(); c.translate(x, y); c.rotate(rot); c.strokeStyle = '#6b5030'; c.lineWidth = 2; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(0, 0, r, r * (.35 + (i % 4) * .18), i * .7, 0, 7); c.stroke(); } c.restore(); };
+  const flags = (c, y, cols) => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(W / 2, y + 70, W, y); c.stroke(); for (let i = 1; i < 18; i++) { const x = i / 18 * W, yy = y + 70 * 4 * (i / 18) * (1 - i / 18) * .5 * 1.0 + 3; c.fillStyle = cols[i % cols.length]; c.beginPath(); c.moveTo(x - 14, yy); c.lineTo(x + 14, yy); c.lineTo(x, yy + 34); c.closePath(); c.fill(); } };
+  const firework = (c, x, y, k, col) => { const n = 18; c.globalAlpha = Math.max(0, 1 - k); c.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, r = 20 + 110 * k; c.beginPath(); c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r + 40 * k * k, 3.5 * (1 - k * .6), 0, 7); c.fill(); c.beginPath(); c.arc(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6 + 30 * k * k, 2, 0, 7); c.fill(); } c.globalAlpha = 1; };
+
+  // ---------- VITÓRIA ----------
+  const WIN = [
+    { st(c) { sky(c, [[0, '#ff7a2f'], [.45, '#ffb347'], [.7, '#ffe08a']], 470); c.fillStyle = 'rgba(255,240,170,.9)'; c.beginPath(); c.arc(640, 400, 120, 0, 7); c.fill(); puff(c, 640, 400, 300, 'rgba(255,230,140,.5)'); mesa(c, 40, 470, 360, 90, '#b5521f'); mesa(c, 880, 470, 400, 120, '#a84a1c'); let x = 60; for (let i = 0; i < 7; i++) { wagon(c, x, 470, 150, 58, '#3a1f12', '#2a1409', null); x += 158; } rails(c, 640, 470, H, '#4a3626', '#3a2416', '#8a4a22'); vign(c, .35); },
+      init: () => ({ cf: confetti(60, ['#ffd23a', '#fff1a8', '#ffffff', '#ffb000']) }), dy(c, t, dt, s) { stepConf(c, s.cf, dt, t); } },
+    { st(c) { sky(c, [[0, '#2f8fe8'], [1, '#9fdcff']]); c.fillStyle = '#e8c27a'; c.fillRect(0, 560, W, 160); c.fillStyle = '#d0a55c'; c.fillRect(0, 560, W, 8); cactus(c, 110, 700, 1.1, '#2f7a3a'); cactus(c, 1170, 700, 1.3, '#2b6e35'); cactus(c, 300, 720, .7, '#3a8a44'); wagon(c, 760, 610, 330, 120, '#7a1d1d', '#2a0f0f', '#ffe27a'); c.fillStyle = '#222'; c.fillRect(1030, 430, 70, 70); c.fillRect(1050, 400, 30, 40); },
+      init: () => ({ pf: Array.from({ length: 9 }, (_, i) => ({ x: 1065, y: 400, a: i / 9, r: R(14, 30) })), cf: confetti(30, ['#ffd23a', '#ffffff']) }), dy(c, t, dt, s) { rays(c, 640, 330, t, 20, .22, ['rgba(255,226,122,.5)', 'rgba(130,210,255,.45)']); puff(c, 640, 330, 220, 'rgba(255,255,255,.55)'); for (const p of s.pf) { p.a += dt * .25; if (p.a > 1) p.a -= 1; puff(c, p.x + p.a * 80 + Math.sin(p.a * 6) * 10, p.y - p.a * 210, p.r + p.a * 40, `rgba(255,255,255,${.75 * (1 - p.a)})`); } stepConf(c, s.cf, dt, t); } },
+    { st(c) { sky(c, [[0, '#59b4f2'], [1, '#d6f1ff']], 520); cloud(c, 120, 140, 1.2, '#fff'); cloud(c, 760, 90, 1, '#fff'); cloud(c, 1020, 210, 1.3, 'rgba(255,255,255,.9)'); cloud(c, 420, 250, .8, 'rgba(255,255,255,.8)'); mesa(c, 0, 520, 420, 80, '#d49a5a'); mesa(c, 820, 520, 460, 100, '#c98d4e'); c.fillStyle = '#c9a063'; c.fillRect(0, 500, W, 30); planks(c, 530, '#a56a30', '#5a3a18'); post(c, 120, 560, 380, '#6e4521'); post(c, 1160, 560, 380, '#6e4521'); c.fillStyle = '#6e4521'; c.fillRect(100, 150, 1080, 20); c.fillStyle = '#e8d6a8'; c.fillRect(470, 130, 340, 48); c.fillStyle = '#4a2c12'; c.font = 'bold 30px Georgia,serif'; c.textAlign = 'center'; c.fillText('NEXORA', 640, 164); },
+      init: () => ({ sp: sparks(40, '#fff0a0') }), dy(c, t, dt, s) { stepSparks(c, s.sp, dt, t); } },
+    { st(c) { sky(c, [[0, '#ffd9a0'], [1, '#ffb066']]); c.fillStyle = '#6b3b1d'; c.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 96) { c.fillStyle = (x / 96) % 2 ? '#7a4624' : '#6b3b1d'; c.fillRect(x, 0, 96, H); c.fillStyle = '#4a2711'; c.fillRect(x, 0, 4, H); } c.fillStyle = '#2a1608'; c.fillRect(250, 120, 780, 440); const g = c.createRadialGradient(640, 330, 20, 640, 330, 380); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(114,239,221,.85)'); g.addColorStop(.6, 'rgba(255,200,80,.55)'); g.addColorStop(1, 'rgba(255,200,80,0)'); c.fillStyle = g; c.fillRect(250, 120, 780, 440); c.fillStyle = '#4a2711'; c.fillRect(230, 100, 30, 480); c.fillRect(1020, 100, 30, 480); c.fillRect(230, 100, 820, 28); c.fillStyle = '#2b1a0c'; c.fillRect(0, 580, W, 140); c.fillStyle = '#9a9a9a'; c.fillRect(0, 600, W, 6); flags(c, 20, ['#e63946', '#ffd23a', '#2a9d8f', '#f4a261', '#8e5cf0']); },
+      init: () => ({ sp: sparks(36, '#9ffbe9'), cf: confetti(28, ['#ffd23a', '#72efdd', '#ffffff']) }), dy(c, t, dt, s) { c.globalCompositeOperation = 'lighter'; puff(c, 640, 330, 260 + 30 * Math.sin(t * 3), 'rgba(114,239,221,.35)'); c.globalCompositeOperation = 'source-over'; stepSparks(c, s.sp, dt, t); stepConf(c, s.cf, dt, t); } },
+    { st(c) { sky(c, [[0, '#2a1a5a'], [.5, '#c8566a'], [.8, '#ffa24a']], 520); mesa(c, 20, 520, 380, 100, '#4a2438'); mesa(c, 900, 520, 360, 130, '#3e1d30'); const g = c.createLinearGradient(0, 520, 0, H); g.addColorStop(0, '#7a4a30'); g.addColorStop(1, '#3d2418'); c.fillStyle = g; c.fillRect(0, 520, W, 200); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(640, 640, 330, 62, 0, 0, 7); c.fill(); c.fillStyle = '#b9833f'; c.beginPath(); c.ellipse(640, 626, 300, 52, 0, 0, 7); c.fill(); c.fillStyle = '#e0a85a'; c.beginPath(); c.ellipse(640, 616, 300, 48, 0, 0, 7); c.fill(); },
+      init: () => ({ fw: [], tm: 0, dust: dust(40, ['rgba(255,220,130,.8)'], 8, -6) }), dy(c, t, dt, s) { c.globalCompositeOperation = 'lighter'; for (const [x0, a] of [[120, .22], [1160, -.22], [640, 0]]) { c.fillStyle = 'rgba(255,240,190,.13)'; c.beginPath(); c.moveTo(x0, H); c.lineTo(640 - 160 + a * 260 + 90 * Math.sin(t * .8 + x0), 40); c.lineTo(640 + 160 + a * 260 + 90 * Math.sin(t * .8 + x0), 40); c.closePath(); c.fill(); } c.globalCompositeOperation = 'source-over'; s.tm -= dt; if (s.tm <= 0) { s.tm = R(.5, 1.1); s.fw.push({ x: R(160, 1120), y: R(80, 280), k: 0, col: ['#ffd23a', '#ff7ac8', '#72efdd', '#ffffff'][(Math.random() * 4) | 0] }); } for (let i = s.fw.length - 1; i >= 0; i--) { const f = s.fw[i]; f.k += dt * .7; firework(c, f.x, f.y, f.k, f.col); if (f.k >= 1) s.fw.splice(i, 1); } stepDust(c, s.dust, dt, false); } },
+  ];
+  // ---------- DERROTA ----------
+  const LOSE = [
+    { st(c) { sky(c, [[0, '#2b2420'], [.6, '#5a4636'], [1, '#7a5a40']], 460); rails(c, 640, 450, H, '#6a5848', '#2e2218', '#6b4a32'); mesa(c, 100, 450, 300, 50, '#3a2c22'); mesa(c, 800, 450, 380, 60, '#3a2c22'); },
+      init: () => ({ d: dust(120, ['rgba(214,160,110,.5)', 'rgba(150,100,70,.45)', 'rgba(230,190,140,.35)'], 420, 18) }), dy(c, t, dt, s) { stepDust(c, s.d, dt, true); c.fillStyle = 'rgba(120,80,50,.18)'; c.fillRect(0, 0, W, H); vign(c, .55); } },
+    { st(c) { sky(c, [[0, '#14122a'], [1, '#2a2b4a']]); c.fillStyle = '#0b0b18'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, 400); c.lineTo(80, 380); c.lineTo(140, 300); c.lineTo(230, 310); c.lineTo(290, 420); c.lineTo(330, H); c.closePath(); c.fill(); c.beginPath(); c.moveTo(W, H); c.lineTo(W, 380); c.lineTo(1180, 360); c.lineTo(1110, 280); c.lineTo(1020, 300); c.lineTo(970, 430); c.lineTo(940, H); c.closePath(); c.fill(); cactus(c, 380, 700, 1, '#0a0a14'); cactus(c, 880, 710, 1.2, '#0a0a14'); c.fillStyle = '#0e0e1c'; c.fillRect(0, 620, W, 100); },
+      init: () => ({}), dy(c, t, dt) { rays(c, 640, 360, t, 20, -.14, ['rgba(110,70,170,.28)', 'rgba(40,60,120,.25)', 'rgba(110,110,130,.18)']); vign(c, .6); } },
+    { st(c) { sky(c, [[0, '#070b1c'], [1, '#1e2450']]); c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 70; i++) c.fillRect((i * 193) % W, (i * 71) % 330, 2, 2); c.fillStyle = '#0a0d1e'; c.fillRect(0, 520, W, 200); rails(c, 640, 520, H, '#3a4468', '#141830', '#10142a'); lamp(c, 140, 560, 330, '#ffd27a'); lamp(c, 1010, 560, 330, '#ffd27a'); wagon(c, 400, 520, 230, 80, '#141a30', '#0a0e1e', null); },
+      init: () => ({ x: -60, d: dust(30, ['rgba(160,170,220,.35)'], 20, 0) }), dy(c, t, dt, s) { s.x += 55 * dt; if (s.x > W + 60) s.x = -60; tumble(c, s.x, 540 + Math.sin(t * 6) * 4, 22, s.x / 22); stepDust(c, s.d, dt, false); vign(c, .5); } },
+    { st(c) { sky(c, [[0, '#2a0a12'], [.55, '#6a1c24'], [.85, '#b5503a']], 480); c.fillStyle = '#2a1410'; c.fillRect(0, 480, W, 240); mesa(c, 0, 480, 360, 70, '#1c0a0c'); mesa(c, 940, 480, 340, 90, '#1c0a0c'); c.fillStyle = '#4a3a30'; c.fillRect(0, 560, W, 4); c.fillRect(0, 590, W, 4); wagon(c, 200, 560, 880, 120, '#1f0d0d', '#120707', 'rgba(255,170,90,.18)'); },
+      init: () => ({ pf: Array.from({ length: 8 }, (_, i) => ({ a: i / 8, r: R(16, 30) })) }), dy(c, t, dt, s) { for (const p of s.pf) { p.a += dt * .18; if (p.a > 1) p.a -= 1; puff(c, 900 + p.a * 60 + Math.sin(p.a * 7) * 12, 400 - p.a * 260, p.r + p.a * 44, `rgba(190,190,190,${.45 * (1 - p.a)})`); } vign(c, .5); } },
+    { st(c) { sky(c, [[0, '#1b2230'], [.6, '#3a4658'], [1, '#6a7688']], 460); for (const [x, y, s, a] of [[80, 90, 1.8, .55], [520, 60, 2, .5], [900, 120, 1.7, .55], [300, 200, 1.4, .4], [1100, 230, 1.5, .45]]) cloud(c, x, y, s, `rgba(35,42,56,${a + .3})`); c.fillStyle = '#52483e'; c.fillRect(0, 460, W, 260); c.fillStyle = '#3a342c'; for (let i = 0; i < 30; i++) c.fillRect((i * 97) % W, 470 + (i * 53) % 240, 18, 3); rails(c, 640, 470, H, '#7a8294', '#2a2620', '#4f463b'); c.fillStyle = '#6e4a24'; c.fillRect(560, 400, 160, 22); c.fillRect(560, 430, 160, 22); c.fillStyle = '#4a3016'; c.fillRect(572, 396, 14, 60); c.fillRect(694, 396, 14, 60); },
+      init: () => ({ d: dust(40, ['rgba(180,190,210,.35)'], 60, 4) }), dy(c, t, dt, s) { stepDust(c, s.d, dt, true); vign(c, .5); } },
+  ];
+
+  function frame(now) {
+    if (!alive) return; if (cv.parentNode && cv.parentNode.hidden) { alive = false; raf = 0; return; } raf = requestAnimationFrame(frame);
+    if (now - last < 30) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+    const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.drawImage(bgc, 0, 0); sc.dy(c, t, dt, S);
+  }
+  return {
+    count: { win: WIN.length, lose: LOSE.length },
+    start(canvas, win, idx) {
+      this.stop(); cv = canvas; cv.width = W; cv.height = H; const list = win ? WIN : LOSE; sc = list[((idx | 0) % list.length + list.length) % list.length];
+      bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; const q = bgc.getContext('2d'); sc.st(q); S = sc.init(); t0 = performance.now(); last = t0; alive = true; raf = requestAnimationFrame(frame);
+    },
+    stop() { alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+  };
+})();
 // segurar o dedo na tela não abre o menu do navegador (baixar imagem / pesquisar com o Google) — só nos campos de texto
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 document.addEventListener('dragstart', (e) => e.preventDefault());
@@ -8593,6 +8765,10 @@ function openSettings() {
     <p style="margin-top:14px"><b>Cena do trem COM cenário em movimento (TESTE)</b></p>
     <div style="display:flex;gap:8px;margin-top:6px">${['hugi', 'drak', 'jubi', 'noctus', 'kairo', 'bangue'].map((h) => `<button class="pill-btn green d cine-mov" data-h="${h}" style="flex:1;font-size:22px;padding:8px 2px">${h.toUpperCase()}</button>`).join('')}</div>
     <p class="hint">Igual à tela oficial, mas as nuvens se mexem e o cenário ganha velocidade junto com o trem. Só para você comparar; a oficial continua a de cima.</p>
+    <p style="margin-top:14px"><b>Telas de vitória / derrota (TESTE)</b></p>
+    <div style="display:flex;gap:6px;margin-top:6px">${[0, 1, 2, 3, 4].map((n) => `<button class="pill-btn green d resv-prev" data-w="1" data-n="${n}" style="flex:1;font-size:20px;padding:8px 2px">V${n + 1}</button>`).join('')}</div>
+    <div style="display:flex;gap:6px;margin-top:6px">${[0, 1, 2, 3, 4].map((n) => `<button class="pill-btn red d resv-prev" data-w="" data-n="${n}" style="flex:1;font-size:20px;padding:8px 2px">D${n + 1}</button>`).join('')}</div>
+    <p class="hint">V1–V5 = fundos de vitória, D1–D5 = fundos de derrota. Nas partidas de verdade o jogo sorteia 1 dos 5 automaticamente. Toque no fundo para voltar.</p>
     <p style="margin-top:14px"><b>Kairo na partida (TESTE)</b></p>
     <button class="pill-btn green d kairo-prev" style="margin-top:6px;font-size:20px;padding:8px 14px">VER KAIRO ANDANDO E SOCANDO</button>
     <p style="margin-top:14px"><b>Baú de faroeste (abertura)</b></p>
@@ -8617,6 +8793,7 @@ function openSettings() {
     sfx.up(); renderLobby(); applyHero(); toast('Todos os heróis liberados.');
   };
   w.el.querySelectorAll('.cine-mov').forEach((b) => { b.onclick = async () => { if (busy) return; busy = true; const id = b.dataset.h; w.close(); sfx.unlock(); try { await heroCine(id, 'C'); } catch (e) { console.error(e); cnBusy = false; document.getElementById('cine') && document.getElementById('cine').remove(); } busy = false; }; });
+  w.el.querySelectorAll('.resv-prev').forEach((b) => { b.onclick = () => { sfx.tap(); w.close(); resPreview(!!b.dataset.w, +b.dataset.n); }; });
   w.el.querySelectorAll('.kairo-prev').forEach((b) => { b.onclick = () => { sfx.tap(); kairoPrev(); }; });
   w.el.querySelectorAll('.chest-prev').forEach((b) => { b.onclick = async () => {
     if (busy) return; const k = +b.dataset.k; w.close(); sfx.unlock();
@@ -8788,6 +8965,12 @@ function heroTexts(id, lvl) {
       sup: `Lança <b>3 explosivos</b> numa região grande: <b>${fmt(H.super.byLevel[L - 1])}</b> cada (${fmt(H.super.totalByLevel[L - 1])} se os três acertarem o mesmo alvo).`,
     };
   }
+  if (id === 'negrito') {
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    return {
+      atk: { desc: 'Sopra uma onda de fumaça em meia-lua que atravessa os inimigos e vai se abrindo. No fim do alcance vira uma nuvem no chão que machuca quem ficar dentro.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano da onda (perto)'], extra: [['Dano da nuvem', fmt(Math.round(A2.cloudDmg * f)) + ' A CADA 0,5 S'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Fica invisível por 1,2 s e cria 2 clones etéreos que perseguem o inimigo mais perto e explodem em fumaça.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Explosão de cada clone'], extra: [['Vida de cada clone', fmt(Math.round(S2.cloneHp * f))], ['Duração dos clones', '5 S']] } };
+  }
   if (id === 'kairo') {
     const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
     return {
@@ -8843,8 +9026,8 @@ const HERO_INFO = {
   hugi: { rar: 'RARO', col: '#2f7bff', desc: 'Um lagarto pistoleiro do deserto. Rápido no gatilho e de olho em tudo, ele limpa o caminho com rajadas de balas e tem uma Super que atravessa qualquer coisa.', atkName: 'Rajada de balas', supName: 'Bala grande' },
   drak: { rar: 'MÍTICO', col: '#ef3b52', desc: 'Um monstro de fogo que adora chegar perto. Rasga com garras em brasa, deixa o inimigo queimando e dá um salto por cima de tudo que atordoa.', atkName: 'Garras dilacerantes', supName: 'Salto dracônico' },
   bangue: { rar: 'RARO', col: '#2f7bff', desc: 'Um minerador excêntrico e meio maluco que resolve tudo com explosivos. Arremessa dinamites em arco e, na Super, faz chover pólvora sobre uma região inteira.', atkName: 'Dinamite Maluca', supName: 'Chuva de Pólvora' },
-  kairo: { rar: 'RARO', col: '#2f7bff', desc: 'Um lutador encapuzado com punhos gigantes. Soca de perto, e o terceiro golpe no mesmo inimigo vem com impacto que empurra. Na Super, ele pula em cima do inimigo.', atkName: 'Soco com impacto', supName: 'Impacto Titânico' },
-  negrito: { rar: 'MÍTICO', col: '#ef3b52', desc: 'Um gênio rabugento de turbante e bigode, dono de uma lâmpada mágica. Os poderes dele ainda estão sendo preparados.', atkName: 'Em breve', supName: 'Em breve' },
+  kairo: { rar: 'RARO', col: '#2f7bff', desc: 'Um tanque encapuzado com punhos gigantes. Solta uma rajada de 4 socos rápidos de perto e aguenta muito dano. Na Super, ele salta bem alto e cai esmagando tudo em volta.', atkName: 'Rajada de socos', supName: 'Salto Titânico' },
+  negrito: { rar: 'MÍTICO', col: '#ef3b52', desc: 'Um gênio rabugento de turbante e bigode, dono de uma lâmpada mágica. Sopra fumaça roxa que vira nuvem e, na Super, some e manda dois clones fantasmas explodirem nos inimigos.', atkName: 'Sopro de Fumaça', supName: 'Miragem do Deserto' },
   katsun: { rar: 'LENDÁRIO', col: '#ffc61a', desc: 'Um jovem ninja de cabelo cacheado e duas lâminas curvas. Os poderes dele ainda estão sendo preparados.', atkName: 'Em breve', supName: 'Em breve' },
   noctus: { rar: 'MÍTICO', col: '#ef3b52', desc: 'O Mago do Eclipse. Controla o campo de batalha com orbes de chama espectral lançados de longe e o cataclismo que faz chover caveiras sobre o campo.', atkName: 'Orbe de Chama Espectral', supName: 'Cataclismo Abissal' },
   jubi: { rar: 'SUPER RARO', col: '#34c24a', desc: 'Uma maga que não anda sozinha. Solta um circuito de energia pelo chão e, quando a coisa aperta, invoca o seu lobo para caçar os inimigos.', atkName: 'Circuito de energia', supName: 'Invocar o lobo' },
@@ -8876,8 +9059,8 @@ function heroDetail(id, lvl) {
   if (id === 'kairo') {
     const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
     return {
-      atk: { desc: 'Soco curto em leque. O 3º soco no mesmo inimigo (barra de marca embaixo da vida dele) causa dano extra e empurra.', dmg: [A2.byLevel[L - 1], A2.damageLevel5, 'Dano por soco'], extra: [['Impacto (3º soco)', '+' + fmt(A2.pushDamageByLevel[L - 1])], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
-      sup: { desc: 'Pula em cima do inimigo e cai com dano em área e empurrão. Mire onde quer pousar.', dmg: [d(H.super.damageLevel5), H.super.damageLevel5, 'Dano do pouso'], extra: [['Alcance', 'MÉDIO'], ['Empurrão', 'SIM']] } };
+      atk: { desc: 'Rajada de 4 socos retos e rápidos, na frente dele. Acerta todo mundo que estiver na área.', dmg: [A2.byLevel[L - 1], A2.damageLevel5, 'Dano por soco (4 por barra)'], extra: [['Socos por barra', '4'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Salta bem alto por cima de tudo (imune no ar) e cai esmagando: dano em área, empurrão e quebra paredes. Mire onde quer pousar.', dmg: [d(H.super.damageLevel5), H.super.damageLevel5, 'Dano do pouso'], extra: [['Alcance', 'MÉDIO'], ['Empurrão', 'SIM']] } };
   }
   const w = H.super.wolf;
   return {
@@ -9345,16 +9528,20 @@ function rsCount(delay) {                                                // núm
   const step = (now) => { if (!res) return; const k = Math.max(0, Math.min(1, (now - t0) / 1200)), e = 1 - Math.pow(1 - k, 3); els.forEach((b) => { b.textContent = Math.round(+b.dataset.n * e); }); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-function applyResVariant() {                                           // 0 = tela original (imagem); 1..6 = telas novas (CSS)
-  const box = $('#g-result'), w = !!box.dataset.win; let v = 1; try { v = +localStorage.getItem('nexora_resv'); if (!(v >= 0 && v <= 6)) v = 1; } catch (e) { v = 1; }
-  box.className = (w ? 'rs-win' : 'rs-lose') + ' mr' + (v ? ' rv' + v : '');
-  box.style.backgroundImage = v ? '' : `url(${A[w ? 'res-win' : 'res-lose']})`;
+function applyResVariant(pick) {                                     // sorteia 1 dos 5 fundos do resultado (pick = número fixo, só para prévia)
+  const box = $('#g-result'), w = !!box.dataset.win, n = ResBg.count[w ? 'win' : 'lose'];
+  const idx = pick !== undefined ? pick : Math.floor(Math.random() * n);
+  box.className = (w ? 'rs-win' : 'rs-lose') + ' mr rvx'; box.style.backgroundImage = '';
   $('#rs-title').textContent = w ? 'VITÓRIA' : 'DERROTA';
-  const b = $('#rs-vsel'); b.textContent = v ? 'TELA ' + v + '/6' : 'ORIGINAL';
-  b.onclick = () => { try { localStorage.setItem('nexora_resv', String((v + 1) % 7)); } catch (e) {} applyResVariant(); };
+  ResBg.start($('#rs-bg'), w, idx);
+}
+function resPreview(win, idx) {                                           // só para olhar a tela (nenhum troféu/progresso muda); toque no fundo para voltar
+  show('game'); const box = $('#g-result'); box.dataset.win = win ? '1' : ''; box.dataset.prev = '1'; box.hidden = false; applyResVariant(idx);
+  $('#rs-trophy').innerHTML = win ? '+7' : '−3'; { const pl = $('#rs-place'); pl.hidden = false; pl.textContent = win ? '#2' : '#7'; } rsConfetti(win);
+  box.onclick = (e) => { if (e.target === box || e.target.id === 'rs-title' || e.target.id === 'rs-bg') { box.onclick = null; delete box.dataset.prev; box.hidden = true; ResBg.stop(); show('lobby'); } };
 }
 function rsConfetti(win) {
-  const c = $('#rs-conf'), nv = /rv\d/.test($('#g-result').className); const cols = nv ? (win ? ['#f3d98a', '#ffffff', '#bfc7d1'] : ['#7e8794', '#aab0ba']) : win ? ['#ffd23a', '#ffffff', '#4fd0ff', '#ff5ccf', '#6dff7a'] : ['#ff6a4a', '#ffb03a'];
+  const c = $('#rs-conf'), nv = /rvx/.test($('#g-result').className); const cols = nv ? (win ? ['#f3d98a', '#ffffff', '#bfc7d1'] : ['#7e8794', '#aab0ba']) : win ? ['#ffd23a', '#ffffff', '#4fd0ff', '#ff5ccf', '#6dff7a'] : ['#ff6a4a', '#ffb03a'];
   c.innerHTML = Array.from({ length: win ? 46 : 14 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[(Math.random() * cols.length) | 0]};animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 4}s;width:${6 + Math.random() * 8}px"></i>`).join('');
 }
 function stopRes() { if (res) { clearInterval(res.iv); clearInterval(res.hv); res = null; } }
