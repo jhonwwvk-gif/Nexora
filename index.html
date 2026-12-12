@@ -2827,6 +2827,89 @@ function drawHugi3D(ctx, x, y, a, ph, mv, now, alpha) {
   ctx.drawImage(h3img, f * H3.cw, d * H3.ch, H3.cw, H3.ch, -H3.ax * k, -H3.ay * k, H3.cw * k, H3.ch * k);
   ctx.restore(); return true;
 }
+// ---- bg3d.js
+// NEXORA — Banguê 3D AO VIVO: o modelo GLB do usuário (esqueleto + animação "Idle" de 6,4 s) é desenhado em tempo real com WebGL2 num canvas único;
+// as vagas da interface (lobby, herói, perfil, resultado) copiam esse canvas. Assim a animação roda sozinha em qualquer ângulo de giro.
+// Se o WebGL ou o arquivo nx-bangue.glb falhar, a interface cai nos quadros pré-renderizados (atlas bangue3d-idle / bangue3d-spin).
+const BG3 = (() => {
+  const W = 588, Hh = 696, DUR = 6.4;
+  const o = { ready: false, failed: false, loading: false, cv: null };
+  let gl, pr, J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
+  const comp = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
+  const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+  function acc(i) { const a = J.accessors[i], bv = J.bufferViews[a.bufferView], C = comp[a.componentType], n = a.count * nc[a.type], off = (bv.byteOffset || 0) + (a.byteOffset || 0); return new C(BIN.buffer.slice(BIN.byteOffset + off, BIN.byteOffset + off + n * C.BYTES_PER_ELEMENT)); }
+  const mul = (a, b) => { const r = new Float32Array(16); for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + q] * b[c * 4 + k]; r[c * 4 + q] = s; } return r; };
+  const trs = (t, q, s) => { const [x, y, z, w] = q, m = new Float32Array(16), xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, wx = w * x, wy = w * y, wz = w * z;
+    m[0] = (1 - 2 * (yy + zz)) * s[0]; m[1] = 2 * (xy + wz) * s[0]; m[2] = 2 * (xz - wy) * s[0]; m[4] = 2 * (xy - wz) * s[1]; m[5] = (1 - 2 * (xx + zz)) * s[1]; m[6] = 2 * (yz + wx) * s[1];
+    m[8] = 2 * (xz + wy) * s[2]; m[9] = 2 * (yz - wx) * s[2]; m[10] = (1 - 2 * (xx + yy)) * s[2]; m[12] = t[0]; m[13] = t[1]; m[14] = t[2]; m[15] = 1; return m; };
+  const slerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], bb = b; if (d < 0) { d = -d; bb = b.map(v => -v); }
+    if (d > .9995) { const r = a.map((v, i) => v + (bb[i] - v) * t), l = Math.hypot(r[0], r[1], r[2], r[3]); return r.map(v => v / l); }
+    const th = Math.acos(d), s = Math.sin(th), A1 = Math.sin((1 - t) * th) / s, B1 = Math.sin(t * th) / s; return a.map((v, i) => v * A1 + bb[i] * B1); };
+  function sample(c, time) { const T = c.t; let i = 0; if (time >= T[T.length - 1]) i = T.length - 2; else while (T[i + 1] <= time) i++;
+    const f = Math.min(1, Math.max(0, (time - T[i]) / (T[i + 1] - T[i] || 1))), k = c.path === 'rotation' ? 4 : 3, a = Array.from(c.v.subarray(i * k, i * k + k)), b = Array.from(c.v.subarray((i + 1) * k, (i + 1) * k + k));
+    return c.path === 'rotation' ? slerp(a, b, f) : a.map((v, x) => v + (b[x] - v) * f); }
+  function pose(time) { const loc = J.nodes.map(n => ({ t: n.translation || [0, 0, 0], r: n.rotation || [0, 0, 0, 1], s: n.scale || [1, 1, 1] }));
+    for (const c of chans) loc[c.node][c.path[0]] = sample(c, time);
+    const Wd = new Array(J.nodes.length), get = (i) => { if (Wd[i]) return Wd[i]; const m = trs(loc[i].t, loc[i].r, loc[i].s); return (Wd[i] = parent[i] >= 0 ? mul(get(parent[i]), m) : m); };
+    J.nodes.forEach((_, i) => get(i)); return Wd; }
+  const VS = `#version 300 es
+in vec3 p;in vec3 n;in vec2 t;in uvec4 j;in vec4 w;in vec4 col;
+uniform mat4 VP;uniform mat4 M;uniform sampler2D jt;uniform int skin;
+out vec3 vn;out vec2 vt;out vec4 vc;
+mat4 J(int i){return mat4(texelFetch(jt,ivec2(0,i),0),texelFetch(jt,ivec2(1,i),0),texelFetch(jt,ivec2(2,i),0),texelFetch(jt,ivec2(3,i),0));}
+void main(){mat4 S=M;if(skin==1){S=J(int(j.x))*w.x+J(int(j.y))*w.y+J(int(j.z))*w.z+J(int(j.w))*w.w;}
+vec4 wp=S*vec4(p,1.);vn=mat3(S)*n;vt=t;vc=col;gl_Position=VP*wp;}`;
+  const FS = `#version 300 es
+precision highp float;in vec3 vn;in vec2 vt;in vec4 vc;uniform sampler2D tex;uniform int mode;uniform vec3 L;out vec4 o;
+void main(){if(mode==2){o=vc;return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn);float d=max(dot(N,normalize(L)),0.);float h=.5+.5*N.y;o=vec4(c.rgb*(.52+.62*d+.12*h),1.);}`;
+  function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+  async function load() {
+    const buf = await (await fetch('nx-bangue.glb')).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true);
+    J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); BIN = new Uint8Array(buf, 20 + jl + 8);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; o.cv = cv;
+    gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: true }); if (!gl) throw new Error('sem webgl2');
+    pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+    for (const n of ['VP', 'M', 'jt', 'skin', 'tex', 'mode', 'L']) U[n] = gl.getUniformLocation(pr, n);
+    J.nodes.forEach((nd, ni) => { if (nd.mesh == null) return; J.meshes[nd.mesh].primitives.forEach(pm => {
+      const at = pm.attributes, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const bind = (name, loc, size, isInt) => { const l = gl.getAttribLocation(pr, loc); if (at[name] == null) { if (l >= 0) { gl.disableVertexAttribArray(l); if (isInt) gl.vertexAttribI4ui(l, 0, 0, 0, 0); } return; }
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, acc(at[name]), gl.STATIC_DRAW); gl.enableVertexAttribArray(l);
+        if (isInt) gl.vertexAttribIPointer(l, size, J.accessors[at[name]].componentType === 5121 ? gl.UNSIGNED_BYTE : gl.UNSIGNED_SHORT, 0, 0); else gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
+      bind('POSITION', 'p', 3); bind('NORMAL', 'n', 3); bind('TEXCOORD_0', 't', 2); bind('JOINTS_0', 'j', 4, true); bind('WEIGHTS_0', 'w', 4); bind('COLOR_0', 'col', 4);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const idx = acc(pm.indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      prims.push({ ni, vao, n: idx.length, it: J.accessors[pm.indices].componentType === 5125 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, mat: J.materials[pm.material], skin: nd.skin });
+    }); });
+    for (const im of J.images) { const bv = J.bufferViews[im.bufferView], blob = new Blob([BIN.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength)], { type: im.mimeType });
+      const bm = await createImageBitmap(blob, { premultiplyAlpha: 'none' }), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); texs.push(t); }
+    const an = J.animations[0]; chans = an.channels.map(c => { const s = an.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, t: acc(s.input), v: acc(s.output) }; });
+    J.nodes.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i)); parent.length = J.nodes.length; for (let i = 0; i < parent.length; i++) if (parent[i] == null) parent[i] = -1;
+    skin = J.skins[0]; ibm = acc(skin.inverseBindMatrices); const nj = skin.joints.length; jdata = new Float32Array(4 * nj * 4);
+    jtex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0); o.ready = true;
+  }
+  o.init = () => { if (o.loading) return; o.loading = true; load().catch((e) => { o.failed = true; console.warn('bg3d', e); }); };
+  // câmera ortográfica de frente (mesmo enquadramento dos quadros pré-renderizados); yaw em radianos
+  o.draw = (timeSec, yaw) => {
+    if (!o.ready) return false;
+    const Wd = pose(((timeSec % DUR) + DUR) % DUR); gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    const c = Math.cos(yaw), s = Math.sin(yaw), V = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
+    const l = -0.42, r = 0.42, b = -0.0088, t = 0.9858, P = new Float32Array(16); P[0] = 2 / (r - l); P[5] = 2 / (t - b); P[10] = -2 / 10; P[12] = -(r + l) / (r - l); P[13] = -(t + b) / (t - b); P[14] = 0; P[15] = 1;
+    gl.uniformMatrix4fv(U.VP, false, mul(P, V)); gl.uniform3f(U.L, .4, .8, .6);
+    skin.joints.forEach((jn, k) => jdata.set(mul(Wd[jn], ibm.subarray(k * 16, k * 16 + 16)), k * 16));
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, skin.joints.length, 0, gl.RGBA, gl.FLOAT, jdata); gl.uniform1i(U.jt, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(U.tex, 0);
+    const order = prims.slice().sort((a, b2) => (a.mat.alphaMode === 'BLEND') - (b2.mat.alphaMode === 'BLEND'));
+    for (const p of order) { gl.bindVertexArray(p.vao); const unlit = p.mat.extensions && p.mat.extensions.KHR_materials_unlit;
+      gl.uniformMatrix4fv(U.M, false, Wd[p.ni]); gl.uniform1i(U.skin, p.skin != null ? 1 : 0); gl.uniform1i(U.mode, unlit ? 2 : 1);
+      if (p.mat.alphaMode === 'BLEND') { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+      const ti = p.mat.pbrMetallicRoughness.baseColorTexture; if (ti) gl.bindTexture(gl.TEXTURE_2D, texs[J.textures[ti.index].source]);
+      gl.drawElements(gl.TRIANGLES, p.n, p.it, 0); }
+    gl.depthMask(true); return true;
+  };
+  return o;
+})();
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
 // Malha deformável em WebGL (corpo respira, rabo de cavalo, mechas e mão acenando) + efeitos em canvas 2D
@@ -7025,7 +7108,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v215';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v216';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9226,7 +9309,7 @@ const HG3 = { FW: 490, FH: 470, cols: 6, nI: 24, nS: 24, nD: 42, dIn: 30, fps: 1
 // Heróis 3D em quadros. Banguê (modelo GLB do usuário): esperar 48 q. (7,5 q/s, 6,4 s de laço: respiração, piscada, fogo nos pavios) + giro 24 q.; sem animação de derrota (usa o esperar).
 const H3D = {
   hugi: { FW: 490, FH: 470, nI: 24, nS: 24, nD: 42, dIn: 30, fps: 15, a: { i: 'hugi3d-idle', s: 'hugi3d-spin', d: 'hugi3d-def' }, css: '' },
-  bangue: { FW: 392, FH: 464, nI: 48, nS: 24, nD: 0, dIn: 0, fps: 7.5, a: { i: 'bangue3d-idle', s: 'bangue3d-spin' }, css: '' },
+  bangue: { live: true, lim: 2.4, sens: 6, FW: 392, FH: 464, nI: 48, nS: 24, nD: 0, dIn: 0, fps: 7.5, a: { i: 'bangue3d-idle', s: 'bangue3d-spin' }, css: '' },
 };
 const h3k = (k) => !!H3D[k];
 let hg3Raf = 0; const hg3All = new Set(), hg3Cache = {};
@@ -9239,7 +9322,7 @@ function hgInit(root, o) {
 }
 function hgSet(root, k) {                                              // troca o herói 3D que esta vaga mostra (Hugi / Banguê)
   const S = root._h3; root._k = k; if (!S || S.k === k && S.cv.width === H3D[k].FW) { if (S) hg3Imgs(k); return; }
-  const H = H3D[k]; S.k = k; S.cv.width = H.FW; S.cv.height = H.FH; S.cv.style.cssText = H.css; S.cv.dataset.k = k; S.mode = 'idle'; S.t0 = performance.now(); S.yaw = 0; S.ret = null; S.fk = ''; hg3Imgs(k);
+  const H = H3D[k]; S.k = k; S.cv.width = H.FW; S.cv.height = H.FH; S.cv.style.cssText = H.css; S.cv.dataset.k = k; if (H.live) BG3.init(); S.mode = 'idle'; S.t0 = performance.now(); S.yaw = 0; S.ret = null; S.fk = ''; hg3Imgs(k);
 }
 function hgMode(root, m) { if (!root._h3) hgInit(root); const S = root._h3; if (m === 'def' && !H3D[S.k].nD) m = 'idle'; if (S.mode === m) return; S.mode = m; S.t0 = performance.now(); S.fk = ''; }
 function hgPlay() { }                                                  // o 3D já fica em laço sozinho (esperar); nada para disparar
@@ -9247,13 +9330,17 @@ const H3_LIM = 10;                                                     // limite
 function hg3Bind(root) {                                               // arrastar (no botão invisível sobre o herói) vira o herói até ±150° e ele FICA no ângulo onde soltou; toque curto continua abrindo os Heróis
   const S = root._h3, hit = $('#hero-hit'); S.moved = 0; S.noClick = false;
   hit.addEventListener('pointerdown', (e) => { if (!root.classList.contains('on') || S.drag) return; S.drag = { id: e.pointerId, x: e.clientX }; S.moved = 0; S.mode = 'spin'; S.ret = null; S.fk = ''; try { hit.setPointerCapture(e.pointerId); } catch (_) {} });
-  hit.addEventListener('pointermove', (e) => { const d = S.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x; d.x = e.clientX; S.moved += Math.abs(dx); const w = S.cv.getBoundingClientRect().width || 300; if (S.moved > 8) S.yaw = Math.max(-H3_LIM, Math.min(H3_LIM, S.yaw - dx / w * H3D[S.k].nS * 0.85)); if (dx) S.dir = dx > 0 ? 1 : -1; });
+  hit.addEventListener('pointermove', (e) => { const d = S.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x; d.x = e.clientX; S.moved += Math.abs(dx); const w = S.cv.getBoundingClientRect().width || 300; if (S.moved > 8) S.yaw = Math.max(-(H3D[S.k].lim || H3_LIM), Math.min(H3D[S.k].lim || H3_LIM, S.yaw - dx / w * (H3D[S.k].sens || H3D[S.k].nS * 0.85))); if (dx) S.dir = dx > 0 ? 1 : -1; });
   const up = (e) => { if (S.drag && e.pointerId === S.drag.id) { S.drag = null; if (S.moved > 8) S.noClick = true; if (Math.abs(S.yaw) < 0.5) { S.yaw = 0; S.mode = 'idle'; S.t0 = performance.now(); S.fk = ''; } } };
   hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
   hit.addEventListener('click', (e) => { if (S.noClick) { S.noClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 function hg3Draw(root, now) {
   const S = root._h3, H = H3D[S.k], ims = hg3Imgs(S.k); let im, f;
+  if (H.live && BG3.ready) {                                           // Banguê ao vivo: animação própria rodando, independente do ângulo do giro (1 quadro de 15° = π/12)
+    if (S.cv.width !== 588) { S.cv.width = 588; S.cv.height = 696; }
+    if (BG3.draw(now / 1000, S.yaw * Math.PI / 12)) { S.cx.clearRect(0, 0, 588, 696); S.cx.drawImage(BG3.cv, 0, 0); S.fk = ''; return; }
+  }
   if (S.mode === 'spin') {
     if (S.mode === 'spin') { im = ims.s; f = ((Math.round(S.yaw) % H.nS) + H.nS) % H.nS; }
   }
