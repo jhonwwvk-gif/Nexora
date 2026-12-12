@@ -7025,7 +7025,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v214';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v215';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9243,21 +9243,18 @@ function hgSet(root, k) {                                              // troca 
 }
 function hgMode(root, m) { if (!root._h3) hgInit(root); const S = root._h3; if (m === 'def' && !H3D[S.k].nD) m = 'idle'; if (S.mode === m) return; S.mode = m; S.t0 = performance.now(); S.fk = ''; }
 function hgPlay() { }                                                  // o 3D já fica em laço sozinho (esperar); nada para disparar
-function hg3Bind(root) {                                               // arrastar (no botão invisível sobre o herói) gira o herói no lugar; soltou e parou 3 s: gira e volta; toque curto continua abrindo os Heróis
+const H3_LIM = 10;                                                     // limite do giro: 10 quadros × 15° = 150° para cada lado
+function hg3Bind(root) {                                               // arrastar (no botão invisível sobre o herói) vira o herói até ±150° e ele FICA no ângulo onde soltou; toque curto continua abrindo os Heróis
   const S = root._h3, hit = $('#hero-hit'); S.moved = 0; S.noClick = false;
   hit.addEventListener('pointerdown', (e) => { if (!root.classList.contains('on') || S.drag) return; S.drag = { id: e.pointerId, x: e.clientX }; S.moved = 0; S.mode = 'spin'; S.ret = null; S.fk = ''; try { hit.setPointerCapture(e.pointerId); } catch (_) {} });
-  hit.addEventListener('pointermove', (e) => { const d = S.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x; d.x = e.clientX; S.moved += Math.abs(dx); const w = S.cv.getBoundingClientRect().width || 300; if (S.moved > 8) S.yaw += dx / w * H3D[S.k].nS * 1.15; if (dx) S.dir = dx > 0 ? 1 : -1; });
-  const up = (e) => { if (S.drag && e.pointerId === S.drag.id) { S.drag = null; S.rel = performance.now(); if (S.moved > 8) S.noClick = true; else if (!S.ret && Math.abs(S.yaw) < 0.5) { S.mode = 'idle'; S.t0 = performance.now(); } } };
+  hit.addEventListener('pointermove', (e) => { const d = S.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x; d.x = e.clientX; S.moved += Math.abs(dx); const w = S.cv.getBoundingClientRect().width || 300; if (S.moved > 8) S.yaw = Math.max(-H3_LIM, Math.min(H3_LIM, S.yaw - dx / w * H3D[S.k].nS * 0.85)); if (dx) S.dir = dx > 0 ? 1 : -1; });
+  const up = (e) => { if (S.drag && e.pointerId === S.drag.id) { S.drag = null; if (S.moved > 8) S.noClick = true; if (Math.abs(S.yaw) < 0.5) { S.yaw = 0; S.mode = 'idle'; S.t0 = performance.now(); S.fk = ''; } } };
   hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
   hit.addEventListener('click', (e) => { if (S.noClick) { S.noClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 function hg3Draw(root, now) {
   const S = root._h3, H = H3D[S.k], ims = hg3Imgs(S.k); let im, f;
   if (S.mode === 'spin') {
-    if (!S.drag) {
-      if (!S.ret && now - S.rel > HG3.idleBack) { const n = H.nS, from = S.yaw; let k = S.dir > 0 ? Math.ceil(from / n) * n : Math.floor(from / n) * n; if (Math.abs(k - from) < n * 0.4) k += S.dir * n; S.ret = { from, to: k, t0: now, dur: Math.max(900, Math.abs(k - from) * 60) }; }
-      if (S.ret) { const r = S.ret, p = Math.min(1, (now - r.t0) / r.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; S.yaw = r.from + (r.to - r.from) * e; if (p >= 1) { S.ret = null; S.yaw = 0; S.mode = 'idle'; S.t0 = now; } }
-    }
     if (S.mode === 'spin') { im = ims.s; f = ((Math.round(S.yaw) % H.nS) + H.nS) % H.nS; }
   }
   if (S.mode === 'idle') { im = ims.i; f = Math.floor((now - S.t0) / 1000 * H.fps) % H.nI; }
