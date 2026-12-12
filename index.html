@@ -2932,6 +2932,28 @@ void main(){if(mode==2){o=vc;return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn)
 const BG3 = makeLive('nx-bangue.glb', { l: -0.42, r: 0.42, b: -0.0088, t: 0.9858 }, 588, 696);
 const KT3 = makeLive('nx-katsun.glb', { l: -0.5, r: 0.5, b: -0.01, t: 0.99 }, 588, 588);   // Katsun: espadas abertas pedem moldura mais larga
 const NG3 = makeLive('nx-negito.glb', { l: -0.5, r: 0.5, b: -0.05, t: 0.99 }, 588, 612);   // Negrito (gênio) flutua: moldura com folga embaixo
+// Katsun na PARTIDA, ao vivo (giro livre de 360°): o mesmo GLB, canvas pequeno (256), câmera inclinada 45°. Os ossos são animados por código (corrida inclinada).
+const KR3 = makeLive('nx-katsun.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205, t: 212 / 205 }, 256, 256);
+// pose de corrida (radianos): ph = fase do passo; idle = parado; atk = 0 nenhum | 1 preparar | 2 golpe | 3 recuperar. Eixos do modelo: x lado, y cima, z frente.
+function katsunMods(ph, idle, atk) {
+  const s = Math.sin(ph), c = Math.cos(ph), m = {}, lean = idle ? 0.04 : 0.11;
+  m['mixamorig:Hips'] = { rx: lean, ry: idle ? 0 : 0.16 * s, rz: idle ? 0 : 0.05 * c, t: [0, idle ? 0 : -0.035 + 0.04 * Math.abs(s), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.085, ry: idle ? 0 : -0.09 * s };
+  m['mixamorig:Neck'] = { rx: -0.06 }; m['mixamorig:Head'] = { rx: idle ? 0 : -0.2, ry: idle ? 0 : 0.05 * s };
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    const p = ph + (sg > 0 ? 0 : Math.PI), sp = Math.sin(p), cp = Math.cos(p);
+    if (idle) { m['mixamorig:' + side + 'UpLeg'] = { rx: 0 }; m['mixamorig:' + side + 'ForeArm'] = { rx: -0.35 }; continue; }
+    m['mixamorig:' + side + 'UpLeg'] = { rx: -0.8 * sp + 0.1 }; m['mixamorig:' + side + 'Leg'] = { rx: 0.2 + 1.05 * Math.pow(Math.max(0, cp), 1.1) }; m['mixamorig:' + side + 'Foot'] = { rx: 0.35 * sp - 0.25 * Math.max(0, cp) };
+    m['mixamorig:' + side + 'Arm'] = { rx: 0.85 * sp - 0.15 }; m['mixamorig:' + side + 'ForeArm'] = { rx: -1.05 - 0.25 * sp };
+  }
+  for (const n of ['FL', 'FR', 'BK']) for (const k of [1, 2, 3]) m['Cloth_' + n + '_' + k] = { rx: idle ? 0.05 : 0.42 + 0.18 * Math.sin(2 * ph - k * 0.6) };
+  if (atk) { const A = { 1: [0.95, -0.5, 0.3], 2: [-1.55, -0.35, -0.25], 3: [-0.7, -0.6, 0.05] }[atk];
+    for (const [side, sg] of [['Left', 1], ['Right', -1]]) { m['mixamorig:' + side + 'Arm'] = { rx: A[0], rz: sg * 0.15 }; m['mixamorig:' + side + 'ForeArm'] = { rx: A[1] }; }
+    m['mixamorig:Spine1'] = { rx: 0.1, ry: A[2] }; m['mixamorig:Spine2'] = { rx: 0.05, ry: A[2] * 0.8 }; }
+  return m;
+}
+function lerpMods(a, b, u) { const o = {}, f = (x, y) => (x || 0) + ((y || 0) - (x || 0)) * u;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const p = a[k] || {}, q = b[k] || {}; o[k] = { rx: f(p.rx, q.rx), ry: f(p.ry, q.ry), rz: f(p.rz, q.rz), t: [0, f(p.t ? p.t[1] : 0, q.t ? q.t[1] : 0), 0] }; } return o; }
 const HU3 = makeLive('nx-hugi.glb', { l: -0.5, r: 0.5, b: -0.01, t: 0.99 }, 588, 588);   // Hugi (modelo animado do usuário; substitui o Hugi 3D antigo em quadros)
 const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3 };
 // ---- jubi.js
@@ -3328,8 +3350,8 @@ GM_WALK.katsun = Object.assign({}, GM_WALK.kairo, { key: 'sprite-katsunwalk' });
 const GM_K2D = GM_WALK.katsun, GM_K3D = { key: 'sprite-katsun3dwalk', cw: 240, ch: 240, ax: 122, ay: 212, fps: 6, bob: 0,
   esq: { row: 0, n: 6, idle: 6, shoot: 4, scale: 0.33, ax: 122, fps: 11, bob: 0 }, dir: { row: 1, n: 6, idle: 6, shoot: 7, scale: 0.33, ax: 122, fps: 11, bob: 0 },
   cima: { row: 2, n: 6, idle: 6, shoot: 10, scale: 0.33, ax: 122, fps: 11, bob: 0 }, baixo: { row: 3, n: 6, idle: 6, shoot: 13, scale: 0.33, ax: 122, fps: 11, bob: 0 } };
-const k3dOn = () => { try { return localStorage.getItem('nexora_k3d') !== '0'; } catch (e) { return true; } };
-function k3dSync(sp) { const want = k3dOn() ? GM_K3D : GM_K2D; if (GM_WALK.katsun !== want) { GM_WALK.katsun = want; if (sp) delete sp.katsunwalk; } }
+const k3dMode = () => { try { const v = localStorage.getItem('nexora_k3d'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch (e) { return 2; } };   // 0 = boneco 2D, 1 = Katsun 3D em imagens, 2 = Katsun 3D AO VIVO (giro livre de 360°; padrão)
+function k3dSync(sp) { if (k3dMode() === 2) KR3.init(); const want = k3dMode() ? GM_K3D : GM_K2D; if (GM_WALK.katsun !== want) { GM_WALK.katsun = want; if (sp) delete sp.katsunwalk; } }
 GM_WALK.negrito = Object.assign({}, GM_WALK.kairo, { key: 'sprite-negritowalk' });
 GM_WALK.bangue = Object.assign({}, GM_WALK.kairo, { key: 'sprite-banguewalk' });   // Banguê 2D (tools/bangue5.js)
 const GM_WOLFWALK = { key: 'sprite-wolfwalk2', cw: 240, ch: 240, ax: 108, ay: 230, fps: 6, bob: 0, esq: { row: 0, n: 6, idle: 0, shoot: 4, scale: 0.27, ax: 108, fps: 11, bob: 0 }, dir: { row: 1, n: 6, idle: 0, shoot: 7, scale: 0.27, ax: 108, fps: 11, bob: 0 }, cima: { row: 2, n: 6, idle: 0, shoot: 10, scale: 0.27, ax: 108, fps: 11, bob: 0 }, baixo: { row: 3, n: 6, idle: 0, shoot: 13, scale: 0.27, ax: 108, fps: 11, bob: 0 } };   // lobo 2D (andar + mordida)
@@ -5623,6 +5645,20 @@ function createGame(host, A, hooks) {
     if (air) ctx.translate(0, -air);
     if (air && h.dash && h.dash.dur) { const s = 1 + 0.35 * Math.sin(Math.PI * Math.min(1, h.dash.t / h.dash.dur)); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }   // cresce subindo, encolhe descendo
     ctx.globalAlpha = h === hero && h.cloak > 0 ? 0.4 : h.bush ? 0.5 : 1;
+    if (h.id === 'katsun' && k3dMode() === 2 && KR3.ready) {          // Katsun 3D ao vivo: o modelo gira livre (360°) para onde anda / mira, correndo inclinado
+      const z = h._k3 || (h._k3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 16)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
+      const shT = h.fireT ? (performance.now() - h.fireT) / 1000 : 9, atk = shT < 0.07 ? 1 : shT < 0.19 ? 2 : shT < 0.36 ? 3 : 0;
+      const mods = lerpMods(katsunMods(0, true, atk), katsunMods(h.walk * Math.PI / 3, false, atk), z.b);
+      if (KR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale; ctx.drawImage(KR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
     if (GM_HUGI_NOVO && h.id === 'hugi') {                             // Hugi novo: corpo gira suave pelas 8 direções (movimento; ao atirar, olha para a mira)
       const z = h._lz || (h._lz = { tF: false, a: Math.PI / 2, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
@@ -7138,7 +7174,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v220';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v221';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -8982,7 +9018,7 @@ function openSettings() {
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
     <button id="mute-emo" class="pill-btn d" style="width:100%;margin-top:14px;font-size:24px;padding:10px 6px"></button>
     <button id="k3d-opt" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px"></button>
-    <p class="hint">Katsun na partida: 3D (correndo inclinado) ou o boneco 2D de antes. Vale a partir da próxima partida.</p>
+    <p class="hint">Katsun na partida: 3D ao vivo (gira livre, mais pesado), 3D em imagens (mais leve) ou o boneco 2D de antes. Vale a partir da próxima partida.</p>
     <p class="hint">Silenciado: você não vê os emotes dos outros jogadores e também não consegue mandar os seus.</p>
     <button id="give-orbs" class="pill-btn green d" style="width:100%;margin-top:14px;font-size:26px;padding:10px 6px">+50 ORBES (TESTE)</button>
     <button id="give-big" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:26px;padding:10px 6px">+10 BAÚS GRANDES (TESTE)</button>
@@ -9013,9 +9049,10 @@ function openSettings() {
   const r = $('#vol', w.el);
   { const mb = $('#mute-emo', w.el); const paint = () => { const m = emoMuted(); mb.textContent = m ? 'EMOTES: SILENCIADOS' : 'EMOTES: ATIVADOS'; mb.style.background = m ? 'linear-gradient(#ff7a7a,#d63a3a)' : 'linear-gradient(#5be07a,#22a845)'; mb.style.color = '#fff'; };
     paint(); mb.onclick = () => { sfx.tap(); store.update((st) => ({ ...st, settings: { ...st.settings, muteEmotes: !st.settings.muteEmotes } })); closeWheel('lb', true); closeWheel('g', true); syncEmoBtns(); paint(); }; }
-  { const kb = $('#k3d-opt', w.el), on = () => { try { return localStorage.getItem('nexora_k3d') !== '0'; } catch (e) { return true; } };
-    const paintK = () => { const o = on(); kb.textContent = o ? 'KATSUN NA PARTIDA: 3D' : 'KATSUN NA PARTIDA: BONECO 2D'; kb.style.background = o ? 'linear-gradient(#5be07a,#22a845)' : 'linear-gradient(#9aa6c0,#5d6b8c)'; kb.style.color = '#fff'; };
-    paintK(); kb.onclick = () => { sfx.tap(); try { localStorage.setItem('nexora_k3d', on() ? '0' : '1'); } catch (e) { /* ok */ } paintK(); }; }
+  { const kb = $('#k3d-opt', w.el), mode = () => { try { const v = localStorage.getItem('nexora_k3d'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch (e) { return 2; } };
+    const NM = ['BONECO 2D', '3D (IMAGENS)', '3D AO VIVO'], BG = ['linear-gradient(#9aa6c0,#5d6b8c)', 'linear-gradient(#ffd24a,#e59a00)', 'linear-gradient(#5be07a,#22a845)'];
+    const paintK = () => { const o = mode(); kb.textContent = 'KATSUN NA PARTIDA: ' + NM[o]; kb.style.background = BG[o]; kb.style.color = '#fff'; };
+    paintK(); kb.onclick = () => { sfx.tap(); try { localStorage.setItem('nexora_k3d', String((mode() + 2) % 3)); } catch (e) { /* ok */ } paintK(); }; }
   $('#give-orbs', w.el).onclick = () => {
     store.update((st) => ({ ...st, orbs: { ...st.orbs, ready: st.orbs.ready + 50 } }));
     sfx.up(); renderLobby(); toast(`Você tem ${store.get().orbs.ready} baús para abrir.`);
