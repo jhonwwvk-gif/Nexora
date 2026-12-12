@@ -2988,6 +2988,24 @@ function hugiMods(ph, idle, sh, kick, tw) {
   for (let k = 1; k <= 6; k++) m['Tail_' + k] = { ry: (idle ? 0.04 : 0.26) * Math.sin(ph * 1.0 - k * 0.6) * (k / 3), rx: idle ? 0.02 : -0.08 };
   return m;
 }
+// Negrito (gênio) na PARTIDA, ao vivo: flutua, inclina para onde voa, lança a orbe com a mão livre e ergue os braços (lâmpada no alto) no Super
+const NR3 = makeLive('nx-negito.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205, t: 212 / 205 }, 256, 256);
+function negritoMods(tm, idle, stg, su) {                         // stg: 0 nada | 1 preparar | 2 lançar | 3 recuperar; su: 0..1 progresso do Super (0 = fora)
+  const m = {}, bob = Math.sin(tm * 5.2), sw = Math.sin(tm * 9);
+  m['mixamorig:Hips'] = { rx: idle ? 0.03 : 0.2, rz: idle ? 0 : 0.04 * sw, t: [0, 0.015 + 0.015 * bob + (idle ? 0 : 0.01), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.05 };
+  m['mixamorig:Head'] = { rx: idle ? 0 : -0.12 };
+  for (const s of ['Left', 'Right']) { m['mixamorig:' + s + 'UpLeg'] = { rx: idle ? 0.1 : 0.6 + 0.1 * sw }; m['mixamorig:' + s + 'Leg'] = { rx: idle ? 0.1 : 0.35 }; m['mixamorig:' + s + 'Foot'] = { rx: idle ? 0 : 0.3 }; }
+  if (!idle) m['mixamorig:RightArm'] = { rx: 0.35 * sw - 0.2 };
+  if (stg) { const A = { 1: [0.15, 0.35, 0], 2: [-0.35, 1.45, -0.1], 3: [-0.25, 1.05, 0] }[stg]; m['mixamorig:RightArm'] = { rx: A[0], ry: A[1] }; m['mixamorig:RightForeArm'] = { rx: A[2] }; m['mixamorig:Spine1'] = { rx: stg === 2 ? 0.1 : -0.04 }; }
+  if (su > 0) {
+    const up = su < 0.5 ? Math.min(1, su / 0.3) : Math.max(0.15, 1 - (su - 0.5) / 0.2), sl = su >= 0.5 ? Math.min(1, (su - 0.5) / 0.15) : 0;
+    m['mixamorig:RightArm'] = { rx: -1.9 * up, ry: 0.15 }; m['mixamorig:LeftArm'] = { rx: -1.8 * up, ry: 0 }; m['mixamorig:RightForeArm'] = { rx: -0.1 }; m['mixamorig:LeftForeArm'] = { rx: -0.1 };
+    m['mixamorig:Hips'] = { rx: -0.12 * up + 0.32 * sl, rz: 0, t: [0, 0.05 * up + 0.015 * bob, 0] };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: -0.05 * up + 0.12 * sl }; m['mixamorig:Head'] = { rx: -0.1 * up + 0.1 * sl };
+  }
+  return m;
+}
 const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3 };
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
@@ -3984,24 +4002,27 @@ function createGame(host, A, hooks) {
       if (solidAt(grid, nx, ny)) dead = true;
       else {
         o.x = nx; o.y = ny; o.s += step;
+        for (let q = 0; q < 2; q++) dfx.push({ k: 'nspark', x: o.x - o.d[0] * (q * 6), y: o.y - GM_HERO.height * 0.4 - o.d[1] * 0, vx: (Math.random() - .5) * 70 - o.d[0] * 40, vy: (Math.random() - .5) * 70 - o.d[1] * 40, age: 0, life: .3 + Math.random() * .2, s: 1 + Math.random() * 2 });
         for (const e of botFoes()) if (Math.hypot(e.x - o.x, e.y - GM_HERO.height * 0.35 * 0 - o.y) < (e.r || 12) + NG.orbR) { ngHurt(e, o.dm); gainCharge(1); gsfx.hit && gsfx.hit(false); dead = true; break; }
         if (!dead) for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - o.x, bx.r * AR_T + 16 - o.y) < 22 + NG.orbR) { boxHit(bx.c, bx.r, o.dm); dead = true; break; }
         if (o.s >= NG.rangePx) dead = true;
       }
-      if (dead) { for (let k = 0; k < 6; k++) dfx.push({ k: 'bspark', x: o.x, y: o.y - 14, vx: (Math.random() - .5) * 160, vy: (Math.random() - .5) * 100 - 30, age: 0, life: .25 }); ngOrbs.splice(i, 1); }
+      if (dead) { for (let k = 0; k < 16; k++) { const a = Math.random() * 6.283, sp = 60 + Math.random() * 130; dfx.push({ k: 'nspark', x: o.x, y: o.y - GM_HERO.height * 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7, age: 0, life: .3 + Math.random() * .25, s: 1.5 + Math.random() * 2.5 }); } dfx.push({ k: 'kpulse', x: o.x, y: o.y, R: 34, rot: Math.random() * 6, age: 0, life: .28 }); ngOrbs.splice(i, 1); }
     }
   }
   function ngFistCast(d, dist) {
     const [tx, ty] = nocTarget(hero, d[0], d[1], nocAimLen(dist, NSP.rangePx, hero), NSP.rangePx);
     zones.push({ k: 'nfist', x: tx, y: ty, age: 0, life: NSP.fallSec, r: NSP.radiusPx, owner: hero });
-    hero.reveal = 2; hero.look = d; hero.lookHold = 0.6; hero.fireT = performance.now(); gsfx.nocPortal();
+    hero.reveal = 2; hero.look = d; hero.lookHold = 0.9; hero.fireT = performance.now(); hero.ngSupT = performance.now(); gsfx.nocPortal();
   }
   function ngFistImpact(z) {
     z.done = true; fwSelf = hero; const dm = Math.round(NSP.damageLevel5 * LVF());
     for (const e of botFoes()) if (Math.hypot(e.x - z.x, e.y - z.y) < z.r + (e.r || 12) * 0.6) { ngHurt(e, dm); dfx.push({ k: 'bexp', x: e.x, y: e.y - 14, age: 0, life: 0.28, r: 22 }); }
     nocBreak(hero, z.x, z.y, z.r, NSP.damageLevel5, false);
     dfx.push({ k: 'ring', x: z.x, y: z.y, age: 0, life: .5 }); for (let i = 0; i < 12; i++) dfx.push({ k: 'dust', x: z.x + (Math.random() - .5) * z.r, y: z.y + (Math.random() - .5) * z.r * .5, vx: (Math.random() - .5) * 200, vy: -Math.random() * 60, age: 0, life: .45 });
-    gsfx.nocBoom && gsfx.nocBoom(); shakeT = Math.max(shakeT, 0.16);
+    dfx.push({ k: 'kpulse', x: z.x, y: z.y, R: z.r, rot: 0, age: 0, life: .5 }); dfx.push({ k: 'kpulse', x: z.x, y: z.y, R: z.r * .6, rot: 1, age: -.08, life: .4 });
+    for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, sp = 90 + Math.random() * 230; dfx.push({ k: 'nspark', x: z.x, y: z.y - 8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 40, age: 0, life: .4 + Math.random() * .4, s: 2 + Math.random() * 3 }); }
+    gsfx.nocBoom && gsfx.nocBoom(); shakeT = Math.max(shakeT, 0.26);
   }
   function stepNegrito(dt) {
     stepNgOrbs(dt);
@@ -4042,18 +4063,6 @@ function createGame(host, A, hooks) {
       } else if (c.t <= 0) clones.splice(i, 1);
     }
   }
-  function negritoSuper(d, dist, tap) {
-    const reach = dist != null ? Math.max(30, Math.min(NSP.rangePx, NSP.rangePx * Math.max(0.15, Math.min(1, dist / 90)))) : NSP.tapPx;
-    let px = hero.x + d[0] * reach, py = hero.y + d[1] * reach;
-    for (let L = reach; L >= 0; L -= 6) { px = hero.x + d[0] * L; py = hero.y + d[1] * L; if (!circleHitsSolid(grid, px, py, 12)) break; }
-    hero.cloak = NSP.cloakSec;
-    const puff = (x, y) => { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, sp = 30 + Math.random() * 90; dfx.push({ k: 'psmoke', x: x + Math.cos(a) * 8, y: y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .45 - 22, r: 9 + Math.random() * 10, age: -Math.random() * .08, life: .7 + Math.random() * .4 }); } };
-    puff(hero.x, hero.y); puff(px, py); gsfx.howl && gsfx.howl(); shakeT = Math.max(shakeT, 0.08);
-    const hpv = Math.round(NSP.cloneHp * LVF());
-    for (const sx of [-NSP.cloneGap / 2, NSP.cloneGap / 2]) { let cx = px + sx, cy = py; if (circleHitsSolid(grid, cx, cy, 11)) { cx = px; cy = py; }
-      clones.push({ x: cx, y: cy, hp: hpv, max: hpv, t: NSP.cloneSec, age: 0, walk: 0, face: 1, moving: false, born: 0.35, r: 12 }); }
-    ensureSprites('negrito');
-  }
   let ngTc = null;
   function ngTint(im) {                                              // silhueta etérea: o desenho do Negrito pintado de lilás (#C77DFF) → ciano (#72EFDD)
     if (ngTc && ngTc.src === im) return ngTc.cv;
@@ -4062,11 +4071,15 @@ function createGame(host, A, hooks) {
     const gr = q.createLinearGradient(0, 0, 0, cv.height); gr.addColorStop(0, 'rgba(199,125,255,.85)'); gr.addColorStop(1, 'rgba(114,239,221,.9)'); q.fillStyle = gr; q.fillRect(0, 0, cv.width, cv.height);
     ngTc = { src: im, cv }; return cv;
   }
-  function drawNgOrbs() {
+  function drawNgOrbs() {                                           // orbe roxa pequena: núcleo branco, brilho, faixa de rastro e faíscas orbitando
     const tt = performance.now() / 1000;
-    for (const o of ngOrbs) { const x = o.x - cam.x, y = o.y - cam.y - GM_HERO.height * 0.4; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const q = ctx.createRadialGradient(x, y, 1, x, y, 22); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.35, 'rgba(190,110,255,.8)'); q.addColorStop(1, 'rgba(140,50,255,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#e6c8ff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * 0.785 + tt * 9 + o.age * 3, r0 = NG.orbR * 0.7, r1 = NG.orbR * (1.5 + 0.35 * Math.sin(tt * 30 + i * 2)); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke(); }
+    for (const o of ngOrbs) { const x = o.x - cam.x, y = o.y - cam.y - GM_HERO.height * 0.4, nx = -o.d[1], ny = o.d[0], T = 70; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const tg = ctx.createLinearGradient(x, y, x - o.d[0] * T, y - o.d[1] * T); tg.addColorStop(0, 'rgba(190,110,255,.75)'); tg.addColorStop(1, 'rgba(140,50,255,0)');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x + nx * 8, y + ny * 8); ctx.lineTo(x - o.d[0] * T, y - o.d[1] * T); ctx.lineTo(x - nx * 8, y - ny * 8); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - o.d[0] * T * .5, y - o.d[1] * T * .5); ctx.lineTo(x, y); ctx.stroke();
+      const q = ctx.createRadialGradient(x, y, 1, x, y, 24); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.35, 'rgba(190,110,255,.8)'); q.addColorStop(1, 'rgba(140,50,255,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(x, y, 24, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#e6c8ff'; ctx.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const a = i * 0.785 + tt * 9 + o.age * 3, r0 = NG.orbR * 0.7, r1 = NG.orbR * (1.6 + 0.4 * Math.sin(tt * 30 + i * 2)); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke(); }
+      for (let i = 0; i < 4; i++) { const a = tt * 12 + i * 1.57, rr = NG.orbR * 1.5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.8, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, NG.orbR * 0.55, 0, 7); ctx.fill(); ctx.restore(); }
   }
   function drawNegrito() {
@@ -4613,8 +4626,8 @@ function createGame(host, A, hooks) {
       }
       if (z.k === 'nfist') {                                          // Soco Roxo do Céu: círculo no chão e punho gigante caindo
         const k = Math.max(0, Math.min(1, z.age / z.life));
-        if (gnd) { ctx.save(); ctx.globalAlpha = 0.5 + 0.4 * k; ctx.fillStyle = 'rgba(140,60,255,' + (0.1 + 0.2 * k) + ')'; ctx.strokeStyle = 'rgba(205,140,255,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * 0.64, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
-        else { const fall = z.age < z.life ? Math.pow(1 - k, 2) * GM_VH * 0.9 : 0, a = z.age < z.life ? 1 : Math.max(0, 1 - (z.age - z.life) / 0.35); ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y - fall - 40); const S = z.r / 70;
+        if (gnd) { ctx.save(); ctx.globalAlpha = 0.5 + 0.4 * k; ctx.fillStyle = 'rgba(140,60,255,' + (0.1 + 0.2 * k) + ')'; ctx.strokeStyle = 'rgba(205,140,255,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * 0.64, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,255,255,' + (.35 + .5 * k) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, z.r * (1 - k * .85), z.r * 0.64 * (1 - k * .85), 0, 0, 7); ctx.stroke(); if (z.age < z.life) { ctx.globalCompositeOperation = 'lighter'; const sg = ctx.createRadialGradient(x, y, 2, x, y, z.r * .8); sg.addColorStop(0, 'rgba(60,0,110,' + (.5 * k) + ')'); sg.addColorStop(1, 'rgba(60,0,110,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x, y, z.r * .8, z.r * .5, 0, 0, 7); ctx.fill(); } ctx.restore(); }
+        else { const fall = z.age < z.life ? Math.pow(1 - k, 2) * GM_VH * 0.9 : 0, a = z.age < z.life ? 1 : Math.max(0, 1 - (z.age - z.life) / 0.35); ctx.save(); if (z.age < z.life) { ctx.globalCompositeOperation = 'lighter'; const bw = z.r * .55, bg = ctx.createLinearGradient(0, y - fall - 40 - 260, 0, y - fall - 40); bg.addColorStop(0, 'rgba(170,90,255,0)'); bg.addColorStop(1, 'rgba(190,120,255,' + (.55 * (1 - k * .3)) + ')'); ctx.fillStyle = bg; ctx.fillRect(x - bw, y - fall - 300, bw * 2, 260); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; for (let l = -2; l <= 2; l++) { ctx.beginPath(); ctx.moveTo(x + l * bw * .4, y - fall - 40 - 180); ctx.lineTo(x + l * bw * .4, y - fall - 60); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = a; ctx.translate(x, y - fall - 40); const S = z.r / 70;
           ctx.fillStyle = 'rgba(0,0,0,.0)'; const gr = ctx.createLinearGradient(-50 * S, -70 * S, 50 * S, 40 * S); gr.addColorStop(0, '#d9a4ff'); gr.addColorStop(1, '#6a22c8'); ctx.fillStyle = gr; ctx.strokeStyle = '#1a0630'; ctx.lineWidth = 5;
           ctx.beginPath(); ctx.roundRect(-46 * S, -28 * S, 92 * S, 64 * S, 22 * S); ctx.fill(); ctx.stroke();
           for (let f = 0; f < 4; f++) { ctx.beginPath(); ctx.roundRect((-44 + f * 23) * S, -44 * S, 21 * S, 34 * S, 10 * S); ctx.fill(); ctx.stroke(); }
@@ -5384,7 +5397,7 @@ function createGame(host, A, hooks) {
     for (let i = claws.length - 1; i >= 0; i--) { claws[i].age += dt; if (claws[i].age > 0.34) claws.splice(i, 1); }
     for (let i = marks.length - 1; i >= 0; i--) { marks[i].age += dt; if (marks[i].age > marks[i].life) marks.splice(i, 1); } if (shakeT > 0) shakeT -= dt;
     if (wolfShot) { wolfShot.t += dt; if (wolfShot.t >= wolfShot.dur) { const q = wolfShot; wolfShot = null; summonWolf(q.tx, q.ty, q.w); } }
-    for (let i = dfx.length - 1; i >= 0; i--) { const f = dfx[i]; f.age += dt; if (f.k === 'psmoke') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy = f.vy * .92 - 14 * dt; } if (f.k === 'dust') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .93; f.vy *= .93; } if (f.k === 'bsmoke' && f.age > 0) { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .95; f.vy *= .97; } if (f.k === 'bspark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; } if (f.age > f.life) dfx.splice(i, 1); }
+    for (let i = dfx.length - 1; i >= 0; i--) { const f = dfx[i]; f.age += dt; if (f.k === 'psmoke') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy = f.vy * .92 - 14 * dt; } if (f.k === 'dust') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .93; f.vy *= .93; } if (f.k === 'bsmoke' && f.age > 0) { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .95; f.vy *= .97; } if (f.k === 'bspark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; } if (f.k === 'nspark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .9; f.vy *= .9; } if (f.age > f.life) dfx.splice(i, 1); }
     for (let i = queue.length - 1; i >= 0; i--) {
       const q = queue[i]; q.t -= dt;
       if (q.t <= 0 && q.claw) { if (hero.dead <= 0) doClaw(q.d, q.claw); queue.splice(i, 1); }
@@ -5697,6 +5710,21 @@ function createGame(host, A, hooks) {
     if (air) ctx.translate(0, -air);
     if (air && h.dash && h.dash.dur) { const s = 1 + 0.35 * Math.sin(Math.PI * Math.min(1, h.dash.t / h.dash.dur)); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }   // cresce subindo, encolhe descendo
     ctx.globalAlpha = h === hero && h.cloak > 0 ? 0.4 : h.bush ? 0.5 : 1;
+    if (h.id === 'negrito' && k3dMode() === 2) NR3.init();
+    if (h.id === 'negrito' && k3dMode() === 2 && NR3.ready) {         // Negrito 3D ao vivo: flutua, vira para onde voa / mira, lança a orbe e ergue os braços no Super
+      const z = h._n3 || (h._n3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 14)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 12));
+      const now = performance.now(), suT = h.ngSupT ? (now - h.ngSupT) / 1000 : 9, su = suT < 0.9 ? suT / 0.9 : 0, shT = h.fireT && !su ? (now - h.fireT) / 1000 : 9, stg = shT < 0.08 ? 1 : shT < 0.2 ? 2 : shT < 0.4 ? 3 : 0, tm = now / 1000;
+      const mods = lerpMods(negritoMods(tm, true, stg, su), negritoMods(tm, false, stg, su), z.b);
+      if (NR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.92; ctx.drawImage(NR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k - 3, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
     if (h.id === 'hugi' && k3dMode() === 2) HR3.init();
     if (h.id === 'hugi' && k3dMode() === 2 && HR3.ready) {            // Hugi 3D ao vivo: corre na direção do movimento; ao atirar o tronco e o braço da arma apontam para a mira (as pernas continuam correndo)
       const z = h._h3 || (h._h3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false, sh: 0, tw: 0 });
@@ -5946,6 +5974,7 @@ function createGame(host, A, hooks) {
         for (let n = 0; n < 8; n++) { const t2 = (n + .5) / 8, a = A0 + (A1 - A0) * t2, rr = R2 + 3 + ((n * 37) % 11) * (1 + u * 2.6), s2 = (2.6 - u * 2) * (1 - ((n * 53) % 7) / 12); if (s2 <= 0) continue; ctx.fillStyle = 'rgba(255,255,255,' + (.9 * fade) + ')'; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, s2, 0, 7); ctx.fill(); }
         const tx = Math.cos(A1) * R2, ty = Math.sin(A1) * R2, fl = 9 * (1 - u); if (fl > 0.5) { ctx.fillStyle = 'rgba(255,255,255,' + (.85 * fade) + ')'; ctx.beginPath(); ctx.arc(tx, ty, fl, 0, 7); ctx.fill(); }
       }
+      else if (f.k === 'nspark') { ctx.globalCompositeOperation = 'lighter'; const fd = 1 - u, r2 = f.s * (1 - u * .6) + .4; ctx.fillStyle = 'rgba(' + (u < .35 ? '255,255,255,' : '200,120,255,') + fd + ')'; ctx.beginPath(); ctx.arc(sx, sy, r2 * 1.3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(150,60,255,' + (.35 * fd) + ')'; ctx.beginPath(); ctx.arc(sx, sy, r2 * 3, 0, 7); ctx.fill(); }
       else if (f.k === 'muzzle') {                                      // clarão do tiro do Hugi (legível de cima)
         ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const fd = 1 - u, Ln = (f.big ? 52 : 34) * (1 - u * .4), Wd = (f.big ? 17 : 10) * (1 - u * .6);
         const gg = ctx.createRadialGradient(Ln * .3, 0, 1, Ln * .3, 0, Ln * .75); gg.addColorStop(0, 'rgba(255,255,255,' + fd + ')'); gg.addColorStop(.45, 'rgba(255,205,80,' + (.75 * fd) + ')'); gg.addColorStop(1, 'rgba(255,150,20,0)');
@@ -5953,7 +5982,7 @@ function createGame(host, A, hooks) {
         ctx.fillStyle = 'rgba(255,244,180,' + fd + ')'; for (const [rot, k2] of [[0, 1], [.42, .55], [-.42, .55]]) { ctx.save(); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(-3, -Wd * .45 * k2); ctx.lineTo(Ln * k2, 0); ctx.lineTo(-3, Wd * .45 * k2); ctx.closePath(); ctx.fill(); ctx.restore(); }
       }
       else if (f.k === 'kpulse') {                                      // onda roxa de cada passada do Giro das Duas Katanas
-        ctx.globalCompositeOperation = 'lighter'; const rx = 18 + u * KU.radiusPx * 1.02, ry = rx * .6, fd = 1 - u;
+        ctx.globalCompositeOperation = 'lighter'; const rx = 18 + u * (f.R || KU.radiusPx) * 1.02, ry = rx * .6, fd = 1 - u;
         ctx.strokeStyle = 'rgba(160,80,255,' + (.7 * fd) + ')'; ctx.lineWidth = 9 * fd + 1; ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, 0, 0, 7); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,' + (.9 * fd) + ')'; ctx.lineWidth = 2.5 * fd + .5; ctx.beginPath(); ctx.ellipse(sx, sy, rx * .98, ry * .98, 0, 0, 7); ctx.stroke();
         for (let n = 0; n < 12; n++) { const a = n * Math.PI / 6 + f.rot; ctx.strokeStyle = 'rgba(255,255,255,' + (.7 * fd) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * rx * .9, sy + Math.sin(a) * ry * .9); ctx.lineTo(sx + Math.cos(a) * rx * (1.04 + u * .1), sy + Math.sin(a) * ry * (1.04 + u * .1)); ctx.stroke(); }
@@ -7275,7 +7304,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v223';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v224';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
