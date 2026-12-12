@@ -2935,7 +2935,7 @@ const NG3 = makeLive('nx-negito.glb', { l: -0.5, r: 0.5, b: -0.05, t: 0.99 }, 58
 // Katsun na PARTIDA, ao vivo (giro livre de 360°): o mesmo GLB, canvas pequeno (256), câmera inclinada 45°. Os ossos são animados por código (corrida inclinada).
 const KR3 = makeLive('nx-katsun.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205, t: 212 / 205 }, 256, 256);
 // pose de corrida (radianos): ph = fase do passo; idle = parado; atk = 0 nenhum | 1 preparar | 2 golpe | 3 recuperar. Eixos do modelo: x lado, y cima, z frente.
-function katsunMods(ph, idle, atk) {
+function katsunMods(ph, idle, atk, spin) {
   const s = Math.sin(ph), c = Math.cos(ph), m = {}, lean = idle ? 0.04 : 0.11;
   m['mixamorig:Hips'] = { rx: lean, ry: idle ? 0 : 0.16 * s, rz: idle ? 0 : 0.05 * c, t: [0, idle ? 0 : -0.035 + 0.04 * Math.abs(s), 0] };
   for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.085, ry: idle ? 0 : -0.09 * s };
@@ -2950,6 +2950,14 @@ function katsunMods(ph, idle, atk) {
   if (atk) { const A = { 1: [0.95, -0.5, 0.3], 2: [-1.55, -0.35, -0.25], 3: [-0.7, -0.6, 0.05] }[atk];
     for (const [side, sg] of [['Left', 1], ['Right', -1]]) { m['mixamorig:' + side + 'Arm'] = { rx: A[0], rz: sg * 0.15 }; m['mixamorig:' + side + 'ForeArm'] = { rx: A[1] }; }
     m['mixamorig:Spine1'] = { rx: 0.1, ry: A[2] }; m['mixamorig:Spine2'] = { rx: 0.05, ry: A[2] * 0.8 }; }
+  if (spin) {                                                         // Giro das Duas Katanas: braços abertos como hélice, joelhos dobrados, corpo firme
+    for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+      m['mixamorig:' + side + 'Arm'] = { rx: -0.25, rz: sg * 1.3 }; m['mixamorig:' + side + 'ForeArm'] = { rx: -0.08, rz: sg * 0.1 };
+      m['mixamorig:' + side + 'UpLeg'] = { rx: idle ? -0.25 : m['mixamorig:' + side + 'UpLeg'].rx * 0.6 - 0.2, rz: -sg * 0.22 }; m['mixamorig:' + side + 'Leg'] = { rx: idle ? 0.6 : m['mixamorig:' + side + 'Leg'].rx * 0.7 + 0.25 };
+    }
+    m['mixamorig:Hips'] = { rx: 0.1, ry: 0, rz: 0, t: [0, -0.05 + 0.012 * Math.sin(ph * 2), 0] };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: 0.05, ry: 0 }; m['mixamorig:Head'] = { rx: -0.12, ry: 0 };
+  }
   return m;
 }
 function lerpMods(a, b, u) { const o = {}, f = (x, y) => (x || 0) + ((y || 0) - (x || 0)) * u;
@@ -3666,7 +3674,7 @@ function createGame(host, A, hooks) {
       const d = dir || autoDir(); hero.ammo -= 1; cool = GM_ATK.cooldown; hero.look = d; hero.lookHold = 0.45; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
       NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.aL = dir && dist != null ? Math.round(dist) : null; NET.iT = 1; clientAtkSound(); return;
     }
-    if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
+    if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1 || hero.spin > 0) return;   // girando (super do Katsun) não ataca
     hero.ammo -= 1;
     const d = dir || autoDir();
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
@@ -4061,7 +4069,7 @@ function createGame(host, A, hooks) {
     }
   }
   // ---- KATSUN (espadachim): Corte Duplo (2 katanas) + Super Giro das Duas Katanas ----
-  const KT = HEROES.katsun.attack, KU = HEROES.katsun.super, ktQ = [];
+  const KT = HEROES.katsun.attack, KU = HEROES.katsun.super, ktQ = [], KU_SPEEDUP = 1.2, KU_W = 19;   // KU_W = velocidade de giro do corpo (rad/s)
   function katsunCut(d, n) {
     if (n === 1) { for (let s = KT.stepPx; s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
     const R = n ? KT.range2 : KT.range1, arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
@@ -4076,17 +4084,31 @@ function createGame(host, A, hooks) {
     const dm = Math.round(KU.damageLevel5 * LVF()), R = KU.radiusPx; fwSelf = hero;
     for (const e of botFoes()) if (Math.hypot(e.x - hero.x, e.y - hero.y) < R + (e.r || 12) * 0.5) { ngHurt(e, dm); if (e.bot) e.bot.slowT = KU.slowSec; else e.slow = KU.slowSec; if (e !== robot) { gainCharge(0); } }
     for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - hero.x, bx.r * AR_T + 16 - hero.y) < R + 20) boxHit(bx.c, bx.r, dm);
-    dfx.push({ k: 'kring', x: hero.x, y: hero.y, age: 0, life: .35 }); gsfx.claw && gsfx.claw(2);
+    dfx.push({ k: 'kpulse', x: hero.x, y: hero.y, rot: Math.random() * 6, age: 0, life: .4 }); gsfx.claw && gsfx.claw(2);
   }
   function stepKatsun(dt) {
     for (let i = ktQ.length - 1; i >= 0; i--) { const q = ktQ[i]; q.t -= dt; if (q.t <= 0) { ktQ.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) katsunCut(q.d, 1); } }
     if (hero.spin > 0) { if (hero.dead > 0) { hero.spin = 0; return; } hero.spin -= dt; hero.spinT += dt; while (hero.spinN < KU.pulses && hero.spinT >= (hero.spinN + 1) * KU.pulseSec - 1e-6) { hero.spinN++; katsunPulse(); } }
   }
-  function drawKatsun() {
-    if (!(hero.spin > 0) || hero.dead > 0) return; const tt = performance.now() / 1000, x = hero.x - cam.x, y = hero.y - cam.y, R = KU.radiusPx, k = Math.min(1, hero.spin / 0.25);
-    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(190,120,255,.12)'; ctx.beginPath(); ctx.ellipse(x, y, R, R * .6, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,215,100,.6)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (let i = 0; i < 2; i++) { const a = tt * 15 + i * Math.PI; for (const [col, w, rr] of [['rgba(190,120,255,.7)', 9, 0], ['rgba(255,255,255,.95)', 3, 0]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, R * .96, R * .58, 0, a - 0.9, a); ctx.stroke(); } const bx = x + Math.cos(a) * R * .96, by = y + Math.sin(a) * R * .58; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 20, y - GM_HERO.height * .35 + Math.sin(a) * 12); ctx.lineTo(bx, by - 6); ctx.stroke(); }
+  function drawKatsun() {                                           // Giro das Duas Katanas: aura, hélice de lâminas com rastro, ciclone e faíscas orbitando
+    if (!(hero.spin > 0) || hero.dead > 0) return; const tt = performance.now() / 1000, x = hero.x - cam.x, y = hero.y - cam.y, R = KU.radiusPx, k = Math.min(1, hero.spin / 0.25, hero.spinT / 0.12 + 0.05);
+    const yawB = hero._k3 && k3dMode() === 2 ? hero._k3.yaw : KU_W * hero.spinT, a0 = -yawB;   // azimute das lâminas (acompanha o corpo girando)
+    ctx.save(); ctx.globalAlpha = k;
+    const g1 = ctx.createRadialGradient(x, y, 4, x, y, R); g1.addColorStop(0, 'rgba(170,90,255,.28)'); g1.addColorStop(.7, 'rgba(150,70,255,.12)'); g1.addColorStop(1, 'rgba(190,120,255,0)');
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.ellipse(x, y, R, R * .6, 0, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.setLineDash([16, 22]); for (const [rf, sp, al] of [[1, 260, .55], [.72, -190, .4], [.45, 140, .3]]) { ctx.lineDashOffset = -tt * sp; ctx.strokeStyle = 'rgba(255,215,100,' + al + ')'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(x, y, R * rf, R * rf * .6, 0, 0, 7); ctx.stroke(); } ctx.setLineDash([]);
+    for (let i = 0; i < 2; i++) {                                    // lâminas: rastro afinando para trás
+      const hd = a0 + i * Math.PI;
+      for (let j = 0; j < 16; j++) { const f1 = 1 - j / 16, aa = hd + j * .075, ab = hd + (j + 1) * .075 + .02;
+        ctx.strokeStyle = 'rgba(160,80,255,' + (.6 * f1) + ')'; ctx.lineWidth = 3 + 11 * f1; ctx.beginPath(); ctx.ellipse(x, y, R * .96, R * .58, 0, aa, ab); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (.95 * f1) + ')'; ctx.lineWidth = 1 + 3.5 * f1; ctx.beginPath(); ctx.ellipse(x, y, R * .96, R * .58, 0, aa, ab); ctx.stroke(); }
+      const bx = x + Math.cos(hd) * R * .96, by = y + Math.sin(hd) * R * .58; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(190,120,255,.5)'; ctx.beginPath(); ctx.arc(bx, by, 11, 0, 7); ctx.fill();
+    }
+    for (let i = 0; i < 2; i++) { const a = tt * 9 + i * Math.PI, hh = GM_HERO.height * (.2 + i * .25); ctx.strokeStyle = 'rgba(255,255,255,' + (.35 - i * .1) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - hh, 46 - i * 8, 14, 0, a, a + 2.2); ctx.stroke(); }   // ciclone em volta do corpo
+    for (let i = 0; i < 16; i++) { const fr = (tt * (.8 + (i % 3) * .25) + i * .137) % 1, ang = tt * (5 + (i % 4)) * (i % 2 ? 1 : -1) + i * .61, rr = R * (.25 + .75 * fr), sx2 = x + Math.cos(ang) * rr, sy2 = y + Math.sin(ang) * rr * .6 - fr * 14, al = Math.sin(Math.PI * fr);   // faíscas espiralando para fora
+      ctx.fillStyle = (i % 3 ? 'rgba(210,170,255,' : 'rgba(255,255,255,') + (.9 * al) + ')'; ctx.beginPath(); ctx.arc(sx2, sy2, 1.2 + 2.2 * al, 0, 7); ctx.fill(); }
     ctx.restore();
   }
   // ---- Drak: Super GARRA DE BRASA (disparo linear de 240x28 px; para em parede; puxa o inimigo a 45 px em 0,25 s) ----
@@ -5313,7 +5335,7 @@ function createGame(host, A, hooks) {
     if (hero.dash) { if (alive) stepDash(hero, dt); else hero.dash = null; }
     stepPulls(dt);
     const [ix, iy] = alive && !intro && !hero.dash && !ended ? input() : [0, 0];
-    const sp = GM_HERO.baseSpeed * hero.speed;
+    const sp = GM_HERO.baseSpeed * hero.speed * (hero.spin > 0 ? KU_SPEEDUP : 1);   // Katsun no Giro: um pouco mais rápido
     if (ix || iy) {
       const p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
       hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11;
@@ -5652,10 +5674,12 @@ function createGame(host, A, hooks) {
       if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
       else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
       z.px = h.x; z.py = h.y;
-      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 16)); }
+      const spinning = h === hero && h.spin > 0;
+      if (spinning) z.yaw += KU_W * dtl;                                // super: o corpo gira sem parar
+      else if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 16)); }
       z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
-      const shT = h.fireT ? (performance.now() - h.fireT) / 1000 : 9, atk = shT < 0.07 ? 1 : shT < 0.19 ? 2 : shT < 0.36 ? 3 : 0;
-      const mods = lerpMods(katsunMods(0, true, atk), katsunMods(h.walk * Math.PI / 3, false, atk), z.b);
+      const shT = h.fireT && !spinning ? (performance.now() - h.fireT) / 1000 : 9, atk = shT < 0.07 ? 1 : shT < 0.19 ? 2 : shT < 0.36 ? 3 : 0;
+      const mods = spinning ? katsunMods(h.walk * Math.PI / 3, !h.moving, 0, true) : lerpMods(katsunMods(0, true, atk), katsunMods(h.walk * Math.PI / 3, false, atk), z.b);
       if (KR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale; ctx.drawImage(KR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
@@ -5861,7 +5885,25 @@ function createGame(host, A, hooks) {
       else if (f.k === 'pring') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(205,130,255,${.9 * (1 - u)})`; ctx.lineWidth = 5 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 10 + u * 56, (10 + u * 56) * 0.45, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${.6 * (1 - u)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 6 + u * 38, (6 + u * 38) * 0.45, 0, 0, 7); ctx.stroke(); }
       else if (f.k === 'psmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.4); ctx.globalAlpha = .55 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); g3.addColorStop(0, 'rgba(225,175,255,.95)'); g3.addColorStop(.5, 'rgba(130,60,210,.6)'); g3.addColorStop(1, 'rgba(60,20,110,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 10, R, 0, 7); ctx.fill(); }
       else if (f.k === 'punch') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = KA.rangePx * (0.55 + 0.5 * Math.min(1, u * 2.2)); for (const [col, w, rd] of [['rgba(30,107,255,' + (.8 * (1 - u)) + ')', 9, 0], ['rgba(255,122,0,' + (.95 * (1 - u)) + ')', 4, -3]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); const ly = (f.s || 0) * 9 + rd; ctx.beginPath(); ctx.moveTo(12, ly); ctx.lineTo(R2, ly); ctx.stroke(); ctx.beginPath(); ctx.arc(R2, ly, 6 * (1 - u * .5), 0, 7); ctx.stroke(); } }
-      else if (f.k === 'slash') { ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a); const R2 = f.R * (0.7 + 0.3 * Math.min(1, u * 3)), sw = f.s * (u - .5) * .5; for (const [col, w, rd] of [['rgba(190,120,255,' + (.8 * (1 - u)) + ')', 10, -3], ['rgba(255,255,255,' + (.95 * (1 - u)) + ')', 4, 0]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - u * .5); ctx.beginPath(); ctx.arc(0, 0, R2 + rd, -f.arc / 2 + sw, f.arc / 2 + sw); ctx.stroke(); } }
+      else if (f.k === 'slash') {                                      // corte de katana: meia-lua afinada (branco -> roxo), rastro e faíscas
+        ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(f.a);
+        const e = Math.min(1, u * 2.6), R2 = f.R * (0.62 + 0.38 * e), sw = f.s * (u - .5) * .55, A0 = -f.arc / 2 + sw, A1 = f.arc / 2 + sw, fade = Math.max(0, 1 - u * u), th = f.R * 0.3 * (1 - u * .55), N = 22;
+        const gr = ctx.createRadialGradient(0, 0, Math.max(1, R2 - th), 0, 0, R2); gr.addColorStop(0, 'rgba(150,70,255,0)'); gr.addColorStop(.55, 'rgba(190,120,255,' + (.75 * fade) + ')'); gr.addColorStop(1, 'rgba(255,255,255,' + fade + ')');
+        ctx.beginPath(); for (let n = 0; n <= N; n++) { const t2 = n / N, a = A0 + (A1 - A0) * t2; n ? ctx.lineTo(Math.cos(a) * R2, Math.sin(a) * R2) : ctx.moveTo(Math.cos(a) * R2, Math.sin(a) * R2); }
+        for (let n = N; n >= 0; n--) { const t2 = n / N, a = A0 + (A1 - A0) * t2, rr = R2 - th * Math.pow(Math.sin(Math.PI * t2), .8); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
+        ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,' + (.95 * fade) + ')'; ctx.lineWidth = 3 * (1 - u * .6); ctx.beginPath(); ctx.arc(0, 0, R2, A0, A1); ctx.stroke();
+        ctx.strokeStyle = 'rgba(190,120,255,' + (.5 * fade) + ')'; ctx.lineWidth = 11 * (1 - u * .5); ctx.beginPath(); ctx.arc(0, 0, R2 - 2, A0 + (A1 - A0) * .15, A1); ctx.stroke();
+        for (const [rr, w0] of [[R2 + 7, 2], [R2 - th - 6, 1.6]]) { ctx.strokeStyle = 'rgba(255,255,255,' + (.45 * fade) + ')'; ctx.lineWidth = w0; ctx.beginPath(); ctx.arc(0, 0, rr, A0 + (A1 - A0) * .35, A1 - (A1 - A0) * .1); ctx.stroke(); }
+        for (let n = 0; n < 8; n++) { const t2 = (n + .5) / 8, a = A0 + (A1 - A0) * t2, rr = R2 + 3 + ((n * 37) % 11) * (1 + u * 2.6), s2 = (2.6 - u * 2) * (1 - ((n * 53) % 7) / 12); if (s2 <= 0) continue; ctx.fillStyle = 'rgba(255,255,255,' + (.9 * fade) + ')'; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, s2, 0, 7); ctx.fill(); }
+        const tx = Math.cos(A1) * R2, ty = Math.sin(A1) * R2, fl = 9 * (1 - u); if (fl > 0.5) { ctx.fillStyle = 'rgba(255,255,255,' + (.85 * fade) + ')'; ctx.beginPath(); ctx.arc(tx, ty, fl, 0, 7); ctx.fill(); }
+      }
+      else if (f.k === 'kpulse') {                                      // onda roxa de cada passada do Giro das Duas Katanas
+        ctx.globalCompositeOperation = 'lighter'; const rx = 18 + u * KU.radiusPx * 1.02, ry = rx * .6, fd = 1 - u;
+        ctx.strokeStyle = 'rgba(160,80,255,' + (.7 * fd) + ')'; ctx.lineWidth = 9 * fd + 1; ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, 0, 0, 7); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (.9 * fd) + ')'; ctx.lineWidth = 2.5 * fd + .5; ctx.beginPath(); ctx.ellipse(sx, sy, rx * .98, ry * .98, 0, 0, 7); ctx.stroke();
+        for (let n = 0; n < 12; n++) { const a = n * Math.PI / 6 + f.rot; ctx.strokeStyle = 'rgba(255,255,255,' + (.7 * fd) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * rx * .9, sy + Math.sin(a) * ry * .9); ctx.lineTo(sx + Math.cos(a) * rx * (1.04 + u * .1), sy + Math.sin(a) * ry * (1.04 + u * .1)); ctx.stroke(); }
+      }
       else if (f.k === 'kring') { ctx.globalCompositeOperation = 'lighter'; for (const [col, k2] of [['30,107,255', 1], ['255,122,0', .7]]) { ctx.strokeStyle = `rgba(${col},${.9 * (1 - u)})`; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(sx, sy - 2, (14 + u * KS.areaPx * 1.3) * k2, (14 + u * KS.areaPx * 1.3) * k2 * 0.45, 0, 0, 7); ctx.stroke(); } }
       else if (f.k === 'bexp') { ctx.globalCompositeOperation = 'lighter'; const R = f.r * (0.55 + 0.85 * Math.min(1, u * 1.6)), gx = ctx.createRadialGradient(sx, sy - 10, 0, sx, sy - 10, R); gx.addColorStop(0, `rgba(255,250,200,${.95 * (1 - u)})`); gx.addColorStop(.35, `rgba(255,190,60,${.85 * (1 - u)})`); gx.addColorStop(.75, `rgba(255,80,20,${.55 * (1 - u)})`); gx.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = gx; ctx.beginPath(); ctx.ellipse(sx, sy - 10, R, R * .85, 0, 0, 7); ctx.fill(); }
       else if (f.k === 'bsmoke') { if (f.age < 0) { ctx.restore(); continue; } const R = f.r * (1 + u * 1.5); ctx.globalAlpha = .6 * (1 - u); const g3 = ctx.createRadialGradient(sx, sy - 12, 0, sx, sy - 12, R); g3.addColorStop(0, 'rgba(95,88,100,.95)'); g3.addColorStop(1, 'rgba(45,40,52,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.arc(sx, sy - 12, R, 0, 7); ctx.fill(); }
@@ -7174,7 +7216,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v221';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v222';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
