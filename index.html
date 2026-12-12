@@ -411,6 +411,9 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #hr-hugi .h3c[data-k="hugi"] { height: 78%; bottom: 0%; }
 #pr-hugi .h3c[data-k="hugi"] { height: 94%; }
 .hgx .h3c[data-k="katsun"] { height: 100%; bottom: -3%; aspect-ratio: 1 / 1; }
+.hgx .h3c[data-k="noctus"] { height: 106%; bottom: -5%; aspect-ratio: 1 / 1; }
+#hr-hugi .h3c[data-k="noctus"] { height: 82%; bottom: 0%; }
+#pr-hugi .h3c[data-k="noctus"] { height: 98%; }
 .hgx .h3c[data-k="negrito"] { height: 104%; bottom: -3%; aspect-ratio: 588 / 612; }
 #hr-hugi .h3c[data-k="negrito"] { height: 74%; bottom: 0%; }
 #pr-hugi .h3c[data-k="negrito"] { height: 96%; }
@@ -3006,7 +3009,31 @@ function negritoMods(tm, idle, stg, su) {                         // stg: 0 nada
   }
   return m;
 }
-const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3 };
+// Noctus (GLB novo do usuário): lobby/herói/perfil/resultado (NOC3, moldura larga por causa da chama e da capa) e partida (NOR3)
+const NOC3 = makeLive('nx-noctus.glb', { l: -0.66, r: 0.66, b: -0.16, t: 1.16 }, 588, 588);
+const NOR3 = makeLive('nx-noctus.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205 - 0.09, t: 212 / 205 - 0.09 }, 256, 256);
+// corrida furtiva (tronco inclinado, cabeça compensada para não entortar o capuz), lançar a esfera com a mão direita (stg 1..3) e Super de braços erguidos (su 0..1)
+function noctusMods(ph, idle, stg, su, tm) {
+  const s = Math.sin(ph), c = Math.cos(ph), m = {};
+  m['mixamorig:Hips'] = { rx: idle ? 0.03 : 0.22, ry: idle ? 0 : 0.12 * s, rz: idle ? 0 : 0.03 * c, t: [0, idle ? 0 : -0.03 + 0.03 * Math.abs(s), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.07, ry: idle ? 0 : -0.06 * s };
+  m['mixamorig:Neck'] = { rx: -0.03 }; m['mixamorig:Head'] = { rx: idle ? 0 : -0.19, ry: idle ? 0 : 0.04 * s };
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    const p = ph + (sg > 0 ? 0 : Math.PI), sp = Math.sin(p), cp = Math.cos(p);
+    if (!idle) { m['mixamorig:' + side + 'UpLeg'] = { rx: -0.85 * sp + 0.1 }; m['mixamorig:' + side + 'Leg'] = { rx: 0.2 + 1.0 * Math.pow(Math.max(0, cp), 1.1) }; m['mixamorig:' + side + 'Foot'] = { rx: 0.35 * sp - 0.25 * Math.max(0, cp) }; }
+  }
+  if (!idle) { m['mixamorig:LeftArm'] = { rx: 0.8 * Math.sin(ph) - 0.1 }; m['mixamorig:LeftForeArm'] = { rx: -1.0 }; m['mixamorig:RightArm'] = { rx: 0.08 * Math.sin(ph + Math.PI) }; }
+  if (stg) { const A = { 1: [0.2, 0.1], 2: [-0.3, 0.85], 3: [-0.15, 0.5] }[stg]; m['mixamorig:RightArm'] = { rx: A[0], ry: A[1] }; m['mixamorig:Spine1'] = { rx: stg === 2 ? 0.14 : -0.03 }; }
+  for (let k = 1; k <= 4; k++) m['Cape_' + k] = { rx: idle ? 0.05 * Math.sin(tm * 3 + k) : 0.32 + 0.12 * Math.sin(ph * 2 - k * 0.8) };
+  if (su > 0) {
+    const up = su < 0.5 ? Math.min(1, su / 0.3) : Math.max(0.15, 1 - (su - 0.5) / 0.2), sl = su >= 0.5 ? Math.min(1, (su - 0.5) / 0.15) : 0;
+    m['mixamorig:RightArm'] = { rx: -2.0 * up, ry: 0 }; m['mixamorig:LeftArm'] = { rx: -1.9 * up, ry: 0 }; m['mixamorig:LeftForeArm'] = { rx: -0.1 };
+    m['mixamorig:Hips'] = { rx: -0.1 * up + 0.3 * sl, rz: 0, t: [0, 0.04 * up, 0] };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: -0.04 * up + 0.1 * sl }; m['mixamorig:Head'] = { rx: -0.06 * up };
+  }
+  return m;
+}
+const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3, noctus: NOC3 };
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
 // Malha deformável em WebGL (corpo respira, rabo de cavalo, mechas e mão acenando) + efeitos em canvas 2D
@@ -3783,6 +3810,8 @@ function createGame(host, A, hooks) {
     if (z.pool) z.pool = null;
     gsfx.nocBoom(); shakeT = Math.max(shakeT, sup ? 0.14 : 0.1);
     dfx.push({ k: 'pring', x: z.x, y: z.y, age: 0, life: 0.5 }); dfx.push({ k: 'ring', x: z.x, y: z.y, age: 0, life: 0.45 });
+    dfx.push({ k: 'kpulse', x: z.x, y: z.y, R: sup ? r * 0.9 : r * 0.8, rot: Math.random() * 6, age: 0, life: sup ? .38 : .45 });
+    for (let i = 0, n = sup ? 12 : 16; i < n; i++) { const a = Math.random() * 6.283, sp = 70 + Math.random() * 150; dfx.push({ k: 'nspark', x: z.x, y: z.y - 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 30, age: 0, life: .3 + Math.random() * .35, s: 1.5 + Math.random() * 2.2 }); }
   }
   function nocPassive(owner, e) {                                    // Essência Sombria: 3 acertos seguidos marcam; o próximo acerto na marca explode
     if (!e || !owner) return;
@@ -3798,7 +3827,7 @@ function createGame(host, A, hooks) {
       const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * (NS.r - NS.ro * 0.35);
       zones.push({ k: 'fall', x: Math.max(6, Math.min(ar.w - 6, cx + Math.cos(a) * d)), y: Math.max(6, Math.min(ar.h - 6, cy + Math.sin(a) * d)), age: -i * NSU.gapSec, life: NSU.fallSec, r: NS.ro, owner: src });
     }
-    gsfx.nocPortal(); shakeT = Math.max(shakeT, 0.08);
+    src.nocSupT = performance.now(); src.fireT = performance.now(); gsfx.nocPortal(); shakeT = Math.max(shakeT, 0.08);
   }
 
   // ---------- Banguê: Dinamite Maluca (lançador, explosão pequena) e Chuva de Pólvora (3 explosivos numa região) ----------
@@ -4587,17 +4616,20 @@ function createGame(host, A, hooks) {
   }
 
   // ---------- Noctus: desenho ----------
-  function nocOrb(x, y, dx, dy, age) {                               // esfera de chama roxa com caveira e rastro
-    const tt = performance.now() / 1000, R = 11 + Math.sin(tt * 18 + age * 7) * 1.2;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const tg = ctx.createLinearGradient(x - dx * 52, y - dy * 52, x, y); tg.addColorStop(0, 'rgba(120,40,220,0)'); tg.addColorStop(1, 'rgba(190,100,255,.7)');
-    ctx.strokeStyle = tg; ctx.lineWidth = R * 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - dx * 52, y - dy * 52); ctx.lineTo(x, y); ctx.stroke();
-    const g = ctx.createRadialGradient(x, y, 1, x, y, R * 2.1); g.addColorStop(0, 'rgba(255,235,255,.95)'); g.addColorStop(.35, 'rgba(210,120,255,.85)'); g.addColorStop(1, 'rgba(110,30,200,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 2.1, 0, 7); ctx.fill();
-    for (let i = 0; i < 5; i++) { const a = tt * 5 + i * 1.256, fr = R * (0.9 + 0.25 * Math.sin(tt * 11 + i * 2)); ctx.fillStyle = 'rgba(200,110,255,.55)'; ctx.beginPath(); ctx.ellipse(x - dx * (6 + i * 3) + Math.cos(a) * 4, y - dy * (6 + i * 3) + Math.sin(a) * 4 - 2, fr * .5, fr * .7, 0, 0, 7); ctx.fill(); }
+  function nocOrb(x, y, dx, dy, age) {                               // esfera de energia roxa: núcleo denso, aura sombria com borda brilhante e rastro suave
+    const tt = performance.now() / 1000, R = 11 + Math.sin(tt * 16 + age * 7) * 0.9;
+    ctx.save();
+    const tl = 58, tg = ctx.createLinearGradient(x - dx * tl, y - dy * tl, x, y); tg.addColorStop(0, 'rgba(25,0,55,0)'); tg.addColorStop(.6, 'rgba(70,10,140,.28)'); tg.addColorStop(1, 'rgba(120,40,220,.5)');
+    ctx.strokeStyle = tg; ctx.lineWidth = R * 1.9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - dx * tl, y - dy * tl); ctx.lineTo(x, y); ctx.stroke();      // rastro suave e escuro
+    const ah = ctx.createRadialGradient(x, y, R * .6, x, y, R * 2.5); ah.addColorStop(0, 'rgba(30,0,70,.7)'); ah.addColorStop(1, 'rgba(30,0,70,0)'); ctx.fillStyle = ah; ctx.beginPath(); ctx.arc(x, y, R * 2.5, 0, 7); ctx.fill();   // aura sombria
+    ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y, R * .7, x, y, R * 1.9); gl.addColorStop(0, 'rgba(170,80,255,.55)'); gl.addColorStop(1, 'rgba(120,30,230,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R * 1.9, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(210,150,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R * 1.25, 0, 7); ctx.stroke();                                 // borda brilhante da aura
+    for (let i = 0; i < 3; i++) { const a = tt * 4.5 + i * 2.094; ctx.strokeStyle = 'rgba(230,190,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R * 1.55, a, a + 0.7); ctx.stroke(); }   // arcos girando
+    ctx.globalCompositeOperation = 'source-over';
+    const cg = ctx.createRadialGradient(x - R * .25, y - R * .3, 1, x, y, R); cg.addColorStop(0, '#f0d6ff'); cg.addColorStop(.3, '#a44cf0'); cg.addColorStop(.75, '#5a14b0'); cg.addColorStop(1, '#2a0560');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();                                                                                         // núcleo denso
+    ctx.strokeStyle = 'rgba(20,0,45,.8)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#3a0f78'; ctx.beginPath(); ctx.arc(x, y, R * 0.55, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 2.2, y - 1, 1.3, 0, 7); ctx.arc(x + 2.2, y - 1, 1.3, 0, 7); ctx.fill();
   }
   function nocFlame(x, y, w, h, tt, a) {                              // língua de chama roxa
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
@@ -4647,7 +4679,7 @@ function createGame(host, A, hooks) {
         const a = Math.min(1, z.age / 0.2 + 0.2, (z.life - z.age) / 0.25), R = z.r;
         ctx.save(); ctx.globalAlpha = Math.max(0, a); const g = ctx.createRadialGradient(x, y, R * .2, x, y, R); g.addColorStop(0, 'rgba(70,15,140,.05)'); g.addColorStop(1, 'rgba(110,30,200,.26)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
-        ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(205,130,255,.9)'; ctx.lineWidth = 4; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -tt * 40; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+        ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(205,130,255,.9)'; ctx.lineWidth = 4; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -tt * 40; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke(); ctx.strokeStyle = 'rgba(160,80,255,.55)'; ctx.lineWidth = 2.5; ctx.lineDashOffset = tt * 55; ctx.beginPath(); ctx.arc(x, y, R * .66, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,255,255,' + (.25 + .2 * Math.sin(tt * 6)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R * .97, 0, 7); ctx.stroke(); ctx.restore();
         continue;
       }
       if (z.k === 'lob') {                                            // orbe lançado: sombra reta origem→destino; o orbe sobe em parábola e cresce no meio
@@ -5710,6 +5742,21 @@ function createGame(host, A, hooks) {
     if (air) ctx.translate(0, -air);
     if (air && h.dash && h.dash.dur) { const s = 1 + 0.35 * Math.sin(Math.PI * Math.min(1, h.dash.t / h.dash.dur)); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }   // cresce subindo, encolhe descendo
     ctx.globalAlpha = h === hero && h.cloak > 0 ? 0.4 : h.bush ? 0.5 : 1;
+    if (h.id === 'noctus' && k3dMode() === 2) NOR3.init();
+    if (h.id === 'noctus' && k3dMode() === 2 && NOR3.ready) {         // Noctus 3D ao vivo: corrida furtiva inclinada, lança a esfera com a mão direita, Super de braços erguidos
+      const z = h._nc3 || (h._nc3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 14)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
+      const now = performance.now(), suT = h.nocSupT ? (now - h.nocSupT) / 1000 : 9, su = suT < 0.9 ? suT / 0.9 : 0, shT = h.fireT && !su ? (now - h.fireT) / 1000 : 9, stg = shT < 0.08 ? 1 : shT < 0.2 ? 2 : shT < 0.4 ? 3 : 0, tm = now / 1000;
+      const mods = lerpMods(noctusMods(0, true, stg, su, tm), noctusMods(h.walk * Math.PI / 3, false, stg, su, tm), z.b);
+      if (NOR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.9; ctx.drawImage(NOR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
     if (h.id === 'negrito' && k3dMode() === 2) NR3.init();
     if (h.id === 'negrito' && k3dMode() === 2 && NR3.ready) {         // Negrito 3D ao vivo: flutua, vira para onde voa / mira, lança a orbe e ergue os braços no Super
       const z = h._n3 || (h._n3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
@@ -7304,7 +7351,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v224';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v225';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9512,9 +9559,11 @@ const HG3 = { FW: 490, FH: 470, cols: 6, nI: 24, nS: 24, nD: 42, dIn: 30, fps: 1
 const H3D = {
   hugi: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Hugi: modelo GLB do usuário, só ao vivo (o antigo em quadros foi descartado)
   negrito: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 612, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Negrito/Negito: modelo GLB do usuário, só ao vivo
+  noctus: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Noctus: modelo GLB do usuário, só ao vivo (a animação antiga por malha fica de reserva se o 3D falhar)
   katsun: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Katsun: modelo GLB do usuário, só ao vivo
   bangue: { live: true, lim: 2.4, sens: 6, FW: 392, FH: 464, nI: 48, nS: 24, nD: 0, dIn: 0, fps: 7.5, a: { i: 'bangue3d-idle', s: 'bangue3d-spin' }, css: '' },
 };
+const nxOld = (k) => k === 'noctus' && !h3k('noctus');                // animação antiga do Noctus só quando o 3D novo não carrega
 const h3k = (k) => !!H3D[k] && !(H3D[k].live && LIVE3[k].failed && !H3D[k].a.i);
 let hg3Raf = 0; const hg3All = new Set(), hg3Cache = {};
 function hg3Imgs(k) { k = k || 'hugi'; if (!hg3Cache[k]) { const o = {}; for (const [kk, key] of Object.entries(H3D[k].a)) { const im = new Image(); im.src = A[key]; o[kk] = im; } hg3Cache[k] = o; } return hg3Cache[k]; }
@@ -9570,7 +9619,7 @@ const heroTap = () => { if (focusHero === 'hugi') hgHero(); else if (focusHero =
 let lbTimer = 0;
 function syncLobbyHugi() {
   const s = store.get(), sel = s.selectedHero, un = s.heroes[sel] && s.heroes[sel].unlocked;
-  const onH = h3k(sel) && un, onJ = sel === 'jubi' && un, onD = sel === 'drak' && un, onN = sel === 'noctus' && un;
+  const onH = h3k(sel) && un, onJ = sel === 'jubi' && un, onD = sel === 'drak' && un, onN = nxOld(sel) && un;
   const r = $('#lb-hugi'); hgInit(r, { spin: true, k: h3k(sel) ? sel : 'hugi' }); r.classList.toggle('on', onH); $('#lb-jubi').classList.toggle('on', onJ); $('#lb-drak').classList.toggle('on', onD); $('#lb-noctus').classList.toggle('on', onN); $('#lb-shadow').classList.toggle('on', onH || onJ || onD || onN);
   if (actors) actors.hideHero(onH || onJ || onD || onN);
   clearInterval(lbTimer); lbTimer = 0;
@@ -9659,7 +9708,7 @@ function renderHero(burst, prev) {
   $('#hr-name').textContent = H.name.toUpperCase(); $('#hr-rar').textContent = I.rar;
   $('#hr-desc').textContent = I.desc;
   $('#hr-img').src = A['sprite-' + id] || '';
-  const isH = h3k(id) && h.unlocked, isJ = id === 'jubi' && h.unlocked, isD = id === 'drak' && h.unlocked, isN = id === 'noctus' && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
+  const isH = h3k(id) && h.unlocked, isJ = id === 'jubi' && h.unlocked, isD = id === 'drak' && h.unlocked, isN = nxOld(id) && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
   $('#hr-img').style.filter = h.unlocked ? '' : 'grayscale(1) brightness(.55)';
   $('#hr-imp').innerHTML = `${ICON.impulse}<span>${fmt(s.impulse)}</span>`; $('#hr-coin').innerHTML = `${ICON.coin}<span>${fmt(s.coins)}</span>`;
   { const eb = $('#hr-emotes'); eb.firstElementChild.src = A['emotes-logo'] || ''; eb.onclick = () => { sfx.tap(); openEmotes(id); }; const P = { hugi: [756, 96], jubi: [766, 84], drak: [742, 92], noctus: [722, 112] }[id] || [740, 90]; eb.style.setProperty('--ex', P[0] + 'px'); eb.style.setProperty('--ey', P[1] + 'px'); }
@@ -9956,12 +10005,12 @@ function rsCard(s, me, best) {
 const RSL = [null, null, null];                                          // 3 vagas de herói (aliado esq., eu, aliado dir.) com as mesmas animações do lobby
 function rsSlot(i) { if (RSL[i]) return RSL[i]; const el = $('#rs-s' + i); return (RSL[i] = { el, hg: $('.ps-hg', el), jbEl: $('.ps-jb', el), dkEl: $('.ps-dk', el), nxEl: $('.ps-nx', el), img: $('.ps-img', el), card: $('.rs-card', el), jb: null, dk: null, nx: null, key: '' }); }
 function rsFig(sl, key) {
-  sl.key = key; sl.hg.classList.toggle('on', h3k(key)); sl.jbEl.classList.toggle('on', key === 'jubi'); sl.dkEl.classList.toggle('on', key === 'drak'); sl.nxEl.classList.toggle('on', key === 'noctus');
-  const known = h3k(key) || key === 'jubi' || key === 'drak' || key === 'noctus'; sl.img.classList.toggle('on', !known); if (!known) sl.img.src = A['sprite-' + key] || '';
+  sl.key = key; sl.hg.classList.toggle('on', h3k(key)); sl.jbEl.classList.toggle('on', key === 'jubi'); sl.dkEl.classList.toggle('on', key === 'drak'); sl.nxEl.classList.toggle('on', nxOld(key));
+  const known = h3k(key) || key === 'jubi' || key === 'drak' || nxOld(key); sl.img.classList.toggle('on', !known); if (!known) sl.img.src = A['sprite-' + key] || '';
   if (h3k(key)) { hgInit(sl.hg, { k: key }); hgMode(sl.hg, $('#g-result').dataset.win ? 'idle' : 'def'); }
   if (key === 'jubi') { if (!sl.jb) sl.jb = createJubi(sl.jbEl, { loop: true }); sl.jb.play(); }
   if (key === 'drak') { if (!sl.dk) sl.dk = createDrak(sl.dkEl, { loop: true }); sl.dk.play(); }
-  if (key === 'noctus') { if (!sl.nx) sl.nx = createNoctus(sl.nxEl, { loop: true }); }
+  if (nxOld(key)) { if (!sl.nx) sl.nx = createNoctus(sl.nxEl, { loop: true }); }
 }
 function rsCount(delay) {                                                // números das estatísticas sobem até o valor final
   const t0 = performance.now() + delay, els = [...document.querySelectorAll('#g-result .rs-card b[data-n]')];
@@ -10083,13 +10132,13 @@ function psFill(slot, m) {                                          // mostra o 
   slot.el.classList.toggle('rdy', !!m.ready && !m.owner);
   if (slot.key === key) return;
   slot.key = key;
-  slot.hg.classList.toggle('on', h3k(key)); slot.jbEl.classList.toggle('on', key === 'jubi'); slot.dkEl.classList.toggle('on', key === 'drak'); slot.nxEl.classList.toggle('on', key === 'noctus');
-  const known = h3k(key) || key === 'jubi' || key === 'drak' || key === 'noctus';
+  slot.hg.classList.toggle('on', h3k(key)); slot.jbEl.classList.toggle('on', key === 'jubi'); slot.dkEl.classList.toggle('on', key === 'drak'); slot.nxEl.classList.toggle('on', nxOld(key));
+  const known = h3k(key) || key === 'jubi' || key === 'drak' || nxOld(key);
   slot.img.classList.toggle('on', !known); if (!known) slot.img.src = A['sprite-' + key] || '';
   if (h3k(key)) { hgInit(slot.hg, { k: key }); setTimeout(() => { if (slot.key === 'hugi' && currentScreen === 'lobby') hgPlay(slot.hg); }, 600); }
   if (key === 'jubi') { if (!slot.jb) slot.jb = createJubi(slot.jbEl, { loop: true }); slot.jb.play(); }
   if (key === 'drak') { if (!slot.dk) slot.dk = createDrak(slot.dkEl, { loop: true }); slot.dk.play(); }
-  if (key === 'noctus') { if (!slot.nx) slot.nx = createNoctus(slot.nxEl, { loop: true }); }
+  if (nxOld(key)) { if (!slot.nx) slot.nx = createNoctus(slot.nxEl, { loop: true }); }
 }
 setInterval(() => { if (currentScreen !== 'lobby') return; PS.forEach((sl) => { if (sl && !sl.el.hidden && sl.key === 'hugi') hgPlay(sl.hg); }); }, 8000);
 function renderParty() {
@@ -10451,7 +10500,7 @@ function renderProfile() {
     };
   });
   $('#pr-hero').src = A['sprite-' + fav] || '';
-  { const isH = h3k(fav), isJ = fav === 'jubi', isD = fav === 'drak', isN = fav === 'noctus'; $('#pr-hero').style.display = (isH || isJ || isD || isN) ? 'none' : ''; if (isH) hgInit($('#pr-hugi'), { k: fav }); $('#pr-hugi').hidden = !isH; $('#pr-jubi').hidden = !isJ; $('#pr-drak').hidden = !isD; $('#pr-noctus').hidden = !isN; if (isN) jiInit(); }
+  { const isH = h3k(fav), isJ = fav === 'jubi', isD = fav === 'drak', isN = nxOld(fav); $('#pr-hero').style.display = (isH || isJ || isD || isN) ? 'none' : ''; if (isH) hgInit($('#pr-hugi'), { k: fav }); $('#pr-hugi').hidden = !isH; $('#pr-jubi').hidden = !isJ; $('#pr-drak').hidden = !isD; $('#pr-noctus').hidden = !isN; if (isN) jiInit(); }
   $('#pr-hero-name').textContent = HEROES[fav].name.toUpperCase();
 }
 
