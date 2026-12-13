@@ -2884,7 +2884,7 @@ void main(){mat4 S=M;if(skin==1){S=J(int(j.x))*w.x+J(int(j.y))*w.y+J(int(j.z))*w
 vec4 wp=S*vec4(p,1.);vn=mat3(S)*n;vt=t;vc=col;gl_Position=VP*wp;}`;
   const FS = `#version 300 es
 precision highp float;in vec3 vn;in vec2 vt;in vec4 vc;uniform sampler2D tex;uniform int mode;uniform vec3 L;out vec4 o;
-void main(){if(mode==2){o=vc;return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn);float d=max(dot(N,normalize(L)),0.);float h=.5+.5*N.y;o=vec4(c.rgb*(.52+.62*d+.12*h),1.);}`;
+void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn);float d=max(dot(N,normalize(L)),0.);float h=.5+.5*N.y;o=vec4(c.rgb*(.52+.62*d+.12*h),1.);}`;
   function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
   async function load() {
     const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true);
@@ -2927,7 +2927,7 @@ void main(){if(mode==2){o=vc;return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, skin.joints.length, 0, gl.RGBA, gl.FLOAT, jdata); gl.uniform1i(U.jt, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(U.tex, 0);
     const order = prims.slice().sort((a, b2) => (a.mat.alphaMode === 'BLEND') - (b2.mat.alphaMode === 'BLEND'));
     for (const p of order) { gl.bindVertexArray(p.vao); const unlit = p.mat.extensions && p.mat.extensions.KHR_materials_unlit;
-      gl.uniformMatrix4fv(U.M, false, Wd[p.ni]); gl.uniform1i(U.skin, p.skin != null ? 1 : 0); gl.uniform1i(U.mode, unlit ? 2 : 1);
+      gl.uniformMatrix4fv(U.M, false, Wd[p.ni]); gl.uniform1i(U.skin, p.skin != null ? 1 : 0); gl.uniform1i(U.mode, unlit ? (p.mat.pbrMetallicRoughness.baseColorTexture ? 3 : 2) : 1);
       if (p.mat.alphaMode === 'BLEND') { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
       const ti = p.mat.pbrMetallicRoughness.baseColorTexture; if (ti) gl.bindTexture(gl.TEXTURE_2D, texs[J.textures[ti.index].source]);
       gl.drawElements(gl.TRIANGLES, p.n, p.it, 0); }
@@ -7394,7 +7394,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v226';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v227';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
