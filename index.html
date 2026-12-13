@@ -3060,6 +3060,27 @@ function drakMods(ph, idle, stg, hand, su, tm) {
   }
   return m;
 }
+// Banguê (minerador) na PARTIDA, ao vivo: corrida firme quase reta, arremessa as dinamites com o braço direito (stg 1 preparar | 2 lançar | 3 recuperar) e ergue o barril com os dois braços no Super (su 0..1)
+const BR3 = makeLive('nx-bangue.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205 - 0.04, t: 212 / 205 - 0.04 }, 256, 256);
+function bangueMods(ph, idle, stg, su, tm) {
+  const s = Math.sin(ph), c = Math.cos(ph), m = {};
+  m['mixamorig:Hips'] = { rx: idle ? 0.03 : 0.05, ry: idle ? 0 : 0.1 * s, rz: idle ? 0 : 0.04 * c, t: [0, idle ? 0.004 * Math.sin(tm * 2.4) : -0.025 + 0.03 * Math.abs(s), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.018, ry: idle ? 0 : -0.06 * s };
+  m['mixamorig:Head'] = { rx: idle ? 0 : -0.04, ry: idle ? 0 : 0.04 * s };
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    const p = ph + (sg > 0 ? 0 : Math.PI), sp = Math.sin(p), cp = Math.cos(p);
+    if (!idle) { m['mixamorig:' + side + 'UpLeg'] = { rx: -0.8 * sp + 0.1 }; m['mixamorig:' + side + 'Leg'] = { rx: 0.2 + 1.0 * Math.pow(Math.max(0, cp), 1.1) }; m['mixamorig:' + side + 'Foot'] = { rx: 0.3 * sp }; m['mixamorig:' + side + 'Arm'] = { rx: 0.7 * sp }; m['mixamorig:' + side + 'ForeArm'] = { rx: -0.4 - 0.25 * sp }; }
+  }
+  if (stg) { const A = { 1: [0.5, -0.4, -0.5], 2: [-1.9, 0, -0.3], 3: [-1.0, 0, -0.4] }[stg]; m['mixamorig:RightArm'] = { rx: A[0], ry: A[1] }; m['mixamorig:RightForeArm'] = { rx: A[2] }; m['mixamorig:Spine1'] = { rx: stg === 2 ? 0.08 : 0, ry: 0 }; }
+  if (su > 0) {
+    const up = su < 0.5 ? Math.min(1, su / 0.3) : Math.max(0.2, 1 - (su - 0.5) / 0.25), th = su >= 0.5 ? Math.min(1, (su - 0.5) / 0.15) : 0;
+    m['mixamorig:RightArm'] = { rx: -2.0 * up + 0.5 * th, ry: -0.1 }; m['mixamorig:LeftArm'] = { rx: -2.0 * up + 0.5 * th, ry: 0.1 };
+    m['mixamorig:RightForeArm'] = { rx: -0.2 }; m['mixamorig:LeftForeArm'] = { rx: -0.2 };
+    m['mixamorig:Hips'] = { rx: -0.08 * up + 0.25 * th, rz: 0, t: [0, 0.03 * up, 0] };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: -0.04 * up + 0.1 * th };
+  }
+  return m;
+}
 const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3, noctus: NOC3, drak: DRL };
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
@@ -3879,7 +3900,7 @@ function createGame(host, A, hooks) {
   function bgRain(src, ux, uy, len) {                                  // Super: um barril pesado em arco; explode em 0,75 s (quebra paredes, empurra 95 px)
     const [cx, cy] = nocTarget(src, ux, uy, len, BR.R);
     zones.push({ k: 'blob', sup: true, sx: src.x, sy: src.y, x: cx, y: cy, age: 0, life: BGS.flightSec, r: BR.r, owner: src });
-    gsfx.nocPortal(); src.fireT = performance.now();
+    gsfx.nocPortal(); src.fireT = performance.now(); src.bgSupT = performance.now();
   }
   function bgBoom(x, y, r, sup) {                                      // explosão cartoon: bola de fogo, anel, fumaça e faíscas
     dfx.push({ k: 'bexp', x, y, age: 0, life: 0.5, r }); dfx.push({ k: 'ring', x, y, age: 0, life: 0.45 });
@@ -5809,6 +5830,21 @@ function createGame(host, A, hooks) {
       if (NOR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.9; ctx.drawImage(NOR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
+    if (h.id === 'bangue' && k3dMode() === 2) BR3.init();
+    if (h.id === 'bangue' && k3dMode() === 2 && BR3.ready) {         // Banguê 3D ao vivo: corrida firme, arremessa dinamites com a mão direita, Super de braços erguidos
+      const z = h._bg3 || (h._bg3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 14)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
+      const now = performance.now(), suT = h.bgSupT ? (now - h.bgSupT) / 1000 : 9, su = suT < 0.9 ? suT / 0.9 : 0, shT = h.fireT && !su ? (now - h.fireT) / 1000 : 9, stg = shT < 0.08 ? 1 : shT < 0.2 ? 2 : shT < 0.4 ? 3 : 0, tm = now / 1000;
+      const mods = lerpMods(bangueMods(0, true, stg, su, tm), bangueMods(h.walk * Math.PI / 3, false, stg, su, tm), z.b);
+      if (BR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.9; ctx.drawImage(BR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
     if (h.id === 'negrito' && k3dMode() === 2) NR3.init();
     if (h.id === 'negrito' && k3dMode() === 2 && NR3.ready) {         // Negrito 3D ao vivo: flutua, vira para onde voa / mira, lança a orbe e ergue os braços no Super
       const z = h._n3 || (h._n3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
@@ -7404,7 +7440,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v230';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v231';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
