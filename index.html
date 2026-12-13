@@ -3465,14 +3465,15 @@ const GM_HUGI_3D = true;                              // true = Hugi do modelo 3
 const GM_HUGI_NOVO = false;                             // true = Hugi lagarto cowboy (desenhado em código, 8 direções); false = volta ao Hugi anterior (imagens)
 const GM_TURN = 760;                                   // velocidade do giro do corpo (graus por segundo): gira passando pelos ângulos, sem trocar de uma vez
 const GM_VIEW = { w: 1280, h: 720 };
-const GM_ZOOM = 1.4;                                   // câmera ~43% mais longe (v228): mostra ~914×514 do mapa (antes 640×360)
-let GM_VW = GM_VIEW.w / GM_ZOOM; const GM_VH = GM_VIEW.h / GM_ZOOM;
-let GM_MAXW = 1740;                                    // largura máxima da partida (limitada pelo mapa: nunca mostra além da borda)
+let GM_ZOOM = 1.65;                                    // câmera: meio-termo (v229); sobe sozinha só se a tela for tão larga que mostraria além do mapa
+const GM_ZOOM_MIN = 1.65, GM_HS = 1.18;                // GM_HS = escala visual dos heróis na partida (+18%); colisão não muda
+let GM_VW = GM_VIEW.w / GM_ZOOM, GM_VH = GM_VIEW.h / GM_ZOOM, GM_ARW = 1280;   // GM_ARW = largura do mapa atual
 const GM_BASE = { atkx: 1140, supx: 1002 };
 // largura lógica da partida acompanha a tela (sem faixas pretas): chamada pelo fitStage
 function gmSetW(w) {
-  w = Math.round(w); if (w === GM_VIEW.w) return;
-  const dx = w - 1280; GM_VIEW.w = w; GM_VW = w / GM_ZOOM; GM_ATK.x = GM_BASE.atkx + dx; GM_SUP.x = GM_BASE.supx + dx;
+  w = Math.round(w); const z = Math.max(GM_ZOOM_MIN, w / GM_ARW);
+  if (w === GM_VIEW.w && z === GM_ZOOM) return;
+  const dx = w - 1280; GM_VIEW.w = w; GM_ZOOM = z; GM_VW = w / z; GM_VH = GM_VIEW.h / z; GM_ATK.x = GM_BASE.atkx + dx; GM_SUP.x = GM_BASE.supx + dx;
 }
 const GM_ATK = { x: 1140, y: 556, r: 64, grab: 110, cooldown: 0.5, speed: 620, range: 330, bullet: 10 };   // botão de ataque + tiro de TESTE
 
@@ -5769,7 +5770,7 @@ function createGame(host, A, hooks) {
     const bob = h.moving ? Math.abs(Math.sin(h.walk)) * 5 : Math.sin(t * 2) * 1;
     const x = h.x - cam.x, y = h.y - cam.y;
     drawRing(h, x, y);
-    ctx.save();
+    ctx.save(); ctx.translate(x, y); ctx.scale(GM_HS, GM_HS); ctx.translate(-x, -y);   // herói maior (+18%) a partir dos pés
     const air = h.dash && h.dash.air ? h.dash.air : 0;
     ctx.globalAlpha = 0.28 * (1 - Math.min(.5, air / 160)); ctx.fillStyle = '#3a1500'; ctx.beginPath(); ctx.ellipse(x, y + 2, 14 - air * .05, 6 - air * .02, 0, 0, 7); ctx.fill();
     if (h.spawn > 0) { const k = h.spawn / GM_SPAWNFX; ctx.translate(0, -k * k * 150); }   // renascendo: cai do alto até o chão
@@ -5932,7 +5933,7 @@ function createGame(host, A, hooks) {
   function drawBars(h = hero) {                                                // barra de vida (acima) e de munição/combustível (abaixo), sempre por cima
     if (h.dead > 0) return;
     const cx = h.x - cam.x, fy = h.y - cam.y;
-    const bw = 54, bh = 8, bx = cx - bw / 2, by = fy - GM_HERO.height - 16, k = Math.max(0, Math.min(1, h.hp / h.maxHp));
+    const bw = 54, bh = 8, bx = cx - bw / 2, by = fy - GM_HERO.height * GM_HS - 16, k = Math.max(0, Math.min(1, h.hp / h.maxHp));
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx - 1.5, by - 1.5, bw + 3, bh + 3, 4.5); ctx.fill();
     if (k > 0) { ctx.fillStyle = k > 0.3 ? '#47e04a' : '#ff5a3a'; rr(bx, by, Math.max(bh, bw * k), bh, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(bx + 2, by + 1, Math.max(0, bw * k - 4), 2, 1); ctx.fill(); }
@@ -6476,7 +6477,7 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (k3dSync(sprites), GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
-      GM_MAXW = Math.max(1280, Math.min(1740, Math.floor(ar.w * GM_ZOOM))); if (typeof fitStage === 'function') fitStage();
+      GM_ARW = ar.w; if (typeof fitStage === 'function') fitStage();
       cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; ktQ.length = 0; ngOrbs.length = 0; hero.spin = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
@@ -7402,7 +7403,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v228';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v229';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9018,7 +9019,7 @@ function fitStage() {
   const st = $('#stage');
   // durante a partida o palco fica largo (acompanha a tela, sem faixas pretas); nas outras telas segue 1280×720
   let SW = 1280;
-  if (currentScreen === 'game' && h > 0) SW = Math.max(1280, Math.min(typeof GM_MAXW === 'number' ? GM_MAXW : 1740, Math.round(720 * w / h)));
+  if (currentScreen === 'game' && h > 0) SW = Math.max(1280, Math.min(2400, Math.round(720 * w / h)));
   const s = Math.max(0.2, Math.min(w / SW, h / 720));
   st.style.width = `${SW}px`; st.style.setProperty('--sw', `${SW}px`); st.style.setProperty('--dx', `${SW - 1280}px`);
   if (typeof gmSetW === 'function') gmSetW(SW);
