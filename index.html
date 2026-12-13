@@ -3439,7 +3439,8 @@ function createNoctus(host, opts = {}) { return jbLazy(host, opts, createNoctusR
 // ---- game.js
 // NEXORA — partida (protótipo de mapa): câmera de cima inclinada, herói com joystick, colisão e arbustos que balançam.
 // Ainda não tem bots, tiros nem Super; é a base para eles. Mapa e colisão vêm de src/mapdata.js (gerado).
-const GM_HERO = { radius: 11, height: 58, baseSpeed: 170 }; // px/s × velocidade do herói; valores provisórios de teste
+const GM_SPD = 0.70;   // v230: multiplicador GLOBAL da velocidade de andar (0.70 = 30% mais lento; mude aqui pra ajustar). Vale pra heróis, bots e lobos.
+const GM_HERO = { radius: 11, height: 58, baseSpeed: 170 * GM_SPD }; // px/s × velocidade do herói; valores provisórios de teste
 // Heróis em "3D": atlas de 24 ângulos (a cada 15°) tirados de um giro completo do modelo. Ângulo 0 = olhando para a câmera, 90° = para a esquerda, 180° = de costas, 270° = para a direita.
 // andar do Hugi: quadros reais (esq 8, dir 8, cima 7, baixo 7), pés alinhados; yaw 0=frente(baixo) 90=esq 180=costas(cima) 270=dir
 const GM_USE_3D = false;                                           // 3D/andar por quadros DESLIGADO: Hugi volta à arte oficial 2D
@@ -5448,7 +5449,7 @@ function createGame(host, A, hooks) {
     const sp = GM_HERO.baseSpeed * hero.speed * (hero.spin > 0 ? KU_SPEEDUP : 1);   // Katsun no Giro: um pouco mais rápido
     if (ix || iy) {
       const p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
-      hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11;
+      hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11 * Math.max(0.8, GM_SPD + 0.1);
       if (Math.abs(ix) > 0.15) hero.face = ix > 0 ? 1 : -1;
       if (Math.abs(ix) > Math.abs(iy) * 1.15) hero.side = ix > 0 ? 'dir' : 'esq';   // quadros de lado
       else if (GM_HUGI2D && GM_WALK[hero.id]) hero.side = iy > 0 ? 'baixo' : 'cima';   // Hugi 2D novo: também de frente e de costas
@@ -6412,7 +6413,7 @@ function createGame(host, A, hooks) {
     if (hero.dash) { const k = hero.dash; k.t += dt; const f = Math.min(1, k.t / GM_DASH.time), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; hero.x = k.sx + (k.tx - k.sx) * e; hero.y = k.sy + (k.ty - k.sy) * e; k.air = Math.sin(Math.PI * f) * 78; hero.moving = false; }
     else if (ix || iy) {
       const sp = GM_HERO.baseSpeed * (hero.speed || 1), p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
-      hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11;
+      hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11 * Math.max(0.8, GM_SPD + 0.1);
       if (Math.abs(ix) > 0.15) hero.face = ix > 0 ? 1 : -1;
       if (Math.abs(ix) > Math.abs(iy) * 1.15) hero.side = ix > 0 ? 'dir' : 'esq';
     } else hero.moving = false;
@@ -6436,7 +6437,7 @@ function createGame(host, A, hooks) {
     for (const b of bots) {
       if (b.dash) { const k = b.dash; k.t += dt; const f = Math.min(1, k.t / GM_DASH.time), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; b.x = k.sx + (k.tx - k.sx) * e; b.y = k.sy + (k.ty - k.sy) * e; k.air = Math.sin(Math.PI * f) * 78; }
       else glide(b, dt, 14);
-      if (b.moving) b.walk += dt * 11;
+      if (b.moving) b.walk += dt * 11 * Math.max(0.8, GM_SPD + 0.1);
       b.side = GM_WALK[b.id] ? (b.face >= 0 ? 'dir' : 'esq') : null;
     }
     glide(robot, dt, 14); for (const m of minis) glide(m, dt, 14); if (wolf) glide(wolf, dt, 14); for (const w of bwolves) glide(w, dt, 14);
@@ -7403,7 +7404,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v229';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v230';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
