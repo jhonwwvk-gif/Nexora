@@ -566,12 +566,12 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #s-game { background: #000; touch-action: none; z-index: 9; }
 #game-cv { position: absolute; left: 0; top: 0; width: var(--sw, 1280px); height: 720px; display: block; }
 #joy-ring, #joy-knob { position: absolute; display: none; pointer-events: none; border-radius: 50%; }
-#joy-ring { width: 148px; height: 148px; background: var(--i-joy-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
-#joy-knob { width: 72px; height: 72px; background: var(--i-joy-knob) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
-#atk-btn { position: absolute; left: calc(1066px + var(--dx, 0px)); top: 482px; width: 148px; height: 148px; background: var(--i-atk-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); pointer-events: none; }
+#joy-ring { width: 148px; height: 148px; scale: var(--js, 1.25); background: var(--i-joy-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
+#joy-knob { width: 72px; height: 72px; scale: var(--js, 1.25); background: var(--i-joy-knob) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
+#atk-btn { position: absolute; left: calc(var(--sw, 1280px) - var(--ax, 130px) - 74px); top: calc(var(--ay, 560px) - 74px); scale: var(--as, 1.25); width: 148px; height: 148px; background: var(--i-atk-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); pointer-events: none; }
 #atk-btn.on { filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)) brightness(1.12); }
 #atk-btn.cx, #sup-btn.cx { filter: grayscale(1) drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
-#sup-btn { position: absolute; left: calc(958px + var(--dx, 0px)); top: 566px; width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; pointer-events: none; --c: 0deg; background: conic-gradient(#ffd23a var(--c), rgba(0,0,0,.5) 0); padding: 6px; border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#sup-btn { position: absolute; left: calc(var(--sw, 1280px) - var(--sx, 290px) - 44px); top: calc(var(--sy, 630px) - 44px); scale: var(--ss, 1.3); width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; pointer-events: none; --c: 0deg; background: conic-gradient(#ffd23a var(--c), rgba(0,0,0,.5) 0); padding: 6px; border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 #sup-btn::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: rgba(30,20,60,.85); }
 #sup-knob { position: absolute; inset: 7px; border-radius: 50%; display: grid; place-items: center; background: var(--i-sup) center / 100% 100% no-repeat; filter: hue-rotate(215deg) saturate(.85) brightness(.82); }
 #sup-knob svg { display: none; }
@@ -3490,12 +3490,20 @@ const GM_VIEW = { w: 1280, h: 720 };
 let GM_ZOOM = 1.65;                                    // câmera: meio-termo (v229); sobe sozinha só se a tela for tão larga que mostraria além do mapa
 const GM_ZOOM_MIN = 1.65, GM_HS = 1.18;                // GM_HS = escala visual dos heróis na partida (+18%); colisão não muda
 let GM_VW = GM_VIEW.w / GM_ZOOM, GM_VH = GM_VIEW.h / GM_ZOOM, GM_ARW = 1280;   // GM_ARW = largura do mapa atual
-const GM_BASE = { atkx: 1140, supx: 1002 };
+// ---- botões (v232): tamanho e posição ajustáveis pelo jogador (Configurações > AJUSTAR BOTÕES). Posições = distância do centro à borda DIREITA (ataque/super) ou ESQUERDA (joystick fixo)
+const GM_HUD_DEF = { as: 1.25, ss: 1.3, js: 1.25, ax: 130, ay: 560, sx: 290, sy: 630, jx: 175, jy: 560, jfix: 0 };
+let GM_HUD = Object.assign({}, GM_HUD_DEF);
+function hudLoad() { try { const o = JSON.parse(localStorage.getItem('nexora_hud') || '{}'); return Object.assign({}, GM_HUD_DEF, o); } catch (e) { return Object.assign({}, GM_HUD_DEF); } }
+function hudPos() { const h = GM_HUD; GM_ATK.x = GM_VIEW.w - h.ax; GM_ATK.y = h.ay; GM_ATK.grab = 62 * h.as + 30; GM_SUP.x = GM_VIEW.w - h.sx; GM_SUP.y = h.sy; GM_SUP.grab = 44 * h.ss + 14; }
+function hudApply() {
+  GM_HUD = hudLoad(); const h = GM_HUD, st = document.getElementById('stage'); hudPos();
+  if (st) for (const [k, v] of [['--as', h.as], ['--ss', h.ss], ['--js', h.js], ['--ax', h.ax + 'px'], ['--ay', h.ay + 'px'], ['--sx', h.sx + 'px'], ['--sy', h.sy + 'px']]) st.style.setProperty(k, v);
+}
 // largura lógica da partida acompanha a tela (sem faixas pretas): chamada pelo fitStage
 function gmSetW(w) {
   w = Math.round(w); const z = Math.max(GM_ZOOM_MIN, w / GM_ARW);
   if (w === GM_VIEW.w && z === GM_ZOOM) return;
-  const dx = w - 1280; GM_VIEW.w = w; GM_ZOOM = z; GM_VW = w / z; GM_VH = GM_VIEW.h / z; GM_ATK.x = GM_BASE.atkx + dx; GM_SUP.x = GM_BASE.supx + dx;
+  const dx = w - 1280; GM_VIEW.w = w; GM_ZOOM = z; GM_VW = w / z; GM_VH = GM_VIEW.h / z; hudPos();
 }
 const GM_ATK = { x: 1140, y: 556, r: 64, grab: 110, cooldown: 0.5, speed: 620, range: 330, bullet: 10 };   // botão de ataque + tiro de TESTE
 
@@ -3641,7 +3649,9 @@ function createGame(host, A, hooks) {
   const el = { ring: host.querySelector('#joy-ring'), knob: host.querySelector('#joy-knob'), atk: host.querySelector('#atk-btn'), atkKnob: host.querySelector('#atk-knob'), sup: host.querySelector('#sup-btn'), spec: host.querySelector('#g-spec'), supKnob: host.querySelector('#sup-knob') };
 
   const toStage = (e) => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GM_VIEW.w, (e.clientY - r.top) / r.height * GM_VIEW.h]; };
-  const JOY_R = 70;
+  let JOY_R = 70; const joyShowFixed = () => { if (!GM_HUD.jfix) return; const c = GM_HUD, r = 74 * c.js; el.ring.style.cssText = `display:block;left:${c.jx - 74}px;top:${c.jy - 74}px`; el.knob.style.cssText = `display:block;left:${c.jx - 36}px;top:${c.jy - 36}px`; };
+  const joyHide = () => { if (GM_HUD.jfix && !frozen) joyShowFixed(); else { el.ring.style.display = 'none'; el.knob.style.display = 'none'; } };
+  const hudLocal = () => { hudApply(); JOY_R = 70 * GM_HUD.js; joyHide(); };
   const cancelZone = () => aim.moved && aim.dist <= GM_CANCEL;
   const onDown = (e) => {
     gsfx.init();
@@ -3661,10 +3671,15 @@ function createGame(host, A, hooks) {
       aim.on = true; aim.kind = 'atk'; aim.id = e.pointerId; aim.dx = 0; aim.dy = 0; aim.dist = 0; aim.moved = false; aim.x0 = x; aim.y0 = y;
       host.setPointerCapture?.(e.pointerId); el.atk.classList.add('on'); return;
     }
-    if (x > GM_VIEW.w * 0.6 || joy.on) return;
+    if (joy.on) return;
+    if (GM_HUD.jfix) {                                                // joystick FIXO: só pega o toque perto dele
+      if (Math.hypot(x - GM_HUD.jx, y - GM_HUD.jy) > 150 * GM_HUD.js) return;
+      joy.on = true; joy.id = e.pointerId; joy.ox = GM_HUD.jx; joy.oy = GM_HUD.jy; joy.x = 0; joy.y = 0; host.setPointerCapture?.(e.pointerId); onMove(e); return;
+    }
+    if (x > GM_VIEW.w * 0.6) return;
     joy.on = true; joy.id = e.pointerId; joy.ox = x; joy.oy = y; joy.x = 0; joy.y = 0;
-    el.ring.style.cssText = `display:block;left:${x - JOY_R}px;top:${y - JOY_R}px`;
-    el.knob.style.cssText = `display:block;left:${x - 32}px;top:${y - 32}px`;
+    el.ring.style.cssText = `display:block;left:${x - 74}px;top:${y - 74}px`;
+    el.knob.style.cssText = `display:block;left:${x - 36}px;top:${y - 36}px`;
     host.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e) => {
@@ -3680,7 +3695,7 @@ function createGame(host, A, hooks) {
     const [x, y] = toStage(e); let dx = x - joy.ox, dy = y - joy.oy; const d = Math.hypot(dx, dy);
     if (d > JOY_R) { dx = dx / d * JOY_R; dy = dy / d * JOY_R; }
     joy.x = dx / JOY_R; joy.y = dy / JOY_R;
-    el.knob.style.left = joy.ox + dx - 32 + 'px'; el.knob.style.top = joy.oy + dy - 32 + 'px';
+    el.knob.style.left = joy.ox + dx - 36 + 'px'; el.knob.style.top = joy.oy + dy - 36 + 'px';
   };
   const onUp = (e) => {
     if (aim.on && e.pointerId === aim.id) {
@@ -3690,7 +3705,7 @@ function createGame(host, A, hooks) {
       return;
     }
     if (e.pointerId !== joy.id) return;
-    joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
+    joy.on = false; joy.x = joy.y = 0; joyHide();
   };
   const onKey = (e) => { gsfx.init(); const k = e.key.toLowerCase(); if (e.type === 'keydown') keys.add(k); else keys.delete(k); };
   host.addEventListener('pointerdown', onDown); host.addEventListener('pointermove', onMove);
@@ -3759,7 +3774,7 @@ function createGame(host, A, hooks) {
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (hero.id === 'kairo') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.chargePer1000Damage * dmg / 1000);   // Passiva de Tanque: +12% a cada 1.000 de dano sofrido
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
-    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (FW) { dropPower(hero, hero.circuits); hero.circuits = 0; hero.maxHp = hero.baseHp; } hero.dead = FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (FW) { dropPower(hero, hero.circuits + 1); hero.circuits = 0; hero.maxHp = hero.baseHp; } hero.dead = FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
   }
   function nearMate(u) {                                                // dupla: ponto livre ao lado do parceiro vivo (dentro do gás junto com ele); null se não há parceiro
     const m = u === hero ? bots.find((b) => sameTm(b, hero) && b.dead <= 0) : (sameTm(hero, u) && hero.dead <= 0 ? hero : bots.find((o) => o !== u && sameTm(o, u) && o.dead <= 0));
@@ -4312,7 +4327,7 @@ function createGame(host, A, hooks) {
     if (k.hero) shakeT = 0.18; u.dash = null;
   }
 
-  let qCap = 1.5, fAcc = 0, fN = 0;                                  // resolução do canvas: começa em 1,5x e cai pra 1x se o aparelho estiver lento
+  let qCap = 1.25, fAcc = 0, fN = 0, perfLow = false;                                  // resolução do canvas: começa em 1,5x e cai pra 1x se o aparelho estiver lento
   function resize() {
     const r = host.getBoundingClientRect(); const s = Math.min(qCap, (window.devicePixelRatio || 1) * (r.width / GM_VIEW.w || 1));
     const w = Math.round(GM_VIEW.w * s), h = Math.round(GM_VIEW.h * s);
@@ -4710,7 +4725,7 @@ function createGame(host, A, hooks) {
       if (z.k === 'blob') {                                           // dinamite lançada: sobe em parábola girando e cresce no meio
         const k = Math.max(0, Math.min(1, z.age / z.life)), gx = z.sx + (z.x - z.sx) * k - cam.x, gy = z.sy + (z.y - z.sy) * k - cam.y, dist = Math.hypot(z.x - z.sx, z.y - z.sy), H = 34 + dist * 0.32, h = Math.sin(Math.PI * k) * H + NOC_H() * (1 - k), sc = 1 + 0.5 * Math.sin(Math.PI * k);
         if (gnd) { nocShadow(gx, gy, 9 * (1 + 0.25 * Math.sin(Math.PI * k)), 0.32); ctx.save(); ctx.globalAlpha = 0.25 + 0.2 * k; ctx.strokeStyle = 'rgba(255,160,60,.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(x, y, z.r, 0, 7); ctx.stroke(); ctx.restore(); }
-        else bgDyn(gx, gy - h, z.age * 14, z.sup ? sc * 2 : sc);
+        else if (z.sup) bgCrate(gx, gy - h, z.age * 5, sc * 0.9); else bgDyn(gx, gy - h, z.age * 14, sc * 0.6);
         continue;
       }
       if (z.k === 'nfist') {                                          // Soco Roxo do Céu: círculo no chão e punho gigante caindo
@@ -4728,7 +4743,7 @@ function createGame(host, A, hooks) {
         if (z.age < -0.35) continue;
         const k = Math.max(0, Math.min(1, z.age / z.life));
         if (gnd) { ctx.save(); ctx.globalAlpha = 0.35 + 0.4 * k; ctx.strokeStyle = 'rgba(255,200,90,.95)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(x, y, z.r, 0, 7); ctx.stroke(); ctx.restore(); if (z.age >= 0) nocShadow(x, y, 6 + 12 * k, 0.15 + 0.25 * k); }
-        else if (z.age >= 0) bgDyn(x, y - (1 - k) * (GM_VH * 0.7) - 4, z.age * 12, 1.4);
+        else if (z.age >= 0) bgDyn(x, y - (1 - k) * (GM_VH * 0.7) - 4, z.age * 12, 0.8);
         continue;
       }
       if (z.k === 'nring') {                                          // círculo gigante do Super
@@ -4889,7 +4904,7 @@ function createGame(host, A, hooks) {
   }
   function fwOut(b, by) {                                            // eliminado de vez: sem renascer
     if (b.dummy) { b.dead = 1e9; pop(b.x, b.y - GM_HERO.height - 30, 'DERRUBADO!', '#ffd24a'); if (TUT) TUT.k++; return; }
-    dropPower(b, b.circuits); b.circuits = 0; b.maxHp = b.baseHp || b.maxHp;
+    dropPower(b, b.circuits + 1); b.circuits = 0; b.maxHp = b.baseHp || b.maxHp;
     b.dead = TEAMS && mateAlive(b) ? DUO_RESPAWN : 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
     pop(b.x, b.y - GM_HERO.height - 52, who ? 'por ' + who : 'na tempestade', '#ffd24a'); fwLeft(); b.place = fwAliveN + 1;
   }
@@ -5786,6 +5801,7 @@ function createGame(host, A, hooks) {
     return [sdd, tsx];
   }
   const h0look = () => hero.lookHold > 0 && hero.look && (hero.look[0] || hero.look[1]);
+  const k3dLive = (h) => k3dMode() === 2 && !(perfLow && h !== hero);   // lento: só o seu herói fica em 3D ao vivo
   function drawHero(h = hero) {
     const im = sprites[h.id]; if (!im || !im.complete || h.dead > 0) return;
     const d3 = GM_3D[h.id];
@@ -5799,8 +5815,8 @@ function createGame(host, A, hooks) {
     if (air) ctx.translate(0, -air);
     if (air && h.dash && h.dash.dur) { const s = 1 + 0.35 * Math.sin(Math.PI * Math.min(1, h.dash.t / h.dash.dur)); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }   // cresce subindo, encolhe descendo
     ctx.globalAlpha = h === hero && h.cloak > 0 ? 0.4 : h.bush ? 0.5 : 1;
-    if (h.id === 'drak' && k3dMode() === 2) DRM.init();
-    if (h.id === 'drak' && k3dMode() === 2 && DRM.ready) {            // Drak 3D ao vivo: corrida firme (tronco quase reto), arranhões alternando as mãos, Garra de Brasa com os braços à frente
+    if (h.id === 'drak' && k3dLive(h)) DRM.init();
+    if (h.id === 'drak' && k3dLive(h) && DRM.ready) {            // Drak 3D ao vivo: corrida firme (tronco quase reto), arranhões alternando as mãos, Garra de Brasa com os braços à frente
       const z = h._dk3 || (h._dk3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false, hand: 0, lf: 0 });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       let ta = null;
@@ -5815,8 +5831,8 @@ function createGame(host, A, hooks) {
       if (DRM.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.88; ctx.drawImage(DRM.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
-    if (h.id === 'noctus' && k3dMode() === 2) NOR3.init();
-    if (h.id === 'noctus' && k3dMode() === 2 && NOR3.ready) {         // Noctus 3D ao vivo: corrida furtiva inclinada, lança a esfera com a mão direita, Super de braços erguidos
+    if (h.id === 'noctus' && k3dLive(h)) NOR3.init();
+    if (h.id === 'noctus' && k3dLive(h) && NOR3.ready) {         // Noctus 3D ao vivo: corrida furtiva inclinada, lança a esfera com a mão direita, Super de braços erguidos
       const z = h._nc3 || (h._nc3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       let ta = null;
@@ -5830,8 +5846,8 @@ function createGame(host, A, hooks) {
       if (NOR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.9; ctx.drawImage(NOR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
-    if (h.id === 'bangue' && k3dMode() === 2) BR3.init();
-    if (h.id === 'bangue' && k3dMode() === 2 && BR3.ready) {         // Banguê 3D ao vivo: corrida firme, arremessa dinamites com a mão direita, Super de braços erguidos
+    if (h.id === 'bangue' && k3dLive(h)) BR3.init();
+    if (h.id === 'bangue' && k3dLive(h) && BR3.ready) {         // Banguê 3D ao vivo: corrida firme, arremessa dinamites com a mão direita, Super de braços erguidos
       const z = h._bg3 || (h._bg3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       let ta = null;
@@ -5845,8 +5861,8 @@ function createGame(host, A, hooks) {
       if (BR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.9; ctx.drawImage(BR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
-    if (h.id === 'negrito' && k3dMode() === 2) NR3.init();
-    if (h.id === 'negrito' && k3dMode() === 2 && NR3.ready) {         // Negrito 3D ao vivo: flutua, vira para onde voa / mira, lança a orbe e ergue os braços no Super
+    if (h.id === 'negrito' && k3dLive(h)) NR3.init();
+    if (h.id === 'negrito' && k3dLive(h) && NR3.ready) {         // Negrito 3D ao vivo: flutua, vira para onde voa / mira, lança a orbe e ergue os braços no Super
       const z = h._n3 || (h._n3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       let ta = null;
@@ -5860,8 +5876,8 @@ function createGame(host, A, hooks) {
       if (NR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.92; ctx.drawImage(NR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k - 3, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
-    if (h.id === 'hugi' && k3dMode() === 2) HR3.init();
-    if (h.id === 'hugi' && k3dMode() === 2 && HR3.ready) {            // Hugi 3D ao vivo: corre na direção do movimento; ao atirar o tronco e o braço da arma apontam para a mira (as pernas continuam correndo)
+    if (h.id === 'hugi' && k3dLive(h)) HR3.init();
+    if (h.id === 'hugi' && k3dLive(h) && HR3.ready) {            // Hugi 3D ao vivo: corre na direção do movimento; ao atirar o tronco e o braço da arma apontam para a mira (as pernas continuam correndo)
       const z = h._h3 || (h._h3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false, sh: 0, tw: 0 });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       const sT = h.fireM ? (performance.now() - h.fireM) / 1000 : 9, shooting = sT < 0.32 && h.aimA !== undefined;
@@ -5878,7 +5894,7 @@ function createGame(host, A, hooks) {
       if (HR3.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 1.04; ctx.drawImage(HR3.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
-    if (h.id === 'katsun' && k3dMode() === 2 && KR3.ready) {          // Katsun 3D ao vivo: o modelo gira livre (360°) para onde anda / mira, correndo inclinado
+    if (h.id === 'katsun' && k3dLive(h) && KR3.ready) {          // Katsun 3D ao vivo: o modelo gira livre (360°) para onde anda / mira, correndo inclinado
       const z = h._k3 || (h._k3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
       const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
       let ta = null;
@@ -6148,6 +6164,21 @@ function createGame(host, A, hooks) {
       }
       ctx.restore();
     }
+  }
+  function bgCrate(x, y, rot, sc) {                                   // Super do Banguê: caixote de madeira cheio de dinamites acesas (pavios com faísca)
+    const tt = performance.now() / 1000;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot * 0.35); ctx.scale(sc, sc); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {                                    // dinamites saindo por cima
+      const dx = -12 + i * 6, tilt = (i - 2) * 0.12;
+      ctx.save(); ctx.translate(dx, -6); ctx.rotate(tilt); ctx.fillStyle = '#d8301e'; ctx.strokeStyle = '#1c0a14'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(-3.4, -17, 6.8, 16, 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#d8b060'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -17); ctx.quadraticCurveTo(3, -20, 1, -24); ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; const fl = 3 + 1.4 * Math.sin(tt * 40 + i * 2), q = ctx.createRadialGradient(1, -25, 0, 1, -25, fl * 2); q.addColorStop(0, 'rgba(255,255,200,.95)'); q.addColorStop(.45, 'rgba(255,170,40,.7)'); q.addColorStop(1, 'rgba(255,90,0,0)');
+      ctx.fillStyle = q; ctx.beginPath(); ctx.arc(1, -25, fl * 2, 0, 7); ctx.fill(); ctx.restore();
+    }
+    const g = ctx.createLinearGradient(0, -8, 0, 14); g.addColorStop(0, '#d79a52'); g.addColorStop(1, '#8c5224');   // caixote
+    ctx.fillStyle = g; ctx.strokeStyle = '#2a1408'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.roundRect(-17, -7, 34, 22, 3); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(17, 0); ctx.moveTo(-17, 8); ctx.lineTo(17, 8); ctx.moveTo(-5, -7); ctx.lineTo(-5, 15); ctx.moveTo(6, -7); ctx.lineTo(6, 15); ctx.stroke();
+    ctx.restore();
   }
   function bgDyn(x, y, rot, sc) {                                     // dinamite cartoon (vermelha, faixa escura, pavio com faísca)
     const tt = performance.now() / 1000;
@@ -6486,7 +6517,9 @@ function createGame(host, A, hooks) {
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    fAcc += dt; if (++fN >= 90) { if (fAcc / fN > 0.026 && qCap > 1) qCap = 1; fAcc = 0; fN = 0; }   // média de 90 quadros acima de 26 ms: reduz a resolução
+    fAcc += dt; if (++fN >= 45) {   // v232: a cada 45 quadros, se a média passar de 23 ms: baixa a resolução (até 0,7x) e, se continuar lento, os bots/inimigos trocam o 3D ao vivo pelo boneco leve
+      if (fAcc / fN > 0.023) { if (qCap > 0.7) qCap = Math.max(0.7, qCap - 0.2); else perfLow = true; resize(); }
+      fAcc = 0; fN = 0; }   // média de 90 quadros acima de 26 ms: reduz a resolução
     if (NET.role === 'client') clientUpdate(dt); else update(dt);
     draw();
     NXS.role = NET.role; NXS.t = performance.now(); NXS.f = (NXS.f || 0) + 1;
@@ -6514,9 +6547,9 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (k3dSync(sprites), GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
-      GM_ARW = ar.w; if (typeof fitStage === 'function') fitStage();
+      hudLocal(); GM_ARW = ar.w; if (typeof fitStage === 'function') fitStage();
       cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; ktQ.length = 0; ngOrbs.length = 0; hero.spin = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
-      keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
+      keys.clear(); joy.on = false; joy.x = joy.y = 0; joyHide();
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       if (TUT) { pass = null; pcache.clear(); tutShow(); }
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
@@ -6533,7 +6566,7 @@ function createGame(host, A, hooks) {
     openAt(x, y) { return location.search.includes('debug') ? !circleHitsSolid(grid, x, y, 16) : false; },   // só para testes
     tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
     bushSpot() { for (let i = 0; i < grid.bush.length; i++) if (grid.bush[i] === 1 && grid.bush[i - 1] === 1 && grid.bush[i + 1] === 1 && grid.bush[i - 2 * grid.cols] === 1 && grid.bush[i + 2 * grid.cols] === 1 && grid.bush[i - 2] === 1 && grid.bush[i + 2] === 1) { const x = (i % grid.cols + 0.5) * grid.cell, y = (Math.floor(i / grid.cols) + 0.5) * grid.cell; if (heroInBush(grid, x, y)) return [x, y]; } return null; },
-    freeze(v) { frozen = !!v; if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
+    freeze(v) { frozen = !!v; if (!frozen) joyHide(); if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
     roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala); t = dupla (só com TEAMS)
       let out;
       if (NET.role === 'client') {                                    // monta as 10 vagas na ordem do dono: herói dele + bots (a vaga i do amigo segue a mesma regra do dono)
@@ -7440,7 +7473,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v231';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v232';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9289,6 +9322,7 @@ function openSettings() {
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
     <button id="mute-emo" class="pill-btn d" style="width:100%;margin-top:14px;font-size:24px;padding:10px 6px"></button>
     <button id="k3d-opt" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px"></button>
+    <button id="hud-opt" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px">AJUSTAR BOTÕES (TAMANHO E POSIÇÃO)</button>
     <p class="hint">Katsun na partida: 3D ao vivo (gira livre, mais pesado), 3D em imagens (mais leve) ou o boneco 2D de antes. Vale a partir da próxima partida.</p>
     <p class="hint">Silenciado: você não vê os emotes dos outros jogadores e também não consegue mandar os seus.</p>
     <button id="give-orbs" class="pill-btn green d" style="width:100%;margin-top:14px;font-size:26px;padding:10px 6px">+50 ORBES (TESTE)</button>
@@ -9324,6 +9358,7 @@ function openSettings() {
     const NM = ['BONECO 2D', '3D (IMAGENS)', '3D AO VIVO'], BG = ['linear-gradient(#9aa6c0,#5d6b8c)', 'linear-gradient(#ffd24a,#e59a00)', 'linear-gradient(#5be07a,#22a845)'];
     const paintK = () => { const o = mode(); kb.textContent = 'KATSUN E HUGI: ' + NM[o]; kb.style.background = BG[o]; kb.style.color = '#fff'; };
     paintK(); kb.onclick = () => { sfx.tap(); try { localStorage.setItem('nexora_k3d', String((mode() + 2) % 3)); } catch (e) { /* ok */ } paintK(); }; }
+  $('#hud-opt', w.el).onclick = () => { sfx.tap(); openHudEditor(); };
   $('#give-orbs', w.el).onclick = () => {
     store.update((st) => ({ ...st, orbs: { ...st.orbs, ready: st.orbs.ready + 50 } }));
     sfx.up(); renderLobby(); toast(`Você tem ${store.get().orbs.ready} baús para abrir.`);
@@ -10003,6 +10038,51 @@ function startGame(n) {
 // ---- Tutorial (partida de introdução no mapa feito pelo usuário)
 const tutSeen = () => { try { return localStorage.getItem('nx_tutdone') === '1'; } catch (e) { return true; } };
 const tutMark = () => { try { localStorage.setItem('nx_tutdone', '1'); } catch (e) { /* ok */ } };
+
+// ---- editor dos botões da partida (v232): arrastar ataque/Super/joystick, tamanhos por controle, joystick fixo ou flutuante. Salva em localStorage 'nexora_hud'
+function openHudEditor() {
+  const st = $('#stage'); if (!st || $('#hud-ed')) return;
+  const h = hudLoad(), ed = document.createElement('div'); ed.id = 'hud-ed';
+  ed.style.cssText = 'position:absolute;inset:0;z-index:9999;background:linear-gradient(#2a1d52,#150d33);touch-action:none;user-select:none;-webkit-user-select:none';
+  const mk = (id, css, inner = '') => `<div id="${id}" style="position:absolute;touch-action:none;${css}">${inner}</div>`;
+  ed.innerHTML = `
+    <div style="position:absolute;left:0;right:0;top:12px;text-align:center;color:#fff;font:800 26px system-ui,sans-serif;text-shadow:0 3px 0 #000">AJUSTAR BOTÕES — arraste cada botão para onde quiser</div>
+    
+    ${mk('he-joy', 'width:148px;height:148px;border-radius:50%;background:var(--i-joy-ring) center/100% 100% no-repeat')}
+    ${mk('he-jarea', 'left:70px;top:250px;width:480px;height:400px;border:3px dashed rgba(120,200,255,.5);border-radius:24px;color:rgba(160,220,255,.9);font:800 24px system-ui,sans-serif;display:grid;place-items:center;text-align:center;pointer-events:none', 'JOYSTICK FLUTUANTE<br>aparece onde você tocar<br>(metade esquerda da tela)')}
+    ${mk('he-atk', 'width:148px;height:148px;border-radius:50%;background:var(--i-atk-ring) center/100% 100% no-repeat')}
+    ${mk('he-sup', 'width:88px;height:88px;border-radius:50%;box-sizing:border-box;border:4px solid #000;background:radial-gradient(#8a5cff,#3a2290);box-shadow:0 4px 0 rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font:800 14px system-ui', 'SUPER')}
+    <div style="position:absolute;left:290px;right:290px;top:64px;background:rgba(0,0,0,.55);border-radius:20px;padding:12px 16px;color:#fff;font:800 20px system-ui,sans-serif;z-index:3">
+      <div style="display:flex;justify-content:space-around;gap:14px">
+        <label style="text-align:center">ATAQUE<br><input id="he-sa" type="range" min="0.7" max="1.8" step="0.05" style="width:170px"></label>
+        <label style="text-align:center">SUPER<br><input id="he-ss" type="range" min="0.7" max="1.8" step="0.05" style="width:170px"></label>
+        <label style="text-align:center">JOYSTICK<br><input id="he-sj" type="range" min="0.7" max="1.8" step="0.05" style="width:170px"></label>
+      </div>
+      <div style="display:flex;justify-content:space-around;gap:12px;margin-top:8px">
+        <button id="he-fix" class="pill-btn d" style="width:auto;flex:2;font-size:20px;padding:8px 10px"></button>
+        <button id="he-def" class="pill-btn d" style="width:auto;flex:1;font-size:20px;padding:8px 10px">PADRÃO</button>
+        <button id="he-ok" class="pill-btn green d" style="width:auto;flex:1;font-size:22px;padding:8px 10px">SALVAR</button>
+      </div>
+    </div>`;
+  st.appendChild(ed);
+  const q = (x) => ed.querySelector(x), W = 1280, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const paint = () => {
+    const put = (id, cx, cy, sz, sc) => { const e = q(id); e.style.left = cx - sz / 2 + 'px'; e.style.top = cy - sz / 2 + 'px'; e.style.scale = sc; };
+    put('#he-atk', W - h.ax, h.ay, 148, h.as); put('#he-sup', W - h.sx, h.sy, 88, h.ss); put('#he-joy', h.jx, h.jy, 148, h.js);
+    q('#he-joy').style.display = h.jfix ? 'block' : 'none'; q('#he-jarea').style.display = h.jfix ? 'none' : 'grid';
+    q('#he-sa').value = h.as; q('#he-ss').value = h.ss; q('#he-sj').value = h.js;
+    q('#he-fix').textContent = h.jfix ? 'JOYSTICK: FIXO' : 'JOYSTICK: FLUTUANTE'; q('#he-fix').style.background = h.jfix ? 'linear-gradient(#ffd24a,#e59a00)' : 'linear-gradient(#5be07a,#22a845)'; q('#he-fix').style.color = '#fff';
+  };
+  const drag = (id, set) => { const e = q(id); e.onpointerdown = (ev) => { e.setPointerCapture(ev.pointerId); const mv = (m) => { const r = st.getBoundingClientRect(), x = (m.clientX - r.left) / r.width * W, y = (m.clientY - r.top) / r.height * 720; set(clamp(x, 40, W - 40), clamp(y, 40, 680)); paint(); }; const up = () => { e.removeEventListener('pointermove', mv); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); }; e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); ev.preventDefault(); }; };
+  drag('#he-atk', (x, y) => { h.ax = Math.round(W - x); h.ay = Math.round(y); });
+  drag('#he-sup', (x, y) => { h.sx = Math.round(W - x); h.sy = Math.round(y); });
+  drag('#he-joy', (x, y) => { h.jx = Math.round(x); h.jy = Math.round(y); });
+  q('#he-sa').oninput = (e) => { h.as = +e.target.value; paint(); }; q('#he-ss').oninput = (e) => { h.ss = +e.target.value; paint(); }; q('#he-sj').oninput = (e) => { h.js = +e.target.value; paint(); };
+  q('#he-fix').onclick = () => { sfx.tap(); h.jfix = h.jfix ? 0 : 1; paint(); };
+  q('#he-def').onclick = () => { sfx.tap(); Object.assign(h, GM_HUD_DEF); paint(); };
+  q('#he-ok').onclick = () => { sfx.tap(); try { localStorage.setItem('nexora_hud', JSON.stringify(h)); } catch (e) { /* ok */ } hudApply(); ed.remove(); toast('Botões salvos!'); };
+  paint();
+}
 function tutHide() { document.body.classList.remove('tutmode', 'tut-noatk', 'tut-nosup'); const o = $('#g-tut'); if (o) { o.hidden = true; o.className = ''; } $('#atk-btn').classList.remove('tut-hl'); $('#sup-btn').classList.remove('tut-hl'); }
 function tutUi(o) {                                                  // chamado pelo jogo a cada etapa
   const el = $('#g-tut'); if (!el) return;
@@ -10658,7 +10738,7 @@ function wire() {
   $('#mc-mega').src = A['mode-megarobo'];
   $('#md-back').innerHTML = ICON.back;
   lobbyChest($('#img-orb')); lobbyChest($('#img-big'), 'G'); renderOrb();
-  if (location.search.includes('debug')) { window.__store = store; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__apply = applyHero; window.__ms = { open: msOpen, apply: (e) => store.update((s) => msApply(s, e)) }; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
+  if (location.search.includes('debug')) { window.__store = store; window.__hud = openHudEditor; window.__end = onMatchEnd; window.__openHero = openHero; window.__tut = startTutorial; window.__cine2 = heroCine; window.__apply = applyHero; window.__ms = { open: msOpen, apply: (e) => store.update((s) => msApply(s, e)) }; window.__chest = (v, hid, last) => { const its = [{ type: 'coins', amount: 450 }, { type: 'impulse', amount: 120 }]; if (hid) its.push({ type: 'hero', heroId: hid }); return openOrbFlow({ items: its, last }); }; window.__party = Party; window.__ui = { pickMode, syncRoomMode, setMode, getMode: () => selectedMode }; }
   $('#heroes-bg').src = A['heroes-bg']; $('#hr-bg').src = A['hero-bg'];
   hgInit($('#hr-hugi')); hgInit($('#pr-hugi'));
   $('#hr-stage').addEventListener('click', heroTap);
