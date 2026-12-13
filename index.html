@@ -31,7 +31,7 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
-  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);   /* v228: sem gutter fixo, a partida ocupa a tela toda (só respeita o notch) */
   box-sizing: border-box;
   overflow: hidden;
   user-select: none;
@@ -564,14 +564,14 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 
 /* ---------- perfil ---------- */
 #s-game { background: #000; touch-action: none; z-index: 9; }
-#game-cv { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: block; }
+#game-cv { position: absolute; left: 0; top: 0; width: var(--sw, 1280px); height: 720px; display: block; }
 #joy-ring, #joy-knob { position: absolute; display: none; pointer-events: none; border-radius: 50%; }
 #joy-ring { width: 148px; height: 148px; background: var(--i-joy-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
 #joy-knob { width: 72px; height: 72px; background: var(--i-joy-knob) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
-#atk-btn { position: absolute; left: 1066px; top: 482px; width: 148px; height: 148px; background: var(--i-atk-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); pointer-events: none; }
+#atk-btn { position: absolute; left: calc(1066px + var(--dx, 0px)); top: 482px; width: 148px; height: 148px; background: var(--i-atk-ring) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); pointer-events: none; }
 #atk-btn.on { filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)) brightness(1.12); }
 #atk-btn.cx, #sup-btn.cx { filter: grayscale(1) drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
-#sup-btn { position: absolute; left: 958px; top: 566px; width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; pointer-events: none; --c: 0deg; background: conic-gradient(#ffd23a var(--c), rgba(0,0,0,.5) 0); padding: 6px; border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#sup-btn { position: absolute; left: calc(958px + var(--dx, 0px)); top: 566px; width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; pointer-events: none; --c: 0deg; background: conic-gradient(#ffd23a var(--c), rgba(0,0,0,.5) 0); padding: 6px; border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 #sup-btn::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: rgba(30,20,60,.85); }
 #sup-knob { position: absolute; inset: 7px; border-radius: 50%; display: grid; place-items: center; background: var(--i-sup) center / 100% 100% no-repeat; filter: hue-rotate(215deg) saturate(.85) brightness(.82); }
 #sup-knob svg { display: none; }
@@ -844,7 +844,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 #g-spec { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); text-align: center; z-index: 6; pointer-events: none; text-shadow: 0 3px 0 rgba(0,0,0,.55); }
 #g-spec .t1 { font-size: 40px; color: #fff; letter-spacing: 1px; } #g-spec .t1 b { color: #ffd93a; font-size: 52px; }
 #g-spec .t2 { font-size: 22px; color: #cfe3ff; margin-top: 2px; } #g-spec .t2 i { font-style: normal; color: #7df3ff; }
-#g-result { position: absolute; inset: 0; z-index: 30; background: #0a2a8a center / 100% 100% no-repeat; animation: rwx-fade .5s ease-out both; overflow: hidden; }
+#g-result { position: absolute; inset: 0; left: calc(var(--dx, 0px) / 2); right: calc(var(--dx, 0px) / 2); box-shadow: 0 0 0 2000px #000; z-index: 30; background: #0a2a8a center / 100% 100% no-repeat; animation: rwx-fade .5s ease-out both; overflow: hidden; }
 #g-result[hidden] { display: none; }
 #g-result .rs-num { position: absolute; left: 10.6%; top: 21%; font-size: 56px; line-height: 1; color: #fff; -webkit-text-stroke: 7px #0b1f5c; paint-order: stroke fill; white-space: nowrap; }
 #g-result.rs-lose .rs-num { left: 9.6%; top: 19%; font-size: 50px; -webkit-text-stroke-color: #4a0008; }
@@ -885,8 +885,8 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 .emo-btn { position: absolute; width: 84px; height: 78px; padding: 0; background: none; border: 0; z-index: 6; filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); transition: filter .2s, opacity .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .emo-btn svg { width: 100%; height: 100%; display: block; } .emo-btn:active { transform: scale(.9); }
 .emo-btn.dim { filter: grayscale(1) brightness(.5) drop-shadow(0 5px 0 rgba(0,0,0,.3)); opacity: .75; }
-#ew-g { left: 1040px; top: 298px; transform: scale(.84); } .emo-btn.open { opacity: 0; pointer-events: none; }
-#emo-lb { left: 812px; top: 468px; } #emo-g { left: 1150px; top: 262px; z-index: 20; }
+#ew-g { left: calc(1040px + var(--dx, 0px)); top: 298px; transform: scale(.84); } .emo-btn.open { opacity: 0; pointer-events: none; }
+#emo-lb { left: 812px; top: 468px; } #emo-g { left: calc(1150px + var(--dx, 0px)); top: 262px; z-index: 20; }
 .ew { position: absolute; left: 640px; top: 352px; width: 0; height: 0; z-index: 24; } .ew[hidden] { display: none; }
 .ew .ring { position: absolute; left: -222px; top: -222px; width: 444px; height: 444px; border-radius: 50%; background: radial-gradient(circle, rgba(10,8,26,.86) 0 24%, rgba(14,12,34,.7) 25% 100%); border: 5px solid rgba(255,255,255,.12); box-shadow: 0 0 40px rgba(0,0,0,.5); transform-origin: 50% 50%; animation: ew-open .26s cubic-bezier(.2,1.5,.4,1) both; }
 .ew.closing .ring { animation: ew-close .18s ease-in both; }
@@ -3465,8 +3465,15 @@ const GM_HUGI_3D = true;                              // true = Hugi do modelo 3
 const GM_HUGI_NOVO = false;                             // true = Hugi lagarto cowboy (desenhado em código, 8 direções); false = volta ao Hugi anterior (imagens)
 const GM_TURN = 760;                                   // velocidade do giro do corpo (graus por segundo): gira passando pelos ângulos, sem trocar de uma vez
 const GM_VIEW = { w: 1280, h: 720 };
-const GM_ZOOM = 2.0;                                   // câmera mais perto, estilo Brawl Stars (mostra 853×480 do mapa)
-const GM_VW = GM_VIEW.w / GM_ZOOM, GM_VH = GM_VIEW.h / GM_ZOOM;
+const GM_ZOOM = 1.4;                                   // câmera ~43% mais longe (v228): mostra ~914×514 do mapa (antes 640×360)
+let GM_VW = GM_VIEW.w / GM_ZOOM; const GM_VH = GM_VIEW.h / GM_ZOOM;
+let GM_MAXW = 1740;                                    // largura máxima da partida (limitada pelo mapa: nunca mostra além da borda)
+const GM_BASE = { atkx: 1140, supx: 1002 };
+// largura lógica da partida acompanha a tela (sem faixas pretas): chamada pelo fitStage
+function gmSetW(w) {
+  w = Math.round(w); if (w === GM_VIEW.w) return;
+  const dx = w - 1280; GM_VIEW.w = w; GM_VW = w / GM_ZOOM; GM_ATK.x = GM_BASE.atkx + dx; GM_SUP.x = GM_BASE.supx + dx;
+}
 const GM_ATK = { x: 1140, y: 556, r: 64, grab: 110, cooldown: 0.5, speed: 620, range: 330, bullet: 10 };   // botão de ataque + tiro de TESTE
 
 const GM_FLAME = { max: 40, drain: 10, refill: 40 / 8, speed: 560, life: 0.42, step: 0.03, spread: 0.2 };   // Drak: tanque único de 40; recarga cheia em 8 s (doc); 10/s de gasto = 4 s de fogo (PROVISÓRIO)
@@ -6469,6 +6476,7 @@ function createGame(host, A, hooks) {
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (k3dSync(sprites), GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
+      GM_MAXW = Math.max(1280, Math.min(1740, Math.floor(ar.w * GM_ZOOM))); if (typeof fitStage === 'function') fitStage();
       cam.x = Math.max(0, Math.min(ar.w - GM_VW, hero.x - GM_VW / 2)); cam.y = Math.max(0, Math.min(ar.h - GM_VH, hero.y - GM_VH * 0.55)); marks.length = 0; ktQ.length = 0; ngOrbs.length = 0; hero.spin = 0; smokeW.length = 0; smokeC.length = 0; clones.length = 0; hero.cloak = 0; kBurst.length = 0; pulls.length = 0; garras.length = 0; wolfShot = null; ended = null; endSent = false; rfx.length = 0; hero.spawn = 0; shakeT = 0; bullets.length = 0; zones.length = 0; flames.length = 0; claws.length = 0; dfx.length = 0; flameAcc = 0; sparks.length = 0; cool = 0; waves.length = 0; queue.length = 0; balls.length = 0; missiles.length = 0; booms.length = 0; pops.length = 0; flameTick = 0; aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx');
       keys.clear(); joy.on = false; joy.x = joy.y = 0; el.ring.style.display = 'none'; el.knob.style.display = 'none';
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
@@ -7394,7 +7402,7 @@ const music = (() => {
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
 
-const APP_VER = 'v227';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v228';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9007,10 +9015,15 @@ function toast(text) {
 function fitStage() {
   const fit = $('#fit');
   const w = fit.clientWidth, h = fit.clientHeight;
-  const s = Math.max(0.2, Math.min(w / 1280, h / 720));
   const st = $('#stage');
+  // durante a partida o palco fica largo (acompanha a tela, sem faixas pretas); nas outras telas segue 1280×720
+  let SW = 1280;
+  if (currentScreen === 'game' && h > 0) SW = Math.max(1280, Math.min(typeof GM_MAXW === 'number' ? GM_MAXW : 1740, Math.round(720 * w / h)));
+  const s = Math.max(0.2, Math.min(w / SW, h / 720));
+  st.style.width = `${SW}px`; st.style.setProperty('--sw', `${SW}px`); st.style.setProperty('--dx', `${SW - 1280}px`);
+  if (typeof gmSetW === 'function') gmSetW(SW);
   st.style.transform = `scale(${s})`;
-  st.style.left = `${(w - 1280 * s) / 2}px`;
+  st.style.left = `${(w - SW * s) / 2}px`;
   st.style.top = `${(h - 720 * s) / 2}px`;
   if (actors) actors.resize(s * (window.devicePixelRatio || 1)); // nitidez dos heróis na tela real
 }
@@ -9025,7 +9038,7 @@ const unlockAudio = () => { music.unlock(); sfx.unlock(); gsfx.init(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, { passive: true }));
 
 function show(name) {
-  currentScreen = name; if (typeof closeWheel === 'function') { closeWheel('lb', true); closeWheel('g', true); }
+  currentScreen = name; fitStage(); if (typeof closeWheel === 'function') { closeWheel('lb', true); closeWheel('g', true); }
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.dataset.screen !== name; });
   $('#scenery').classList.toggle('on', (name === 'lobby' || name === 'profile' || name === 'trail') && !!scenery);
   if (name === 'lobby') renderLobby(); // sempre mostra coins, impulso e troféus atuais ao voltar
