@@ -1288,7 +1288,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
       <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
     </div>
     <div id="fw-team"><span class="d lb">FORMATO</span><button class="mp d" data-team="solo">SOLO</button><button class="mp d" data-team="duo">DUPLA</button></div>
-    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button></div>
+    <div id="fw-maps"><span class="d lb">MAPA DO FAROESTE</span><button class="mp d" data-map="auto">AUTOMÁTICO</button><button class="mp d" data-map="1">FAROESTE 1</button><button class="mp d" data-map="2">FAROESTE 2</button><button class="mp d" data-map="3d">FAROESTE 3D</button></div>
     <div id="mode-note" class="d"></div>
   </section>
 
@@ -2202,12 +2202,12 @@ function createArena(only) {
 
 // ---------- Faroeste: mapa 74x74 ladrilhos montado dos mapas do usuário ----------
 function createFaroeste(idx, only) {
-  const is3d = true; idx = (idx | 0) % FW_DATA.maps.length;   // todos os mapas do Faroeste usam a arte 3D feita por código
+  const is3d = true, x3 = (idx | 0) === 2; idx = (idx | 0) % FW_DATA.maps.length;   // idx 2 = FAROESTE 3D: o mapa 1 duplicado com paredes e cercas em 3D de verdade   // todos os mapas do Faroeste usam a arte 3D feita por código
   const D = Object.assign({}, FW_DATA, FW_DATA.maps[idx]), N = D.N, S = AR_SUB, cols = N * S, T = D.T.map((row) => row.split(''));
   const grid = { w: N * AR_T, h: N * AR_T, cell: AR_CELL, cols, rows: cols, solid: new Uint8Array(cols * cols), bush: new Uint8Array(cols * cols), base: new Uint8Array(cols * cols) };
   const bin = atob(D.base); for (let k = 0; k < cols * cols; k++) grid.base[k] = (bin.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;
   const wbin = atob(D.water); grid.water = new Uint8Array(cols * cols); for (let k = 0; k < cols * cols; k++) grid.water[k] = (wbin.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1;   // água: bloqueia quem anda, tiros passam por cima
-  const ar = { fw: true, mapIdx: idx, pools: D.wl, poolDim: D.wdim, N, T, S: [], grid, w: grid.w, h: grid.h, spawns: D.spawns.map((p) => p.slice()), tile: AR_T, boxes: [], rubble: {}, solidProps: [], grass: [], atlas: D.atlas, ps: D.ps, bgKey: 'fw-floor', frameKey: 'fw-frame', front: D.front, prKey: 'fw-props', cols: N, rows: N, tspr: { c: 'c', b: 'b', x: 'x', f: 'f', k: 'k', r: 'r' } };
+  const ar = { fw: true, x3, mapIdx: idx, pools: D.wl, poolDim: D.wdim, N, T, S: [], grid, w: grid.w, h: grid.h, spawns: D.spawns.map((p) => p.slice()), tile: AR_T, boxes: [], rubble: {}, solidProps: [], grass: [], atlas: D.atlas, ps: D.ps, bgKey: 'fw-floor', frameKey: 'fw-frame', front: D.front, prKey: 'fw-props', cols: N, rows: N, tspr: { c: 'c', b: 'b', x: 'x', f: 'f', k: 'k', r: 'r' } };
   for (const w of D.walls) ar.solidProps.push({ k: 'wall', s: w.s, x: w.x, y: w.y });   // muros (colisão já está em grid.base)
   ar.solidProps.sort((a, b) => a.y - b.y);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) arFill(grid, T, c, r);
@@ -2514,12 +2514,12 @@ function a3Pool(w, h, seed) {                                           // poça
 }
 function a3Build(ar, D, idx, only) {                                    // only: 'atlas' | 'floor' | 'frame' (pré-geração aos poucos, no lobby); sem 'only' faz o que faltar
   if (ar.pools && !a3Build.pl) { a3Build.pl = 1; let n = 1; for (const k of Object.keys(ar.poolDim)) arImgs['fw-' + k] = a3Pool(ar.poolDim[k].w, ar.poolDim[k].h, 50 + n++); }
-  const k = 'fw3d-' + idx, t0 = performance.now();
-  if ((!only || only === 'atlas') && !arImgs['fw3d-props']) arImgs['fw3d-props'] = a3Atlas(ar);
+  const k = ar.x3 ? 'fw3dx' : 'fw3d-' + idx, t0 = performance.now(), pk = ar.x3 ? 'fw3dx-props' : 'fw3d-props';
+  if ((!only || only === 'atlas') && !arImgs[pk]) arImgs[pk] = ar.x3 ? a3xAtlas(ar) : a3Atlas(ar);
   if ((!only || only === 'floor') && !arImgs[k + '-floor']) arImgs[k + '-floor'] = a3Floor(ar, D);
   if ((!only || only === 'frame') && !arImgs[k + '-frame']) arImgs[k + '-frame'] = a3Frame(ar, D);
   (window.__a3t = window.__a3t || []).push((only || 'all') + ':' + Math.round(performance.now() - t0));
-  ar.bgKey = k + '-floor'; ar.frameKey = k + '-frame'; ar.prKey = 'fw3d-props'; ar.r3d = true;
+  ar.bgKey = k + '-floor'; ar.frameKey = k + '-frame'; ar.prKey = pk; ar.r3d = true;
 }
 
 // ---------- TUTORIAL: mapa 24x35 (960x1400) do usuário, mesma arte 3D do Faroeste ----------
@@ -2537,7 +2537,7 @@ function a3tBuild(ar, D, only) {
 }
 // gera a arte dos mapas AOS POUCOS enquanto o jogador está no lobby (cada passo ~200-400 ms), para a partida abrir sem travar
 function a3Prewarm() {
-  const steps = [[0, 'atlas'], [0, 'floor'], [0, 'frame'], [1, 'floor'], [1, 'frame'], [-1, 'atlas'], [-1, 'floor'], [-1, 'frame']]; let i = 0;
+  const steps = [[0, 'atlas'], [0, 'floor'], [0, 'frame'], [1, 'floor'], [1, 'frame'], [2, 'atlas'], [2, 'floor'], [2, 'frame'], [-1, 'atlas'], [-1, 'floor'], [-1, 'frame']]; let i = 0;
   const next = () => {
     if (i >= steps.length) return;
     if (typeof currentScreen !== 'undefined' && currentScreen === 'game') { setTimeout(next, 4000); return; }   // em partida: espera
@@ -2728,6 +2728,166 @@ function a3mBuild(ar, only) {
   (window.__a3t = window.__a3t || []).push('mega-' + (only || 'all') + ':' + Math.round(performance.now() - t0));
   ar.bgKey = 'm3d-floor'; ar.frameKey = 'm3d-frame'; ar.prKey = 'm3d-props'; ar.ps = 2; ar.r3d = true;
 }
+// ---- arena3dx.js
+// FAROESTE 3D (v235): paredes de pedra e cercas de madeira como GEOMETRIA 3D de verdade (blocos arredondados em camadas, pedras no topo),
+// iluminadas por shader (luz de cima/esquerda, base escura, estratos do arenito, rachaduras, veio da madeira) e contorno em casco invertido.
+// Cada peça é "assada" uma vez numa imagem (4x, reduzida) com a câmera inclinada do jogo e entra no atlas no mesmo lugar do sprite antigo,
+// então colisão, ordem de desenho e desempenho continuam iguais. Sem WebGL, cai na arte 2D de antes.
+const A3X = { cv: null, gl: null, pr: null, bad: false, W: 640, H: 680, SC: 4, P: 50 * Math.PI / 180 };
+
+const A3X_VS = `#version 300 es
+in vec3 aP; in vec3 aN;
+uniform vec4 uA; uniform vec3 uC; uniform float uOut;
+out vec3 vP; out vec3 vN;
+void main(){
+  vec3 p = aP + aN * uOut;
+  vP = aP; vN = aN;
+  gl_Position = vec4(uA.x * p.x + uA.y, uA.z * (p.y * uC.x - p.z * uC.y) + uA.w, -uC.z * (p.y * uC.y + p.z * uC.x), 1.0);
+}`;
+const A3X_FS = `#version 300 es
+precision highp float;
+in vec3 vP; in vec3 vN; out vec4 o;
+uniform int uMat; uniform float uOut; uniform float uSeed; uniform float uH;
+float h31(vec3 p){ p = fract(p * 0.3183099 + vec3(.1, .2, .3) + uSeed); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(p); p *= 2.03; a *= .5; } return s; }
+void main(){
+  if (uOut > 0.) { o = vec4(0.29, 0.10, 0.06, 1.); return; }
+  vec3 n = normalize(vN); vec3 p = vP;
+  float sc = (uMat == 0) ? 0.30 : 0.55; vec3 q = p * sc; float e = 0.45;
+  float b0 = fbm(q);
+  vec3 g = vec3(fbm(q + vec3(e,0,0)) - b0, fbm(q + vec3(0,e,0)) - b0, fbm(q + vec3(0,0,e)) - b0) / e;
+  n = normalize(n - g * ((uMat == 0) ? 0.60 : 0.25));
+  vec3 L = normalize(vec3(-0.5, 0.8, 0.5));
+  float diff = max(dot(n, L), 0.);
+  vec3 col;
+  float top = smoothstep(.55, .85, vN.y);
+  if (uMat == 0) {
+    float band = sin(p.y * 0.40 + fbm(p * 0.05) * 5.0) * 0.5 + 0.5;
+    float band2 = sin(p.y * 1.25 + b0 * 3.) * 0.5 + 0.5;
+    vec3 c1 = vec3(.95, .55, .24), c2 = vec3(.82, .36, .17), c3 = vec3(.66, .25, .12);
+    col = mix(mix(c3, c2, smoothstep(.2, .6, band)), c1, smoothstep(.55, .95, band));
+    col *= 0.90 + 0.12 * band2 + (b0 - .5) * 0.35;
+    vec3 dust = mix(vec3(1., .56, .33), vec3(.96, .40, .23), fbm(p * 0.12));
+    col = mix(col, dust * (0.92 + 0.3 * b0), top);
+    float crack = 1. - smoothstep(0., 0.035, abs(fbm(vec3(p.x * 0.09, p.y * 0.05, p.z * 0.09)) - 0.5));
+    col *= 1. - 0.42 * crack * (1. - top * 0.5);
+  } else {
+    float gr = fbm(vec3(p.x * 0.10, p.y * 1.1, p.z * 1.1));
+    float rings = sin(p.y * 1.8 + gr * 6.) * 0.5 + 0.5;
+    col = mix(vec3(.60, .33, .14), vec3(.88, .57, .28), rings * 0.55 + gr * 0.45);
+    col *= 0.9 + 0.2 * fbm(p * 0.6);
+    col = mix(col, vec3(1., .82, .52) * (col.r + .25), top * 0.35);
+  }
+  float ao = mix(0.50, 1., smoothstep(0., uH * 0.38, p.y));
+  vec3 amb = mix(vec3(.46, .26, .24), vec3(.80, .64, .60), n.y * .5 + .5);
+  vec3 lit = col * (amb * ao * 0.95 + vec3(1., .93, .82) * diff * 0.80 * mix(0.7, 1., ao));
+  lit += vec3(1., .8, .6) * pow(max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.), 22.) * 0.05;
+  float rim = pow(1. - max(n.z * 0.7 + n.y * 0.3, 0.), 3.); lit += vec3(.5, .25, .15) * rim * 0.08;
+  o = vec4(lit, 1.);
+}`;
+
+function a3xInit() {
+  if (A3X.gl) return true; if (A3X.bad) return false;
+  try {
+    const cv = document.createElement('canvas'); cv.width = A3X.W; cv.height = A3X.H;
+    const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+    if (!gl) throw new Error('sem webgl2');
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, A3X_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, A3X_FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    A3X.cv = cv; A3X.gl = gl; A3X.pr = pr;
+    A3X.u = {}; for (const k of ['uA', 'uC', 'uOut', 'uMat', 'uSeed', 'uH']) A3X.u[k] = gl.getUniformLocation(pr, k);
+    return true;
+  } catch (e) { A3X.bad = true; console.warn('arena3dx', e && e.message); return false; }
+}
+
+// caixa de cantos arredondados (superfície subdividida), com leve ondulação; acumula em M = { P: [], N: [], I: [] }
+function a3xBox(M, cx, cy, cz, hx, hy, hz, r, amp, seed) {
+  r = Math.min(r, hx, hy, hz); const h = [hx, hy, hz], C = [cx, cy, cz];
+  const stops = (hh) => { const a = [-hh, -hh + r * 0.3, -hh + r * 0.65, -hh + r]; const inner = hh - r; const n = Math.max(1, Math.round(inner * 2 / 5)); for (let i = 1; i < n; i++) a.push(-inner + (2 * inner) * i / n); a.push(hh - r, hh - r * 0.65, hh - r * 0.3, hh); return a; };
+  const dn = (x, y, z) => Math.sin(x * 0.37 + z * 0.21 + seed) * Math.sin(y * 0.29 + x * 0.11 - seed) * Math.cos(z * 0.33 + y * 0.17);
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) {
+    const b = (a + 1) % 3, c = (a + 2) % 3, ub = stops(h[b]), uc = stops(h[c]), base = M.P.length / 3;
+    for (let j = 0; j < uc.length; j++) for (let i = 0; i < ub.length; i++) {
+      const q = [0, 0, 0]; q[a] = s * h[a]; q[b] = ub[i]; q[c] = uc[j];
+      const inn = [0, 0, 0], d = [0, 0, 0]; let len = 0;
+      for (let k = 0; k < 3; k++) { const m = h[k] - r; inn[k] = Math.max(-m, Math.min(m, q[k])); d[k] = q[k] - inn[k]; len += d[k] * d[k]; }
+      len = Math.sqrt(len) || 1; const n = [d[0] / len, d[1] / len, d[2] / len];
+      const p = [inn[0] + n[0] * r + C[0], inn[1] + n[1] * r + C[1], inn[2] + n[2] * r + C[2]];
+      const w = amp ? amp * dn(p[0], p[1], p[2]) : 0;
+      M.P.push(p[0] + n[0] * w, p[1] + n[1] * w, p[2] + n[2] * w); M.N.push(n[0], n[1], n[2]);
+    }
+    const W = ub.length;
+    for (let j = 0; j < uc.length - 1; j++) for (let i = 0; i < W - 1; i++) {
+      const v0 = base + j * W + i, v1 = v0 + 1, v2 = v0 + W, v3 = v2 + 1;
+      for (const t of [[v0, v1, v2], [v1, v3, v2]]) {
+        const P = M.P, ax = P[t[1] * 3] - P[t[0] * 3], ay = P[t[1] * 3 + 1] - P[t[0] * 3 + 1], az = P[t[1] * 3 + 2] - P[t[0] * 3 + 2], bx = P[t[2] * 3] - P[t[0] * 3], by = P[t[2] * 3 + 1] - P[t[0] * 3 + 1], bz = P[t[2] * 3 + 2] - P[t[0] * 3 + 2];
+        const gx = ay * bz - az * by, gy = az * bx - ax * bz, gz = ax * by - ay * bx, nn = M.N, dot = gx * nn[t[0] * 3] + gy * nn[t[0] * 3 + 1] + gz * nn[t[0] * 3 + 2];
+        if (dot >= 0) M.I.push(t[0], t[1], t[2]); else M.I.push(t[0], t[2], t[1]);
+      }
+    }
+  }
+}
+
+// desenha a malha M na área (w x h) do canvas 2D "ctx" (unidades do jogo); ufb = altura de tela do pé da frente; mat 0 = pedra, 1 = madeira
+function a3xDraw(ctx, M, w, h, ufb, mat, seed, H) {
+  const gl = A3X.gl, SC = A3X.SC, u = A3X.u, c = Math.cos(A3X.P), s = Math.sin(A3X.P);
+  gl.viewport(0, 0, Math.ceil(w * SC), Math.ceil(h * SC)); gl.scissor(0, 0, A3X.W, A3X.H); gl.enable(gl.SCISSOR_TEST);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE);
+  gl.useProgram(A3X.pr);
+  const vb = gl.createBuffer(), nb = gl.createBuffer(), ib = gl.createBuffer(), vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.P), gl.STATIC_DRAW); const lp = gl.getAttribLocation(A3X.pr, 'aP'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.N), gl.STATIC_DRAW); const ln = gl.getAttribLocation(A3X.pr, 'aN'); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(M.I), gl.STATIC_DRAW);
+  gl.uniform4f(u.uA, 2 / w, 0, 2 / h, 1 - 2 * (h - 2 + ufb) / h); gl.uniform3f(u.uC, c, s, 1 / 400);
+  gl.uniform1i(u.uMat, mat); gl.uniform1f(u.uSeed, (seed % 97) * 0.013); gl.uniform1f(u.uH, H);
+  gl.uniform1f(u.uOut, 1.5); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, M.I.length, gl.UNSIGNED_INT, 0);    // contorno (casco invertido)
+  gl.uniform1f(u.uOut, 0); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, M.I.length, gl.UNSIGNED_INT, 0);        // peça
+  gl.deleteBuffer(vb); gl.deleteBuffer(nb); gl.deleteBuffer(ib); gl.deleteVertexArray(vao);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(A3X.cv, 0, A3X.H - Math.ceil(h * SC), Math.ceil(w * SC), Math.ceil(h * SC), 0, 0, w, h); ctx.restore();
+}
+
+// parede de arenito: 3 camadas empilhadas, levemente recuadas, com pedras soltas no topo e na frente
+function a3xWall(ctx, w, h, seed) {
+  const R = a3rng(seed * 131 + 7), fw = w - 6, Hh = h > 100 ? 36 : 34, D = h - Hh, cs = Math.cos(A3X.P), sn = Math.sin(A3X.P);
+  const d = (D - 2) / sn, Ht = (Hh - 2) / cs, M = { P: [], N: [], I: [] };
+  const tiers = [[0, 0.44, 0], [0.42, 0.78, 1.9], [0.76, 1, 3.4]];
+  tiers.forEach((t, i) => {
+    const y0 = t[0] * Ht, y1 = t[1] * Ht, ins = t[2] + R() * 0.8, ox = (R() - 0.5) * 1.6, oz = (R() - 0.5) * 1.2;
+    a3xBox(M, ox, (y0 + y1) / 2, oz, Math.max(4, fw / 2 - ins), (y1 - y0) / 2 + 0.3, Math.max(4, d / 2 - ins * 0.8), 2.8, 0.9, seed + i * 3);
+  });
+  const nb = Math.max(1, Math.min(7, Math.round(fw * d / 650)));
+  for (let i = 0; i < nb; i++) { const bx = (R() - 0.5) * (fw - 20), bz = (R() - 0.5) * (d - 16), hx = 3 + R() * 3, hy = 1.8 + R() * 2, hz = 2.6 + R() * 2.4; a3xBox(M, bx, Ht + hy * 0.4, bz, hx, hy, hz, 1.6, 0.5, seed + i); }
+  const nf = Math.max(2, Math.round(fw / 38));
+  for (let i = 0; i < nf; i++) { const bx = (i + 0.5) / nf * (fw - 8) - (fw - 8) / 2 + (R() - 0.5) * 6, hr = 2 + R() * 1.6; a3xBox(M, bx, hr * 0.6, d / 2 + hr * 0.9, hr * 1.2, hr * 0.8, hr, 1.4, 0.3, seed + 9 + i); }
+  a3xDraw(ctx, M, w, h, -(d / 2) * sn, 0, seed, Ht);
+}
+
+// cerca: 2 postes + 2 vigas de madeira
+function a3xFence(ctx, w, h) {
+  const cs = Math.cos(A3X.P), sn = Math.sin(A3X.P), pd = 6, Ht = (h - 3 - pd * sn) / cs, M = { P: [], N: [], I: [] }, hw = (w - 4) / 2;
+  for (const x of [-(hw - 4.5), hw - 4.5]) a3xBox(M, x, Ht / 2, 0, 3.4, Ht / 2, pd / 2, 1.3, 0.25, x + 5);
+  for (const y of [Ht * 0.36, Ht * 0.7]) a3xBox(M, 0, y, pd / 2 + 1.2, hw, 2.7, 1.6, 0.9, 0.2, y);
+  a3xDraw(ctx, M, w, h, -(pd / 2 + 2.8) * sn, 1, 5, Ht);
+}
+
+// atlas = o de antes (cactos, pedras, barris, caixas, arbustos) com paredes e cercas refeitas em 3D
+function a3xAtlas(ar) {
+  const cv = a3Atlas(ar); if (!a3xInit()) return cv;
+  const PS = ar.ps || 2, at = ar.atlas, ctx = cv.getContext('2d');
+  const cell = (k, fn) => { const A = at[k]; ctx.save(); ctx.translate(A[0] * PS, A[1] * PS); ctx.scale(PS, PS); ctx.beginPath(); ctx.rect(0, 0, A[2], A[3]); ctx.clip(); ctx.clearRect(0, 0, A[2], A[3]); fn(ctx, A[2], A[3]); ctx.restore(); };
+  try {
+    for (const k of ['wS', 'wM', 'wL', 'wQ', 'wV', 'wH']) cell(k, (c, w, h) => a3xWall(c, w, h, k.charCodeAt(1)));
+    cell('f', a3xFence);
+  } catch (e) { console.error('a3xAtlas', e && e.stack); }
+  return cv;
+}
+if (location.search.includes('debug')) window.__arImgs = arImgs;   // só para testes
 // ---- lagarto.js (GERADO por tools/build_lagarto.py a partir de lagarto-cowboy.html — Hugi novo, desenhado em código)
 // Para voltar ao Hugi anterior: em game.js, GM_HUGI_NOVO = false (o Hugi de imagens continua todo lá).
 const LZ_S = 0.86, LZ_K = .55, LZ_H = .85;            // escala no jogo, achatamento do chão, altura
@@ -7821,7 +7981,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v234';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v235';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9776,7 +9936,7 @@ function setMode(m, persist) {
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.mode === m));
   $('#fw-team').style.display = $('#fw-maps').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
-function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' ? v : 'auto'; } catch (e) { return 'auto'; } }
+function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '1' || v === '2' || v === '3d' ? v : 'auto'; } catch (e) { return 'auto'; } }
 function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
 function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
 const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
