@@ -3561,7 +3561,7 @@ const GM_BARS = { max: 3, reload: 2 };                                          
 
 // Efeitos sonoros sintetizados (WebAudio, sem arquivos): nascem no primeiro toque (o navegador exige um gesto do usuário).
 const gsfx = (() => {
-  let ac = null, mg = null, nb = null, flame = null, last = {};
+  let ac = null, mg = null, nb = null, flame = null, wind = null, last = {};
   const init = () => {
     if (ac) { if (ac.state === 'suspended') ac.resume?.(); return; }
     try {
@@ -3624,6 +3624,25 @@ const gsfx = (() => {
     },
     rage() { if (!ac) return; this.roar(0.55); },
     crack(d) { if (!ac) return; const v = vol(d); noise(0.28, 0.55 * v, 2600, 300, 'bandpass', 0, 1.4); tone(150, 55, 0.16, 'square', 0.3 * v); tone(90, 40, 0.22, 'triangle', 0.35 * v, 0.02); },
+    // v234: sons novos por herói / situação
+    katana(n) { if (!ok('kat', 0.05)) return; noise(0.2, 0.3, 1800, 5200, 'bandpass', 0, 1.6); tone(n >= 3 ? 1400 : 1100, n >= 3 ? 320 : 480, 0.16, 'triangle', 0.1); if (n >= 2) tone(2400, 1800, 0.2, 'sine', 0.05, 0.08); noise(0.08, 0.14, 6000, 3000, 'highpass', 0.1); },
+    katSuper() { if (!ok('ks', 0.2)) return; noise(0.5, 0.4, 600, 4800, 'bandpass', 0, 1.2); tone(160, 900, 0.4, 'sawtooth', 0.14); tone(2200, 700, 0.5, 'triangle', 0.1, 0.1); tone(80, 38, 0.5, 'sine', 0.4, 0.3); noise(0.3, 0.3, 3000, 300, 'bandpass', 0.3); },
+    bgThrow() { if (!ok('bgt', 0.05)) return; noise(0.22, 0.22, 700, 2600, 'bandpass', 0, 1.2); tone(300, 520, 0.14, 'triangle', 0.1); noise(0.28, 0.08, 5200, 3000, 'highpass', 0.04, 2); },   // arremesso + chiado do pavio
+    bgCrate() { if (!ok('bgc', 0.2)) return; tone(90, 50, 0.5, 'sawtooth', 0.22); noise(0.7, 0.3, 500, 2600, 'bandpass', 0, 1.2); noise(0.6, 0.1, 6500, 3500, 'highpass', 0.1, 2); tone(500, 280, 0.5, 'sine', 0.08, 0.1); },
+    bgBlast(sup) { if (!ok('bgb', 0.08)) return; const v = sup ? 1 : 0.7; tone(130, 30, sup ? 0.8 : 0.55, 'sine', 0.7 * v); noise(sup ? 0.8 : 0.5, 0.6 * v, 2600, 100, 'lowpass'); noise(0.25, 0.4 * v, 6000, 900, 'highpass'); tone(420, 70, 0.4, 'sawtooth', 0.18 * v); noise(0.5, 0.14, 1800, 500, 'bandpass', 0.18, 2); },
+    ngOrb() { if (!ok('ngo', 0.06)) return; tone(420, 900, 0.3, 'sine', 0.18); tone(630, 1350, 0.3, 'triangle', 0.1, 0.03); noise(0.3, 0.1, 3000, 800, 'bandpass', 0, 3); },
+    ngSmoke() { if (!ok('ngs', 0.2)) return; noise(0.8, 0.3, 700, 200, 'lowpass', 0, 0.6); tone(200, 90, 0.7, 'sine', 0.2); tone(880, 440, 0.6, 'triangle', 0.07, 0.05); },
+    // vento passando pelos arbustos: volume baixíssimo, rajadas lentas e folhas balançando
+    ambient(on) {
+      if (!ac) return;
+      if (on && !wind) {
+        const mk = (f, q, type) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(g); g.connect(mg); s.start(0, Math.random()); return { s, g }; };
+        const w1 = mk(420, 0.5, 'bandpass'), w2 = mk(3200, 0.8, 'bandpass'), lf = [];
+        const lfo = (g, hz, amt, base) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = hz; a.gain.value = amt; g.gain.value = base; o.connect(a); a.connect(g.gain); o.start(); lf.push(o); };
+        lfo(w1.g, 0.11, 0.012, 0.016); lfo(w2.g, 0.17, 0.007, 0.008); lfo(w2.g, 0.9, 0.003, 0);
+        wind = { stop() { const t = ac.currentTime; for (const w of [w1, w2]) { w.g.gain.cancelScheduledValues(t); w.g.gain.setTargetAtTime(0, t, 0.3); setTimeout(() => { try { w.s.stop(); } catch (e) { /* ok */ } }, 1500); } for (const o of lf) setTimeout(() => { try { o.stop(); } catch (e) { /* ok */ } }, 1500); } };
+      } else if (!on && wind) { wind.stop(); wind = null; }
+    },
     hurt() { if (!ok('hurt', 0.1)) return; tone(220, 70, 0.22, 'sawtooth', 0.35); noise(0.18, 0.3, 1200, 200); },
     hit(big) { if (!ok(big ? 'hitb' : 'hit', big ? 0.05 : 0.09)) return; tone(big ? 320 : 520, big ? 110 : 280, 0.09, 'triangle', big ? 0.3 : 0.16); noise(0.06, big ? 0.3 : 0.12, 3000, 900, 'bandpass', 0, 2); },
     ready() { if (!ok('ready', 0.5)) return; tone(660, 660, 0.12, 'triangle', 0.22); tone(880, 880, 0.12, 'triangle', 0.22, 0.1); tone(1320, 1320, 0.22, 'triangle', 0.22, 0.2); },
@@ -3636,6 +3655,7 @@ const gsfx = (() => {
   };
 })();
 
+if (location.search.includes('debug')) window.__gsfx = gsfx;
 function createGame(host, A, hooks) {
   const cv = host.querySelector('#game-cv'), ctx = cv.getContext('2d');
   let ar = createArena(), grid = ar.grid;
@@ -3830,10 +3850,11 @@ function createGame(host, A, hooks) {
     else if (id === 'drak') { gsfx.claw(1); setTimeout(() => gsfx.claw(2), GM_CLAW.gap * 1000); }
     else if (id === 'jubi') gsfx.wave();
     else if (id === 'noctus') gsfx.nocCast();
-    else if (id === 'kairo') gsfx.claw(1);
-    else if (id === 'bangue') gsfx.dash();
+    else if (id === 'kairo') gsfx.katana(1);
+    else if (id === 'negrito') gsfx.ngOrb();
+    else if (id === 'bangue') gsfx.bgThrow();
   }
-  function clientSuperSound() { const id = hero.id; if (id === 'hugi') gsfx.superHugi(); else if (id === 'drak') gsfx.dash(); else if (id === 'jubi') gsfx.wave(); else if (id === 'noctus') gsfx.nocPortal(); else if (id === 'kairo') gsfx.dash(); else if (id === 'bangue') gsfx.nocPortal(); }
+  function clientSuperSound() { const id = hero.id; if (id === 'hugi') gsfx.superHugi(); else if (id === 'drak') gsfx.dash(); else if (id === 'jubi') gsfx.wave(); else if (id === 'noctus') gsfx.nocPortal(); else if (id === 'kairo') gsfx.katSuper(); else if (id === 'negrito') gsfx.ngSmoke(); else if (id === 'bangue') gsfx.bgCrate(); }
   function shoot(dir, dist) {
     if (NET.role === 'client') {                                    // amigo: só avisa o dono (que roda o golpe de verdade)
       if (ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
@@ -3934,18 +3955,18 @@ function createGame(host, A, hooks) {
   function bgLobAtk(src, ux, uy, len) {                                // 2 dinamites por barra: caem ~35 px afastadas, pavio aceso no chão, detonam juntas em 0,9 s
     const [tx, ty] = nocTarget(src, ux, uy, len, BL.R);
     for (const s of [-1, 1]) { let x = tx - uy * s * BGA.spreadPx / 2, y = ty + ux * s * BGA.spreadPx / 2; x = Math.max(6, Math.min(ar.w - 6, x)); y = Math.max(6, Math.min(ar.h - 6, y)); zones.push({ k: 'blob', sx: src.x, sy: src.y, x, y, age: 0, life: BGA.flightSec, r: BL.r, owner: src }); }
-    gsfx.dash(); src.fireT = performance.now();
+    gsfx.bgThrow(); src.fireT = performance.now();
   }
   function bgRain(src, ux, uy, len) {                                  // Super: um barril pesado em arco; explode em 0,75 s (quebra paredes, empurra 95 px)
     const [cx, cy] = nocTarget(src, ux, uy, len, BR.R);
     zones.push({ k: 'blob', sup: true, sx: src.x, sy: src.y, x: cx, y: cy, age: 0, life: BGS.flightSec, r: BR.r, owner: src });
-    gsfx.nocPortal(); src.fireT = performance.now(); src.bgSupT = performance.now();
+    gsfx.bgCrate(); src.fireT = performance.now(); src.bgSupT = performance.now();
   }
   function bgBoom(x, y, r, sup) {                                      // explosão cartoon: bola de fogo, anel, fumaça e faíscas
     dfx.push({ k: 'bexp', x, y, age: 0, life: 0.5, r }); dfx.push({ k: 'ring', x, y, age: 0, life: 0.45 });
     for (let i = 0; i < (sup ? 8 : 10); i++) dfx.push({ k: 'bsmoke', x: x + (Math.random() - .5) * r * .9, y: y + (Math.random() - .5) * r * .5, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 40, age: -Math.random() * 0.1, life: .75 + Math.random() * .4, r: 11 + Math.random() * 12 });
     for (let i = 0; i < 14; i++) { const an = Math.random() * 6.283, sp = 90 + Math.random() * 190; dfx.push({ k: 'bspark', x, y: y - 8, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .6 - 110, age: 0, life: .35 + Math.random() * .35 }); }
-    gsfx.nocBoom(); shakeT = Math.max(shakeT, sup ? 0.12 : 0.09);
+    gsfx.bgBlast(sup); shakeT = Math.max(shakeT, sup ? 0.12 : 0.09);
   }
   function bgImpact(z) {                                               // a dinamite caiu: dano em área (ataque: z.k 'blob'; cada explosivo do Super: 'bfall')
     const owner = z.owner, sup = z.k === 'bfall' || !!z.sup, dmg = bgDmg(owner, sup), r = z.r, hit = []; fwSelf = owner || hero; z.done = true;
@@ -4107,7 +4128,7 @@ function createGame(host, A, hooks) {
   function smokeCast(d) {
     let stop = NG.rangePx; for (let s = 10; s <= NG.rangePx; s += 6) if (solidAt(grid, hero.x + d[0] * s, hero.y + d[1] * s)) { stop = Math.max(0, s - 8); break; }
     smokeW.push({ x0: hero.x, y0: hero.y, d, s: 0, stop, hit: new Set(), got: false, age: 0 });
-    hero.cloak = 0; hero.reveal = 2; hero.fireT = performance.now(); gsfx.wave && gsfx.wave();
+    hero.cloak = 0; hero.reveal = 2; hero.fireT = performance.now(); gsfx.ngSmoke();
   }
   function ngCloud(x, y) {
     for (const c of smokeC) if (Math.hypot(c.x - x, c.y - y) < 10) { c.t = NG.cloudSec; return; }       // mesma posição: só renova o tempo (sem dano duplo)
@@ -4117,7 +4138,7 @@ function createGame(host, A, hooks) {
   const ngOrbs = [];
   function ngOrbCast(d) {
     ngOrbs.push({ x: hero.x + d[0] * 14, y: hero.y + d[1] * 14, d, s: 0, dm: Math.round(NG.damageLevel5 * LVF()), age: 0 });
-    hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.wave && gsfx.wave();
+    hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.ngOrb();
   }
   function stepNgOrbs(dt) {
     fwSelf = hero;
@@ -4236,7 +4257,7 @@ function createGame(host, A, hooks) {
   function katsunCut(d, n) {
     if (n === 1) { for (let s = KT.stepPx; s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
     const R = n ? KT.range2 : KT.range1, arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
-    hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.claw(n + 1);
+    hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.katana(n + 1);
     dfx.push({ k: 'slash', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: n ? -1 : 1, R, arc, age: 0, life: .2 });
     fwSelf = hero;
     for (const e of botFoes()) if (clawIn(hero.x, hero.y, d[0], d[1], e, R, arc)) { ngHurt(e, dm); hit++; }
@@ -4247,7 +4268,7 @@ function createGame(host, A, hooks) {
     const dm = Math.round(KU.damageLevel5 * LVF()), R = KU.radiusPx; fwSelf = hero;
     for (const e of botFoes()) if (Math.hypot(e.x - hero.x, e.y - hero.y) < R + (e.r || 12) * 0.5) { ngHurt(e, dm); if (e.bot) e.bot.slowT = KU.slowSec; else e.slow = KU.slowSec; if (e !== robot) { gainCharge(0); } }
     for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - hero.x, bx.r * AR_T + 16 - hero.y) < R + 20) boxHit(bx.c, bx.r, dm);
-    dfx.push({ k: 'kpulse', x: hero.x, y: hero.y, rot: Math.random() * 6, age: 0, life: .4 }); gsfx.claw && gsfx.claw(2);
+    dfx.push({ k: 'kpulse', x: hero.x, y: hero.y, rot: Math.random() * 6, age: 0, life: .4 }); gsfx.katSuper();
   }
   function hugiFire(u, d, big) {                                   // tiro do Hugi: guarda a direção/hora (o corpo 3D vira para a mira e dá o coice) e solta o clarão da boca da arma
     u.fireM = performance.now(); u.aimA = Math.atan2(d[1], d[0]);
@@ -5001,6 +5022,12 @@ function createGame(host, A, hooks) {
     pop(b.x, b.y - GM_HERO.height - 52, who ? 'por ' + who : 'na tempestade', '#ffd24a'); fwLeft(); b.place = fwAliveN + 1;
   }
   let fwAliveN = 10, fwWon = false, fwPlace = 10, teamPl = {}, pe = {}, peEnded = false;   // teamPl: colocação de cada dupla ao cair; pe: por amigo (id -> colocação)
+  // v234: diretor de áudio da partida: música tensa quando sobram só você e 1 inimigo (vale até o fim); vitória/derrota ao acabar
+  let musMode = 0;
+  function audioDir() {
+    if (ended) { if (musMode !== 3) { musMode = 3; music.start(ended === 'win' ? 'win' : 'lose'); } return; }
+    if (FW && !TUT && !TEAMS && musMode === 0 && fwAliveN === 2 && hero.dead <= 0) { musMode = 2; music.start('tense'); }
+  }
   function fwLeft() { fwAliveN = (hero.dead <= 0 ? 1 : 0) + bots.filter((b) => b.dead <= 0).length; }
   function hitMini(m, dmg, fromAttack, silent) {
     if (m.wolfOf) { if (!m.alive) return; if (!silent) gsfx.hit(false); hurtBWolf(m.wolfOf, dmg); m.flash = 0.12; if (fromAttack && !atkBy) gainCharge(fromAttack); return; }   // lobo de bot: tem vida e morre
@@ -5565,7 +5592,7 @@ function createGame(host, A, hooks) {
     if (!frozen && !ended && hero.dead <= 0) { const m0 = msOf(hero); m0.secs = (m0.secs || 0) + dt; }   // tempo vivo na partida (missões de sobrevivência)
     if (frozen) return;                                              // cartões de batalha: herói, bots e tempestade parados
     botEmotes(dt);
-    if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW ? fwPlace : 0); } }
+    audioDir(); if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW ? fwPlace : 0); } }
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
     for (let i = rfx.length - 1; i >= 0; i--) { rfx[i].age += dt; if (rfx[i].age > rfx[i].life) rfx.splice(i, 1); }
     if (hero.dead > 0 && !ended) { hero.dead -= dt; if (hero.dead <= 0) respawn(); }
@@ -6561,7 +6588,7 @@ function createGame(host, A, hooks) {
   function clientUpdate(dt) {
     NXS.got = NET.got; NXS.age = performance.now() - NET.snapAt;
     if (NET.snap && NET.got !== NET.applied) { NET.applied = NET.got; try { const F = fixSnapTop(NET.snap); if (!(F.ts < NET.lastTs)) { if (F.ts > (NET.lastTs || 0)) { NET.arr.push(performance.now()); if (NET.arr.length > 60) NET.arr.shift(); } NET.lastTs = F.ts; NET.curTs = F.ts; applySnap(F); } } catch (e) { if (!NET.err) { NET.err = 1; try { console.warn('foto da partida ignorada:', e && e.message); } catch (x) { /* ok */ } } } }
-    if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', NET.es || [], FW ? fwPlace : 0); } }
+    audioDir(); if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', NET.es || [], FW ? fwPlace : 0); } }
     else if (!NET.lost && performance.now() - NET.snapAt > (NET.got ? 8000 : 15000)) { NET.lost = true; hooks && hooks.onNetLost && hooks.onNetLost(); }
     cool -= dt;
     if (FW && gas && gas.on) { gas.bt -= dt; if (gas.bt <= 0) { gas.bt = 0.25; gasDissolve(); } }   // as moitas queimam na borda da tempestade também no celular do amigo
@@ -6643,6 +6670,7 @@ function createGame(host, A, hooks) {
       keys.clear(); joy.on = false; joy.x = joy.y = 0; joyHide();
       if (!FW && !window.__NO_INTRO && NET.role !== 'client') startIntro();                                      // abertura: o mega robô sai da mina
       if (TUT) { pass = null; pcache.clear(); tutShow(); }
+      musMode = 0; gsfx.ambient(FW && !TUT);
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
     },
     tutNext() { if (TUT && !TUT.done && TUT_STEPS[TUT.i].ob === 'ok' && !TUT.wait) tutAdvance(); },
@@ -6707,7 +6735,7 @@ function createGame(host, A, hooks) {
     humansDone() { return !FOE || bots.filter((b) => b.remote).every((b) => pe[b.rid] !== undefined); },   // fila (adversário): todos os jogadores de verdade já tiveram o fim deles?
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
     _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit }; },   // só para testes
-    stop() { running = false; cancelAnimationFrame(raf); gsfx.flame(false); },
+    stop() { running = false; cancelAnimationFrame(raf); gsfx.flame(false); gsfx.ambient(false); musMode = 0; },
     get hero() { return hero; }, get robot() { return robot; }, get wolf() { return wolf; }, shoot, castSuper, grid, arena: ar,
     overview(c2, k) { const x = c2.getContext('2d'); x.save(); x.scale(k, k); arenaDraw(x, ar, { x: 0, y: 0 }, ar.w, ar.h, 0, null); x.restore(); },   // só para conferir o mapa inteiro (debug)
   };
@@ -7526,10 +7554,230 @@ function musBattle(ctx, out) {
   };
 }
 
-const MUS_TRACKS = { lobby: { make: musMake, dt: MUS_STEP, gain: 0.5 }, battle: { make: musBattle, dt: MUB_STEP, gain: 0.34 } };   // a da partida é mais baixa para não cobrir os efeitos
+
+// ---------------------------------------------------------------- v234: kit comum + novas trilhas (todas sintetizadas em código)
+function musKit(ctx, out) {
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const env = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const noise = (t, dur, v, type, f, q = 1, f2, a = 0.002) => {
+    const sr = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    sr.buffer = nb; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, a, dur, v); sr.connect(fl); fl.connect(g); g.connect(out); sr.start(t, Math.random() * 1.5); sr.stop(t + dur + a + 0.05);
+  };
+  const osc = (t, dur, type, f, v, to, fc, a = 0.004, det = 0) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur); o.detune.value = det;
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(fc || 7000, t); if (fc) fl.frequency.exponentialRampToValueAtTime(Math.max(200, fc * 0.3), t + dur);
+    env(g, t, a, dur, v); o.connect(fl); fl.connect(g); g.connect(out); o.start(t); o.stop(t + dur + a + 0.05);
+  };
+  // nota sustentada (não decai exponencialmente): vibrato opcional
+  const hold = (t, dur, type, f, v, o = {}) => {
+    const os = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    os.type = type; os.frequency.setValueAtTime(o.from ? f * o.from : f, t); if (o.from) os.frequency.exponentialRampToValueAtTime(f, t + (o.glide || 0.06)); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    fl.type = 'lowpass'; fl.frequency.value = o.fc || 3000; fl.Q.value = o.q || 0.7;
+    const a = o.a || 0.02, r = o.r || 0.06;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v * (o.sus || 0.85), t + Math.max(a + 0.01, dur - r)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    os.connect(fl); fl.connect(g); g.connect(o.dest || out); os.start(t); os.stop(t + dur + 0.05);
+    if (o.vib) { const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = o.vibHz || 5.5; lg.gain.value = o.vib; lf.connect(lg); lg.connect(os.detune); lf.start(t); lf.stop(t + dur + 0.05); }
+    if (o.trem) { const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = o.trem; lg.gain.value = v * 0.45; lf.connect(lg); lg.connect(g.gain); lf.start(t); lf.stop(t + dur + 0.05); }
+  };
+  const K = {
+    ctx, out, env, noise, osc, hold,
+    kick: (t, v = 0.9, f = 150) => { osc(t, 0.16, 'sine', f, v, 42); noise(t, 0.02, 0.22, 'lowpass', 1500); },
+    snare: (t, v = 0.42) => { noise(t, 0.16, v, 'bandpass', 1900, 0.8); osc(t, 0.09, 'triangle', 210, v * 0.7, 120); },
+    clap: (t, v = 0.36) => { noise(t, 0.09, v, 'bandpass', 1500, 0.9); noise(t + 0.012, 0.08, v * 0.7, 'bandpass', 1900, 0.9); },
+    hat: (t, v = 0.08, open) => noise(t, open ? 0.12 : 0.035, v, 'highpass', 7200),
+    brush: (t, v = 0.06) => noise(t, 0.09, v, 'bandpass', 5200, 0.7, 3500, 0.02),
+    tom: (t, f, v = 0.55) => osc(t, 0.22, 'sine', f, v, f * 0.5),
+    crash: (t, v = 0.3) => { noise(t, 1.4, v, 'highpass', 5200, 0.6); noise(t, 0.5, v * 0.6, 'bandpass', 8000, 1.2); },
+    bass: (t, m, dur, v = 0.34, type = 'sawtooth', fc = 900) => { osc(t, dur, type, musHz(m), v, 0, fc); osc(t, dur, 'square', musHz(m - 12), v * 0.6, 0, fc * 0.5); },
+    pluck: (t, m, v = 0.09, dur = 0.22, type = 'sawtooth', fc = 3600) => osc(t, dur, type, musHz(m), v, 0, fc),
+    pad: (t, ms, dur, v = 0.05) => ms.forEach((m, i) => hold(t, dur, 'sawtooth', musHz(m), v, { a: Math.min(0.25, dur / 3), r: Math.min(0.3, dur / 3), fc: 1400, vib: 4 + i, sus: 1 })),
+    bell: (t, m, v = 0.12) => { osc(t, 0.7, 'sine', musHz(m), v); osc(t, 0.4, 'sine', musHz(m) * 3.01, v * 0.35); osc(t, 0.2, 'sine', musHz(m) * 5.4, v * 0.15); },
+    whistle: (t, m, dur, v = 0.14) => { hold(t, dur, 'sine', musHz(m), v, { from: 0.985, a: 0.05, r: 0.08, vib: 9, vibHz: 5.2, fc: 5000 }); hold(t, dur, 'triangle', musHz(m) * 2, v * 0.12, { a: 0.05, fc: 6000 }); },
+    brass: (t, m, dur, v = 0.12) => { hold(t, dur, 'sawtooth', musHz(m), v, { from: 0.97, glide: 0.05, a: 0.03, r: 0.1, fc: 2400, q: 1.2, vib: 5 }); hold(t, dur, 'sawtooth', musHz(m), v * 0.6, { a: 0.03, r: 0.1, fc: 1800, vib: 5 }); },
+    // voz de torcida: "uhuuu": serra com formantes de vogal, várias vozes desafinadas, altura aleatória
+    cheer: (t, dur = 0.9, v = 0.05, base = 220) => {
+      for (let k = 0; k < 3; k++) {
+        const f0 = base * (0.85 + Math.random() * 0.5), o = ctx.createOscillator(), g = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), st = t + Math.random() * 0.12;
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 0.85, st); o.frequency.linearRampToValueAtTime(f0 * 1.25, st + dur * 0.35); o.frequency.linearRampToValueAtTime(f0 * 1.05, st + dur);
+        f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.setValueAtTime(420, st); f1.frequency.linearRampToValueAtTime(760, st + dur * 0.4); f1.frequency.linearRampToValueAtTime(560, st + dur);
+        f2.type = 'bandpass'; f2.Q.value = 6; f2.frequency.setValueAtTime(1100, st); f2.frequency.linearRampToValueAtTime(1500, st + dur * 0.4);
+        const gg = ctx.createGain(); gg.gain.value = 0.6; o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(gg); gg.connect(g);
+        g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(v, st + 0.12); g.gain.setValueAtTime(v * 0.8, st + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        g.connect(out); o.start(st); o.stop(st + dur + 0.05);
+      }
+    },
+    // multidão: ruído em faixas de voz com ondas de volume + palmas miúdas aleatórias
+    crowd: (t, dur, v = 0.12) => {
+      for (const [f, q, w] of [[600, 1.1, 1], [1300, 1.3, 0.8], [2600, 1.6, 0.5]]) {
+        const sr = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+        sr.buffer = nb; sr.loop = true; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * w, t + 0.15);
+        for (let x = 0.3; x < dur; x += 0.35) g.gain.linearRampToValueAtTime(v * w * (0.55 + Math.random() * 0.45), t + x);
+        g.gain.linearRampToValueAtTime(0.0001, t + dur); sr.connect(fl); fl.connect(g); g.connect(out); sr.start(t, Math.random()); sr.stop(t + dur + 0.05);
+      }
+    },
+    claps: (t, dur, n, v = 0.05) => { for (let i = 0; i < n; i++) noise(t + Math.random() * dur, 0.04, v * (0.5 + Math.random()), 'bandpass', 1500 + Math.random() * 1800, 1.4); },
+  };
+  return K;
+}
+
+// 1) NEXORA (nova): épica heroica, Lá menor, 118 BPM
+const MUS_N = { dt: 60 / 118 / 4 };
+const MN_CH = [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [60, 64, 67]], [43, [59, 62, 67]]];
+const MN_MEL = [
+  [[0, 76, 4], [4, 72, 2], [6, 74, 2], [8, 76, 6], [14, 79, 2]], [[0, 77, 4], [4, 76, 2], [6, 72, 2], [8, 77, 8]],
+  [[0, 79, 4], [4, 76, 2], [6, 72, 2], [8, 76, 4], [12, 79, 4]], [[0, 74, 6], [6, 76, 2], [8, 74, 4], [12, 71, 4]],
+  [[0, 81, 4], [4, 79, 2], [6, 76, 2], [8, 79, 6], [14, 81, 2]], [[0, 84, 4], [4, 81, 2], [6, 77, 2], [8, 81, 8]],
+  [[0, 84, 3], [4, 83, 1], [5, 79, 3], [8, 76, 4], [12, 79, 4]], [[0, 83, 4], [4, 79, 2], [6, 74, 2], [8, 79, 8]],
+];
+function musNexora(ctx, out) {
+  const k = musKit(ctx, out), echo = ctx.createDelay(1), fb = ctx.createGain(), eg = ctx.createGain();
+  echo.delayTime.value = MUS_N.dt * 3; fb.gain.value = 0.3; eg.gain.value = 0.45; echo.connect(fb); fb.connect(echo); echo.connect(eg); eg.connect(out);
+  const ld = ctx.createGain(); ld.connect(out); ld.connect(echo);
+  return (n, t) => {
+    const bar = (n >> 4) & 15, s = n & 15, ch = MN_CH[bar & 3], hi = bar >= 8, end = bar === 15;
+    if (s % 4 === 0) k.kick(t, 0.85); if (s === 4 || s === 12) k.clap(t, hi ? 0.34 : 0.26);
+    if (s % 2 === 0) k.hat(t, s % 4 === 2 ? 0.1 : 0.05, s === 14); if (hi && s % 2 === 1) k.hat(t, 0.03);
+    if (end && s >= 8) k.snare(t, 0.15 + (s - 8) * 0.05);
+    if (s % 2 === 0) k.bass(t, ch[0] + (s % 4 === 2 ? 12 : 0), MUS_N.dt * 1.6, 0.26, 'sawtooth', 700);
+    if (s === 0) k.pad(t, ch[1], MUS_N.dt * 16, 0.045);
+    k.pluck(t, ch[1][(s >> 1) % 3] + 24 + (s % 4 === 3 ? 12 : 0), 0.045, 0.16, 'square', 3000);       // arpejo rápido
+    if (s === 0 && bar % 4 === 0) k.crash(t, hi ? 0.26 : 0.18);
+    for (const [st, m, d] of MN_MEL[bar & 7]) if (st === s) {
+      const dur = MUS_N.dt * d * 0.95; k.brass(t, m, dur, hi ? 0.1 : 0.085); if (hi) k.brass(t, m + 12, dur, 0.035);
+    }
+  };
+}
+
+// 2) CANTINA: swing de faroeste relaxado, Sol maior, 96 BPM
+const MUS_C = { dt: 60 / 96 / 4 };
+const MC_CH = [[43, [55, 59, 62]], [48, [55, 60, 64]], [43, [55, 59, 62]], [50, [54, 57, 62]], [43, [55, 59, 62]], [40, [55, 59, 64]], [48, [55, 60, 64]], [50, [54, 57, 62]]];
+const MC_MEL = [
+  [[0, 71, 3], [4, 74, 2], [6, 71, 2], [8, 67, 4], [12, 69, 2], [14, 71, 2]], [[0, 72, 3], [4, 76, 2], [6, 72, 2], [8, 67, 8]],
+  [[0, 71, 3], [4, 74, 2], [6, 79, 2], [8, 78, 4], [12, 74, 4]], [[0, 74, 4], [4, 73, 2], [6, 74, 2], [8, 69, 8]],
+  [[0, 71, 3], [4, 74, 2], [6, 71, 2], [8, 79, 4], [12, 76, 2], [14, 74, 2]], [[0, 76, 3], [4, 74, 2], [6, 71, 2], [8, 67, 8]],
+  [[0, 72, 3], [4, 76, 2], [6, 79, 2], [8, 76, 4], [12, 72, 4]], [[0, 74, 6], [6, 72, 2], [8, 71, 8]],
+];
+function musCantina(ctx, out) {
+  const k = musKit(ctx, out);
+  return (n, t0) => {
+    const bar = (n >> 4) & 15, s = n & 15, ch = MC_CH[bar & 7], t = t0 + ((s & 1) ? MUS_C.dt * 0.28 : 0);   // suingue: passos ímpares atrasados
+    if (s === 0 || s === 8) k.kick(t, 0.55, 120); if (s === 4 || s === 12) k.brush(t, 0.11);
+    if (s % 2 === 0) k.brush(t, 0.04); if (s === 14 && bar % 4 === 3) k.snare(t, 0.2);
+    if (s % 4 === 0) k.bass(t, ch[0] + (s % 8 === 4 ? 7 : 0), MUS_C.dt * 3, 0.26, 'triangle', 600);          // baixo andando: raiz, quinta
+    if (s === 6 || s === 14) ch[1].forEach((m) => k.pluck(t, m, 0.055, 0.2, 'triangle', 3000));             // violão no contratempo
+    if (s === 2 || s === 10) k.pluck(t, ch[1][0] - 12, 0.05, 0.2, 'triangle', 2000);
+    for (const [st, m, d] of MC_MEL[bar & 7]) if (st === s) {
+      if (bar < 8) k.whistle(t, m, MUS_C.dt * d * 0.95, 0.13); else { k.pluck(t, m + 12, 0.1, 0.3, 'square', 3500); k.whistle(t, m, MUS_C.dt * d * 0.95, 0.08); }
+    }
+  };
+}
+
+// 3) NEON: synthwave tranquila, Ré menor, 100 BPM
+const MUS_X = { dt: 60 / 100 / 4 };
+const MX_CH = [[38, [62, 65, 69]], [34, [58, 62, 65]], [41, [60, 65, 69]], [36, [60, 64, 67]]];
+const MX_MEL = [[[0, 81, 6], [8, 77, 4], [12, 74, 4]], [[0, 77, 6], [8, 74, 4], [12, 70, 4]], [[0, 76, 4], [4, 77, 4], [8, 81, 8]], [[0, 79, 4], [4, 76, 4], [8, 72, 4], [12, 76, 4]]];
+function musNeon(ctx, out) {
+  const k = musKit(ctx, out), echo = ctx.createDelay(1), fb = ctx.createGain(), eg = ctx.createGain();
+  echo.delayTime.value = MUS_X.dt * 3; fb.gain.value = 0.38; eg.gain.value = 0.5; echo.connect(fb); fb.connect(echo); echo.connect(eg); eg.connect(out);
+  return (n, t) => {
+    const bar = (n >> 4) & 15, s = n & 15, ch = MX_CH[bar & 3], hi = bar >= 8;
+    if (s === 0 || s === 8 || (s === 10 && bar % 2)) k.kick(t, 0.8, 130); if (s === 4 || s === 12) { k.snare(t, 0.3); k.clap(t, 0.12); }
+    if (s % 2 === 0) k.hat(t, 0.05, s === 14);
+    if (bar % 4 === 3 && s >= 12) k.tom(t, 220 - (s - 12) * 30, 0.4);
+    if (s % 2 === 0) k.bass(t, ch[0], MUS_X.dt * 1.8, 0.28, 'sawtooth', 500);
+    if (s === 0) k.pad(t, ch[1], MUS_X.dt * 16, 0.05);
+    if (s % 4 === 2) k.pluck(t, ch[1][(s >> 2) % 3] + 12, 0.05, 0.3, 'sawtooth', 2200);
+    for (const [st, m, d] of MX_MEL[bar & 3]) if (st === s) { const dur = MUS_X.dt * d * 0.9; k.hold(t, dur, 'sawtooth', musHz(m), 0.07, { fc: 2200, vib: 6, a: 0.03, r: 0.12, dest: echo }); k.hold(t, dur, 'sawtooth', musHz(m), 0.06, { fc: 2200, vib: 6, a: 0.03, r: 0.12 }); }
+    if (hi && s % 4 === 0) k.bell(t, ch[1][(s >> 2) % 3] + 24, 0.05);
+  };
+}
+
+// TENSA: sobram só você e 1 inimigo. Mi frígio, 150 BPM, pulsação de coração, cordas em tremolo, subidas
+const MUS_T = { dt: 60 / 150 / 4 };
+function musTense(ctx, out) {
+  const k = musKit(ctx, out), RIFF = [0, 1, 0, 6, 0, 1, 3, 1];
+  return (n, t) => {
+    const bar = (n >> 4) & 15, s = n & 15, hot = bar >= 8, last = bar === 15;
+    if (s === 0) k.hold(t, MUS_T.dt * 16, 'sawtooth', musHz(28), 0.16, { fc: 220, a: 0.1, r: 0.2, sus: 1, vib: 3 });       // pedal grave
+    if (s === 0 || s === 2 || (hot && (s === 8 || s === 10))) k.kick(t, s === 2 ? 0.55 : 0.85, 90);                    // coração: tum-tum
+    if (bar >= 2 && s % 2 === 0) k.hat(t, 0.025 + (hot ? 0.025 : 0), false); if (hot && s % 2 === 1) k.hat(t, 0.02);
+    if (bar >= 4 && (s === 4 || s === 12)) k.snare(t, 0.2);
+    if (s % 4 === 0 && bar >= 2) k.bass(t, 28 + RIFF[(s >> 2) + (bar & 1) * 4] , MUS_T.dt * 3, 0.22, 'sawtooth', 450);
+    if (bar >= 4 && s === 0) { k.hold(t, MUS_T.dt * 16, 'sawtooth', musHz(76), 0.05, { fc: 2600, trem: 11, a: 0.2, r: 0.25, sus: 1 }); k.hold(t, MUS_T.dt * 16, 'sawtooth', musHz(77), 0.045, { fc: 2600, trem: 12, a: 0.3, r: 0.25, sus: 1 }); }   // Mi + Fá: meio-tom, sufoco
+    if (hot && s === 0) k.hold(t, MUS_T.dt * 16, 'sawtooth', musHz(70), 0.04, { fc: 2400, trem: 13, a: 0.3, r: 0.25, sus: 1 });
+    if (bar % 4 === 3 && s === 0) k.noise(t, MUS_T.dt * 16, 0.12, 'bandpass', 400, 1.2, 5000, 0.5);                     // subida de ruído
+    if (bar % 4 === 3 && s >= 12) k.pluck(t, 64 + (s - 12) * 2, 0.06, 0.12, 'square', 3000);
+    if (last && s >= 8) k.snare(t, 0.12 + (s - 8) * 0.04);
+    if (bar % 2 === 1 && s === 8) k.pluck(t, 64 + (hot ? 12 : 0), 0.1, 0.5, 'sawtooth', 2400);
+    if (bar % 2 === 1 && s === 11) k.pluck(t, 65 + (hot ? 12 : 0), 0.1, 0.5, 'sawtooth', 2400);
+  };
+}
+
+// VITÓRIA: fanfarra + torcida gritando e aplaudindo (estilo "ganhamos"), Dó maior, 128 BPM, 8 compassos em laço
+const MUS_W = { dt: 60 / 128 / 4 };
+const MW_CH = [[48, [60, 64, 67]], [53, [60, 65, 69]], [55, [59, 62, 67]], [48, [60, 64, 67]]];
+const MW_MEL = [[[0, 72, 2], [3, 76, 1], [4, 79, 4], [8, 84, 8]], [[0, 81, 3], [4, 79, 2], [6, 77, 2], [8, 79, 8]], [[0, 79, 3], [4, 83, 2], [6, 86, 2], [8, 83, 4], [12, 79, 4]], [[0, 84, 6], [6, 79, 2], [8, 84, 8]]];
+function musWin(ctx, out) {
+  const k = musKit(ctx, out);
+  return (n, t) => {
+    const bar = (n >> 4) & 7, s = n & 15, ch = MW_CH[bar & 3];
+    if (bar === 0) {
+      if (s === 0) { k.crash(t, 0.4); k.crowd(t, MUS_W.dt * 128, 0.1); [72, 76, 79, 84].forEach((m, i) => k.brass(t + i * MUS_W.dt * 2, m, MUS_W.dt * (i === 3 ? 14 : 2.2), 0.13)); k.cheer(t + 0.3, 1.1, 0.06, 240); k.cheer(t + 0.9, 1.0, 0.06, 300); }
+      if (s < 8) k.snare(t, 0.1 + s * 0.02);
+      if (s === 8) { k.kick(t, 1); k.brass(t, 84, MUS_W.dt * 8, 0.14); k.brass(t, 79, MUS_W.dt * 8, 0.1); k.brass(t, 76, MUS_W.dt * 8, 0.1); }
+    }
+    if (s % 4 === 0) k.kick(t, 0.8); if (s === 4 || s === 12) k.clap(t, 0.32); if (s % 2 === 0) k.hat(t, 0.06);
+    if (s % 4 === 0 || s === 10) k.bass(t, ch[0], MUS_W.dt * 2, 0.26, 'sawtooth', 700);
+    if (s === 2 || s === 6 || s === 10 || s === 14) ch[1].forEach((m) => k.pluck(t, m + 12, 0.05, 0.2, 'sawtooth', 3200));
+    if (bar >= 1) for (const [st, m, d] of MW_MEL[bar & 3]) if (st === s) { k.brass(t, m, MUS_W.dt * d * 0.92, 0.1); k.brass(t, m - 12, MUS_W.dt * d * 0.92, 0.04); }
+    k.claps(t, MUS_W.dt, 3, 0.05);                                                                  // palmas da galera, aleatórias
+    if (s === 0 && bar % 2 === 1) k.cheer(t + Math.random() * 0.3, 0.9, 0.05, 220 + Math.random() * 120);
+    if (s === 8 && bar >= 2) k.noise(t + Math.random() * 0.2, 0.25, 0.04, 'bandpass', 2400, 3, 3300);   // assobio de torcida
+    if (s === 12 && bar % 2 === 0) k.whistle(t, 96 + (bar & 3), MUS_W.dt * 3, 0.05);
+    if (s === 0 && bar % 4 === 0 && bar > 0) { k.crash(t, 0.2); k.crowd(t, MUS_W.dt * 64, 0.07); }
+  };
+}
+
+// DERROTA: "wah-wah-wah-waaah" e música animada e triste: Lá menor, 112 BPM, balanço saltitante com melodia suspirando
+const MUS_L = { dt: 60 / 112 / 4 };
+const ML_CH = [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [55, 60, 64]], [40, [56, 59, 64]]];
+const ML_MEL = [[[0, 76, 2], [3, 72, 1], [4, 69, 3], [8, 71, 2], [10, 72, 2], [12, 76, 4]], [[0, 77, 2], [3, 74, 1], [4, 72, 3], [8, 69, 2], [10, 72, 2], [12, 77, 4]],
+  [[0, 79, 2], [3, 76, 1], [4, 72, 3], [8, 74, 2], [10, 76, 2], [12, 79, 4]], [[0, 76, 3], [4, 74, 1], [5, 71, 3], [8, 68, 4], [12, 71, 2], [14, 68, 2]]];
+function musLose(ctx, out) {
+  const k = musKit(ctx, out);
+  return (n, t) => {
+    const bar = (n >> 4) & 7, s = n & 15, ch = ML_CH[bar & 3];
+    if (bar === 0) {                                                                                 // trombone "wah wah wah waaah" descendo
+      const dl = MUS_L.dt * 4, note = (st, m, d, sl) => { if (s === st) { k.hold(t, MUS_L.dt * d, 'sawtooth', musHz(m), 0.14, { from: 1.03, to: sl ? musHz(m) * 0.82 : 0, fc: 1100, q: 2, a: 0.05, r: 0.08, vib: sl ? 25 : 0, vibHz: 5 }); k.hold(t, MUS_L.dt * d, 'square', musHz(m - 12), 0.05, { fc: 500, a: 0.05 }); } };
+      void dl; note(0, 70, 3.5); note(4, 69, 3.5); note(8, 68, 3.5); note(12, 67, 16, true);
+      if (s === 0) k.noise(t + MUS_L.dt * 12, 1.6, 0.03, 'lowpass', 600, 1, 200, 0.3);
+      return;
+    }
+    if (s === 0 || s === 8) k.kick(t, 0.6, 110); if (s === 4 || s === 12) k.brush(t, 0.12); if (s % 2 === 0) k.brush(t, 0.04);
+    if (s === 6 || s === 14) k.hat(t, 0.06);
+    if (s === 0 || s === 6 || s === 8 || s === 14) k.bass(t, ch[0] + (s >= 8 && s !== 14 ? 7 : 0), MUS_L.dt * 3, 0.28, 'triangle', 600);   // baixo saltitante
+    if (s === 2 || s === 6 || s === 10 || s === 14) ch[1].forEach((m) => k.pluck(t, m, 0.05, 0.18, 'triangle', 3000));
+    for (const [st, m, d] of ML_MEL[bar & 3]) if (st === s) { k.bell(t, m, 0.12); k.hold(t, MUS_L.dt * d * 0.9, 'triangle', musHz(m), 0.06, { a: 0.02, vib: 8, fc: 3000 }); }
+    if (s === 0 && bar >= 4) k.pad(t, ch[1], MUS_L.dt * 16, 0.035);
+  };
+}
+
+const MUS_TRACKS = {
+  lob1: { make: musMake, dt: MUS_STEP, len: 256, gain: 0.5 }, lob2: { make: musNexora, dt: MUS_N.dt, len: 256, gain: 0.5 },
+  lob3: { make: musCantina, dt: MUS_C.dt, len: 256, gain: 0.55 }, lob4: { make: musNeon, dt: MUS_X.dt, len: 256, gain: 0.5 },
+  battle: { make: musBattle, dt: MUB_STEP, len: 256, gain: 0.34 },                  // faroeste: a da partida é mais baixa para não cobrir os efeitos
+  tense: { make: musTense, dt: MUS_T.dt, len: 256, gain: 0.4 },
+  win: { make: musWin, dt: MUS_W.dt, len: 128, gain: 0.42, fast: 1 }, lose: { make: musLose, dt: MUS_L.dt, len: 128, gain: 0.5, fast: 1 },
+};
+const MUS_LOBBY_NAMES = ['GALOPE', 'NEXORA', 'CANTINA', 'NEON'];
 
 const music = (() => {
-  let ctx = null, master = null, steps = {}, track = 'lobby', timer = 0, n = 0, next = 0, on = false, vol = 0.7;
+  let ctx = null, master = null, steps = {}, track = 'lob2', timer = 0, n = 0, next = 0, on = false, vol = 0.7, lob = 2;
+  try { const v = +localStorage.getItem('nexora_lobmus'); if (v >= 1 && v <= 4) lob = v; else if (!localStorage.getItem('nexora_lobmus')) lob = 2; } catch { /* ok */ }
   const unlock = () => {
     try {
       if (!ctx) {
@@ -7541,30 +7789,39 @@ const music = (() => {
     } catch { ctx = null; }
   };
   const lvl = () => vol * MUS_TRACKS[track].gain;
-  const tick = () => { if (!ctx) return; const T = MUS_TRACKS[track]; while (next < ctx.currentTime + 0.25) { steps[track](n % MUS_STEPS, Math.max(next, ctx.currentTime)); n++; next += T.dt; } };
-  return {
+  const tick = () => { if (!ctx) return; const T = MUS_TRACKS[track]; while (next < ctx.currentTime + 0.25) { steps[track](n % T.len, Math.max(next, ctx.currentTime)); n++; next += T.dt; } };
+  const api = {
     unlock,
     start(name = 'lobby') {
-      if (on && track === name) return; if (on) this.stop();
+      if (name === 'lobby') name = 'lob' + lob;
+      if (on && track === name) return;
+      const was = on; if (on) { clearInterval(timer); on = false; }
       unlock(); if (!ctx) return;
       track = name; if (!steps[name]) steps[name] = MUS_TRACKS[name].make(ctx, master);
-      on = true; n = 0; next = ctx.currentTime + 0.1; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(lvl(), ctx.currentTime + 0.6); tick(); timer = setInterval(tick, 40);
+      const T = MUS_TRACKS[name], now = ctx.currentTime, gap = was ? 0.18 : 0.05;
+      on = true; n = 0; next = now + gap; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(was ? master.gain.value : 0.0001, now);
+      if (was) master.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+      master.gain.setValueAtTime(0.0001, now + gap - 0.01); master.gain.linearRampToValueAtTime(lvl(), now + gap + (T.fast ? 0.04 : 0.5));
+      tick(); timer = setInterval(tick, 40);
     },
     stop() { if (!on) return; on = false; clearInterval(timer); if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.35); } },
     setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (ctx && on) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.05); } },
+    get lobby() { return lob; },
+    setLobby(i) { lob = Math.max(1, Math.min(4, i | 0)); try { localStorage.setItem('nexora_lobmus', String(lob)); } catch { /* ok */ } if (on && track.startsWith('lob')) this.start('lob' + lob); },
+    preview(i) { this.setLobby(i); if (!on) this.start('lobby'); },
     get playing() { return on; }, get ready() { return !!ctx && ctx.state === 'running'; }, get track() { return on ? track : null; },
     // renderiza a trilha inteira num buffer (para exportar como arquivo)
-    async render(loops = 1, name = 'lobby') {
-      const T = MUS_TRACKS[name], sr = 44100, len = Math.ceil(MUS_STEPS * T.dt * loops * sr) + sr * 2, oc = new OfflineAudioContext(2, len, sr);
+    async render(loops = 1, name = 'lob1') {
+      const T = MUS_TRACKS[name], sr = 44100, len = Math.ceil(T.len * T.dt * loops * sr) + sr * 2, oc = new OfflineAudioContext(2, len, sr);
       const comp = oc.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; const mg = oc.createGain(); mg.gain.value = 0.55; mg.connect(comp); comp.connect(oc.destination);
-      const st = T.make(oc, mg); for (let i = 0; i < MUS_STEPS * loops; i++) st(i % MUS_STEPS, 0.05 + i * T.dt);
+      const st = T.make(oc, mg); for (let i = 0; i < T.len * loops; i++) st(i % T.len, 0.05 + i * T.dt);
       return oc.startRendering();
     },
   };
+  return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-
-const APP_VER = 'v233';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v234';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -9117,6 +9374,11 @@ const sfx = (() => {
       } catch { ctx = null; }
     },
     tap() { tone(520, 760, 0.08, 'triangle'); },
+    // v234: entrada e saída de telas e cartas
+    slideIn() { noise(0.22, 500, 3200, 0.12, 0, 1.1); tone(380, 620, 0.12, 'triangle', 0.06, 0.06); },
+    slideOut() { noise(0.2, 3000, 450, 0.1, 0, 1.1); tone(560, 300, 0.12, 'triangle', 0.05); },
+    card() { noise(0.14, 1800, 5200, 0.1, 0, 1.4); tone(660, 990, 0.1, 'triangle', 0.08, 0.05); tone(990, 1320, 0.16, 'sine', 0.06, 0.11); },
+    cardOut() { noise(0.12, 4500, 1200, 0.08, 0, 1.4); tone(880, 520, 0.12, 'triangle', 0.06); },
     charge() { tone(120, 900, 1.8, 'sawtooth', 0.07); tone(90, 600, 1.8, 'sine', 0.1); },
     boom() { tone(300, 40, 0.7, 'sawtooth', 0.18); tone(900, 200, 0.5, 'triangle', 0.1); },
     item(i) { const b = [523, 659, 784, 1047][i % 4]; tone(b, b * 1.5, 0.28, 'triangle', 0.14); },
@@ -9200,6 +9462,7 @@ const unlockAudio = () => { music.unlock(); sfx.unlock(); gsfx.init(); };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlockAudio, { passive: true }));
 
 function show(name) {
+  { const pv = currentScreen; if (pv && pv !== name) { if (name === 'hero') sfx.card(); else if (pv === 'hero') sfx.cardOut(); else if (pv === 'game') sfx.slideOut(); else sfx.slideIn(); } }
   currentScreen = name; fitStage(); if (typeof closeWheel === 'function') { closeWheel('lb', true); closeWheel('g', true); }
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.dataset.screen !== name; });
   $('#scenery').classList.toggle('on', (name === 'lobby' || name === 'profile' || name === 'trail') && !!scenery);
@@ -9411,6 +9674,8 @@ function openSettings() {
     <p><b>Volume da música do jogo</b>: <span id="vol-n">${vol}</span>%</p>
     <input id="vol" type="range" min="0" max="100" value="${vol}" aria-label="Volume da música">
     <p class="hint">O volume vale para a música do lobby e para a da partida. Ele fica salvo.</p>
+    <p style="margin-top:12px"><b>Música do lobby</b></p>
+    <div id="lob-mus" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${MUS_LOBBY_NAMES.map((n, i) => `<button class="pill-btn d lm-b" data-i="${i + 1}" style="font-size:20px;padding:10px 4px">${n}</button>`).join('')}</div>
     <button id="mute-emo" class="pill-btn d" style="width:100%;margin-top:14px;font-size:24px;padding:10px 6px"></button>
     <button id="k3d-opt" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px"></button>
     <button id="hud-opt" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px">AJUSTAR BOTÕES (TAMANHO E POSIÇÃO)</button>
@@ -9485,6 +9750,8 @@ function openSettings() {
     sfx.tap(); applyHero(); renderLobby(); toast('Progresso zerado.');
     armed = false; rb.textContent = 'ZERAR TODO O PROGRESSO (TESTE)';
   };
+  const lmPaint = () => w.el.querySelectorAll('.lm-b').forEach((b) => { const on = +b.dataset.i === music.lobby; b.style.outline = on ? '3px solid #ffd24a' : 'none'; b.style.opacity = on ? '1' : '.7'; });
+  w.el.querySelectorAll('.lm-b').forEach((b) => { b.onclick = () => { sfx.tap(); music.preview(+b.dataset.i); lmPaint(); }; }); lmPaint();
   r.oninput = () => {
     $('#vol-n', w.el).textContent = r.value;
     store.update((st) => ({ ...st, settings: { ...st.settings, musicVolume: Number(r.value) / 100 } }));
