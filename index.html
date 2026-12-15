@@ -2754,24 +2754,40 @@ void main(){
 const A3X_FS = `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; out vec4 o;
-uniform int uMat; uniform float uOut; uniform float uSeed; uniform float uH;
+uniform int uMat; uniform float uOut; uniform float uSeed; uniform float uH; uniform vec3 uCol; uniform vec3 uCol2; uniform vec3 uEm; uniform vec3 uOutC;
 float h31(vec3 p){ p = fract(p * 0.3183099 + vec3(.1, .2, .3) + uSeed); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(p); p *= 2.03; a *= .5; } return s; }
 void main(){
-  if (uOut > 0.) { o = vec4(0.29, 0.10, 0.06, 1.); return; }
+  if (uOut > 0.) { o = vec4(uOutC, 1.); return; }
   vec3 n = normalize(vN); vec3 p = vP;
-  float sc = (uMat == 0) ? 0.30 : 0.55; vec3 q = p * sc; float e = 0.45;
+  float sc = (uMat == 0) ? 0.30 : 0.55; vec3 q = p * sc; float e = 0.45; float ga = (uMat == 0) ? 0.60 : (uMat == 3 ? 0.0 : (uMat == 1 ? 0.25 : 0.14));
   float b0 = fbm(q);
   vec3 g = vec3(fbm(q + vec3(e,0,0)) - b0, fbm(q + vec3(0,e,0)) - b0, fbm(q + vec3(0,0,e)) - b0) / e;
-  n = normalize(n - g * ((uMat == 0) ? 0.60 : 0.25));
+  n = normalize(n - g * ga);
   vec3 L = normalize(vec3(-0.5, 0.8, 0.5));
   float diff = max(dot(n, L), 0.);
   vec3 col;
   float top = smoothstep(.55, .85, vN.y);
-  if (uMat == 0) {
+  float spc = 0.05;
+  if (uMat == 2 || uMat == 5 || uMat == 6) {
+    float wear = fbm(p * 0.35 + 3.1), scr = smoothstep(.62, .78, fbm(vec3(p.x * 0.5, p.y * 0.12, p.z * 0.5)));
+    col = uCol * (0.82 + 0.34 * b0);
+    col = mix(col, uCol * 0.55, smoothstep(.55, .85, wear) * 0.6);
+    if (uMat == 6) { col = mix(col, vec3(.55, .28, .12), smoothstep(.5, .8, wear) * 0.7); spc = 0.45; } else col = mix(col, vec3(.55, .42, .30), scr * 0.45);
+    if (uMat == 5 && vN.z > 0.25) {
+      vec2 d2 = (p.xy - uEm.xy) / uEm.z; float dd = length(d2);
+      if (dd < 1.0) { col = (dd > 0.80) ? vec3(.07, .05, .05) : vec3(1., .80, .12);
+        if (dd < 0.80) { float ex = (abs(d2.x) < 0.13 && d2.y > -0.35 && d2.y < 0.52) ? 1. : 0.; float dot_ = (length(d2 - vec2(0., -0.58)) < 0.15) ? 1. : 0.; if (ex + dot_ > 0.) col = vec3(.07, .05, .05); } }
+    }
+  } else if (uMat == 3) {
+    float t = clamp(p.y / uH, 0., 1.); col = mix(uCol, uCol2, smoothstep(0., 1., t)) * (0.88 + 0.26 * b0); spc = 0.0;
+  } else if (uMat == 4) {
+    col = uCol * (0.80 + 0.36 * b0); float spk = step(0.975, h31(floor(p * 1.7))); col = mix(col, vec3(.97, .93, .62), spk * 0.85);
+    col = mix(col, uCol2, smoothstep(.55, .9, fbm(p * 0.22)) * 0.35);
+  } else if (uMat == 0) {
     float band = sin(p.y * 0.40 + fbm(p * 0.05) * 5.0) * 0.5 + 0.5;
     float band2 = sin(p.y * 1.25 + b0 * 3.) * 0.5 + 0.5;
     vec3 c1 = vec3(.95, .55, .24), c2 = vec3(.82, .36, .17), c3 = vec3(.66, .25, .12);
@@ -2786,12 +2802,13 @@ void main(){
     float rings = sin(p.y * 1.8 + gr * 6.) * 0.5 + 0.5;
     col = mix(vec3(.60, .33, .14), vec3(.88, .57, .28), rings * 0.55 + gr * 0.45);
     col *= 0.9 + 0.2 * fbm(p * 0.6);
-    col = mix(col, vec3(1., .82, .52) * (col.r + .25), top * 0.35);
+    col = mix(col, vec3(1., .82, .52) * (col.r + .25), top * 0.35); col *= uCol;
   }
+  if (uMat == 0) col *= uCol;
   float ao = mix(0.50, 1., smoothstep(0., uH * 0.38, p.y));
   vec3 amb = mix(vec3(.46, .26, .24), vec3(.80, .64, .60), n.y * .5 + .5);
   vec3 lit = col * (amb * ao * 0.95 + vec3(1., .93, .82) * diff * 0.80 * mix(0.7, 1., ao));
-  lit += vec3(1., .8, .6) * pow(max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.), 22.) * 0.05;
+  lit += vec3(1., .8, .6) * pow(max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.), 22.) * spc;
   float rim = pow(1. - max(n.z * 0.7 + n.y * 0.3, 0.), 3.); lit += vec3(.5, .25, .15) * rim * 0.08;
   o = vec4(lit, 1.);
 }`;
@@ -2806,7 +2823,7 @@ function a3xInit() {
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, A3X_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, A3X_FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     A3X.cv = cv; A3X.gl = gl; A3X.pr = pr;
-    A3X.u = {}; for (const k of ['uA', 'uC', 'uOut', 'uMat', 'uSeed', 'uH']) A3X.u[k] = gl.getUniformLocation(pr, k);
+    A3X.u = {}; for (const k of ['uA', 'uC', 'uOut', 'uMat', 'uSeed', 'uH', 'uCol', 'uCol2', 'uEm', 'uOutC']) A3X.u[k] = gl.getUniformLocation(pr, k);
     return true;
   } catch (e) { A3X.bad = true; console.warn('arena3dx', e && e.message); return false; }
 }
@@ -2839,25 +2856,29 @@ function a3xBox(M, cx, cy, cz, hx, hy, hz, r, amp, seed) {
   }
 }
 
-// desenha a malha M na área (w x h) do canvas 2D "ctx" (unidades do jogo); ufb = altura de tela do pé da frente; mat 0 = pedra, 1 = madeira
-function a3xDraw(ctx, M, w, h, ufb, mat, seed, H) {
-  const gl = A3X.gl, SC = A3X.SC, u = A3X.u, c = Math.cos(A3X.P), s = Math.sin(A3X.P);
+// desenha grupos de malhas G = [{ M, mat, seed, col, col2, em, out, oc }] na área (w x h) do canvas 2D "ctx"; ufb = altura de tela do pé da frente; mat 0 pedra, 1 madeira, 2 tinta/metal, 3 capim, 4 cacto, 5 barril vermelho, 6 ferro
+function a3xDrawG(ctx, G, w, h, ufb, H, pitch) {
+  const gl = A3X.gl, SC = A3X.SC, u = A3X.u, P0 = pitch || A3X.P, c = Math.cos(P0), s = Math.sin(P0);
   gl.viewport(0, 0, Math.ceil(w * SC), Math.ceil(h * SC)); gl.scissor(0, 0, A3X.W, A3X.H); gl.enable(gl.SCISSOR_TEST);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE);
   gl.useProgram(A3X.pr);
-  const vb = gl.createBuffer(), nb = gl.createBuffer(), ib = gl.createBuffer(), vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.P), gl.STATIC_DRAW); const lp = gl.getAttribLocation(A3X.pr, 'aP'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.N), gl.STATIC_DRAW); const ln = gl.getAttribLocation(A3X.pr, 'aN'); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(M.I), gl.STATIC_DRAW);
-  gl.uniform4f(u.uA, 2 / w, 0, 2 / h, 1 - 2 * (h - 2 + ufb) / h); gl.uniform3f(u.uC, c, s, 1 / 400);
-  gl.uniform1i(u.uMat, mat); gl.uniform1f(u.uSeed, (seed % 97) * 0.013); gl.uniform1f(u.uH, H);
-  gl.uniform1f(u.uOut, 1.5); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, M.I.length, gl.UNSIGNED_INT, 0);    // contorno (casco invertido)
-  gl.uniform1f(u.uOut, 0); gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, M.I.length, gl.UNSIGNED_INT, 0);        // peça
-  gl.deleteBuffer(vb); gl.deleteBuffer(nb); gl.deleteBuffer(ib); gl.deleteVertexArray(vao);
+  const lp = gl.getAttribLocation(A3X.pr, 'aP'), ln = gl.getAttribLocation(A3X.pr, 'aN'), B = [];
+  for (const g of G) {
+    const vb = gl.createBuffer(), nb = gl.createBuffer(), ib = gl.createBuffer(), vao = gl.createVertexArray(); B.push([vb, nb, ib, vao]);
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.M.P), gl.STATIC_DRAW); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.M.N), gl.STATIC_DRAW); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.M.I), gl.STATIC_DRAW);
+  }
+  gl.uniform4f(u.uA, 2 / w, 0, 2 / h, 1 - 2 * (h - 2 + ufb) / h); gl.uniform3f(u.uC, c, s, 1 / 400); gl.uniform1f(u.uH, H);
+  const setU = (g) => { gl.uniform1i(u.uMat, g.mat | 0); gl.uniform1f(u.uSeed, ((g.seed || 0) % 97) * 0.013); const k = g.col || [1, 1, 1], k2 = g.col2 || [1, 1, 1], e = g.em || [0, 0, 1]; gl.uniform3f(u.uCol, k[0], k[1], k[2]); gl.uniform3f(u.uCol2, k2[0], k2[1], k2[2]); gl.uniform3f(u.uEm, e[0], e[1], e[2]); const oc = g.oc || [0.29, 0.10, 0.06]; gl.uniform3f(u.uOutC, oc[0], oc[1], oc[2]); };
+  gl.cullFace(gl.FRONT); G.forEach((g, i) => { if (g.out === 0) return; gl.bindVertexArray(B[i][3]); setU(g); gl.uniform1f(u.uOut, g.out || 1.5); gl.drawElements(gl.TRIANGLES, g.M.I.length, gl.UNSIGNED_INT, 0); });   // contornos (casco invertido)
+  gl.cullFace(gl.BACK); G.forEach((g, i) => { gl.bindVertexArray(B[i][3]); setU(g); gl.uniform1f(u.uOut, 0); gl.drawElements(gl.TRIANGLES, g.M.I.length, gl.UNSIGNED_INT, 0); });   // peças
+  for (const b of B) { gl.deleteBuffer(b[0]); gl.deleteBuffer(b[1]); gl.deleteBuffer(b[2]); gl.deleteVertexArray(b[3]); }
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(A3X.cv, 0, A3X.H - Math.ceil(h * SC), Math.ceil(w * SC), Math.ceil(h * SC), 0, 0, w, h); ctx.restore();
 }
+function a3xDraw(ctx, M, w, h, ufb, mat, seed, H) { a3xDrawG(ctx, [{ M, mat, seed }], w, h, ufb, H); }
 
 // parede de arenito: 3 camadas empilhadas, levemente recuadas, com pedras soltas no topo e na frente
 function a3xWall(ctx, w, h, seed) {
@@ -2883,6 +2904,110 @@ function a3xFence(ctx, w, h) {
   a3xDraw(ctx, M, w, h, -(pd / 2 + 2.8) * sn, 1, 5, Ht);
 }
 
+// ---- peças genéricas: superfície de revolução, tubo varrido, rotação ----
+function a3xTris(M, base, W, rows) {                                     // costura uma grade W x rows de vértices em triângulos virados para fora
+  const P = M.P, nn = M.N;
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const v0 = base + j * W + i, v1 = v0 + 1, v2 = v0 + W, v3 = v2 + 1;
+    for (const t of [[v0, v1, v2], [v1, v3, v2]]) {
+      const ax = P[t[1] * 3] - P[t[0] * 3], ay = P[t[1] * 3 + 1] - P[t[0] * 3 + 1], az = P[t[1] * 3 + 2] - P[t[0] * 3 + 2], bx = P[t[2] * 3] - P[t[0] * 3], by = P[t[2] * 3 + 1] - P[t[0] * 3 + 1], bz = P[t[2] * 3 + 2] - P[t[0] * 3 + 2];
+      const gx = ay * bz - az * by, gy = az * bx - ax * bz, gz = ax * by - ay * bx;
+      if (gx * nn[t[0] * 3] + gy * nn[t[0] * 3 + 1] + gz * nn[t[0] * 3 + 2] >= 0) M.I.push(t[0], t[1], t[2]); else M.I.push(t[0], t[2], t[1]);
+    }
+  }
+}
+// barril/coluna: perfil [[raio, y], ...] de baixo para cima girado em torno do eixo Y em (cx, cz); sx/sz achatam; wob = ondulação
+function a3xLathe(M, prof, cx, cz, seg, sx, sz, wob, seed) {
+  const base = M.P.length / 3; seg = seg || 22; sx = sx || 1; sz = sz || 1;
+  for (let j = 0; j < prof.length; j++) {
+    const a = prof[Math.max(0, j - 1)], b = prof[Math.min(prof.length - 1, j + 1)]; let nr = b[1] - a[1], ny = -(b[0] - a[0]); const l = Math.hypot(nr, ny) || 1; nr /= l; ny /= l;
+    for (let i = 0; i <= seg; i++) {
+      const th = i / seg * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), w = wob ? 1 + wob * Math.sin(th * 7 + seed + prof[j][1] * 0.3) * 0.5 : 1, r = prof[j][0] * w;
+      M.P.push(cx + c * r * sx, prof[j][1], cz + sn * r * sz); const nx = c * nr / sx, nz = sn * nr / sz, ll = Math.hypot(nx, ny, nz) || 1; M.N.push(nx / ll, ny / ll, nz / ll);
+    }
+  }
+  a3xTris(M, base, seg + 1, prof.length);
+}
+// tubo varrido ao longo de pts [[x,y,z],...]: rad(t) = raio; flat = achatamento (lâmina); ribs = nº de gomos; rv = vetor que define a largura
+function a3xTube(M, pts, rad, seg, flat, ribs, ribAmp, rv) {
+  const base = M.P.length / 3, n = pts.length; seg = seg || 10; flat = flat || 1;
+  const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  for (let j = 0; j < n; j++) {
+    const a = pts[Math.max(0, j - 1)], b = pts[Math.min(n - 1, j + 1)], T = nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    let R = rv ? nrm(rv) : [0, 0, 1]; if (Math.abs(T[0] * R[0] + T[1] * R[1] + T[2] * R[2]) > 0.95) R = [1, 0, 0];
+    const N1 = nrm(crs(T, R)), N2 = nrm(crs(T, N1)), r0 = rad(j / (n - 1));
+    for (let i = 0; i <= seg; i++) {
+      const th = i / seg * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), r = r0 * (ribs ? 1 + ribAmp * Math.cos(th * ribs) : 1);
+      M.P.push(pts[j][0] + (N1[0] * c * flat + N2[0] * sn) * r, pts[j][1] + (N1[1] * c * flat + N2[1] * sn) * r, pts[j][2] + (N1[2] * c * flat + N2[2] * sn) * r);
+      const k = nrm([N1[0] * c / flat + N2[0] * sn, N1[1] * c / flat + N2[1] * sn, N1[2] * c / flat + N2[2] * sn]); M.N.push(k[0], k[1], k[2]);
+    }
+  }
+  a3xTris(M, base, seg + 1, n);
+}
+function a3xRotZ(M, from, ang, cx, cy) {                                 // gira (em torno de Z) os vértices criados desde "from"
+  const c = Math.cos(ang), s = Math.sin(ang);
+  for (let v = from; v < M.P.length / 3; v++) {
+    const x = M.P[v * 3] - cx, y = M.P[v * 3 + 1] - cy; M.P[v * 3] = cx + x * c - y * s; M.P[v * 3 + 1] = cy + x * s + y * c;
+    const nx = M.N[v * 3], ny = M.N[v * 3 + 1]; M.N[v * 3] = nx * c - ny * s; M.N[v * 3 + 1] = nx * s + ny * c;
+  }
+}
+const a3xMesh = () => ({ P: [], N: [], I: [] });
+const a3xHt = (h, d) => (h - 2 - d * Math.sin(A3X.P)) / Math.cos(A3X.P);   // altura 3D que cabe numa figura de altura h com profundidade d
+
+// caixote de madeira: corpo, tábuas do topo e da frente com folga, 4 pilares e X de reforço
+function a3xCrate(ctx, w, h) {
+  const sn = Math.sin(A3X.P), d = 26, Ht = a3xHt(h, d) - 4, hw = (w - 4) / 2, hz = d / 2, body = a3xMesh(), post = a3xMesh(), brace = a3xMesh();
+  a3xBox(body, 0, Ht / 2, 0, hw - 1.2, Ht / 2 - 0.4, hz - 1.2, 1.6, 0.35, 11);
+  for (let i = 0; i < 4; i++) a3xBox(body, 0, Ht + 0.2, -hz + 3.4 + i * (d - 6.8) / 3, hw - 1.6, 1.3, (d - 7) / 8, 0.7, 0.3, 20 + i);              // tábuas do topo
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) a3xBox(post, sx * (hw - 2.5), Ht / 2, sz * (hz - 2.5), 2.7, Ht / 2 + 0.6, 2.7, 1, 0.3, 30 + sx + sz);
+  for (const y of [Ht * 0.12, Ht * 0.88]) { a3xBox(post, 0, y, hz - 0.6, hw - 1, 2.3, 1.6, 0.8, 0.2, 40 + y); a3xBox(post, 0, y, -hz + 0.6, hw - 1, 2.3, 1.6, 0.8, 0.2, 44 + y); }
+  const f = brace.P.length / 3, ang = Math.atan2(Ht * 0.72, hw * 2 - 8);
+  a3xBox(brace, 0, Ht / 2, hz + 0.1, Math.hypot(hw * 2 - 8, Ht * 0.72) / 2, 1.9, 1.2, 0.7, 0.2, 50); a3xRotZ(brace, f, ang, 0, Ht / 2);
+  const f2 = brace.P.length / 3; a3xBox(brace, 0, Ht / 2, hz + 0.1, Math.hypot(hw * 2 - 8, Ht * 0.72) / 2, 1.9, 1.2, 0.7, 0.2, 51); a3xRotZ(brace, f2, -ang, 0, Ht / 2);
+  a3xDrawG(ctx, [{ M: body, mat: 1, seed: 3, col: [1.0, 0.95, 0.9], oc: [0.17, 0.08, 0.04] }, { M: post, mat: 1, seed: 7, col: [0.78, 0.62, 0.5], oc: [0.17, 0.08, 0.04] }, { M: brace, mat: 1, seed: 9, col: [0.85, 0.7, 0.55], oc: [0.17, 0.08, 0.04] }], w, h, -(hz + 1.3) * sn, Ht);
+}
+// barril de madeira com aros de ferro (red = barril explosivo: tinta vermelha, aros pretos e símbolo de perigo)
+function a3xBarrel(ctx, w, h, red) {
+  const sn = Math.sin(A3X.P), R = red ? 13.2 : 13.2, d = R * 2 + 2, Ht = a3xHt(h, d), body = a3xMesh(), band = a3xMesh();
+  const bulge = (y) => R * (1 - 0.14 * Math.pow(2 * y / Ht - 1, 2)), prof = [], pb = [];
+  for (let k = 0; k <= 14; k++) { const y = Ht * k / 14; prof.push([k === 0 || k === 14 ? bulge(y) * 0.92 : bulge(y), y]); }
+  prof.splice(0, 0, [0.01, 0]); prof.push([bulge(Ht) * 0.9, Ht], [bulge(Ht) * 0.74, Ht - 0.6], [bulge(Ht) * 0.74, Ht - 0.8], [0.01, Ht - 0.8]);   // tampa
+  a3xLathe(body, prof, 0, 0, 24, 1, 1, 0.012, 5);
+  for (const t of (red ? [0.1, 0.5, 0.9] : [0.14, 0.82])) { const y0 = Ht * (t - 0.05), y1 = Ht * (t + 0.05), q = []; for (let k = 0; k <= 4; k++) { const y = y0 + (y1 - y0) * k / 4, e = k === 0 || k === 4 ? 0.4 : 1.1; q.push([bulge(y) + e, y]); } a3xLathe(band, q, 0, 0, 24, 1, 1, 0, 1); }
+  const G = red ? [{ M: body, mat: 5, seed: 4, col: [0.86, 0.13, 0.10], em: [0, Ht * 0.52, Ht * 0.17], oc: [0.22, 0.03, 0.03] }, { M: band, mat: 6, seed: 2, col: [0.14, 0.12, 0.12], oc: [0.08, 0.05, 0.05] }]
+    : [{ M: body, mat: 1, seed: 6, col: [1.0, 0.88, 0.76], oc: [0.17, 0.08, 0.04] }, { M: band, mat: 6, seed: 2, col: [0.30, 0.26, 0.25], oc: [0.08, 0.05, 0.05] }];
+  a3xDrawG(ctx, G, w, h, -(R + 0.5) * sn, Ht);
+}
+// cacto saguaro: tronco com gomos, dois braços dobrados, flor no topo
+function a3xCactus(ctx, w, h) {
+  const sn = Math.sin(A3X.P), r = 5.6, d = r * 2, Ht = a3xHt(h, d) - 2, M = a3xMesh(), F = a3xMesh();
+  const trunk = []; for (let k = 0; k <= 16; k++) trunk.push([0, Ht * k / 16, 0]);
+  a3xTube(M, trunk, (t) => r * (1 - 0.1 * t) * Math.sqrt(Math.max(0.02, 1 - Math.pow(Math.max(0, (t - 0.9) / 0.1), 2))) * (t < 0.04 ? 1.1 : 1), 14, 1, 7, 0.1);
+  const arm = (sg, y0, up) => { const pts = [], R0 = 3.6; for (let k = 0; k <= 12; k++) { const t = k / 12; let x, y; if (t < 0.5) { const u = t / 0.5; x = sg * (r * 0.5 + u * 10.5); y = y0 + Math.sin(u * 1.2) * 1.2; } else { const u = (t - 0.5) / 0.5; x = sg * (r * 0.5 + 10.5 + Math.sin(u * 1.1) * 1.6); y = y0 + 1.4 + u * up; } pts.push([x, y, 0.3]); }
+    a3xTube(M, pts, (t) => R0 * Math.sqrt(Math.max(0.02, 1 - Math.pow(Math.max(0, (t - 0.86) / 0.14), 2))) * (1 - 0.1 * t), 12, 1, 5, 0.1); };
+  arm(-1, Ht * 0.38, Ht * 0.26); arm(1, Ht * 0.5, Ht * 0.2);
+  a3xBox(F, 0.8, Ht + 1.6, 0.4, 2.2, 1.8, 2.2, 1.6, 0.2, 5);
+  a3xDrawG(ctx, [{ M, mat: 4, seed: 8, col: [0.20, 0.55, 0.22], col2: [0.42, 0.68, 0.28], oc: [0.04, 0.14, 0.07] }, { M: F, mat: 2, seed: 3, col: [1.0, 0.35, 0.55], oc: [0.30, 0.04, 0.14] }], w, h, -(r + 0.3) * sn, Ht);
+}
+// pedra grande: 4 blocos de arenito arredondados, amontoados
+function a3xRock(ctx, w, h) {
+  const sn = Math.sin(A3X.P), d = 34, Ht = a3xHt(h, d), M = a3xMesh(), hx = (w - 6) / 2;
+  const R = a3rng(77), bl = [[0, 0.36, 2, hx * 0.80, 0.36, 0.52], [-hx * 0.34, 0.30, -1, hx * 0.55, 0.30, 0.42], [hx * 0.38, 0.27, -2, hx * 0.5, 0.27, 0.40], [hx * 0.05, 0.62, -3, hx * 0.42, 0.20, 0.30]];
+  bl.forEach((b, i) => a3xBox(M, b[0], Ht * (i === 3 ? 0.6 : b[1]) , b[2], b[3], Ht * b[4], d * b[5] * 0.5 + 2, 3 + R() * 1.5, 1.6, 60 + i * 7));
+  a3xDrawG(ctx, [{ M, mat: 0, seed: 12, col: [0.93, 0.86, 0.83] }], w, h, -(d * 0.26 + 4) * sn, Ht);
+}
+// moita de capim seco: ~36 lâminas curvas em leque (base escura, ponta dourada)
+function a3xBush(ctx, w, h) {
+  const sn = Math.sin(A3X.P), Ht = a3xHt(h, 8) - 3, M = a3xMesh(), R = a3rng(913);
+  for (let i = 0; i < 80; i++) {
+    const ang = (i / 80) * Math.PI * 2 + R() * 0.5, rr = Math.sqrt(R()) * 11, bx = Math.cos(ang) * rr * 1.25, bz = Math.sin(ang) * rr * 0.5, len = Ht * (0.55 + R() * 0.45) * (1 - rr / 40);
+    const lean = (0.18 + R() * 0.55) * (bx >= 0 ? 1 : -1) * (0.5 + Math.abs(bx) / 14), lz = (R() - 0.5) * 0.35, pts = [];
+    for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([bx + lean * len * t * t * 1.1, len * t * (1 - 0.1 * t), bz + lz * len * t * t]); }
+    a3xTube(M, pts, (t) => 2.0 * (1 - t) + 0.15, 4, 0.3, 0, 0, [0, 0, 1]);
+  }
+  a3xDrawG(ctx, [{ M, mat: 3, seed: 21, col: [0.62, 0.45, 0.16], col2: [1.0, 0.86, 0.42], out: 0.9, oc: [0.22, 0.13, 0.03] }], w, h, -6 * sn, Ht);
+}
+
 // atlas = o de antes (cactos, pedras, barris, caixas, arbustos) com paredes e cercas refeitas em 3D
 function a3xAtlas(ar) {
   const cv = a3Atlas(ar); if (!a3xInit()) return cv;
@@ -2891,6 +3016,8 @@ function a3xAtlas(ar) {
   try {
     for (const k of ['wS', 'wM', 'wL', 'wQ', 'wV', 'wH']) cell(k, (c, w, h) => a3xWall(c, w, h, k.charCodeAt(1)));
     cell('f', a3xFence);
+    cell('c', (c, w, h) => a3xCrate(c, w, h)); cell('b', (c, w, h) => a3xBarrel(c, w, h, false)); cell('x', (c, w, h) => a3xBarrel(c, w, h, true));
+    cell('k', a3xCactus); cell('r', a3xRock); cell('g', a3xBush);
   } catch (e) { console.error('a3xAtlas', e && e.stack); }
   return cv;
 }
@@ -8077,7 +8204,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v237';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v238';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
