@@ -411,6 +411,7 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 /* v233: centraliza cada modelo no pedestal do lobby (centro do corpo medido em 642px) */
 #lb-hugi .h3c[data-k="hugi"] { translate: 17px 0; } #lb-hugi .h3c[data-k="katsun"] { translate: 11px 0; } #lb-hugi .h3c[data-k="negrito"] { translate: 9px 0; }
 #lb-hugi .h3c[data-k="bangue"] { translate: 10px 0; } #lb-hugi .h3c[data-k="noctus"] { translate: -22px 0; } #lb-hugi .h3c[data-k="drak"] { translate: 8px 0; }
+#hr-hugi.lk { filter: brightness(.62) saturate(.4); }
 #hr-hugi .h3c[data-k="hugi"] { height: 78%; bottom: 0%; }
 #pr-hugi .h3c[data-k="hugi"] { height: 94%; }
 .hgx .h3c[data-k="katsun"] { height: 100%; bottom: -3%; aspect-ratio: 1 / 1; }
@@ -418,7 +419,7 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 .hgx .h3c[data-k="drak"] { height: 106%; bottom: -5%; aspect-ratio: 1 / 1; }
 #hr-hugi .h3c[data-k="drak"] { height: 82%; bottom: 0%; }
 #pr-hugi .h3c[data-k="drak"] { height: 98%; }
-#hr-hugi .h3c[data-k="noctus"] { height: 82%; bottom: 0%; }
+#hr-hugi .h3c[data-k="noctus"] { height: 82%; bottom: 0%; translate: -5% 0; }
 #pr-hugi .h3c[data-k="noctus"] { height: 98%; }
 .hgx .h3c[data-k="negrito"] { height: 104%; bottom: -3%; aspect-ratio: 588 / 612; }
 #hr-hugi .h3c[data-k="negrito"] { height: 74%; bottom: 0%; }
@@ -3776,10 +3777,15 @@ function drawHugi3D(ctx, x, y, a, ph, mv, now, alpha) {
 // as vagas da interface (lobby, herói, perfil, resultado) copiam esse canvas. Assim a animação roda sozinha em qualquer ângulo de giro.
 // Se o WebGL ou o arquivo nx-bangue.glb falhar, a interface cai nos quadros pré-renderizados (atlas bangue3d-idle / bangue3d-spin).
 const LIVE_OPEN = [];   // v233: o navegador do celular só aguenta ~8-16 contextos WebGL; passou disso derruba os mais antigos (tela branca no lobby). Mantemos no máximo LIVE_MAX abertos e fechamos o menos usado.
-const LIVE_MAX = 7;
+let LIVE_MAX = 7;
+const liveCap = (n) => { LIVE_MAX = n; while (LIVE_OPEN.length > LIVE_MAX) LIVE_OPEN.shift().dispose(); };
+// v249: os bytes do GLB ficam num cache compartilhado (lobby e partida usam o mesmo arquivo) — antes cada contexto baixava 5 MB de novo (ate 5 s no celular)
+const GLB_BUF = new Map();
+const glbBuf = (url) => { let p = GLB_BUF.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); }); p.catch(() => GLB_BUF.delete(url)); GLB_BUF.set(url, p); while (GLB_BUF.size > 3) GLB_BUF.delete(GLB_BUF.keys().next().value); } return p; };
+const liveDisposeBy = (fn) => { for (const v of LIVE_OPEN.slice()) if (fn(v)) { const i = LIVE_OPEN.indexOf(v); if (i >= 0) LIVE_OPEN.splice(i, 1); v.dispose(); } };
 const makeLive = (url, cam, W, Hh) => {
   const DUR = 6.4;
-  const o = { ready: false, failed: false, loading: false, cv: null, W, H: Hh };
+  const o = { ready: false, failed: false, loading: false, cv: null, W, H: Hh, url };
   let gl, pr, J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
   const comp = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
   const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
@@ -3819,7 +3825,7 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
   function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
   async function load() {
     prims = []; texs = []; chans = []; parent = []; U = {};
-    const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(12, true);
+    const buf = await glbBuf(url), dv = new DataView(buf), jl = dv.getUint32(12, true);
     J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); BIN = new Uint8Array(buf, 20 + jl + 8);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; o.cv = cv;
     gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: true }); if (!gl) throw new Error('sem webgl2');
@@ -3835,9 +3841,13 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const idx = acc(pm.indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       prims.push({ ni, vao, n: idx.length, it: J.accessors[pm.indices].componentType === 5125 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, mat: J.materials[pm.material], skin: nd.skin });
     }); });
-    for (const im of J.images) { const bv = J.bufferViews[im.bufferView], blob = new Blob([BIN.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength)], { type: im.mimeType });
-      const bm = await createImageBitmap(blob, { premultiplyAlpha: 'none' }), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D);
+    const MAXT = Hh >= 400 ? 1024 : 512;   // v249: textura reduzida (era 2048): decodifica/envia 4x mais rapido e gasta 4x menos memoria de video
+    const bms = await Promise.all(J.images.map((im) => { const bv = J.bufferViews[im.bufferView], u8 = BIN.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([u8], { type: im.mimeType });
+      let w = 0, h = 0; if (u8[1] === 0x50) { const d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); w = d.getUint32(16); h = d.getUint32(20); }
+      const op = { premultiplyAlpha: 'none' }; if (w > MAXT) { op.resizeWidth = MAXT; op.resizeHeight = Math.max(1, Math.round(h * MAXT / w)); op.resizeQuality = 'medium'; }
+      return createImageBitmap(blob, op); }));
+    for (const bm of bms) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); if (bm.close) bm.close();
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); texs.push(t); }
     const an = J.animations[0]; chans = an.channels.map(c => { const s = an.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, t: acc(s.input), v: acc(s.output) }; });
     J.nodes.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i)); parent.length = J.nodes.length; for (let i = 0; i < parent.length; i++) if (parent[i] == null) parent[i] = -1;
@@ -3847,6 +3857,7 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
     gl.activeTexture(gl.TEXTURE0); o.ready = true;
   }
   o.dispose = () => { try { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* ok */ } o.ready = false; o.loading = false; };
+  o.warm = () => { glbBuf(url).catch(() => {}); };
   o.init = () => { if (o.loading) return; o._need = true;
     const i = LIVE_OPEN.indexOf(o); if (i >= 0) LIVE_OPEN.splice(i, 1); LIVE_OPEN.push(o);                       // mais recente no fim
     while (LIVE_OPEN.length > LIVE_MAX) { const v = LIVE_OPEN.shift(); if (v !== o) v.dispose(); }
@@ -8995,7 +9006,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v248';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v249';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -10637,6 +10648,10 @@ const unlockAudio = () => { music.unlock(); sfx.unlock(); gsfx.init(); };
 
 function show(name) {
   { const pv = currentScreen; if (pv && pv !== name) { if (name === 'hero') sfx.card(); else if (pv === 'hero') sfx.cardOut(); else if (pv === 'game') sfx.slideOut(); else sfx.slideIn(); } }
+  { const pv = currentScreen;   // v249: contexto WebGL e memoria de video sao poucos no celular; entrando na partida solta os do lobby e voltando solta os da partida (evita a tela branca)
+    if (name === 'game' && pv !== 'game') { liveDisposeBy((v) => v.W >= 500); liveCap(7); }
+    else if (pv === 'game' && name !== 'game') { liveDisposeBy((v) => v.W < 500); liveCap(4); }
+    else if (!pv) liveCap(4); }
   currentScreen = name; fitStage(); if (typeof closeWheel === 'function') { closeWheel('lb', true); closeWheel('g', true); }
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.dataset.screen !== name; });
   $('#scenery').classList.toggle('on', (name === 'lobby' || name === 'profile' || name === 'trail') && !!scenery);
@@ -10647,6 +10662,14 @@ function show(name) {
   $('#actors').classList.toggle('on', name === 'lobby' && !!actors);
   if (actors) { if (name === 'lobby') actors.start(); else actors.stop(); }
   syncLobbyHugi();
+  if (name === 'lobby') schedPrefetch();
+}
+
+let prefSched = false;
+function schedPrefetch() {   // v249: baixa os modelos 3D em segundo plano (um por vez) para o heroi aparecer na hora na selecao
+  if (prefSched) return; prefSched = true; const sl = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => { try { const c = navigator.connection; if (c && c.saveData) return; await sl(6000); const sel = store.get().selectedHero, ks = Object.keys(LIVE3), order = ks.includes(sel) ? [sel, ...ks.filter((k) => k !== sel)] : ks;
+    for (const k of order) { while (currentScreen === 'game') await sl(4000); try { const r = await fetch(LIVE3[k].url); await r.arrayBuffer(); } catch (e) { /* offline */ } await sl(1200); } } catch (e) { /* ok */ } })();
 }
 
 const heroName = (id) => HEROES[id].name;
@@ -11256,7 +11279,8 @@ function hg3Bind(root) {                                               // arrast
 function hg3Draw(root, now) {
   const S = root._h3, H = H3D[S.k], ims = hg3Imgs(S.k); let im, f;
   const LV = H.live && LIVE3[S.k];
-  if (LV && LV.ready) {                                           // Banguê ao vivo: animação própria rodando, independente do ângulo do giro (1 quadro de 15° = π/12)
+  if (LV && LV.ready) {
+    if (!S.drag) { if (now - (S.lt || 0) < 30) return; S.lt = now; }   // v249: heroi 3D a ~30 quadros/s (metade do custo no celular)                                           // Banguê ao vivo: animação própria rodando, independente do ângulo do giro (1 quadro de 15° = π/12)
     if (S.cv.width !== LV.W) { S.cv.width = LV.W; S.cv.height = LV.H; }
     if (LV.draw(now / 1000, S.yaw * Math.PI / 12)) { S.cx.clearRect(0, 0, LV.W, LV.H); S.cx.drawImage(LV.cv, 0, 0); S.fk = ''; return; }
   }
@@ -11365,19 +11389,19 @@ function stepHero(d) {   // v233: setas da tela do herói (anterior / próximo),
   const ids = CARD_ORDER, i = ids.indexOf(focusHero); if (i < 0) return;
   sfx.tap(); openHero(ids[(i + d + ids.length) % ids.length]);
 }
-function openHero(id) { focusHero = id; $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
+function openHero(id) { focusHero = id; { const ids = CARD_ORDER, i = ids.indexOf(id); if (i >= 0) for (const d of [1, -1]) { const L = LIVE3[ids[(i + d + ids.length) % ids.length]]; if (L) L.warm(); } } $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
 
-const HR_FIT = { hugi: [0.885, 65.3], drak: [0.85, 79.9], jubi: [0.832, 69.5], noctus: [0.96, 40], kairo: [1.165, -64.4], bangue: [1.156, -64], negrito: [1.16, -64.2], katsun: [1.16, -64.2] };
+const HR_FIT = { hugi: [1.158, -64.8], drak: [1.276, -73.4], jubi: [0.973, 23.4], noctus: [1.461, -123.9], kairo: [0.975, 22.6], bangue: [1.156, -64], negrito: [1.16, -64.2], katsun: [1.16, -64.2] };   // v249: medido na tela: todos com topo/pé iguais ao Banguê (referência)
 const HR_FIT_L = { hugi: [1.218, -80.1], drak: [1.186, -65.5], jubi: [1.198, -69.5], noctus: [1.156, -64] };   // herói BLOQUEADO: usa a imagem parada (sem a animação por camadas), que tem outro enquadramento   // [escala, deslocamento Y] da arte do herói na tela do herói: todos com o topo logo abaixo da raridade e a mesma altura
 function renderHero(burst, prev) {
   const s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], I = HERO_INFO[id];
   const D = heroDetail(id, h.level), up = h.unlocked && !H.soon ? nextUpgrade(s, id) : null, dn = up ? dmgNext(id, h.level) : null;
   const sc = $('#s-hero'); sc.style.setProperty('--rc', I.col);
-  { const f = (!h.unlocked && HR_FIT_L[id]) || HR_FIT[id] || [1, 0]; sc.style.setProperty('--fk', f[0]); sc.style.setProperty('--fy', f[1] + 'px'); }
+  { const f = HR_FIT[id] || [1, 0]; sc.style.setProperty('--fk', f[0]); sc.style.setProperty('--fy', f[1] + 'px'); }
   $('#hr-name').textContent = H.name.toUpperCase(); $('#hr-rar').textContent = I.rar;
   $('#hr-desc').textContent = I.desc;
   $('#hr-img').src = A['sprite-' + id] || '';
-  const isH = h3k(id) && h.unlocked, isJ = jbOld(id) && h.unlocked, isD = dkOld(id) && h.unlocked, isN = nxOld(id) && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
+  const isH = !!h3k(id), isJ = jbOld(id) && h.unlocked, isD = dkOld(id) && h.unlocked, isN = nxOld(id) && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').classList.toggle('lk', isH && !h.unlocked); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
   $('#hr-img').style.filter = h.unlocked ? '' : 'grayscale(1) brightness(.55)';
   $('#hr-imp').innerHTML = `${ICON.impulse}<span>${fmt(s.impulse)}</span>`; $('#hr-coin').innerHTML = `${ICON.coin}<span>${fmt(s.coins)}</span>`;
   { const eb = $('#hr-emotes'); eb.firstElementChild.src = A['emotes-logo'] || ''; eb.onclick = () => { sfx.tap(); openEmotes(id); }; const P = { hugi: [756, 96], jubi: [766, 84], drak: [742, 92], noctus: [722, 112] }[id] || [740, 90]; eb.style.setProperty('--ex', P[0] + 'px'); eb.style.setProperty('--ey', P[1] + 'px'); }
