@@ -4020,7 +4020,54 @@ function bangueMods(ph, idle, stg, su, tm) {
   }
   return m;
 }
-const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3, noctus: NOC3, drak: DRL };
+
+// Jubi (GLB "Nexora_Jubi_Animado", Mixamo + Hair_*): lobby (JBL) e partida (JBM). Maga: corrida leve e inclinada, mechas balançando, mão direita empurra a onda (stg 1..3), Super de braços erguidos (su 0..1)
+const JBL = makeLive('nx-jubi.glb', { l: -0.58, r: 0.58, b: -0.1, t: 1.06 }, 588, 588);
+const JBM = makeLive('nx-jubi.glb', { l: -122 / 205, r: 118 / 205, b: -28 / 205 - 0.09, t: 212 / 205 - 0.09 }, 256, 256);
+function jubiMods(ph, idle, stg, su, tm) {
+  const s = Math.sin(ph), c = Math.cos(ph), m = {};
+  m['mixamorig:Hips'] = { rx: idle ? 0.02 : 0.07, ry: idle ? 0 : 0.11 * s, rz: idle ? 0 : 0.04 * c, t: [0, idle ? 0 : -0.03 + 0.035 * Math.abs(s), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.03, ry: idle ? 0 : -0.06 * s };
+  m['mixamorig:Head'] = { rx: idle ? 0 : -0.05, ry: idle ? 0 : 0.04 * s };
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    const p = ph + (sg > 0 ? 0 : Math.PI), sp = Math.sin(p), cp = Math.cos(p);
+    if (!idle) { m['mixamorig:' + side + 'UpLeg'] = { rx: -0.9 * sp + 0.08 }; m['mixamorig:' + side + 'Leg'] = { rx: 0.2 + 1.05 * Math.pow(Math.max(0, cp), 1.1) }; m['mixamorig:' + side + 'Foot'] = { rx: 0.35 * sp - 0.25 * Math.max(0, cp) };
+      m['mixamorig:' + side + 'Arm'] = { rx: 0.8 * sp - 0.1 }; m['mixamorig:' + side + 'ForeArm'] = { rx: -0.9 - 0.2 * sp }; }
+  }
+  for (const sd of ['BL', 'BC', 'BR']) for (let k = 1; k <= 3; k++) m['Hair_' + sd + '_' + k] = { rx: idle ? 0.04 * Math.sin(tm * 2 - k) : 0.28 + 0.1 * Math.sin(ph * 2 - k * 0.7), rz: (idle ? 0.03 : 0.08) * Math.sin((idle ? tm * 1.6 : ph) + k) };
+  if (stg) { const A = { 1: [0.4, 0.2], 2: [-1.45, 0.1], 3: [-0.7, 0.05] }[stg]; m['mixamorig:RightArm'] = { rx: A[0], ry: A[1] }; m['mixamorig:RightForeArm'] = { rx: stg === 2 ? -0.15 : -0.7 }; m['mixamorig:Spine1'] = { rx: stg === 2 ? 0.1 : 0, ry: stg === 2 ? -0.2 : 0.1 }; }
+  if (su > 0) {
+    const up = su < 0.45 ? Math.min(1, su / 0.25) : Math.max(0.2, 1 - (su - 0.45) / 0.3), sl = su >= 0.45 ? Math.min(1, (su - 0.45) / 0.15) : 0;
+    m['mixamorig:RightArm'] = { rx: -2.0 * up, ry: 0.15 }; m['mixamorig:LeftArm'] = { rx: -2.0 * up, ry: -0.15 }; m['mixamorig:RightForeArm'] = { rx: -0.15 }; m['mixamorig:LeftForeArm'] = { rx: -0.15 };
+    m['mixamorig:Hips'] = { rx: -0.06 * up + 0.2 * sl, rz: 0, t: [0, 0.03 * up, 0] };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: -0.04 * up + 0.08 * sl };
+  }
+  return m;
+}
+// Kairo (GLB "Nexora_Kairo_Animado", Mixamo): lutador. Corrida pesada e firme, socos alternando as mãos (stg 1..3, hand 0/1), Salto Titânico (su 0..1: braços para o alto, depois pancada no chão)
+const KAL = makeLive('nx-kairo.glb', { l: -0.62, r: 0.62, b: -0.1, t: 1.06 }, 588, 588);
+const KAM = makeLive('nx-kairo.glb', { l: -134 / 205, r: 130 / 205, b: -28 / 205 - 0.09, t: 212 / 205 - 0.09 }, 256, 256);
+function kairoMods(ph, idle, stg, hand, su, tm) {
+  const s = Math.sin(ph), c = Math.cos(ph), m = {};
+  m['mixamorig:Hips'] = { rx: idle ? 0.03 : 0.07, ry: idle ? 0 : 0.1 * s, rz: idle ? 0 : 0.05 * c, t: [0, idle ? 0 : -0.04 + 0.04 * Math.abs(s), 0] };
+  for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: idle ? 0.01 : 0.03, ry: idle ? 0 : -0.07 * s };
+  m['mixamorig:Head'] = { rx: idle ? 0 : -0.05, ry: idle ? 0 : 0.04 * s };
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    const p = ph + (sg > 0 ? 0 : Math.PI), sp = Math.sin(p), cp = Math.cos(p);
+    if (!idle) { m['mixamorig:' + side + 'UpLeg'] = { rx: -0.85 * sp + 0.08 }; m['mixamorig:' + side + 'Leg'] = { rx: 0.2 + 1.0 * Math.pow(Math.max(0, cp), 1.1) }; m['mixamorig:' + side + 'Foot'] = { rx: 0.35 * sp - 0.25 * Math.max(0, cp) };
+      m['mixamorig:' + side + 'Arm'] = { rx: 0.9 * sp - 0.1, rz: -0.12 * sg }; m['mixamorig:' + side + 'ForeArm'] = { rx: -1.2 - 0.2 * sp }; }
+  }
+  if (stg) { const A = { 1: [0.6, 0.15], 2: [-1.5, 0.15], 3: [-0.7, 0.1] }[stg], side = hand ? 'Left' : 'Right'; m['mixamorig:' + side + 'Arm'] = { rx: A[0], ry: (hand ? -1 : 1) * A[1] }; m['mixamorig:' + side + 'ForeArm'] = { rx: stg === 2 ? -0.15 : -0.9 }; m['mixamorig:Spine1'] = { rx: stg === 2 ? 0.1 : 0, ry: (hand ? 1 : -1) * (stg === 2 ? 0.3 : -0.14) }; }
+  if (su > 0) {
+    const up = su < 0.5 ? Math.min(1, su / 0.3) : Math.max(0.1, 1 - (su - 0.5) / 0.25), sl = su >= 0.5 ? Math.min(1, (su - 0.5) / 0.2) : 0;
+    m['mixamorig:RightArm'] = { rx: -2.3 * up + 0.6 * sl, ry: 0.1 }; m['mixamorig:LeftArm'] = { rx: -2.3 * up + 0.6 * sl, ry: -0.1 }; m['mixamorig:RightForeArm'] = { rx: -0.2 - 0.6 * sl }; m['mixamorig:LeftForeArm'] = { rx: -0.2 - 0.6 * sl };
+    m['mixamorig:Hips'] = { rx: -0.05 * up + 0.3 * sl, rz: 0, t: [0, 0.02 * up, 0] };
+    for (const n of ['LeftUpLeg', 'RightUpLeg']) m['mixamorig:' + n] = { rx: -0.5 * up }; for (const n of ['LeftLeg', 'RightLeg']) m['mixamorig:' + n] = { rx: 0.7 * up };
+    for (const n of ['Spine', 'Spine1', 'Spine2']) m['mixamorig:' + n] = { rx: -0.04 * up + 0.14 * sl };
+  }
+  return m;
+}
+const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3, noctus: NOC3, drak: DRL, jubi: JBL, kairo: KAL };
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
 // Malha deformável em WebGL (corpo respira, rabo de cavalo, mechas e mão acenando) + efeitos em canvas 2D
@@ -4418,7 +4465,7 @@ const GM_K2D = GM_WALK.katsun, GM_K3D = { key: 'sprite-katsun3dwalk', cw: 240, c
   cima: { row: 2, n: 6, idle: 6, shoot: 10, scale: 0.33, ax: 122, fps: 11, bob: 0 }, baixo: { row: 3, n: 6, idle: 6, shoot: 13, scale: 0.33, ax: 122, fps: 11, bob: 0 } };
 const k3dMode = () => 2;   // v236: só existe o 3D ao vivo (2D e "3D em fotos" foram descartados, exceto Jubi e Kairo)   // 0 = boneco 2D, 1 = Katsun 3D em imagens, 2 = Katsun 3D AO VIVO (giro livre de 360°; padrão)
 function k3dSync(sp) { KR3.init(); }
-const LIVE_BY = { hugi: HR3, drak: DRM, noctus: NOR3, katsun: KR3, negrito: NR3, bangue: BR3 };   // heróis com modelo 3D ao vivo (jogador e bots)
+const LIVE_BY = { hugi: HR3, drak: DRM, noctus: NOR3, katsun: KR3, negrito: NR3, bangue: BR3, jubi: JBM, kairo: KAM };   // heróis com modelo 3D ao vivo (jogador e bots)
 function liveWarm(id) { const L = LIVE_BY[id]; if (L) L.init(); }
 GM_WALK.negrito = Object.assign({}, GM_WALK.kairo, { key: 'sprite-negritowalk' });
 for (const k of Object.keys(LIVE_BY)) delete GM_WALK[k];   // v236: sem folhas de andar 2D para quem tem 3D ao vivo (só Jubi e Kairo seguem em 2D)
@@ -4969,6 +5016,7 @@ function createGame(host, A, hooks) {
     } else if (hero.id === 'noctus') {                             // Portal do Abismo
       nocCata(hero, d[0], d[1], nocAimLen(dir ? dist : null, NS.R, hero));
     } else if (hero.id === 'jubi') {                               // invoca o lobo ao lado dela
+      hero.jbSupT = performance.now(); hero.fireT = performance.now();
       const w = D.jubi.super.wolf; let px = hero.x + hero.face * 26, py = hero.y, placed = false;
       if (dir && dist != null) {                                   // arrastou: o lobo é lançado até a distância escolhida (até 200 px), no ponto livre mais longe
         for (let L = jubiLen(dist); L >= 0; L -= 4) { const tx = hero.x + d[0] * L, ty = hero.y + d[1] * L; if (!circleHitsSolid(grid, tx, ty, GM_WOLF.r)) { px = tx; py = ty; placed = true; break; } }
@@ -6983,6 +7031,38 @@ function createGame(host, A, hooks) {
       if (DRM.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.88; ctx.drawImage(DRM.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
       ctx.restore(); return;
     }
+    if (h.id === 'jubi' && k3dLive(h)) JBM.init();
+    if (h.id === 'jubi' && k3dLive(h) && JBM.ready) {            // Drak 3D ao vivo: corrida firme (tronco quase reto), arranhões alternando as mãos, Garra de Brasa com os braços à frente
+      const z = h._jb3 || (h._jb3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false, hand: 0, lf: 0 });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 15)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
+      if (h.fireT && h.fireT !== z.lf) { z.lf = h.fireT; z.hand ^= 1; }
+      const now = performance.now(), suT = h.jbSupT ? (now - h.jbSupT) / 1000 : 9, su = suT < 0.7 ? suT / 0.7 : 0, shT = h.fireT && !su ? (now - h.fireT) / 1000 : 9, stg = shT < 0.07 ? 1 : shT < 0.17 ? 2 : shT < 0.34 ? 3 : 0, tm = now / 1000;
+      const mods = lerpMods(jubiMods(0, true, stg, su, tm), jubiMods(h.walk * Math.PI / 3, false, stg, su, tm), z.b);
+      if (JBM.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.86; ctx.drawImage(JBM.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
+    if (h.id === 'kairo' && k3dLive(h)) KAM.init();
+    if (h.id === 'kairo' && k3dLive(h) && KAM.ready) {            // Drak 3D ao vivo: corrida firme (tronco quase reto), arranhões alternando as mãos, Garra de Brasa com os braços à frente
+      const z = h._ka3 || (h._ka3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false, hand: 0, lf: 0 });
+      const dtl = Math.min(0.05, Math.max(0, t - z.t)); z.t = t;
+      let ta = null;
+      if (h === hero) { if (h.lookHold > 0 && h.look && (h.look[0] || h.look[1])) ta = Math.atan2(h.look[1], h.look[0]); else if (h.moving) ta = Math.atan2(Math.cos(h.yaw * Math.PI / 180), -Math.sin(h.yaw * Math.PI / 180)); }
+      else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
+      z.px = h.x; z.py = h.y;
+      if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 15)); }
+      z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
+      if (h.fireT && h.fireT !== z.lf) { z.lf = h.fireT; z.hand ^= 1; }
+      const now = performance.now(), suT = 9, su = h.dash && h.dash.dur ? Math.max(0.02, Math.min(0.999, h.dash.t / h.dash.dur)) : 0, shT = h.fireT && !su ? (now - h.fireT) / 1000 : 9, stg = shT < 0.07 ? 1 : shT < 0.17 ? 2 : shT < 0.34 ? 3 : 0, tm = now / 1000;
+      const mods = lerpMods(kairoMods(0, true, stg, z.hand, su, tm), kairoMods(h.walk * Math.PI / 3, false, stg, z.hand, su, tm), z.b);
+      if (KAM.draw(0, z.yaw, { rest: true, pitch: Math.PI / 4, mods })) { const k = GM_K3D.esq.scale * 0.92; ctx.drawImage(KAM.cv, 0, 0, 256, 256, x - GM_K3D.ax * k, y - GM_K3D.ay * k, 240 * k, 240 * k); }
+      ctx.restore(); return;
+    }
     if (h.id === 'noctus' && k3dLive(h)) NOR3.init();
     if (h.id === 'noctus' && k3dLive(h) && NOR3.ready) {         // Noctus 3D ao vivo: corrida furtiva inclinada, lança a esfera com a mão direita, Super de braços erguidos
       const z = h._nc3 || (h._nc3 = { yaw: 0, b: 0, px: h.x, py: h.y, t: t, init: false });
@@ -8915,7 +8995,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v247';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v248';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -11139,12 +11219,15 @@ const HG3 = { FW: 490, FH: 470, cols: 6, nI: 24, nS: 24, nD: 42, dIn: 30, fps: 1
 const H3D = {
   hugi: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Hugi: modelo GLB do usuário, só ao vivo (o antigo em quadros foi descartado)
   negrito: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 612, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Negrito/Negito: modelo GLB do usuário, só ao vivo
-  drak: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Drak: modelo GLB do usuário (a animação antiga fica de reserva se o 3D falhar)
+  drak: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },
+  jubi: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Jubi: GLB do usuário ao vivo (animação antiga só se o 3D falhar)
+  kairo: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Kairo: GLB do usuário ao vivo   // Drak: modelo GLB do usuário (a animação antiga fica de reserva se o 3D falhar)
   noctus: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Noctus: modelo GLB do usuário, só ao vivo (a animação antiga por malha fica de reserva se o 3D falhar)
   katsun: { live: true, lim: 2.4, sens: 6, FW: 588, FH: 588, nI: 1, nS: 1, nD: 0, dIn: 0, fps: 1, a: {}, css: '' },   // Katsun: modelo GLB do usuário, só ao vivo
   bangue: { live: true, lim: 2.4, sens: 6, FW: 392, FH: 464, nI: 48, nS: 24, nD: 0, dIn: 0, fps: 7.5, a: { i: 'bangue3d-idle', s: 'bangue3d-spin' }, css: '' },
 };
 const nxOld = (k) => k === 'noctus' && !h3k('noctus');                // animação antiga do Noctus só quando o 3D novo não carrega
+const jbOld = (k) => k === 'jubi' && !h3k('jubi');                    // animação antiga da Jubi só quando o 3D novo não carrega
 const dkOld = (k) => k === 'drak' && !h3k('drak');                    // animação antiga do Drak só quando o 3D novo não carrega
 const h3k = (k) => !!H3D[k] && !(H3D[k].live && LIVE3[k].failed && !H3D[k].a.i);
 let hg3Raf = 0; const hg3All = new Set(), hg3Cache = {};
@@ -11201,7 +11284,7 @@ const heroTap = () => { if (focusHero === 'hugi') hgHero(); else if (focusHero =
 let lbTimer = 0;
 function syncLobbyHugi() {
   const s = store.get(), sel = s.selectedHero, un = s.heroes[sel] && s.heroes[sel].unlocked;
-  const onH = h3k(sel) && un, onJ = sel === 'jubi' && un, onD = dkOld(sel) && un, onN = nxOld(sel) && un;
+  const onH = h3k(sel) && un, onJ = jbOld(sel) && un, onD = dkOld(sel) && un, onN = nxOld(sel) && un;
   const r = $('#lb-hugi'); hgInit(r, { spin: true, k: h3k(sel) ? sel : 'hugi' }); r.classList.toggle('on', onH); $('#lb-jubi').classList.toggle('on', onJ); $('#lb-drak').classList.toggle('on', onD); $('#lb-noctus').classList.toggle('on', onN); $('#lb-shadow').classList.toggle('on', onH || onJ || onD || onN);
   if (actors) actors.hideHero(onH || onJ || onD || onN);
   clearInterval(lbTimer); lbTimer = 0;
@@ -11294,7 +11377,7 @@ function renderHero(burst, prev) {
   $('#hr-name').textContent = H.name.toUpperCase(); $('#hr-rar').textContent = I.rar;
   $('#hr-desc').textContent = I.desc;
   $('#hr-img').src = A['sprite-' + id] || '';
-  const isH = h3k(id) && h.unlocked, isJ = id === 'jubi' && h.unlocked, isD = dkOld(id) && h.unlocked, isN = nxOld(id) && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
+  const isH = h3k(id) && h.unlocked, isJ = jbOld(id) && h.unlocked, isD = dkOld(id) && h.unlocked, isN = nxOld(id) && h.unlocked; if (isH) hgInit($('#hr-hugi'), { k: id }); $('#hr-hugi').hidden = !isH; $('#hr-jubi').hidden = !isJ; $('#hr-drak').hidden = !isD; $('#hr-noctus').hidden = !isN; { const w = $('#hr-wolf'); w.hidden = !isJ; if (isJ) w.src = A['sprite-wolf']; } $('#hr-img').style.display = (isH || isJ || isD || isN) ? 'none' : ''; $('#hr-stage').classList.toggle('hg', isH || isJ || isD || isN);
   $('#hr-img').style.filter = h.unlocked ? '' : 'grayscale(1) brightness(.55)';
   $('#hr-imp').innerHTML = `${ICON.impulse}<span>${fmt(s.impulse)}</span>`; $('#hr-coin').innerHTML = `${ICON.coin}<span>${fmt(s.coins)}</span>`;
   { const eb = $('#hr-emotes'); eb.firstElementChild.src = A['emotes-logo'] || ''; eb.onclick = () => { sfx.tap(); openEmotes(id); }; const P = { hugi: [756, 96], jubi: [766, 84], drak: [742, 92], noctus: [722, 112] }[id] || [740, 90]; eb.style.setProperty('--ex', P[0] + 'px'); eb.style.setProperty('--ey', P[1] + 'px'); }
@@ -11636,10 +11719,10 @@ function rsCard(s, me, best) {
 const RSL = [null, null, null];                                          // 3 vagas de herói (aliado esq., eu, aliado dir.) com as mesmas animações do lobby
 function rsSlot(i) { if (RSL[i]) return RSL[i]; const el = $('#rs-s' + i); return (RSL[i] = { el, hg: $('.ps-hg', el), jbEl: $('.ps-jb', el), dkEl: $('.ps-dk', el), nxEl: $('.ps-nx', el), img: $('.ps-img', el), card: $('.rs-card', el), jb: null, dk: null, nx: null, key: '' }); }
 function rsFig(sl, key) {
-  sl.key = key; sl.hg.classList.toggle('on', h3k(key)); sl.jbEl.classList.toggle('on', key === 'jubi'); sl.dkEl.classList.toggle('on', dkOld(key)); sl.nxEl.classList.toggle('on', nxOld(key));
-  const known = h3k(key) || key === 'jubi' || dkOld(key) || nxOld(key); sl.img.classList.toggle('on', !known); if (!known) sl.img.src = A['sprite-' + key] || '';
+  sl.key = key; sl.hg.classList.toggle('on', h3k(key)); sl.jbEl.classList.toggle('on', jbOld(key)); sl.dkEl.classList.toggle('on', dkOld(key)); sl.nxEl.classList.toggle('on', nxOld(key));
+  const known = h3k(key) || jbOld(key) || dkOld(key) || nxOld(key); sl.img.classList.toggle('on', !known); if (!known) sl.img.src = A['sprite-' + key] || '';
   if (h3k(key)) { hgInit(sl.hg, { k: key }); hgMode(sl.hg, $('#g-result').dataset.win ? 'idle' : 'def'); }
-  if (key === 'jubi') { if (!sl.jb) sl.jb = createJubi(sl.jbEl, { loop: true }); sl.jb.play(); }
+  if (jbOld(key)) { if (!sl.jb) sl.jb = createJubi(sl.jbEl, { loop: true }); sl.jb.play(); }
   if (dkOld(key)) { if (!sl.dk) sl.dk = createDrak(sl.dkEl, { loop: true }); sl.dk.play(); }
   if (nxOld(key)) { if (!sl.nx) sl.nx = createNoctus(sl.nxEl, { loop: true }); }
 }
@@ -11763,11 +11846,11 @@ function psFill(slot, m) {                                          // mostra o 
   slot.el.classList.toggle('rdy', !!m.ready && !m.owner);
   if (slot.key === key) return;
   slot.key = key;
-  slot.hg.classList.toggle('on', h3k(key)); slot.jbEl.classList.toggle('on', key === 'jubi'); slot.dkEl.classList.toggle('on', dkOld(key)); slot.nxEl.classList.toggle('on', nxOld(key));
-  const known = h3k(key) || key === 'jubi' || dkOld(key) || nxOld(key);
+  slot.hg.classList.toggle('on', h3k(key)); slot.jbEl.classList.toggle('on', jbOld(key)); slot.dkEl.classList.toggle('on', dkOld(key)); slot.nxEl.classList.toggle('on', nxOld(key));
+  const known = h3k(key) || jbOld(key) || dkOld(key) || nxOld(key);
   slot.img.classList.toggle('on', !known); if (!known) slot.img.src = A['sprite-' + key] || '';
   if (h3k(key)) { hgInit(slot.hg, { k: key }); setTimeout(() => { if (slot.key === 'hugi' && currentScreen === 'lobby') hgPlay(slot.hg); }, 600); }
-  if (key === 'jubi') { if (!slot.jb) slot.jb = createJubi(slot.jbEl, { loop: true }); slot.jb.play(); }
+  if (jbOld(key)) { if (!slot.jb) slot.jb = createJubi(slot.jbEl, { loop: true }); slot.jb.play(); }
   if (dkOld(key)) { if (!slot.dk) slot.dk = createDrak(slot.dkEl, { loop: true }); slot.dk.play(); }
   if (nxOld(key)) { if (!slot.nx) slot.nx = createNoctus(slot.nxEl, { loop: true }); }
 }
@@ -11908,7 +11991,7 @@ async function openFriendProfile(pid) {
   const p = fa.cache[pid] || await Online.lookup(pid); if (!p) { toast('Não foi possível abrir o perfil agora.'); return; }
   visiting = p; editingName = false; $('#pr-err').textContent = ''; renderProfile(); show('profile');
   const f = p.fav || p.hero;
-  setTimeout(() => { if (f === 'hugi') hgPlay($('#pr-hugi')); else if (f === 'jubi') { jiInit(); JI.pr.play(); } else if (f === 'drak') { jiInit(); JI.dk.pr.play(); } }, 250);
+  setTimeout(() => { if (f === 'hugi') hgPlay($('#pr-hugi')); else if (jbOld(f)) { jiInit(); JI.pr.play(); } else if (f === 'drak') { jiInit(); JI.dk.pr.play(); } }, 250);
 }
 
 // ---------------------------------------------------------------- Orbe
@@ -12126,12 +12209,12 @@ function renderProfile() {
       store.update((st) => setFavoriteHero(st, b.dataset.hero));
       renderProfile();
       if (b.dataset.hero === 'hugi') setTimeout(() => hgPlay($('#pr-hugi')), 200);
-      if (b.dataset.hero === 'jubi') setTimeout(() => { jiInit(); JI.pr.play(); }, 200);
+      if (b.dataset.hero === 'jubi' && jbOld('jubi')) setTimeout(() => { jiInit(); JI.pr.play(); }, 200);
       if (b.dataset.hero === 'drak') setTimeout(() => { jiInit(); JI.dk.pr.play(); }, 200);
     };
   });
   $('#pr-hero').src = A['sprite-' + fav] || '';
-  { const isH = h3k(fav), isJ = fav === 'jubi', isD = dkOld(fav), isN = nxOld(fav); $('#pr-hero').style.display = (isH || isJ || isD || isN) ? 'none' : ''; if (isH) hgInit($('#pr-hugi'), { k: fav }); $('#pr-hugi').hidden = !isH; $('#pr-jubi').hidden = !isJ; $('#pr-drak').hidden = !isD; $('#pr-noctus').hidden = !isN; if (isN) jiInit(); }
+  { const isH = h3k(fav), isJ = jbOld(fav), isD = dkOld(fav), isN = nxOld(fav); $('#pr-hero').style.display = (isH || isJ || isD || isN) ? 'none' : ''; if (isH) hgInit($('#pr-hugi'), { k: fav }); $('#pr-hugi').hidden = !isH; $('#pr-jubi').hidden = !isJ; $('#pr-drak').hidden = !isD; $('#pr-noctus').hidden = !isN; if (isN) jiInit(); }
   $('#pr-hero-name').textContent = HEROES[fav].name.toUpperCase();
 }
 
