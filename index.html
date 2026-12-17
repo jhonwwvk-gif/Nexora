@@ -3121,7 +3121,7 @@ if (location.search.includes('debug')) window.__arImgs = arImgs;   // só para t
 // VILA FANTASMA 3D: mapa NOVO e dedicado (layout, estilo e materiais próprios). Nada daqui usa as imagens/atlas dos outros mapas:
 // edifícios de madeira pintada, muros de pedra cinza, paliçadas, torre d'água, carroça, arbustos folhudos, cactos de palma, tambores de aço,
 // rio com margem, brilho e 3 pontes, penhasco em volta. Tudo gerado por código (malhas 3D no WebGL + relevo iluminado no chão).
-const GT = { N: 56, T: 40, RING: 80, BR: [[13, 16], [27, 30], [41, 44]], RW: 72 };
+const GT = { N: 56, T: 40, RING: 80, BR: [[13, 16], [20, 23], [27, 30], [41, 44]], RW: 72 };
 const gtRiver = (y) => (28 + 2.4 * Math.sin(y / 40 * 0.17)) * 40;                      // eixo do rio (px) em cada altura
 const gtBridge = (y) => GT.BR.some((b) => y >= b[0] * 40 && y < b[1] * 40);
 // ----- plantas dos edifícios: [chave, colunas, linhas, cor do corpo, cor do detalhe, altura] -----
@@ -3336,7 +3336,17 @@ function a3wFx(ar) {
   };
 }
 // ----- monta o mapa -----
+// Layout editável (editor.html grava em localStorage 'nexora_vila_layout'): {place,walls,misc,bush,tiles:[[ch,c,r],...]}
+const GT_BAKED = {"place":[["saloon",5,2],["hotel",12,51],["loja",2,21],["galpao",20,2],["cadeia",5,52],["banco",50,2],["hotel",41,2],["loja",47,51],["galpao",52,14],["cadeia",51,24],["saloon",50,38]],"walls":[["sw4",3,16],["pl3",9,27],["sw3",19,8],["sw2",21,26],["pl4",3,44],["sw3",11,49],["pl3",21,14],["sw2",21,31],["sw3",13,38],["sw4",49,16],["pl3",44,27],["sw3",34,8],["sw2",28,31],["pl4",49,44],["sw3",41,51],["pl3",39,19],["sw3",40,36],["sw2",19,31],["sw2",19,26],["sw2",30,31],["sw2",28,26],["sw2",30,26],["sw2",32,17],["sw2",34,17],["sw2",32,12],["sw2",34,12],["sw2",24,12],["sw2",22,12],["sw2",24,16],["sw2",22,16],["sw2",26,12],["sw2",32,40],["sw2",34,40],["sw2",25,45],["sw2",23,45],["sw2",24,41],["sw2",22,41]],"misc":[["torre",24,53],["torre",33,53],["carro",8,22],["carro",35,21]],"bush":[[6,12,4,3],[3,32,3,4],[14,28,4,3],[19,50,4,3],[7,39,3,3],[15,4,4,2],[45,14,4,3],[48,28,3,4],[38,25,4,3],[40,47,4,3],[43,40,3,3],[36,4,4,2],[13,16,3,3],[36,40,2,3],[26,50,3,2],[24,5,3,2]],"tiles":[["r",34,4],["r",45,4],["c",16,14],["P",6,5],["x",39,8],["x",40,9],["c",45,2],["P",47,10],["c",49,3],["c",35,9],["f",14,13],["f",15,13],["f",16,13],["f",40,14],["f",42,14],["f",41,14],["b",42,15],["P",15,14],["b",41,15],["P",39,14],["c",40,15],["c",36,20],["c",35,20],["f",6,20],["f",7,20],["f",8,20],["f",48,20],["f",49,20],["f",50,20],["b",17,24],["b",17,25],["P",21,25],["r",31,23],["P",34,21],["b",48,27],["b",49,27],["r",33,25],["P",5,23],["f",17,20],["f",18,20],["c",30,33],["k",36,29],["k",45,37],["P",48,30],["c",29,33],["c",41,33],["k",50,31],["f",38,32],["f",39,32],["c",45,32],["b",21,33],["c",39,33],["c",40,33],["c",45,33],["c",46,33],["b",21,34],["b",21,35],["r",39,35],["b",31,35],["b",15,37],["b",33,37],["b",14,37],["k",36,38],["c",40,38],["c",41,38],["c",40,39],["r",10,33],["P",23,43],["P",39,40],["k",26,41],["b",40,41],["x",13,24],["b",41,42],["x",15,24],["x",13,33],["r",21,37],["b",26,40],["c",40,43],["x",15,33],["k",14,44],["k",23,44],["c",42,44],["c",8,45],["b",27,45],["k",22,35],["c",38,46],["c",39,46],["x",10,47],["x",11,47],["b",25,47],["b",26,39],["b",34,47],["b",35,47],["b",25,48],["k",26,48],["c",38,48],["r",26,49],["x",9,47],["r",37,50],["k",35,45],["c",36,52],["P",10,46],["c",37,52],["c",38,52],["P",45,52],["k",37,30]]};   // layout padrão atual (o do usuário, v246); o editor sobrescreve via localStorage
+function gtLayoutLoad() {
+  try {
+    const L = JSON.parse(localStorage.getItem('nexora_vila_layout') || 'null') || GT_BAKED; if (!L || !Array.isArray(L.tiles)) return null;
+    const ok = (a, n) => Array.isArray(a) && a.every((e) => Array.isArray(e) && e.length >= n);
+    return ok(L.place, 3) && ok(L.walls, 3) && ok(L.misc, 3) && ok(L.bush, 4) && ok(L.tiles, 3) ? L : null;
+  } catch (e) { return null; }
+}
 function createGhostTown(only) {
+  const LY = gtLayoutLoad(), PLACE = LY ? LY.place.filter((e) => GT_BD[e[0]]) : GT_PLACE, WALLS = LY ? LY.walls.filter((e) => GT_DIMS[e[0]]) : GT_WALLS, MISC = LY ? LY.misc.filter((e) => GT_DIMS[e[0]]) : GT_MISC, BUSH = LY ? LY.bush : GT_BUSH;
   const N = GT.N, T = GT.T, S = AR_SUB, cols = N * S, w = N * T, rows = [];
   for (let r = 0; r < N; r++) rows.push(new Array(N).fill('.'));
   const grid = { w, h: w, cell: AR_CELL, cols, rows: cols, solid: new Uint8Array(cols * cols), bush: new Uint8Array(cols * cols), base: new Uint8Array(cols * cols), water: new Uint8Array(cols * cols) };
@@ -3346,12 +3356,12 @@ function createGhostTown(only) {
   const ar = { fw: true, x3: 3, gt: true, mapIdx: 4, pools: null, N, T: rows, S: [], grid, w, h: w, spawns: [], tile: T, boxes: [], rubble: {}, solidProps: [], grass: [], cols: N, rows: N, bgKey: 'gt-floor', frameKey: null, prKey: 'gt-props', r3d: true, live: typeof WebGL2RenderingContext !== 'undefined', tspr: { c: 'c', b: 'b', x: 'x', f: 'f', k: 'k', r: 'r' }, walks: [], shadows: [] };
   const occ = []; const rects = [];
   const place = (k, x0, y0, wd, dp, key) => { const x1 = x0 + wd, y1 = y0 + dp; fill(grid.base, x0 + 2, y1 - dp * (key.startsWith('B_') ? 0.93 : 1), x1 - 2, y1 - 1); ar.solidProps.push({ k: 'wall', s: key, x: (x0 + x1) / 2, y: y1 }); rects.push([x0, y1 - dp, x1, y1]); occ.push([x0 - 14, y1 - dp - 6, x1 + 14, y1 + 12]); const sp = gtSpec(k); ar.shadows.push([x0 + 4, y1 - dp * 0.9, x1 - 4, y1 - 4, Math.min(60, sp.H * 0.6)]); };
-  for (const [k, c, r] of GT_PLACE) { const sp = GT_BD[k], wd = sp[0] * 40, dp = sp[1] * 40; place(k, c * T, r * T, wd, dp, 'B_' + k); ar.walks.push([c * T - 8, (r + sp[1]) * T, (c + sp[0]) * T + 8, (r + sp[1]) * T + 30]); }
-  for (const [k, c, r] of GT_WALLS) { const m = GT_DIMS[k]; place(k, c * T, (r + 1) * T - 4 - m[1], m[0], m[1], k); }
-  for (const [k, c, r] of GT_MISC) { const m = GT_DIMS[k]; place(k, c * T, (r + 1) * T - 2 - (k === 'torre' ? 0 : 2) - 0, m[0], m[1], k === 'carro' ? 'carro' : 'torre'); }
+  for (const [k, c, r] of PLACE) { const sp = GT_BD[k], wd = sp[0] * 40, dp = sp[1] * 40; place(k, c * T, r * T, wd, dp, 'B_' + k); ar.walks.push([c * T - 8, (r + sp[1]) * T, (c + sp[0]) * T + 8, (r + sp[1]) * T + 30]); }
+  for (const [k, c, r] of WALLS) { const m = GT_DIMS[k]; place(k, c * T, (r + 1) * T - 4 - m[1], m[0], m[1], k); }
+  for (const [k, c, r] of MISC) { const m = GT_DIMS[k]; place(k, c * T, (r + 1) * T - 2 - (k === 'torre' ? 0 : 2) - 0, m[0], m[1], k === 'carro' ? 'carro' : 'torre'); }
   ar.solidProps.sort((a, b) => a.y - b.y);
   // arbustos
-  const bt = new Set(); for (const [c, r, wd, ht] of GT_BUSH) for (let j = r; j < r + ht; j++) for (let i = c; i < c + wd; i++) bt.add(i + ',' + j);
+  const bt = new Set(); for (const [c, r, wd, ht] of BUSH) for (let j = r; j < r + ht; j++) for (let i = c; i < c + wd; i++) bt.add(i + ',' + j);
   for (const k of bt) { const [c, r] = k.split(',').map(Number); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) grid.bush[(r * S + j) * cols + c * S + i] = 1; }
   const solidAt = (x, y) => { const i = Math.floor(x / AR_CELL), j = Math.floor(y / AR_CELL); return i < 0 || j < 0 || i >= cols || j >= cols || grid.base[j * cols + i] || grid.water[j * cols + i]; };
   for (let j = 0; 34 + 24 * j <= w + 30; j++) { const yy = 34 + 24 * j; for (let xx = 18 + ((j & 1) ? 6 : 0); xx < w; xx += 30) if (bt.has(Math.floor(xx / T) + ',' + Math.floor((yy - 18) / T)) && !solidAt(xx, yy - 6) && !solidAt(xx - 12, yy - 6) && !solidAt(xx + 12, yy - 6)) ar.grass.push({ k: 'grass', s: 'g', x: xx, y: yy }); }
@@ -3359,18 +3369,22 @@ function createGhostTown(only) {
   // objetos de ladrilho: caixas Nexo, caixotes, barris, cercas, cactos, pedras
   const R = a3rng(60606), tileFree = (c, r) => { if (c < 3 || r < 3 || c > N - 4 || r > N - 4 || rows[r][c] !== '.') return false; const x = c * T, y = r * T; for (const o of occ) if (x + T > o[0] && x < o[2] && y + T > o[1] && y < o[3]) return false; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (r * S + j) * cols + c * S + i; if (grid.water[k] || grid.base[k]) return false; } if (Math.abs(x + T / 2 - gtRiver(y + T / 2)) < GT.RW + 26) return false; return true; };
   const put = (c, r, ch) => { if (!tileFree(c, r)) return false; rows[r][c] = ch; return true; };
-  for (const [c, r] of GT_POWER) { let ok = put(c, r, 'P'); for (let q = 1; q < 7 && !ok; q++) for (let dj = -q; dj <= q && !ok; dj++) for (let di = -q; di <= q && !ok; di++) if (Math.max(Math.abs(di), Math.abs(dj)) === q) ok = put(c + di, r + dj, 'P'); if (ok) ar.boxes.push({ c: -1, r: -1, hp: 4000, max: 4000, flash: 0 }); }
+  if (LY) { for (const [ch, c, r] of LY.tiles) if (c > 1 && r > 1 && c < N - 2 && r < N - 2 && 'cbxfkrP'.includes(ch)) rows[r][c] = ch; }
+  else for (const [c, r] of GT_POWER) { let ok = put(c, r, 'P'); for (let q = 1; q < 7 && !ok; q++) for (let dj = -q; dj <= q && !ok; dj++) for (let di = -q; di <= q && !ok; di++) if (Math.max(Math.abs(di), Math.abs(dj)) === q) ok = put(c + di, r + dj, 'P'); if (ok) ar.boxes.push({ c: -1, r: -1, hp: 4000, max: 4000, flash: 0 }); }
   ar.boxes.length = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (rows[r][c] === 'P') ar.boxes.push({ c, r, hp: 4000, max: 4000, flash: 0 });
   const cluster = (ch, n, spread) => { const c0 = 4 + Math.floor(R() * (N - 8)), r0 = 4 + Math.floor(R() * (N - 8)); for (let i = 0; i < n; i++) put(c0 + Math.round((R() - 0.5) * spread), r0 + Math.round((R() - 0.5) * spread), ch); };
+  if (!LY) {
   for (let i = 0; i < 16; i++) cluster('c', 3, 3); for (let i = 0; i < 11; i++) cluster('b', 3, 3); for (let i = 0; i < 6; i++) cluster('x', 2, 2);
   for (let i = 0; i < 18; i++) cluster('k', 1, 1); for (let i = 0; i < 14; i++) cluster('r', 1, 1);
-  for (const [c, r, n] of [[6, 20, 3], [14, 13, 3], [48, 20, 3], [40, 14, 3], [18, 30, 2], [38, 32, 2]]) for (let i = 0; i < n; i++) put(c + i, r, 'f');   // cercas
+  for (const [c, r, n] of [[6, 20, 3], [14, 13, 3], [48, 20, 3], [40, 14, 3], [18, 30, 2], [38, 32, 2]]) for (let i = 0; i < n; i++) put(c + i, r, 'f');
+  }   // cercas
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) arFill(grid, rows, c, r);
   // pontes: cercas nas laterais
   for (const [a, b] of GT.BR) for (const y of [a, b - 1]) { void y; }
   // pontos de nascimento: 5 de cada lado, achados em chão livre
   const base = [[200, 330], [150, 800], [260, 1280], [170, 1720], [330, 2020]];
   for (const [x, y] of base) for (const mx of [false, true]) { let px = mx ? w - x : x, py = y, ok = false; for (let q = 0; q < 40 && !ok; q++) { ok = !solidAt(px, py) && !solidAt(px + 18, py) && !solidAt(px - 18, py) && !solidAt(px, py + 18) && !solidAt(px, py - 18) && rows[Math.floor(py / T)][Math.floor(px / T)] === '.'; if (!ok) { px += (q % 2 ? 1 : -1) * 10; py += (q % 3 ? 7 : -7); } } ar.spawns.push([px, py]); }
+  { const tl = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (rows[r][c] !== '.') tl.push([rows[r][c], c, r]); ar.layout = { place: PLACE, walls: WALLS, misc: MISC, bush: BUSH, tiles: tl }; }
   gtBuild(ar, only);
   return ar;
 }
@@ -3410,6 +3424,7 @@ function gtLiveModels() {
   O.g = gtBushLive(); O.ponte = gtBridge3d(); O.cliff = gtCliff();
   return O;
 }
+if (location.search.includes('debug')) window.__gtLayout = () => createGhostTown('x').layout;
 // ---- live3d.js
 // RENDERIZADOR 3D AO VIVO (Vila Fantasma): uma cena WebGL2 desenhada a CADA QUADRO com câmera em PERSPECTIVA inclinada (estilo Zooba):
 // terreno com relevo (rio escavado), água animada, penhasco, prédios, muros, pontes, props e arbustos como geometria 3D com profundidade,
@@ -5129,7 +5144,7 @@ function createGame(host, A, hooks) {
   }
   function drawNgOrbs() {                                           // orbe roxa pequena: núcleo branco, brilho, faixa de rastro e faíscas orbitando
     const tt = performance.now() / 1000;
-    for (const o of ngOrbs) { const x = o.x - cam.x, y = o.y - cam.y - GM_HERO.height * 0.4, nx = -o.d[1], ny = o.d[0], T = 70; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const o of LIA(ngOrbs)) { const x = o.x - cam.x, y = o.y - cam.y - GM_HERO.height * 0.4, nx = -o.d[1], ny = o.d[0], T = 70; ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const tg = ctx.createLinearGradient(x, y, x - o.d[0] * T, y - o.d[1] * T); tg.addColorStop(0, 'rgba(190,110,255,.75)'); tg.addColorStop(1, 'rgba(140,50,255,0)');
       ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x + nx * 8, y + ny * 8); ctx.lineTo(x - o.d[0] * T, y - o.d[1] * T); ctx.lineTo(x - nx * 8, y - ny * 8); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - o.d[0] * T * .5, y - o.d[1] * T * .5); ctx.lineTo(x, y); ctx.stroke();
@@ -5139,7 +5154,7 @@ function createGame(host, A, hooks) {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, NG.orbR * 0.55, 0, 7); ctx.fill(); ctx.restore(); }
   }
   function drawNegrito() {
-    drawNgOrbs();
+    if (!liveOv) drawNgOrbs();
     const tt = performance.now() / 1000;
     for (const c of smokeC) {                                        // nuvem roxa/dourada no chão
       const k = Math.min(1, c.t / 0.4), x = c.x - cam.x, y = c.y - cam.y;
@@ -5737,7 +5752,7 @@ function createGame(host, A, hooks) {
   function nocSkullOrb(x, y, sc, dx, dy, age) { ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); nocOrb(0, 0, dx, dy, age); ctx.restore(); }
   function drawNocZones(pass) {                                      // pass 'ground': sombras, poças e círculos (por baixo dos personagens); senão: orbes no ar e chamas por cima
     const tt = performance.now() / 1000, gnd = pass === 'ground';
-    for (const z of zones) {
+    for (const z of (gnd ? zones : LIA(zones, nocAnch))) {
       const x = z.x - cam.x, y = z.y - cam.y;
       if (z.k === 'bring') {                                          // região grande do Super
         if (!gnd) continue;
@@ -5804,14 +5819,13 @@ function createGame(host, A, hooks) {
     }
     if (pass === 'ground') return;
     const tgs = [...(robot && robot.down <= 0 ? [robot] : []), ...minis.filter((m) => m.alive)];
-    for (const e of tgs) if (e.nxm > 0) {                             // alvo marcado: chama roxa em cima dele
+    for (const e of LIA(tgs)) if (e.nxm > 0) {                             // alvo marcado: chama roxa em cima dele
       const x = e.x - cam.x, y = e.y - cam.y - (e === robot ? GM_ROBOT.h + 14 : (e.h || 50) + 12), p = 1 + Math.sin(tt * 10) * .1;
       nocFlame(x, y, 8 * p, 24 * p, tt, Math.min(1, e.nxm * 2));
     }
   }
-  function drawBotFx() {
-    drawNocZones('top');
-    for (const b of bbul) {
+  function drawBbulL() {
+    for (const b of LIA(bbul)) {
       const x = b.x - cam.x, y = b.y - cam.y;
       ctx.save();
       if (b.noc) { nocOrb(x, y, b.dx, b.dy, performance.now() / 1000); ctx.restore(); continue; }
@@ -5820,6 +5834,27 @@ function createGame(host, A, hooks) {
       else { const R = b.big ? 12 : 3.2; ctx.strokeStyle = b.big ? 'rgba(255,184,31,.6)' : 'rgba(255,184,31,.5)'; ctx.lineWidth = b.big ? R * 1.1 : 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - b.dx * (b.big ? 60 : 14), y - b.dy * (b.big ? 60 : 14)); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = b.big ? '#fff8d0' : '#fff4c0'; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); }
       ctx.restore();
     }
+  }
+  function drawBulletsL() {
+    for (const b of LIA(bullets)) {
+      const x = b.x - cam.x, y = b.y - cam.y, f = b.fx, fl = f === FX.drak;
+      const R = fl ? GM_ATK.bullet * (1 + b.age * 5) : (f.r || GM_ATK.bullet), tl = f.trail || 26;
+      ctx.save();
+      if (f === FX.noctus) { nocOrb(x, y, b.dx, b.dy, b.age); ctx.restore(); continue; }
+      if (!fl && (f === FX.hugi || f === FX.hugiSuper)) {              // rastro rápido do Hugi: faixa dourada que afina para trás + miolo branco
+        const T = tl * (f === FX.hugiSuper ? 1.5 : 1.7), nx = -b.dy, ny = b.dx, w0 = f === FX.hugiSuper ? 11 : 5;
+        ctx.globalCompositeOperation = 'lighter'; const tg = ctx.createLinearGradient(x, y, x - b.dx * T, y - b.dy * T); tg.addColorStop(0, 'rgba(255,200,60,.85)'); tg.addColorStop(1, 'rgba(255,150,20,0)');
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x + nx * w0, y + ny * w0); ctx.lineTo(x - b.dx * T, y - b.dy * T); ctx.lineTo(x - nx * w0, y - ny * w0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = w0 * .35; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - b.dx * T * .55, y - b.dy * T * .55); ctx.lineTo(x, y); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+      } else if (!fl) { ctx.strokeStyle = f.c2; ctx.globalAlpha = .5; ctx.lineWidth = f.r ? f.r * 1.1 : 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - b.dx * tl, y - b.dy * tl); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.globalAlpha = fl ? Math.max(.15, 1 - b.age * 2.2) : 1;
+      ctx.fillStyle = f.c2; ctx.beginPath(); ctx.arc(x, y, R + 3, 0, 7); ctx.fill();
+      ctx.fillStyle = f.c1; ctx.beginPath(); ctx.arc(x, y, R * .62, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
+  function drawBotFx() {
+    if (!liveOv) { drawNocZones('top'); drawBbulL(); }
     for (const f of bfx) {
       if (f.k === 'wave2') continue;
       const u = f.age / f.life, x = f.x - cam.x, y = f.y - cam.y;
@@ -7368,22 +7403,7 @@ function createGame(host, A, hooks) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(215,140,255,.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); { const k0 = Math.max(0, k - .22), a0 = Math.sin(Math.PI * k0) * (26 + Math.hypot(q.tx - q.sx, q.ty - q.sy) * .18); ctx.moveTo(q.sx + (q.tx - q.sx) * k0 - cam.x, q.sy + (q.ty - q.sy) * k0 - a0 - cam.y); ctx.lineTo(x, y); } ctx.stroke(); ctx.restore();
       jbOrb(ctx, x, y, 17, 1, tt, 0);
     }
-    for (const b of bullets) {
-      const x = b.x - cam.x, y = b.y - cam.y, f = b.fx, fl = f === FX.drak;
-      const R = fl ? GM_ATK.bullet * (1 + b.age * 5) : (f.r || GM_ATK.bullet), tl = f.trail || 26;
-      ctx.save();
-      if (f === FX.noctus) { nocOrb(x, y, b.dx, b.dy, b.age); ctx.restore(); continue; }
-      if (!fl && (f === FX.hugi || f === FX.hugiSuper)) {              // rastro rápido do Hugi: faixa dourada que afina para trás + miolo branco
-        const T = tl * (f === FX.hugiSuper ? 1.5 : 1.7), nx = -b.dy, ny = b.dx, w0 = f === FX.hugiSuper ? 11 : 5;
-        ctx.globalCompositeOperation = 'lighter'; const tg = ctx.createLinearGradient(x, y, x - b.dx * T, y - b.dy * T); tg.addColorStop(0, 'rgba(255,200,60,.85)'); tg.addColorStop(1, 'rgba(255,150,20,0)');
-        ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x + nx * w0, y + ny * w0); ctx.lineTo(x - b.dx * T, y - b.dy * T); ctx.lineTo(x - nx * w0, y - ny * w0); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = w0 * .35; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - b.dx * T * .55, y - b.dy * T * .55); ctx.lineTo(x, y); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
-      } else if (!fl) { ctx.strokeStyle = f.c2; ctx.globalAlpha = .5; ctx.lineWidth = f.r ? f.r * 1.1 : 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - b.dx * tl, y - b.dy * tl); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1; }
-      ctx.globalAlpha = fl ? Math.max(.15, 1 - b.age * 2.2) : 1;
-      ctx.fillStyle = f.c2; ctx.beginPath(); ctx.arc(x, y, R + 3, 0, 7); ctx.fill();
-      ctx.fillStyle = f.c1; ctx.beginPath(); ctx.arc(x, y, R * .62, 0, 7); ctx.fill();
-      ctx.restore();
-    }
+    if (!liveOv) drawBulletsL();
     for (const d of debris) { ctx.save(); ctx.globalAlpha = Math.min(1, (d.life - d.age) / 0.25); ctx.translate(d.x - cam.x, d.y - cam.y - d.z); ctx.rotate(d.rot + d.age * 8); ctx.fillStyle = d.col; ctx.fillRect(-d.s / 2, -d.s / 2, d.s, d.s * 0.7); ctx.restore(); }
     drawPowerFx();
     for (const s of sparks) {
@@ -7417,7 +7437,17 @@ function createGame(host, A, hooks) {
   // MAPA 3D AO VIVO (Vila Fantasma, v242): o cenário é desenhado por WebGL2 a cada quadro (src/live3d.js) com câmera em perspectiva.
   // O jogo continua 2D por dentro (colisão/IA/mira); aqui só traduzimos o desenho: chão+efeitos viram um "decal" e personagens viram placas com profundidade.
   // =====================================================================================================
-  let liveOv = false;
+  let liveOv = false, liveTop = false;
+  function* liveGen(arr, fn) {      // percorre os objetos já "ancorados": câmera deslocada p/ a posição projetada do objeto + escala de perspectiva (efeitos em pé, caindo do céu de verdade)
+    for (const o of arr) {
+      const a = fn ? fn(o) : o, p = l3Proj(a.x, 0, a.y); if (!p) continue;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.s, p.s); ctx.translate(-p.x, -p.y);
+      const cx = cam.x, cy = cam.y; cam.x = a.x - p.x; cam.y = a.y - p.y;
+      try { yield o; } finally { cam.x = cx; cam.y = cy; ctx.restore(); }
+    }
+  }
+  function LIA(arr, fn) { return liveOv ? [] : liveTop ? liveGen(arr, fn) : arr; }
+  const nocAnch = (z) => ((z.k === 'lob' || z.k === 'blob') ? { x: z.sx + (z.x - z.sx) * Math.max(0, Math.min(1, z.age / z.life)), y: z.sy + (z.y - z.sy) * Math.max(0, Math.min(1, z.age / z.life)) } : z);
   const LV = { S: 1.0, q: 0.7, lt: 0, fr: 0, EW: 250, EH: 270, EFY: 195, ec: null, ex: null, oc: null, ox: null, fail: false };
   function liveCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function liveEnts() {
@@ -7438,7 +7468,7 @@ function createGame(host, A, hooks) {
     const q = LV.q, w = Math.max(320, Math.round(cv.width * q)), h = Math.max(180, Math.round(cv.height * q));
     // 1) a câmera é montada primeiro (precisamos do retângulo de chão visível para o decal)
     l3Camera(cx, cz, VW, VH, 1); const gb = l3GroundBox();
-    const bw = gb.x1 - gb.x0, bh = gb.z1 - gb.z0, os = Math.min(0.42, 640 / Math.max(bw, bh));
+    const bw = gb.x1 - gb.x0, bh = gb.z1 - gb.z0, os = Math.min(0.36, 512 / Math.max(bw, bh));
     const ow = Math.max(8, Math.round(bw * os)), oh = Math.max(8, Math.round(bh * os));
     if (!LV.oc || LV.oc.width !== ow || LV.oc.height !== oh) { LV.oc = liveCanvas(ow, oh); LV.ox = LV.oc.getContext('2d'); }
     // 2) efeitos do chão num canvas visto de cima
@@ -7470,6 +7500,7 @@ function createGame(host, A, hooks) {
     at(hero, () => drawBars()); 
     for (const b of bots) if (!fwHidden(b)) at(b, () => drawEmoteOf(b)); at(hero, () => drawEmoteOf(hero));
     for (const wv of bwolves) if (!wv.dead && !fwHidden({ x: wv.x, y: wv.y, bush: heroInBush(grid, wv.x, wv.y) })) at(wv, () => { const bar = (cx2, y2, w2, k, col) => { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(cx2 - w2 / 2 - 1.5, y2 - 1.5, w2 + 3, 9, 4); ctx.fill(); ctx.fillStyle = col; if (k > 0) { rr(cx2 - w2 / 2, y2, Math.max(6, w2 * k), 6, 3); ctx.fill(); } ctx.restore(); }; bar(wv.x - cam.x, wv.y - cam.y - GM_WOLF.height - 12, 34, wv.hp / wv.maxHp, '#d9a0ff'); });
+    liveTop = true; try { drawNocZones('top'); drawNgOrbs(); drawBbulL(); drawBulletsL(); } finally { liveTop = false; }
     if (gas && gas.inside && hero.dead <= 0) drawGasVig();
     drawRumbleHud(); if (TUT) drawTutArrow();
     ctx.restore();
@@ -8884,7 +8915,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v243';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v247';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
