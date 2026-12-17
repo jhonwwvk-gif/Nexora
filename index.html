@@ -3783,10 +3783,20 @@ const liveCap = (n) => { LIVE_MAX = n; while (LIVE_OPEN.length > LIVE_MAX) LIVE_
 const GLB_BUF = new Map();
 const glbBuf = (url) => { let p = GLB_BUF.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); }); p.catch(() => GLB_BUF.delete(url)); GLB_BUF.set(url, p); while (GLB_BUF.size > 3) GLB_BUF.delete(GLB_BUF.keys().next().value); } return p; };
 const liveDisposeBy = (fn) => { for (const v of LIVE_OPEN.slice()) if (fn(v)) { const i = LIVE_OPEN.indexOf(v); if (i >= 0) LIVE_OPEN.splice(i, 1); v.dispose(); } };
+// v249b: UM contexto WebGL compartilhado para todos os herois do lobby e UM para os da partida (antes: 1 por heroi = perda de contexto, modelo laranja/sem textura e tela branca no celular).
+const SHG = {};
+const sharedGL = (kind) => {
+  let s = SHG[kind]; if (s && !s.gl.isContextLost()) return s;
+  const cv = document.createElement('canvas'); cv.width = kind === 'L' ? 588 : 256; cv.height = kind === 'L' ? 696 : 256;
+  const gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: false }); if (!gl) throw new Error('sem webgl2');
+  s = SHG[kind] = { cv, gl, pr: null, U: {}, users: [] };
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); SHG[kind] = null; for (const u of s.users) u.lost(); s.users = []; });
+  return s;
+};
 const makeLive = (url, cam, W, Hh) => {
   const DUR = 6.4;
   const o = { ready: false, failed: false, loading: false, cv: null, W, H: Hh, url };
-  let gl, pr, J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
+  let gl, pr, SHD, res = [], J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
   const comp = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
   const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
   function acc(i) { const a = J.accessors[i], bv = J.bufferViews[a.bufferView], C = comp[a.componentType], n = a.count * nc[a.type], off = (bv.byteOffset || 0) + (a.byteOffset || 0); return new C(BIN.buffer.slice(BIN.byteOffset + off, BIN.byteOffset + off + n * C.BYTES_PER_ELEMENT)); }
@@ -3827,18 +3837,17 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
     prims = []; texs = []; chans = []; parent = []; U = {};
     const buf = await glbBuf(url), dv = new DataView(buf), jl = dv.getUint32(12, true);
     J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); BIN = new Uint8Array(buf, 20 + jl + 8);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; o.cv = cv;
-    gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: true }); if (!gl) throw new Error('sem webgl2');
-    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); o.ready = false; o.loading = false; const i = LIVE_OPEN.indexOf(o); if (i >= 0) LIVE_OPEN.splice(i, 1); });   // perdeu o contexto: recarrega sozinho quando for desenhar de novo
-    pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
-    for (const n of ['VP', 'M', 'jt', 'skin', 'tex', 'mode', 'L']) U[n] = gl.getUniformLocation(pr, n);
+    SHD = sharedGL(Hh >= 400 ? 'L' : 'M'); gl = SHD.gl; o.cv = SHD.cv; if (!SHD.users.includes(o)) SHD.users.push(o);
+    if (!SHD.pr) { const p0 = gl.createProgram(); gl.attachShader(p0, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p0, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p0); if (!gl.getProgramParameter(p0, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p0)); gl.useProgram(p0);
+      for (const n of ['VP', 'M', 'jt', 'skin', 'tex', 'mode', 'L']) SHD.U[n] = gl.getUniformLocation(p0, n); SHD.pr = p0; }
+    pr = SHD.pr; U = SHD.U; gl.useProgram(pr); res = [];
     J.nodes.forEach((nd, ni) => { if (nd.mesh == null) return; J.meshes[nd.mesh].primitives.forEach(pm => {
-      const at = pm.attributes, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const at = pm.attributes, vao = gl.createVertexArray(); res.push(['v', vao]); gl.bindVertexArray(vao);
       const bind = (name, loc, size, isInt) => { const l = gl.getAttribLocation(pr, loc); if (at[name] == null) { if (l >= 0) { gl.disableVertexAttribArray(l); if (isInt) gl.vertexAttribI4ui(l, 0, 0, 0, 0); } return; }
-        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, acc(at[name]), gl.STATIC_DRAW); gl.enableVertexAttribArray(l);
+        const b = gl.createBuffer(); res.push(['b', b]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, acc(at[name]), gl.STATIC_DRAW); gl.enableVertexAttribArray(l);
         if (isInt) gl.vertexAttribIPointer(l, size, J.accessors[at[name]].componentType === 5121 ? gl.UNSIGNED_BYTE : gl.UNSIGNED_SHORT, 0, 0); else gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
       bind('POSITION', 'p', 3); bind('NORMAL', 'n', 3); bind('TEXCOORD_0', 't', 2); bind('JOINTS_0', 'j', 4, true); bind('WEIGHTS_0', 'w', 4); bind('COLOR_0', 'col', 4);
-      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const idx = acc(pm.indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      const ib = gl.createBuffer(); res.push(['b', ib]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const idx = acc(pm.indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       prims.push({ ni, vao, n: idx.length, it: J.accessors[pm.indices].componentType === 5125 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, mat: J.materials[pm.material], skin: nd.skin });
     }); });
     const MAXT = Hh >= 400 ? 1024 : 512;   // v249: textura reduzida (era 2048): decodifica/envia 4x mais rapido e gasta 4x menos memoria de video
@@ -3846,29 +3855,31 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
       let w = 0, h = 0; if (u8[1] === 0x50) { const d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); w = d.getUint32(16); h = d.getUint32(20); }
       const op = { premultiplyAlpha: 'none' }; if (w > MAXT) { op.resizeWidth = MAXT; op.resizeHeight = Math.max(1, Math.round(h * MAXT / w)); op.resizeQuality = 'medium'; }
       return createImageBitmap(blob, op); }));
-    for (const bm of bms) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const bm of bms) { const t = gl.createTexture(); res.push(['t', t]); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); if (bm.close) bm.close();
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); texs.push(t); }
     const an = J.animations[0]; chans = an.channels.map(c => { const s = an.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, t: acc(s.input), v: acc(s.output) }; });
     J.nodes.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i)); parent.length = J.nodes.length; for (let i = 0; i < parent.length; i++) if (parent[i] == null) parent[i] = -1;
     skin = J.skins[0]; ibm = acc(skin.inverseBindMatrices); const nj = skin.joints.length; jdata = new Float32Array(4 * nj * 4);
-    jtex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex);
+    jtex = gl.createTexture(); res.push(['t', jtex]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.activeTexture(gl.TEXTURE0); o.ready = true;
+    gl.activeTexture(gl.TEXTURE0); if (o._dead) { o.free(); o.loading = false; return; } o.ready = true;
   }
-  o.dispose = () => { try { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* ok */ } o.ready = false; o.loading = false; };
+  o.free = () => { if (gl && !gl.isContextLost()) for (const [k, r] of res) { try { if (k === 'v') gl.deleteVertexArray(r); else if (k === 'b') gl.deleteBuffer(r); else gl.deleteTexture(r); } catch (e) { /* ok */ } } res = []; prims = []; texs = []; };
+  o.lost = () => { o.ready = false; o.loading = false; res = []; prims = []; texs = []; };
+  o.dispose = () => { if (o.loading) { o._dead = true; return; } o.free(); o.ready = false; if (SHD) { const i = SHD.users.indexOf(o); if (i >= 0) SHD.users.splice(i, 1); } };
   o.warm = () => { glbBuf(url).catch(() => {}); };
   o.init = () => { if (o.loading) return; o._need = true;
     const i = LIVE_OPEN.indexOf(o); if (i >= 0) LIVE_OPEN.splice(i, 1); LIVE_OPEN.push(o);                       // mais recente no fim
     while (LIVE_OPEN.length > LIVE_MAX) { const v = LIVE_OPEN.shift(); if (v !== o) v.dispose(); }
-    o.loading = true; load().catch((e) => { o.failed = true; console.warn('bg3d', e); }); };
+    o._dead = false; o.loading = true; load().catch((e) => { o.failed = true; console.warn('bg3d', e); }); };
   // câmera ortográfica de frente (mesmo enquadramento dos quadros pré-renderizados); yaw em radianos
   o.draw = (timeSec, yaw, opt) => {
     if (!o.ready) { if (o._need && !o.loading && !o.failed) o.init(); return false; }
     { const i = LIVE_OPEN.indexOf(o); if (i >= 0 && i !== LIVE_OPEN.length - 1) { LIVE_OPEN.splice(i, 1); LIVE_OPEN.push(o); } }
     if (!o.ready) return false;
     opt = opt || {};
-    const Wd = pose(((timeSec % DUR) + DUR) % DUR, opt.mods, opt.rest); gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    const Wd = pose(((timeSec % DUR) + DUR) % DUR, opt.mods, opt.rest); gl.useProgram(pr); const CY = SHD.cv.height - Hh; gl.viewport(0, CY, W, Hh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, CY, W, Hh); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     const c = Math.cos(yaw), s = Math.sin(yaw); let V = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
     if (opt.pitch) { const pc = Math.cos(opt.pitch), ps = Math.sin(opt.pitch); V = mul(new Float32Array([1, 0, 0, 0, 0, pc, ps, 0, 0, -ps, pc, 0, 0, 0, 0, 1]), V); }   // inclinação da câmera (vista de cima)
     const l = cam.l, r = cam.r, b = cam.b, t = cam.t, P = new Float32Array(16); P[0] = 2 / (r - l); P[5] = 2 / (t - b); P[10] = -2 / 10; P[12] = -(r + l) / (r - l); P[13] = -(t + b) / (t - b); P[14] = 0; P[15] = 1;
@@ -9006,7 +9017,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v249';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v250';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -10649,7 +10660,7 @@ const unlockAudio = () => { music.unlock(); sfx.unlock(); gsfx.init(); };
 function show(name) {
   { const pv = currentScreen; if (pv && pv !== name) { if (name === 'hero') sfx.card(); else if (pv === 'hero') sfx.cardOut(); else if (pv === 'game') sfx.slideOut(); else sfx.slideIn(); } }
   { const pv = currentScreen;   // v249: contexto WebGL e memoria de video sao poucos no celular; entrando na partida solta os do lobby e voltando solta os da partida (evita a tela branca)
-    if (name === 'game' && pv !== 'game') { liveDisposeBy((v) => v.W >= 500); liveCap(7); }
+    if (name === 'game' && pv !== 'game') { liveDisposeBy((v) => v.W >= 500); liveCap(8); }
     else if (pv === 'game' && name !== 'game') { liveDisposeBy((v) => v.W < 500); liveCap(4); }
     else if (!pv) liveCap(4); }
   currentScreen = name; fitStage(); if (typeof closeWheel === 'function') { closeWheel('lb', true); closeWheel('g', true); }
@@ -11282,7 +11293,7 @@ function hg3Draw(root, now) {
   if (LV && LV.ready) {
     if (!S.drag) { if (now - (S.lt || 0) < 30) return; S.lt = now; }   // v249: heroi 3D a ~30 quadros/s (metade do custo no celular)                                           // Banguê ao vivo: animação própria rodando, independente do ângulo do giro (1 quadro de 15° = π/12)
     if (S.cv.width !== LV.W) { S.cv.width = LV.W; S.cv.height = LV.H; }
-    if (LV.draw(now / 1000, S.yaw * Math.PI / 12)) { S.cx.clearRect(0, 0, LV.W, LV.H); S.cx.drawImage(LV.cv, 0, 0); S.fk = ''; return; }
+    if (LV.draw(now / 1000, S.yaw * Math.PI / 12)) { S.cx.clearRect(0, 0, LV.W, LV.H); S.cx.drawImage(LV.cv, 0, 0, LV.W, LV.H, 0, 0, LV.W, LV.H); S.fk = ''; return; }
   }
   if (!ims.i) return;
   if (S.mode === 'spin') {
@@ -11389,7 +11400,7 @@ function stepHero(d) {   // v233: setas da tela do herói (anterior / próximo),
   const ids = CARD_ORDER, i = ids.indexOf(focusHero); if (i < 0) return;
   sfx.tap(); openHero(ids[(i + d + ids.length) % ids.length]);
 }
-function openHero(id) { focusHero = id; { const ids = CARD_ORDER, i = ids.indexOf(id); if (i >= 0) for (const d of [1, -1]) { const L = LIVE3[ids[(i + d + ids.length) % ids.length]]; if (L) L.warm(); } } $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
+function openHero(id) { focusHero = id; { const ids = CARD_ORDER, i = ids.indexOf(id); if (i >= 0) for (const d of [1, -1]) { const L = LIVE3[ids[(i + d + ids.length) % ids.length]]; if (L) L.init(); } } $('#hr-pop').hidden = true; renderHero(); show('hero'); if (store.get().heroes[id].unlocked) { if (id === 'hugi') setTimeout(hgHero, 450); else if (id === 'jubi') { jiInit(); setTimeout(() => JI.hero.play(), 450); } else if (id === 'drak') { jiInit(); setTimeout(() => JI.dk.hero.play(), 450); } } }
 
 const HR_FIT = { hugi: [1.158, -64.8], drak: [1.276, -73.4], jubi: [0.973, 23.4], noctus: [1.461, -123.9], kairo: [0.975, 22.6], bangue: [1.156, -64], negrito: [1.16, -64.2], katsun: [1.16, -64.2] };   // v249: medido na tela: todos com topo/pé iguais ao Banguê (referência)
 const HR_FIT_L = { hugi: [1.218, -80.1], drak: [1.186, -65.5], jubi: [1.198, -69.5], noctus: [1.156, -64] };   // herói BLOQUEADO: usa a imagem parada (sem a animação por camadas), que tem outro enquadramento   // [escala, deslocamento Y] da arte do herói na tela do herói: todos com o topo logo abaixo da raridade e a mesma altura
