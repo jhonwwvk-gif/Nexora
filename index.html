@@ -150,6 +150,14 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #modes-title h2 { margin: 2px 0 0; font-size: 54px; line-height: 1; color: #fff; -webkit-text-stroke: 8px #0a2a8c; paint-order: stroke fill; text-shadow: 0 5px 0 #0a2a8c; }
 #mode-cards { position: absolute; left: 0; right: 0; top: 92px; height: 492px; display: flex; gap: 40px; padding: 14px 80px 0; box-sizing: border-box; justify-content: flex-start; align-items: flex-start; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; overscroll-behavior: contain; }
 #mode-cards::-webkit-scrollbar { display: none; }
+#mega-diff { width: 400px; margin-top: -14px; }
+.mdf-lb { font-size: 24px; color: #fff; -webkit-text-stroke: 5px #0a2a8c; paint-order: stroke fill; text-shadow: 0 3px 0 #0a2a8c; text-align: center; margin-bottom: 8px; }
+.mdf-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mdf { height: 56px; border-radius: 15px; font-size: 22px; color: #fff; background: #1a1d5c; border: 4px solid #07082a; box-shadow: 0 5px 0 #03041a; opacity: .9; font-family: inherit; }
+.mdf.on { background: linear-gradient(#7af08f, #2fc45a 50%, #1f9a45); border-color: #0b4a1d; box-shadow: 0 5px 0 #063012; opacity: 1; }
+.mdf.lk { background: #2a2a38; border-color: #11111a; color: #9a9ab0; box-shadow: 0 5px 0 #0a0a12; }
+.mdf[data-d="3"].on { background: linear-gradient(#e0a8ff, #a24dff 50%, #6a22c8); border-color: #3a0f7a; box-shadow: 0 5px 0 #240a50; }
+.mdf:active { transform: translateY(3px); }
 .mcol { flex: 0 0 400px; display: flex; flex-direction: column; gap: 44px; }
 .mcard { position: relative; width: 400px; display: block; transition: transform .18s, filter .18s; filter: drop-shadow(0 10px 0 rgba(0,20,90,.45)); transform: scale(.94); }
 .mcard img { width: 100%; display: block; }
@@ -1324,6 +1332,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
       </div>
       <div class="mcol">
         <button class="mcard" data-mode="mega" aria-label="Modo Mega Robô"><img id="mc-mega" alt="Mega Robô"><span class="tag d">SELECIONADO</span></button>
+        <div id="mega-diff"><div class="mdf-lb d">DIFICULDADE</div><div class="mdf-g"><button class="mdf" data-d="0">NORMAL</button><button class="mdf" data-d="1">FURIOSO</button><button class="mdf" data-d="2">MEGA FURIOSO</button><button class="mdf" data-d="3">INVENCÍVEL</button></div></div>
       </div>
     </div>
     <div id="fw-team"><span class="d lb">FORMATO</span><button class="mp d" data-team="solo">SOLO</button><button class="mp d" data-team="duo">DUPLA</button><button class="mp d" data-map="vila" style="margin-left:22px">VILA FANTASMA 3D</button></div>
@@ -4754,6 +4763,13 @@ const GM_WAVE = { range: 200, speed: 300, w0: 9, w1: 22 };                      
 const GM_BURST = { n: 6, gap: 0.055 };                                                         // Hugi (estilo Colt): 6 balas seguidas em linha reta, uma atrás da outra (o documento diz 5: aguardando confirmação)
 const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits, negrito: HEROES.negrito.super.chargeHits, katsun: HEROES.katsun.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
 const GM_CANCEL = 24;                                                                          // arrastar de volta para dentro deste raio (px do palco) cancela o ataque/Super
+// v256: dificuldades do Mega Robô. t = [furioso, mega furioso, invencível] em segundos de partida
+const GM_DIFF = [
+  { name: 'NORMAL', hp: 100000, t: [120, 170, 1e9] },
+  { name: 'FURIOSO', hp: 150000, t: [15, 65, 1e9] },
+  { name: 'MEGA FURIOSO', hp: 300000, t: [50, 80, 140] },
+  { name: 'INVENCÍVEL', hp: 500000, t: [50, 80, 120] },
+];
 const GM_ROBOT = { x: 640, y: 520, r: 62, h: 150, hp: 100000, cd: 2, range: 330, speed: 300, dmg: 1500, radius: 46 };   // robô de teste parado; mísseis PROVISÓRIOS
 const POWER = { boxHp: 4000, hpPct: 0.05, atkAdd: 50, pickR: 28 };                        // Caixa Nexo: 4000 de vida; cada Circuito de Poder dá +5% da vida base e +50 no ataque básico
 // Mapa do Robô (PROVISÓRIO onde o documento/usuário não definiu: vida e alcance do Sniper, quantidades da 3ª onda, velocidades)
@@ -4766,6 +4782,9 @@ const GM_RUMBLE = { furiosoAt: 120, megaAt: 170, speedMul: [1, 1.06, 1.12], spaw
   wave: { snipers: 5, snipKillsForColosso: 3, colossos: 7, colKillsForRast: 5, rastreadores: 4 } };
 const GM_BARRAGE = { n: 10, gap: 0.3, trigger: 300, cd: 8, speed: 280, dmg: [900, 1200, 2000] };   // mísseis rasteiros (sem voar) em linha reta contra o jogador
 const GM_MEGA = { n: [10, 20, 25], gap: [0.22, 0.16, 0.13], scatter: 55, wait: 1.0, cd: 8, leave: 340 };   // Furioso/Mega furioso: logo depois da barragem rasteira (1 s), mega rajada de mísseis arqueados (1500 cada)
+GM_RUMBLE.speedMul.push(1.12 * 1.1);                                  // INVENCÍVEL: anda e age mais rápido
+for (const k in GM_BOT) GM_BOT[k].dmg.push(Math.round(GM_BOT[k].dmg[2] * 1.05));   // +5% de dano sobre o Mega Furioso
+GM_BARRAGE.dmg.push(Math.round(GM_BARRAGE.dmg[2] * 1.05)); GM_MEGA.n.push(60); GM_MEGA.gap.push(0.085);   // 60 mísseis na barragem
 const GM_MEGAART = { cw: 384, ch: 256, n: 16, ax: 197, ay: 233, k: 0.72, wire: [-4, -34], fps: 1.15,
   seq: [0, 2, 3, 7, 4, 10, 13, 12, 5, 6, 9, 14, 11, 8, 15, 1],                                      // ordem dos quadros que dá a transição mais suave (os quadros da folha não estão em sequência)
   head: [204, 206, 218, 221, 210, 222, 221, 215, 200, 213, 190, 177, 188, 195, 208, 202] };        // x da cabeça em cada quadro (para tirar o balanço lateral)   // arte do mega robô (atlas 4x4, 16 quadros arrastando os braços); wire = onde saem as faíscas (relativo aos pés, px da arte)
@@ -4890,6 +4909,7 @@ function createGame(host, A, hooks) {
   let TEAMS = false;                                                   // Faroeste em dupla (online): jogador + amigo contra 4 duplas de bots
   const sameTm = (a, b) => !!a && !!b && a.team !== undefined && a.team === b.team;   // mesma dupla: não se machucam e não se atacam
   let TUT = null;                                                      // partida de introdução (tutorial no mapa do usuário)
+  let rmDiff = 0;                                                      // dificuldade do Mega Robô (0..3)
   let CC = false;                                                      // modo Caça-Cristais 3v3 (caverna)
   let FW = false;                                                      // modo Faroeste (ladrilhos 74x74, sem Mega Robô)
   let hero = null, raf = 0, last = 0, t = 0, cam = { x: 0, y: 0 }, running = false;
@@ -5890,7 +5910,7 @@ function createGame(host, A, hooks) {
       if (f.age > f.life) bfx.splice(i, 1);
     }
     for (let i = bwolves.length - 1; i >= 0; i--) {                    // lobos invocados pelos bots (Jubi)
-      const w = bwolves[i]; if (w.dead || w.owner.dead > 0) { bwolves.splice(i, 1); continue; }
+      const w = bwolves[i]; if (w.dead || w.owner.dead > 0) { bwolves.splice(i, 1); continue; } if (ended) { w.moving = false; continue; }
       const W = D.jubi.super.wolf; w.born += dt; w.bite -= dt; if (w.lunge > 0) w.lunge -= dt; w.moving = false;
       fwSelf = w.owner; let en = null, ed = 1e9; for (const e of botFoes()) { const dd = Math.hypot(e.x - w.x, e.y - w.y) - e.r; if (dd < ed && dd < 260) { ed = dd; en = e; } }
       if (wolf && w.owner !== hero) { const dw = Math.hypot(wolf.x - w.x, wolf.y - w.y) - GM_WOLF.r; if (dw < ed && dw < 260) { ed = dw; en = { x: wolf.x, y: wolf.y, r: GM_WOLF.r, pw: true }; } }
@@ -5899,6 +5919,7 @@ function createGame(host, A, hooks) {
       else if (Math.hypot(w.owner.x - w.x, w.owner.y - w.y) > GM_WOLF.follow) { tx = w.owner.x; ty = w.owner.y; }
       if (tx !== null) { const [px, py] = pathStep(w.x, w.y, tx, ty), ex = px - w.x, ey = py - w.y, el = Math.hypot(ex, ey) || 1, stp = GM_HERO.baseSpeed * W.speed * 0.9 * dt, p = moveCircle(grid, w.x, w.y, ex / el * stp, ey / el * stp, GM_WOLF.r); w.moving = Math.hypot(p.x - w.x, p.y - w.y) > 0.2; w.x = p.x; w.y = p.y; w.face = ex >= 0 ? 1 : -1; w.walk += dt * 14; }
     }
+    if (ended) { for (const b of bots) { b.moving = false; b.burst = 0; } return; }   // fim da partida: os bots param de mexer e de atirar
     const sp = GM_HERO.baseSpeed * BOT_SPEED, Z = GM_ROBOT.range, aliveMinis = minis.reduce((n, m) => n + (m.alive && !m.returning ? 1 : 0), 0);
     for (const b of bots) {
       if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; if (CC) b.shield = CC_T.shield; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
@@ -6313,14 +6334,15 @@ function createGame(host, A, hooks) {
   // ---------- robôs menores (guardam o mega robô; renascem dele) ----------
   // ---------- Mapa do Robô: o mega robô solta Sniper Robô, Colosso Robô e Rastreador Robô ----------
   const minis = [], ebul = [];                                       // minis = robôs inimigos (qualquer tipo)
-  const rm = { clock: 0, phase: 0, wave: 0, dead: { sniper: 0, colosso: 0, rastreador: 0 }, q: [], qT: 0, banner: '', bannerT: 0, roarT: 0, barrage: null, bcd: 3, rt: 0 };
+  const rm = { clock: 0, phase: 0, wave: 0, dead: { sniper: 0, colosso: 0, rastreador: 0 }, q: [], qT: 0, banner: '', bannerT: 0, roarT: 0, barrage: null, bcd: 3, rt: 0, T: GM_DIFF[0].t, diff: 0, flashT: 0 };
   let intro = null, frozen = false;                                  // frozen: cartões de batalha (tudo parado)
   const PAL = [
     { a: '#c9d8f2', b: '#7f96c4', c: '#3d4f7d', eye: '#ff3b2e', name: 'NORMAL', col: '#7fc4ff' },       // normal: azul-aço
     { a: '#fff3a8', b: '#e6c52e', c: '#7a5c10', eye: '#ff4a2a', name: 'FURIOSO', col: '#ffd93a' },       // furioso: amarelado
     { a: '#ff9a9a', b: '#d0263c', c: '#561020', eye: '#ffffff', name: 'MEGA FURIOSO', col: '#ff4a5a' },   // mega furioso: vermelho
+    { a: '#f1d4ff', b: '#a84bff', c: '#42117f', eye: '#ffffff', name: 'INVENCÍVEL', col: '#d08cff' },     // invencível: roxo brilhante
   ];
-  const curPhase = () => (rm.clock >= GM_RUMBLE.megaAt ? 2 : rm.clock >= GM_RUMBLE.furiosoAt ? 1 : 0);
+  const curPhase = () => (rm.clock >= rm.T[2] ? 3 : rm.clock >= rm.T[1] ? 2 : rm.clock >= rm.T[0] ? 1 : 0);
   const fmtT = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function hurtWolf(dmg) { if (!wolf) return; wolf.hp -= dmg; pop(wolf.x, wolf.y - GM_WOLF.height - 10, dmg, '#ff5a5a'); if (wolf.hp <= 0) { pop(wolf.x, wolf.y - 60, 'LOBO CAIU', '#d9a0ff'); wolf = null; } }
   function spawnBot(type) {
@@ -6413,12 +6435,12 @@ function createGame(host, A, hooks) {
     else H.cd.style.display = 'none';
   }
   function ccStart() {
-    cc.gems.length = 0; cc.spawned = 0; cc.wt = CC_T.wt; cc.time = CC_T.time; cc.cd = null; cc.cdT = CC_T.cd; cc.pulse = 0; cc.last = ''; const tok = ++cc.tok;
+    cc.gems.length = 0; cc.spawned = 0; cc.wt = CC_T.wt; cc.time = CC_T.time; cc.cd = null; cc.cdT = CC_T.cd; cc.pulse = 0; cc.last = ''; cc.lock = false; const tok = ++cc.tok;
     if (!CC) { ccHudShow(false); return; }
     for (const b of bots) b.gems = 0;
     ccHudInit(); ccHudShow(true); ccHud(); ar.pulse = 0;
-    const ov = cc.hud.ov; frozen = true; let i = 0; const seq = ['3', '2', '1', 'JÁ!'];
-    const step = () => { if (tok !== cc.tok) return; if (i < seq.length) { ov.innerHTML = '<i>CAÇA-CRISTAIS 3v3</i><b>' + seq[i] + '</b><i>10 CRISTAIS + LIDERANÇA POR 15 s</i>'; ov.style.display = 'flex'; i++; setTimeout(step, i <= 3 ? 850 : 550); } else { ov.style.display = 'none'; frozen = false; } };
+    const ov = cc.hud.ov; frozen = true; cc.lock = true; let i = 0; const seq = ['3', '2', '1', 'JÁ!'];
+    const step = () => { if (tok !== cc.tok) return; if (i < seq.length) { ov.innerHTML = '<i>CAÇA-CRISTAIS 3v3</i><b>' + seq[i] + '</b><i>10 CRISTAIS + LIDERANÇA POR 15 s</i>'; ov.style.display = 'flex'; i++; setTimeout(step, i <= 3 ? 850 : 550); } else { ov.style.display = 'none'; cc.lock = false; frozen = false; } };
     step();
   }
   function ccToss(fx, fy, x, y) { cc.gems.push({ fx, fy, x, y, age: 0, land: 0.6 }); }
@@ -6666,6 +6688,7 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   function updateMinis(dt) {
+    if (ended) return;
     const sm = GM_RUMBLE.speedMul[rm.phase];
     for (let i = minis.length - 1; i >= 0; i--) {
       const m = minis[i];
@@ -6694,11 +6717,11 @@ function createGame(host, A, hooks) {
         const reach = B.reach + tr + m.r * 0.5;
         if (m.wind > 0) { m.wind -= dt; if (m.wind <= 0) { m.strike = 0.2; const dmg = B.dmg[rm.phase]; if (d < reach + 16) { if (tg === hero) hurtHero(dmg); else if (tg === wolf) hurtWolf(dmg); else if (tg.isW) hurtBWolf(tg, dmg); else hurtBot(tg, dmg); } } }
         else if (d > reach) go = true;
-        else if (m.cd <= 0) { m.wind = B.wind; m.cd = B.cd; }
+        else if (m.cd <= 0) { m.wind = B.wind; m.cd = B.cd * (rm.phase === 3 ? 0.8 : 1); }
       } else {
         const sees = !(tg === hero && hero.bush);
         if (d > B.hold) go = true;
-        if (m.cd <= 0 && sees && d < B.range && clearLine(m.x, m.y, tg.x, tg.y, 4)) { const ux = (tg.x - m.x) / (d || 1), uy = (tg.y - m.y) / (d || 1); m.cd = B.cd; m.recoil = 0.2; gsfx.shot(); ebul.push({ x: m.x + ux * 24, y: m.y + uy * 24, dx: ux, dy: uy, left: B.range + 60, dmg: B.dmg[rm.phase], sp: B.bullet }); }
+        if (m.cd <= 0 && sees && d < B.range && clearLine(m.x, m.y, tg.x, tg.y, 4)) { const ux = (tg.x - m.x) / (d || 1), uy = (tg.y - m.y) / (d || 1); m.cd = B.cd * (rm.phase === 3 ? 0.8 : 1); m.recoil = 0.2; gsfx.shot(); ebul.push({ x: m.x + ux * 24, y: m.y + uy * 24, dx: ux, dy: uy, left: B.range + 60, dmg: B.dmg[rm.phase], sp: B.bullet }); }
       }
       if (go) {
         const [px0, py0] = pathStep(m.x, m.y, tg.x, tg.y), ex = px0 - m.x, ey = py0 - m.y, el0 = Math.hypot(ex, ey) || 1;
@@ -6774,6 +6797,7 @@ function createGame(host, A, hooks) {
     const P = m.flash > 0 && m.alive ? { ...PAL[rm.phase], a: '#ffffff', b: '#f4f4f4', c: '#d6d6d6' } : PAL[rm.phase], x = m.x - cam.x, y = m.y - cam.y, gr = Math.min(1, m.born / 0.35);   // flash branco sem ctx.filter (caro no celular)
     ctx.save(); ctx.globalAlpha = fade * 0.3; ctx.fillStyle = '#3a1500'; ctx.beginPath(); ctx.ellipse(x, y + 2, m.r * 0.9, m.r * 0.35, 0, 0, 7); ctx.fill(); ctx.globalAlpha = fade;
     ctx.translate(x, y); ctx.scale(m.face * gr, gr); 
+    if (rm.phase === 3 && m.alive) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const pu = 0.5 + 0.5 * Math.sin(t * 7 + m.x), g3 = ctx.createRadialGradient(0, -m.h * 0.5, 4, 0, -m.h * 0.5, m.r * 2.2 + pu * 6); g3.addColorStop(0, 'rgba(215,140,255,.65)'); g3.addColorStop(1, 'rgba(140,50,255,0)'); ctx.fillStyle = g3; ctx.fillRect(-m.r * 2.4, -m.h * 0.5 - m.r * 2.4, m.r * 4.8, m.r * 4.8); ctx.restore(); }
     if (!m.alive) { ctx.rotate(m.deadAge * 1.2 * m.face); }
     if (m.type === 'sniper') drawSniper(m, P); else if (m.type === 'colosso') drawColosso(m, P); else drawRastreador(m, P);
     ctx.restore();
@@ -6819,11 +6843,11 @@ function createGame(host, A, hooks) {
     rm.clock += dt;
     const ph = curPhase();
     if (ph !== rm.phase) {                                             // nova fase: robôs vivos voltam pro mega robô e a sequência recomeça mais forte
-      rm.phase = ph; rm.banner = PAL[ph].name + '!'; rm.bannerT = 3; rm.roarT = 2.2; gsfx.roar(); rm.barrage = null;
+      rm.phase = ph; rm.banner = PAL[ph].name + '!'; rm.bannerT = 3; rm.roarT = 2.2; gsfx.roar(); rm.barrage = null; if (ph === 3) { rm.flashT = 1.4; shakeT = 0.9; gsfx.rage && gsfx.rage(); setTimeout(() => gsfx.roar(), 450); } else rm.flashT = 0.5;
       for (const m of minis) if (m.alive) m.returning = true;
       ebul.length = 0; rm.q.length = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.qT = 3;
     }
-    if (rm.bannerT > 0) rm.bannerT -= dt;
+    if (rm.bannerT > 0) rm.bannerT -= dt; if (rm.flashT > 0) rm.flashT -= dt;
     if (rm.stepShake > 0) rm.stepShake -= dt;
     for (let i = rdust.length - 1; i >= 0; i--) { rdust[i].age += dt; if (rdust[i].age > 0.7) rdust.splice(i, 1); }
     if (rm.roarT > 0) { rm.roarT -= dt; robot.roar = Math.max(0, Math.min(1, Math.min((2.2 - rm.roarT) / 0.3, rm.roarT / 0.3))); if (rm.roarT <= 0) robot.roar = 0; }   // grita de novo a cada fase
@@ -6982,18 +7006,19 @@ function createGame(host, A, hooks) {
     if (CC) return;
     if (FW) { drawGasHud(); ctx.save(); ctx.font = '800 15px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#ffd24a'; const tx = 'VIVOS: ' + fwAliveN; ctx.strokeText(tx, GM_VW / 2, 24); ctx.fillText(tx, GM_VW / 2, 24); ctx.restore(); return; }
     if (intro) { if (intro.t > 1.2 && intro.stage !== 'pan') { ctx.save(); ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.strokeText('toque para pular', GM_VW / 2, GM_VH - 12); ctx.fillText('toque para pular', GM_VW / 2, GM_VH - 12); ctx.restore(); } return; }
-    const P = PAL[rm.phase], txt = rm.phase === 0 ? 'FURIOSO EM ' + fmtT(GM_RUMBLE.furiosoAt - rm.clock) : rm.phase === 1 ? 'MEGA FURIOSO EM ' + fmtT(GM_RUMBLE.megaAt - rm.clock) : 'MEGA FURIOSO!';
+    const P = PAL[rm.phase], nx = rm.phase < 3 && rm.T[rm.phase] < 1e8 ? ' · ' + PAL[rm.phase + 1].name + ' EM ' + fmtT(rm.T[rm.phase] - rm.clock) : '', txt = 'MEGA ROBÔ - ' + P.name + nx;
     ctx.save(); ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 26;
     ctx.fillStyle = 'rgba(8,9,35,.82)'; rr(GM_VW / 2 - w / 2, 6, w, 20, 10); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = P.col; ctx.stroke();
     ctx.fillStyle = P.col; ctx.fillText(txt, GM_VW / 2, 20);
+    if (rm.flashT > 0) { ctx.save(); ctx.globalAlpha = Math.min(0.5, rm.flashT * 0.45) * (rm.phase === 3 ? 1 : 0.5); ctx.fillStyle = rm.phase === 3 ? '#b45cff' : '#ffffff'; ctx.fillRect(0, 0, GM_VW, GM_VH); ctx.restore(); }
     if (rm.bannerT > 0) { const a = Math.min(1, rm.bannerT / 0.5), s = 1 + Math.max(0, rm.bannerT - 2.5) * 1.2; ctx.globalAlpha = a; ctx.translate(GM_VW / 2, 80); ctx.scale(s, s); ctx.font = '900 30px system-ui,sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.fillStyle = P.col; ctx.strokeText(rm.banner, 0, 0); ctx.fillText(rm.banner, 0, 0); }
     ctx.restore();
   }
 
   function updateRobot(dt) {
-    if (!robot || intro) return;
+    if (!robot || intro || ended) return;
     if (robot.flash > 0) robot.flash -= dt; if (robot.recoil > 0) robot.recoil -= dt;
-    if (robot.down > 0) { robot.down -= dt; if (robot.down <= 0) robot.hp = GM_ROBOT.hp; return; }
+    if (robot.down > 0) { robot.down -= dt; if (robot.down <= 0) robot.hp = robot.max || GM_ROBOT.hp; return; }
     if (rm.roarT > 0) return;
     rm.bcd -= dt;
     const zp = []; if (hero.dead <= 0) zp.push(hero); for (const b of bots) if (b.dead <= 0) zp.push(b);       // jogadores (herói + bots) vivos
@@ -7013,7 +7038,7 @@ function createGame(host, A, hooks) {
           const a2 = Math.random() * 6.283, rr2 = Math.random() * GM_MEGA.scatter, tx = tp.x + Math.cos(a2) * rr2, ty = tp.y + Math.sin(a2) * rr2, bd2 = Math.hypot(tx - robot.x, ty - robot.y);
           missiles.push({ sx: robot.x, sy: robot.y - GM_ROBOT.h * 0.7, tx, ty, t: 0, T: Math.max(0.8, bd2 / GM_ROBOT.speed), dmg: GM_ROBOT.dmg });
           robot.recoil = 0.22; if (bg.n % 3 === 0) gsfx.launch(bd2); bg.n++; bg.t = GM_MEGA.gap[rm.phase];
-          if (bg.n >= GM_MEGA.n[rm.phase]) { rm.barrage = null; rm.bcd = GM_MEGA.cd; }
+          if (bg.n >= GM_MEGA.n[rm.phase]) { rm.barrage = null; rm.bcd = GM_MEGA.cd * (rm.phase === 3 ? 0.7 : 1); }
         }
       }
       return;
@@ -7208,14 +7233,14 @@ function createGame(host, A, hooks) {
     if (megaAtl[kind]) return megaAtl[kind];
     const c = document.createElement('canvas'); c.width = src.naturalWidth; c.height = src.naturalHeight; const g = c.getContext('2d');
     g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = kind === 'f1' ? 'rgba(255,205,40,.34)' : kind === 'f2' ? 'rgba(255,30,30,.38)' : '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = kind === 'f1' ? 'rgba(255,205,40,.34)' : kind === 'f2' ? 'rgba(255,30,30,.38)' : kind === 'f3' ? 'rgba(176,70,255,.62)' : '#ffffff'; g.fillRect(0, 0, c.width, c.height);
     return (megaAtl[kind] = c);
   }
   function drawRobot() {
     if (!robot) return;
     const A2 = GM_MEGAART, k = A2.k, em = robot.emerge === undefined ? 1 : robot.emerge, ro = robot.roar || 0, down = robot.down > 0;
     const sc0 = intro && intro.stage !== 'pan' ? 0.7 + 0.3 * Math.max(0, Math.min(1, (robot.y - GM_RUMBLE.door[1]) / 70)) : 1;   // sai pequeno da mina e cresce ao se aproximar
-    const atl = megaAtlas(rm.phase === 0 ? 'base' : rm.phase === 1 ? 'f1' : 'f2');
+    const atl = megaAtlas(['base', 'f1', 'f2', 'f3'][rm.phase]);
     if (!atl) return;
     const pos = robot.moving ? robot.walk * A2.fps : 0, i0 = Math.floor(pos) % A2.n, fq = pos - Math.floor(pos), fr = A2.seq[i0], fr2 = A2.seq[(i0 + 1) % A2.n], bob = robot.moving ? 0 : Math.sin(t * 2) * 1.2 * k - ro * 3;
     const dw = A2.cw * k, dh = A2.ch * k, ox = -A2.ax * k, oy = -A2.ay * k;
@@ -7227,6 +7252,11 @@ function createGame(host, A, hooks) {
       ctx.globalAlpha = body;
     } else ctx.globalAlpha = down ? 0.35 : 1;
     ctx.save(); ctx.globalAlpha *= 0.3; ctx.fillStyle = '#3a1500'; ctx.beginPath(); ctx.ellipse(0, 4, 118 * k * 1.1, 24 * k * 1.1, 0, 0, 7); ctx.fill(); ctx.restore();
+    if (rm.phase === 3 && !intro) {                                   // INVENCÍVEL: aura roxa pulsante + partículas brilhantes
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const pu = 0.5 + 0.5 * Math.sin(t * 6), gg = ctx.createRadialGradient(0, -70, 10, 0, -70, 170 + pu * 30); gg.addColorStop(0, `rgba(220,150,255,${.5 + pu * .25})`); gg.addColorStop(.5, 'rgba(160,60,255,.35)'); gg.addColorStop(1, 'rgba(120,30,255,0)'); ctx.fillStyle = gg; ctx.fillRect(-210, -270, 420, 330);
+      for (let i = 0; i < 14; i++) { const ph = (t * 0.6 + i / 14) % 1, ax = Math.sin(i * 7.3 + t) * 70 + Math.cos(i * 3.1) * 40, ay = -20 - ph * 200; ctx.globalAlpha = (1 - ph) * 0.9; ctx.fillStyle = i & 1 ? '#f3d9ff' : '#c27bff'; ctx.beginPath(); ctx.arc(ax, ay, 2 + (1 - ph) * 3, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
     if (rm.phase === 2 && !intro) { ctx.save(); ctx.globalAlpha = 0.22 + 0.12 * Math.sin(t * 8); const gg = ctx.createRadialGradient(0, -70, 10, 0, -70, 130); gg.addColorStop(0, 'rgba(255,40,60,.8)'); gg.addColorStop(1, 'rgba(255,40,60,0)'); ctx.fillStyle = gg; ctx.fillRect(-140, -200, 280, 220); ctx.restore(); }
     const sx = (fr % 4) * A2.cw, sy = Math.floor(fr / 4) * A2.ch, sh1 = (204 - A2.head[fr]) * 0.7 * k;
     ctx.drawImage(atl, sx, sy, A2.cw, A2.ch, ox + sh1, oy + bob, dw, dh);
@@ -7360,7 +7390,7 @@ function createGame(host, A, hooks) {
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(cx - w / 2 - 1.5, y - 1.5, w + 3, 11, 5); ctx.fill(); ctx.fillStyle = col; if (k > 0) { rr(cx - w / 2, y, Math.max(8, w * k), 8, 4); ctx.fill(); }
       ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#fff'; ctx.strokeText(txt, cx, y - 6); ctx.fillText(txt, cx, y - 6); ctx.restore();
     };
-    if (robot && !(robot.down > 0)) bar(robot.x - cam.x, robot.y - cam.y - 142, 110, robot.hp / GM_ROBOT.hp, Math.ceil(robot.hp), '#ff4a3a');
+    if (robot && !(robot.down > 0)) bar(robot.x - cam.x, robot.y - cam.y - 142, 110, robot.hp / (robot.max || GM_ROBOT.hp), Math.ceil(robot.hp), rm.phase === 3 ? '#c26bff' : '#ff4a3a');
     for (const m of minis) if (m.alive && m.born > 0.3) bar(m.x - cam.x, m.y - cam.y - m.h - 14, Math.max(36, m.r * 1.8), m.hp / m.max, Math.ceil(m.hp), PAL[rm.phase].col);
     if (wolf) bar(wolf.x - cam.x, wolf.y - cam.y - GM_WOLF.height - 14, 38, wolf.hp / wolf.maxHp, Math.ceil(wolf.hp), '#b46cff');
   }
@@ -8195,6 +8225,7 @@ function createGame(host, A, hooks) {
   return {
     start(heroId, speed, level, net, mode, opt) {
       TUT = mode === 'tutorial' ? { i: 0, k: 0, sp: 0, c0: 0, wait: 0, clock: 0, fade: {}, done: false } : null;
+      rmDiff = mode === 'mega' && !(net && net.role && net.role !== 'solo') ? Math.max(0, Math.min(3, (opt && opt.diff) | 0)) : 0;
       CC = mode === 'cristais'; FW = mode === 'faroeste' || mode === 'tutorial' || CC; TEAMS = CC || FW && !TUT && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || ''; FOE = !!(net && net.foe && FW && TEAMS);
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.aL = null; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
@@ -8202,13 +8233,13 @@ function createGame(host, A, hooks) {
       ar = CC ? createCaverna() : TUT ? createTutorial() : FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
       if (!sprites.megarobo && A['sprite-megarobo']) sprites.megarobo = load(A['sprite-megarobo']);
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
-      minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
+      minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.T = GM_DIFF[rmDiff].t; rm.diff = rmDiff; rm.flashT = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
       const sp = CC ? ar.spawns[1] : FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
       hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else if (TUT) makeDummies(); else makeBots(sp);
       for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT && !CC ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
       hero.gems = 0; hero.shield = 0; ccStart();
-      robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_ROBOT.hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
+      robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_DIFF[rmDiff].hp, max: GM_DIFF[rmDiff].hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
       if (k3dSync(sprites), GM_WALK[heroId] && !sprites[heroId + 'walk']) sprites[heroId + 'walk'] = load(A[GM_WALK[heroId].key]);
@@ -8220,7 +8251,7 @@ function createGame(host, A, hooks) {
       musMode = 0; gsfx.ambient(FW && !TUT); kfEl.innerHTML = '';
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
     },
-    _cc(cmd) { if (cmd) cmd({ cc, hero, bots, ar, hurtHero, ccScore, ccEnd, ccSpawnGem, ccScatter, CC_T }); return { CC, cc: { gems: cc.gems.length, spawned: cc.spawned, time: cc.time, cd: cc.cd, cdT: cc.cdT, wt: cc.wt }, s: [ccScore(0), ccScore(1)], ended, hero: [hero.x | 0, hero.y | 0, hero.hp, hero.dead, hero.shield, hero.gems], bots: bots.map((b) => [b.team, b.x | 0, b.y | 0, b.hp | 0, b.dead > 0 ? 1 : 0, b.gems, b.state]) }; },
+    _cc(cmd) { if (cmd) cmd({ rm, robot, GM_MEGA, GM_DIFF, cc, hero, bots, ar, hurtHero, ccScore, ccEnd, ccSpawnGem, ccScatter, CC_T }); return { CC, cc: { gems: cc.gems.length, spawned: cc.spawned, time: cc.time, cd: cc.cd, cdT: cc.cdT, wt: cc.wt }, s: [ccScore(0), ccScore(1)], ended, hero: [hero.x | 0, hero.y | 0, hero.hp, hero.dead, hero.shield, hero.gems], bots: bots.map((b) => [b.team, b.x | 0, b.y | 0, b.hp | 0, b.dead > 0 ? 1 : 0, b.gems, b.state]) }; },
     tutNext() { if (TUT && !TUT.done && TUT_STEPS[TUT.i].ob === 'ok' && !TUT.wait) tutAdvance(); },
     tutSkip() { if (TUT && !TUT.done) { TUT.done = true; hooks && hooks.onTutDone && hooks.onTutDone(true); } },
     tutInfo() { return TUT ? { i: TUT.i, n: TUT_STEPS.length, k: TUT.k, sp: TUT.sp, done: TUT.done, arA: TUT.arA } : null; },
@@ -8233,7 +8264,7 @@ function createGame(host, A, hooks) {
     openAt(x, y) { return location.search.includes('debug') ? !circleHitsSolid(grid, x, y, 16) : false; },   // só para testes
     tp(x, y) { if (location.search.includes('debug') && hero) { hero.x = x; hero.y = y; } },   // só para testes
     bushSpot() { for (let i = 0; i < grid.bush.length; i++) if (grid.bush[i] === 1 && grid.bush[i - 1] === 1 && grid.bush[i + 1] === 1 && grid.bush[i - 2 * grid.cols] === 1 && grid.bush[i + 2 * grid.cols] === 1 && grid.bush[i - 2] === 1 && grid.bush[i + 2] === 1) { const x = (i % grid.cols + 0.5) * grid.cell, y = (Math.floor(i / grid.cols) + 0.5) * grid.cell; if (heroInBush(grid, x, y)) return [x, y]; } return null; },
-    freeze(v) { frozen = !!v; if (!frozen) joyHide(); if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; cxShow(false); el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
+    freeze(v) { frozen = !!v || cc.lock; if (!frozen) joyHide(); if (frozen) { keys.clear(); joy.on = false; joy.x = joy.y = 0; aim.on = false; cxShow(false); el.ring.style.display = 'none'; el.knob.style.display = 'none'; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); } },
     roster() {                                                       // 10 jogadores para os cartões: eu + bots (ou vagas da sala); t = dupla (só com TEAMS)
       let out;
       if (NET.role === 'client') {                                    // monta as 10 vagas na ordem do dono: herói dele + bots (a vaga i do amigo segue a mesma regra do dono)
@@ -9369,7 +9400,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v255';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v256';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -11336,6 +11367,11 @@ function setMode(m, persist) {
   $('#fw-team').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
 function fwMapChoice() { try { const v = localStorage.getItem('nexora_fwmap'); return v === '2' || v === 'vila' ? v : '1'; } catch (e) { return '1'; } }   // v253: '1' = Faroeste, '2' = Vale Azul, 'vila' = Vila Fantasma 3D (3d/3d2/auto antigos viram '1')
+const MEGA_DIFFS = ['NORMAL', 'FURIOSO', 'MEGA FURIOSO', 'INVENCÍVEL'];
+function megaUnl() { try { return Math.max(1, Math.min(4, parseInt(localStorage.getItem('nexora_mega_unl'), 10) || 1)); } catch (e) { return 1; } }   // quantas dificuldades estão liberadas (1..4)
+function megaDiff() { let d = 0; try { d = parseInt(localStorage.getItem('nexora_mega_diff'), 10) || 0; } catch (e) { /* ok */ } return Math.max(0, Math.min(megaUnl() - 1, d)); }
+function megaUnlock(next) { try { if (next + 1 > megaUnl()) localStorage.setItem('nexora_mega_unl', String(Math.min(4, next + 1))); } catch (e) { /* ok */ } }
+function paintDiff() { const u = megaUnl(), c = megaDiff(); document.querySelectorAll('#mega-diff .mdf').forEach((b) => { const d = +b.dataset.d, lk = d >= u; b.classList.toggle('lk', lk); b.classList.toggle('on', !lk && d === c); b.textContent = (lk ? '🔒 ' : '') + MEGA_DIFFS[d]; }); }
 function fwTeam() { try { return localStorage.getItem('nexora_fwteam') === 'duo' ? 'duo' : 'solo'; } catch (e) { return 'solo'; } }
 function paintTeam() { const c = fwTeam(); document.querySelectorAll('#fw-team .mp').forEach((b) => b.classList.toggle('on', b.dataset.team === c)); }
 const partyCap = () => (selectedMode === 'faroeste' ? 2 : 3);       // Faroeste: só dupla; Mega Robô: 3
@@ -11343,7 +11379,7 @@ function fwMapIdx() { const c = fwMapChoice(); return c === '2' ? 1 : c === 'vil
 function paintMaps() { const c = fwMapChoice(); document.querySelectorAll('#fw-team .mp[data-map]').forEach((b) => b.classList.toggle('on', b.dataset.map === c)); }
 let noteTimer = 0;
 function modeNote(txt) { const n = $('#mode-note'); n.textContent = txt; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 1800); }
-function openModes() { setMode(selectedMode, false); paintSug(); paintMaps(); paintTeam(); $('#mode-note').classList.remove('on'); show('modes'); }
+function openModes() { setMode(selectedMode, false); paintDiff(); paintSug(); paintMaps(); paintTeam(); $('#mode-note').classList.remove('on'); show('modes'); }
 const MODE_NAME = { faroeste: 'Faroeste', mega: 'Mega Robô', cristais: 'Caça-Cristais', nexobol: 'Nexobol' }, sugSeen = {};
 function paintSug() {                                                // dono: mostra nos cartões quem sugeriu cada modo
   const owner = Party.active && Party.isOwner(), by = {};
@@ -11954,7 +11990,7 @@ function startGame(n) {
   $('#g-result').hidden = true; stopRes();
   const st = store.get();
   show('game');
-  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? (n.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode, { duo: !n && selectedMode === 'faroeste' && fwTeam() === 'duo' });
+  game.start(st.selectedHero, HEROES[st.selectedHero].speed, st.heroes[st.selectedHero].level, n ? netOptions(n) : null, n ? (n.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode, { duo: !n && selectedMode === 'faroeste' && fwTeam() === 'duo', diff: !n && selectedMode === 'mega' ? megaDiff() : 0 });
   if (location.search.includes('debug')) { window.__game = game; window.__store = store; }
   if ((n ? n.match.mode : selectedMode) === 'faroeste') startIntroCards(); else stopIntroCards();
   closeWheel('g', true); syncEmoBtns();
@@ -12162,6 +12198,7 @@ function rsGoAgain() {                                                 // quem a
   if (!owner) setTimeout(() => Party.setReady(true), 700); else toast('Todos que quiseram jogar de novo estão na sala. Aperte COMEÇAR PARTIDA.');
 }
 function onMatchEnd(win, stats, fwPlace) {
+  if (win && !netMatch && selectedMode === 'mega') { const dd = megaDiff(); if (dd < 3) megaUnlock(dd + 1); }   // venceu o Mega Robô: libera a próxima dificuldade
   const before = store.get(), place = fwPlace > 0 ? fwPlace : win ? 1 : 10;                      // vitória = 1º lugar; derrota = 10º (regra do Documento Mestre: só se ganha no 1º ou se perde no 10º)
   const r = finishMatch(before, place);
   store.update(() => r.state);
@@ -12709,6 +12746,7 @@ function wire() {
   press('#md-back', () => show('lobby'));
   document.querySelectorAll('#fw-team .mp[data-map]').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); const v = fwMapChoice() === 'vila' ? '1' : 'vila'; try { localStorage.setItem('nexora_fwmap', v); } catch (e) { /* ok */ } paintMaps(); setMode(selectedMode, false); modeNote(v === 'vila' ? 'Mapa: Vila Fantasma 3D' : 'Vila Fantasma desligada: volta ao mapa do Faroeste'); }; });
   document.querySelectorAll('#fw-team .mp[data-team]').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); try { localStorage.setItem('nexora_fwteam', b.dataset.team); } catch (e) { /* ok */ } paintTeam(); modeNote(b.dataset.team === 'duo' ? 'Dupla: você e mais um jogador (amigo ou busca automática)' : 'Solo: você contra os outros'); }; });
+  document.querySelectorAll('#mega-diff .mdf').forEach((b) => { b.onclick = () => { sfx.unlock(); sfx.tap(); const d = +b.dataset.d; if (d >= megaUnl()) { sfx.no && sfx.no(); modeNote('Vença o nível ' + MEGA_DIFFS[d - 1] + ' para desbloquear o ' + MEGA_DIFFS[d] + '.'); return; } try { localStorage.setItem('nexora_mega_diff', String(d)); } catch (e) { /* ok */ } paintDiff(); modeNote('Mega Robô: ' + MEGA_DIFFS[d] + '.'); }; });
   document.querySelectorAll('.mcard').forEach((el) => { el.onclick = () => { sfx.unlock(); sfx.tap(); if (el.classList.contains('soon')) { modeNote(MODE_NAME[el.dataset.mode] + ': em breve!'); return; } if (el.dataset.fwmap) { try { localStorage.setItem('nexora_fwmap', el.dataset.fwmap); } catch (e) { /* ok */ } paintMaps(); } pickMode(el.dataset.mode); }; });
   press('#tr-back', () => show('lobby'));
   press('#tr-home', () => show('lobby'));
