@@ -1319,7 +1319,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
         <button class="mcard" data-mode="faroeste" data-fwmap="2" aria-label="Modo Faroeste: Vale Azul"><img id="mc-valeazul" alt="Faroeste: Vale Azul"><span class="tag d">SELECIONADO</span></button>
       </div>
       <div class="mcol">
-        <button class="mcard soon" data-mode="cristais" aria-label="Modo Caça-Cristais"><img id="mc-cristais" alt="Caça-Cristais"><span class="tag d">EM BREVE</span></button>
+        <button class="mcard" data-mode="cristais" aria-label="Modo Caça-Cristais"><img id="mc-cristais" alt="Caça-Cristais"></button>
         <button class="mcard soon" data-mode="nexobol" aria-label="Modo Nexobol"><img id="mc-nexobol" alt="Nexobol"><span class="tag d">EM BREVE</span></button>
       </div>
       <div class="mcol">
@@ -3456,6 +3456,205 @@ function gtLiveModels() {
   return O;
 }
 if (location.search.includes('debug')) window.__gtLayout = () => createGhostTown('x').layout;
+// ---- caverna.js
+// NEXORA — Caça-Cristais: a CAVERNA desenhada toda por código (chão de lajes, paredes de rocha roxa, cristais, trilhos, poço central).
+// createCaverna() devolve uma "arena" no mesmo formato do Faroeste (arenaDraw desenha igual); a colisão sai das mesmas fórmulas do desenho.
+const CV = { W: 1600, H: 2240, L: 240, R: 1360, TP: 240, B: 2000, CX: 800, CY: 1120, WELL_R: 58 };
+function cvRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const cvWob = (a) => Math.sin(a * 0.045) * 9 + Math.sin(a * 0.113 + 1) * 6;
+function cvInside(x, y) {                                           // chão da caverna (borda irregular + cantos cortados)
+  const dx = Math.min(x - CV.L, CV.R - x), dy = Math.min(y - CV.TP, CV.B - y);
+  if (x < CV.L + cvWob(y) || x > CV.R - cvWob(y + 300) || y < CV.TP + cvWob(x + 90) || y > CV.B - cvWob(x + 500)) return false;
+  return dx + dy > 110;
+}
+// objetos fixos (dx,dy a partir do centro; espelhados nos 4 quadrantes)
+const CV_PROPS = [
+  ['crysB', 190, 110, 36], ['crysS', 300, 215, 16], ['crysS', 120, 330, 16],
+  ['rock', 150, 625, 34], ['crate', 100, 600], ['rock', 390, 440, 34], ['crate', 345, 405], ['crate', 430, 470],
+  ['rock', 420, 52, 30], ['crate', 372, 24], ['rock', 235, 760, 26], ['crysS', 60, 520, 16], ['cart', 472, 250, 0],
+];
+const CV_POSTS = [[-230, 880], [230, 880], [-545, 470], [545, 470], [-545, 880], [545, 880]];
+function cvAtlas() {
+  const A = {}, c = document.createElement('canvas'); c.width = 1024; c.height = 280; const x = c.getContext('2d'); let ox = 0;
+  const put = (k, w, h, fn) => { A[k] = [ox, 0, w, h]; x.save(); x.translate(ox, 0); fn(x, w, h); x.restore(); ox += w + 6; };
+  put('crate', 46, 52, cvCrate); put('rock', 84, 62, cvRock); put('crysB', 104, 128, (g, w, h) => cvCrystalCluster(g, w / 2, h - 6, 1, 7)); put('crysS', 50, 62, (g, w, h) => cvCrystalCluster(g, w / 2, h - 4, .5, 3));
+  put('cart', 100, 66, cvCart); put('post', 40, 150, cvPost); put('shard', 30, 36, (g, w, h) => cvGem(g, w / 2, h / 2 + 2, 11));
+  return { canvas: c, atlas: A };
+}
+function cvCrate(g, w, h) {
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w / 2, h - 5, 21, 6, 0, 0, 7); g.fill();
+  const x0 = 4, x1 = w - 4, yt = 10, yb = h - 7, tp = 9;                        // frente
+  let gr = g.createLinearGradient(0, yt + tp, 0, yb); gr.addColorStop(0, '#b9803f'); gr.addColorStop(1, '#8a5a2a');
+  g.fillStyle = gr; g.fillRect(x0, yt + tp, x1 - x0, yb - yt - tp);
+  g.strokeStyle = 'rgba(50,25,8,.75)'; g.lineWidth = 1.5; for (let i = 1; i < 3; i++) { const yy = yt + tp + (yb - yt - tp) * i / 3; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); }
+  g.fillStyle = '#d6a063'; g.beginPath(); g.moveTo(x0, yt + tp); g.lineTo(x0 + 6, yt); g.lineTo(x1 + 0, yt); g.lineTo(x1, yt + tp); g.closePath(); g.fill();   // tampa
+  g.strokeStyle = 'rgba(60,30,10,.7)'; g.stroke();
+  g.strokeStyle = '#3a2a22'; g.lineWidth = 3; g.strokeRect(x0 + 1, yt + tp + 1, x1 - x0 - 2, yb - yt - tp - 2);
+  g.beginPath(); g.moveTo(x0 + 2, yt + tp + 2); g.lineTo(x1 - 2, yb - 2); g.moveTo(x1 - 2, yt + tp + 2); g.lineTo(x0 + 2, yb - 2); g.stroke();
+  g.fillStyle = '#c9b3ff'; for (const [px, py] of [[x0 + 3, yt + tp + 3], [x1 - 3, yt + tp + 3], [x0 + 3, yb - 3], [x1 - 3, yb - 3]]) { g.beginPath(); g.arc(px, py, 1.6, 0, 7); g.fill(); }
+}
+function cvRock(g, w, h) {
+  const r = cvRng(7); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(w / 2, h - 6, 38, 8, 0, 0, 7); g.fill();
+  const pts = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, rx = 36 + r() * 6, ry = 24 + r() * 5; pts.push([w / 2 + Math.cos(a) * rx, h - 28 + Math.sin(a) * ry]); }
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  const gr = g.createLinearGradient(0, 4, 0, h); gr.addColorStop(0, '#8579c4'); gr.addColorStop(.45, '#5a4d98'); gr.addColorStop(1, '#2c2458'); g.fillStyle = gr; g.fill();
+  g.lineWidth = 2; g.strokeStyle = '#1c1540'; g.stroke();
+  g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.ellipse(w / 2 - 8, 16, 26, 10, -.3, 0, 7); g.fill();   // luz do alto
+  g.strokeStyle = 'rgba(15,8,40,.6)'; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { g.beginPath(); let px = 14 + r() * 56, py = 14 + r() * 30; g.moveTo(px, py); for (let k = 0; k < 3; k++) { px += (r() - .5) * 18; py += 5 + r() * 8; g.lineTo(px, py); } g.stroke(); }
+  g.fillStyle = 'rgba(20,10,50,.35)'; g.beginPath(); g.ellipse(w / 2 + 6, h - 14, 38, 12, 0, 0, 7); g.fill(); g.restore();
+  cvCrystalCluster(g, w - 20, h - 18, .3, 2); 
+}
+function cvCrystalCluster(g, cx, by, sc, n) {                      // cacho de cristais roxos (prismas facetados com brilho)
+  const r = cvRng(31 + n * 5); const list = [];
+  for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; list.push({ x: cx + k * 17 * sc * (n > 3 ? 1 : 1.3) + (r() - .5) * 6, h: (n > 3 ? 70 : 46) * sc * (1.1 - Math.abs(k) * .12 + r() * .25) * (sc > .6 ? 1.35 : 1.5), w: 15 * sc * (sc > .6 ? 1.4 : 1.6), l: (r() - .5) * .35 }); }
+  list.sort((a, b) => Math.abs(b.x - cx) - Math.abs(a.x - cx));
+  let gl = g.createRadialGradient(cx, by - 14 * sc, 2, cx, by - 14 * sc, 54 * sc + 14); gl.addColorStop(0, 'rgba(190,110,255,.5)'); gl.addColorStop(1, 'rgba(120,40,255,0)');
+  g.fillStyle = gl; g.fillRect(cx - 80, by - 120, 160, 150);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, by - 2, 30 * sc + 8, 7 * sc + 3, 0, 0, 7); g.fill();
+  for (const c of list) {
+    const x0 = c.x - c.w / 2, x1 = c.x + c.w / 2, tipx = c.x + c.l * c.w * 2, tipy = by - c.h, sh = by - c.h * .72;
+    g.beginPath(); g.moveTo(x0, by); g.lineTo(x0 + 1, sh); g.lineTo(tipx, tipy); g.lineTo(x1 - 1, sh); g.lineTo(x1, by); g.closePath();
+    const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#b27cff'); gr.addColorStop(.5, '#8a43f5'); gr.addColorStop(1, '#4a1aa8'); g.fillStyle = gr; g.fill();
+    g.strokeStyle = '#2a0b66'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.moveTo(x0 + 1, sh); g.lineTo(tipx, tipy); g.lineTo(c.x - 1, sh + 2); g.lineTo(c.x - 1, by); g.lineTo(x0, by); g.closePath(); g.fillStyle = 'rgba(235,205,255,.34)'; g.fill();   // faceta clara
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 3, by - c.h * .5); g.lineTo(x0 + 3, sh + 3); g.stroke();
+  }
+}
+function cvGem(g, x, y, s) {                                        // o cristal coletável
+  const gl = g.createRadialGradient(x, y, 1, x, y, s * 2.2); gl.addColorStop(0, 'rgba(210,140,255,.7)'); gl.addColorStop(1, 'rgba(150,60,255,0)'); g.fillStyle = gl; g.fillRect(x - s * 2.2, y - s * 2.2, s * 4.4, s * 4.4);
+  g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x + s * .8, y - s * .25); g.lineTo(x + s * .5, y + s * .95); g.lineTo(x - s * .5, y + s * .95); g.lineTo(x - s * .8, y - s * .25); g.closePath();
+  const gr = g.createLinearGradient(x - s, y - s, x + s, y + s); gr.addColorStop(0, '#f0d4ff'); gr.addColorStop(.45, '#a65cff'); gr.addColorStop(1, '#4b1cb0'); g.fillStyle = gr; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#2a0b66'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x - s * .8, y - s * .25); g.lineTo(x, y - s * .1); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(x - s * .8, y - s * .25); g.lineTo(x + s * .8, y - s * .25); g.moveTo(x, y - s * .1); g.lineTo(x, y + s * .95); g.stroke();
+}
+function cvCart(g, w, h) {
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(w / 2, h - 6, 44, 7, 0, 0, 7); g.fill();
+  for (const wx of [24, 76]) { g.fillStyle = '#17121f'; g.beginPath(); g.arc(wx, h - 11, 9, 0, 7); g.fill(); g.fillStyle = '#6c6580'; g.beginPath(); g.arc(wx, h - 11, 4, 0, 7); g.fill(); }
+  g.beginPath(); g.moveTo(8, 20); g.lineTo(92, 20); g.lineTo(84, h - 18); g.lineTo(16, h - 18); g.closePath();
+  const gr = g.createLinearGradient(0, 20, 0, h - 18); gr.addColorStop(0, '#7a5a3c'); gr.addColorStop(1, '#4a321f'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#1e140c'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#8c8aa0'; g.lineWidth = 3; g.beginPath(); g.moveTo(9, 22); g.lineTo(91, 22); g.stroke();
+  g.strokeStyle = 'rgba(25,14,6,.7)'; g.lineWidth = 1.4; for (const px of [30, 50, 70]) { g.beginPath(); g.moveTo(px, 24); g.lineTo(px - 1, h - 20); g.stroke(); }
+  cvCrystalCluster(g, 50, 24, .34, 4);
+}
+function cvPost(g, w, h) {
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w / 2, h - 5, 15, 5, 0, 0, 7); g.fill();
+  let gr = g.createLinearGradient(10, 0, 30, 0); gr.addColorStop(0, '#8d6234'); gr.addColorStop(.5, '#6f4a26'); gr.addColorStop(1, '#4b3018'); g.fillStyle = gr; g.fillRect(14, 22, 12, h - 28);
+  g.fillRect(4, 22, 32, 9); g.strokeStyle = '#2a1a0c'; g.lineWidth = 1.5; g.strokeRect(14, 22, 12, h - 28); g.strokeRect(4, 22, 32, 9);
+  g.strokeStyle = '#1b1208'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 31); g.lineTo(w / 2, 44); g.stroke();
+  g.fillStyle = '#2b2019'; g.fillRect(14, 44, 12, 4); g.fillRect(15, 64, 10, 3);
+  const lg = g.createLinearGradient(0, 46, 0, 64); lg.addColorStop(0, '#fff2a8'); lg.addColorStop(1, '#ff9a2e'); g.fillStyle = lg; g.fillRect(16, 48, 8, 16);
+  g.strokeStyle = '#2b2019'; g.lineWidth = 1.5; g.strokeRect(16, 48, 8, 16); g.beginPath(); g.moveTo(20, 48); g.lineTo(20, 64); g.stroke();
+}
+// ---------- chão + paredes ----------
+function cvPoly() {
+  const P = [], N = []; const add = (x, y, nx, ny) => { P.push([x, y]); N.push([nx, ny]); };
+  for (let x = CV.L + 110; x <= CV.R - 110; x += 8) add(x, CV.TP + cvWob(x + 90), 0, -1);
+  for (let y = CV.TP; y <= CV.B - 110 + 1; y += 8) add(CV.R - cvWob(y + 300), y, 1, 0);
+  for (let x = CV.R; x >= CV.L; x -= 8) { if (x > CV.R - 110) continue; add(x, CV.B - cvWob(x + 500), 0, 1); }
+  for (let y = CV.B - 110; y >= CV.TP + 110; y -= 8) add(CV.L + cvWob(y), y, -1, 0);
+  return { P, N };
+}
+function cvBoulder(g, x, y, r, rr, tone) {
+  const t = tone, base = [58 + t * 14, 46 + t * 12, 100 + t * 22];
+  g.fillStyle = 'rgba(6,2,16,.55)'; g.beginPath(); g.ellipse(x + r * .12, y + r * .2, r * 1.05, r * .92, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.05);
+  gr.addColorStop(0, `rgb(${base[0] + 60},${base[1] + 52},${base[2] + 60})`); gr.addColorStop(.5, `rgb(${base[0]},${base[1]},${base[2]})`); gr.addColorStop(1, `rgb(${base[0] * .42 | 0},${base[1] * .4 | 0},${base[2] * .5 | 0})`);
+  g.fillStyle = gr; g.beginPath(); const n = 9, ph = rr() * 6;
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283 + ph, k = r * (.88 + rr() * .2); const px = x + Math.cos(a) * k, py = y + Math.sin(a) * k * .92; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+  g.closePath(); g.fill(); g.strokeStyle = 'rgba(14,6,34,.7)'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = 'rgba(190,175,255,.22)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r * .8, 3.4, 4.7); g.stroke();
+}
+function cvBuild() {
+  const rr = cvRng(2024), bg = document.createElement('canvas'); bg.width = CV.W; bg.height = CV.H; const g = bg.getContext('2d');
+  g.fillStyle = '#0b0714'; g.fillRect(0, 0, CV.W, CV.H);
+  const { P, N } = cvPoly();
+  // 1) rocha de fundo: pedregulhos de longe (escuros) até perto, só fora do chão
+  for (let pass = 0; pass < 3; pass++) for (let y = -30; y < CV.H + 40; y += 44 - pass * 8) for (let x = -30; x < CV.W + 40; x += 44 - pass * 8) {
+    const px = x + (rr() - .5) * 30, py = y + (rr() - .5) * 30; if (cvInside(px, py)) continue;
+    const dist = Math.min(Math.abs(px - CV.L), Math.abs(px - CV.R), Math.abs(py - CV.TP), Math.abs(py - CV.B)); if (pass === 2 && dist > 230) continue;
+    cvBoulder(g, px, py, 26 + rr() * 30 - pass * 4, rr, pass === 0 ? -.5 : pass === 1 ? 0 : .35 + rr() * .3);
+  }
+  // 2) chão de lajes
+  g.save(); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
+  g.fillStyle = '#2a2040'; g.fillRect(0, 0, CV.W, CV.H);
+  const S = 62, jit = [], cols = Math.ceil(CV.W / S) + 2, rows = Math.ceil(CV.H / S) + 2;
+  for (let j = 0; j < rows; j++) { jit.push([]); for (let i = 0; i < cols; i++) jit[j].push([i * S - S + (rr() - .5) * 20 + (j & 1) * 8, j * S - S + (rr() - .5) * 20]); }
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+    const a = jit[j][i], b = jit[j][i + 1], c = jit[j + 1][i + 1], d = jit[j + 1][i]; const l = 21 + rr() * 8, h = 258 + rr() * 14, s = 20 + rr() * 8;
+    g.fillStyle = `hsl(${h},${s}%,${l}%)`; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(8,4,22,.7)'; g.lineWidth = 2.2; g.stroke();
+    g.strokeStyle = 'rgba(200,180,255,.09)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a[0] + 2, a[1] + 3); g.lineTo(b[0] - 2, b[1] + 3); g.stroke();
+  }
+  for (let i = 0; i < 520; i++) { const x = rr() * CV.W, y = rr() * CV.H; g.fillStyle = rr() < .5 ? 'rgba(0,0,0,.18)' : 'rgba(210,190,255,.07)'; g.beginPath(); g.ellipse(x, y, 2 + rr() * 5, 1.5 + rr() * 3, 0, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(6,2,16,.65)'; g.lineWidth = 1.6; for (let i = 0; i < 70; i++) { let x = CV.L + rr() * 1120, y = CV.TP + rr() * 1760; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rr() - .5) * 44; y += (rr() - .3) * 38; g.lineTo(x, y); } g.stroke(); }
+  // trilhos (só visual)
+  for (const sx of [-1, 1]) {
+    const rx = CV.CX + sx * 472, y0 = CV.CY - 740, y1 = CV.CY + 740;
+    for (let y = y0; y <= y1; y += 30) { g.fillStyle = '#4a3322'; g.fillRect(rx - 24, y, 48, 9); g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(rx - 24, y, 48, 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(rx - 24, y + 9, 48, 3); }
+    for (const o of [-15, 15]) { g.fillStyle = '#16111c'; g.fillRect(rx + o - 3, y0 - 6, 6, y1 - y0 + 18); g.fillStyle = '#9a98b0'; g.fillRect(rx + o - 2, y0 - 6, 3, y1 - y0 + 18); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(rx + o - 2, y0 - 6, 1, y1 - y0 + 18); }
+    g.fillStyle = '#2a1a0f'; g.fillRect(rx - 30, y0 - 14, 60, 10); g.fillRect(rx - 30, y1 + 8, 60, 10);   // batentes das pontas
+  }
+  // bases das equipes: círculo rúnico azul (embaixo) e vermelho (em cima)
+  for (const [py, col, c2] of [[CV.CY + 757, '90,170,255', '#bfe0ff'], [CV.CY - 757, '255,90,90', '#ffc4c4']]) {
+    let pg = g.createRadialGradient(CV.CX, py, 10, CV.CX, py, 240); pg.addColorStop(0, `rgba(${col},.42)`); pg.addColorStop(.6, `rgba(${col},.14)`); pg.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = pg; g.fillRect(CV.CX - 250, py - 250, 500, 500);
+    g.strokeStyle = c2; g.globalAlpha = .55; g.lineWidth = 3; g.beginPath(); g.ellipse(CV.CX, py, 170, 110, 0, 0, 7); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.ellipse(CV.CX, py, 135, 86, 0, 0, 7); g.stroke();
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; g.beginPath(); g.moveTo(CV.CX + Math.cos(a) * 140, py + Math.sin(a) * 90); g.lineTo(CV.CX + Math.cos(a) * 166, py + Math.sin(a) * 107); g.stroke(); } g.globalAlpha = 1;
+  }
+  // poço central: brilho no chão + aro de pedra
+  g.globalCompositeOperation = 'lighter'; let wg = g.createRadialGradient(CV.CX, CV.CY, 20, CV.CX, CV.CY, 330); wg.addColorStop(0, 'rgba(170,90,255,.5)'); wg.addColorStop(.4, 'rgba(120,50,230,.2)'); wg.addColorStop(1, 'rgba(90,30,200,0)'); g.fillStyle = wg; g.fillRect(CV.CX - 340, CV.CY - 340, 680, 680); g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; cvBoulder(g, CV.CX + Math.cos(a) * 66, CV.CY + Math.sin(a) * 58, 17, rr, .5); }
+  let pit = g.createRadialGradient(CV.CX, CV.CY - 4, 4, CV.CX, CV.CY, 54); pit.addColorStop(0, '#f1d8ff'); pit.addColorStop(.35, '#a355ff'); pit.addColorStop(1, '#2b0c66'); g.fillStyle = pit; g.beginPath(); g.ellipse(CV.CX, CV.CY, 54, 47, 0, 0, 7); g.fill();
+  g.restore();
+  // 3) sombra interna da parede + pedras da borda (cobrem a emenda, ficam por fora da área jogável)
+  g.save(); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
+  g.strokeStyle = 'rgba(6,2,20,.8)'; g.lineWidth = 46; g.shadowColor = 'rgba(6,2,20,.9)'; g.shadowBlur = 40; g.stroke(); g.restore();
+  for (let i = 0; i < P.length; i += 4) { const [x, y] = P[i], n = N[i], r = 22 + rr() * 16; cvBoulder(g, x + n[0] * r * .55, y + n[1] * r * .55, r, rr, .55 + rr() * .5); }
+  // 4) cristais brilhando na parede
+  const wc = cvAtlas();
+  for (let i = 0; i < P.length; i += 5) { if (rr() < .5) continue; const [x, y] = P[i], n = N[i], sc = .3 + rr() * .5, d = 36 + 128 * sc * .62 + rr() * 14, cx = x + n[0] * d, cy = y + n[1] * d; if (cvInside(cx, cy)) continue;
+    const th = Math.atan2(-n[0], n[1]) + (rr() - .5) * .7; g.save(); g.translate(cx, cy); g.rotate(th); g.scale(sc, sc); g.drawImage(wc.canvas, wc.atlas.crysB[0], 0, wc.atlas.crysB[2], wc.atlas.crysB[3], -52, -64, 104, 128); g.restore(); }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < P.length; i += 7) { const [x, y] = P[i], n = N[i]; const gg = g.createRadialGradient(x + n[0] * 60, y + n[1] * 60, 0, x + n[0] * 60, y + n[1] * 60, 90); gg.addColorStop(0, 'rgba(150,70,255,.10)'); gg.addColorStop(1, 'rgba(150,70,255,0)'); g.fillStyle = gg; g.fillRect(x + n[0] * 60 - 90, y + n[1] * 60 - 90, 180, 180); } g.globalCompositeOperation = 'source-over';
+  // 5) vinheta geral
+  const vg = g.createRadialGradient(CV.CX, CV.CY, 300, CV.CX, CV.CY, 1200); vg.addColorStop(0, 'rgba(5,2,14,0)'); vg.addColorStop(1, 'rgba(5,2,14,.55)'); g.fillStyle = vg; g.fillRect(0, 0, CV.W, CV.H);
+  return bg;
+}
+function createCaverna() {
+  const T = AR_T, NC = CV.W / T, NR = CV.H / T, S = AR_SUB, cols = NC * S, rows = NR * S;
+  const grid = { w: CV.W, h: CV.H, cell: AR_CELL, cols, rows, solid: new Uint8Array(cols * rows), bush: new Uint8Array(cols * rows), base: new Uint8Array(cols * rows), water: new Uint8Array(cols * rows) };
+  const circle = (arr, x, y, r) => { for (let j = Math.floor((y - r) / AR_CELL); j <= Math.floor((y + r) / AR_CELL); j++) for (let i = Math.floor((x - r) / AR_CELL); i <= Math.floor((x + r) / AR_CELL); i++) { if (i < 0 || j < 0 || i >= cols || j >= rows) continue; const dx = i * AR_CELL + 2.5 - x, dy = j * AR_CELL + 2.5 - y; if (dx * dx + dy * dy <= r * r) arr[j * cols + i] = 1; } };
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (!cvInside(i * AR_CELL + 2.5, j * AR_CELL + 2.5)) grid.base[j * cols + i] = 1;
+  circle(grid.water, CV.CX, CV.CY, CV.WELL_R);                                  // poço: bloqueia quem anda, tiro passa
+  const At = cvAtlas(), solidProps = [], Tm = []; for (let r = 0; r < NR; r++) Tm.push(new Array(NC).fill('.'));
+  const quad = (a, b) => (a === 0 ? [1] : [1, -1]).flatMap((sx) => (b === 0 ? [1] : [1, -1]).map((sy) => [sx, sy]));
+  for (const [k, dx, dy, rad] of CV_PROPS) for (const [sx, sy] of quad(dx, dy)) {
+    const x = CV.CX + sx * dx, y = CV.CY + sy * dy;
+    if (k === 'crate') { const c = Math.floor(x / T), r = Math.floor(y / T); if (Tm[r][c] === '.') Tm[r][c] = 'c'; continue; }
+    if (k === 'cart') { for (let ox = -34; ox <= 34; ox += 5) circle(grid.base, x + ox, y - 6, 13); solidProps.push({ k, s: k, x, y: y + 22 }); continue; }
+    circle(grid.base, x, y - (k === 'rock' ? 10 : k === 'crysB' ? 8 : 4), rad); solidProps.push({ k, s: k, x, y });
+  }
+  for (const [dx, dy] of CV_POSTS) for (const sy of [1, -1]) { const x = CV.CX + dx, y = CV.CY + sy * (dy - 0) - sy * 4; if (!cvInside(x, y)) continue; circle(grid.base, x, y - 4, 10); solidProps.push({ k: 'post', s: 'post', x, y, post: 1 }); }
+  solidProps.sort((a, b) => a.y - b.y);
+  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) arFill(grid, Tm, c, r);
+  const pc = document.createElement('canvas'); pc.width = At.canvas.width; pc.height = At.canvas.height; pc.getContext('2d').drawImage(At.canvas, 0, 0);
+  arImgs['cc-floor'] = cvBuild(); arImgs['cc-props'] = pc;
+  const sp = []; for (const sy of [1, -1]) for (const ox of [-150, 0, 150]) sp.push([CV.CX + ox, CV.CY + sy * 757 + (ox ? -sy * 28 : 0)]);
+  const posts = solidProps.filter((p) => p.post);
+  const ar = { fw: true, cv: true, N: NC, T: Tm, S: [], grid, w: CV.W, h: CV.H, spawns: sp, tile: T, boxes: [], rubble: {}, solidProps, grass: [], atlas: At.atlas, ps: 1, cols: NC, rows: NR, bgKey: 'cc-floor', prKey: 'cc-props', r3d: true, well: [CV.CX, CV.CY] };
+  ar.tspr = null;
+  ar.fx = (ctx, cam, vw, vh, t) => {                                      // luz viva: lanternas + pulso do poço (ar.pulse 0..1 vem do jogo)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const p of posts) { const x = p.x - cam.x, y = p.y - 100 - cam.y; if (x < -90 || x > vw + 90 || y < -90 || y > vh + 90) continue; const fl = 1 + Math.sin(t * 7 + p.x) * .05, gg = ctx.createRadialGradient(x, y, 2, x, y, 70 * fl); gg.addColorStop(0, 'rgba(255,190,90,.55)'); gg.addColorStop(1, 'rgba(255,150,40,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 80, y - 80, 160, 160); }
+    const wx = CV.CX - cam.x, wy = CV.CY - cam.y, pu = ar.pulse || 0, br = .5 + .5 * Math.sin(t * 2.2);
+    if (wx > -300 && wx < vw + 300 && wy > -300 && wy < vh + 300) {
+      const R = 120 + br * 14 + pu * 70, gg = ctx.createRadialGradient(wx, wy, 8, wx, wy, R); gg.addColorStop(0, `rgba(215,150,255,${.55 + pu * .35})`); gg.addColorStop(.5, `rgba(150,70,255,${.25 + pu * .3})`); gg.addColorStop(1, 'rgba(110,40,255,0)'); ctx.fillStyle = gg; ctx.fillRect(wx - R, wy - R, R * 2, R * 2);
+      if (pu > 0) { ctx.strokeStyle = `rgba(230,180,255,${.6 * pu})`; ctx.lineWidth = 3; const rr2 = CV.WELL_R + 12 + (1 - pu) * 90; ctx.beginPath(); ctx.ellipse(wx, wy, rr2, rr2 * .86, 0, 0, 7); ctx.stroke(); }
+    }
+    ctx.restore();
+  };
+  return ar;
+}
+if (location.search.includes('debug')) window.__cv = { createCaverna, arenaDraw, arImgs, cvInside };
 // ---- live3d.js
 // RENDERIZADOR 3D AO VIVO (Vila Fantasma): uma cena WebGL2 desenhada a CADA QUADRO com câmera em PERSPECTIVA inclinada (estilo Zooba):
 // terreno com relevo (rio escavado), água animada, penhasco, prédios, muros, pontes, props e arbustos como geometria 3D com profundidade,
@@ -4691,6 +4890,7 @@ function createGame(host, A, hooks) {
   let TEAMS = false;                                                   // Faroeste em dupla (online): jogador + amigo contra 4 duplas de bots
   const sameTm = (a, b) => !!a && !!b && a.team !== undefined && a.team === b.team;   // mesma dupla: não se machucam e não se atacam
   let TUT = null;                                                      // partida de introdução (tutorial no mapa do usuário)
+  let CC = false;                                                      // modo Caça-Cristais 3v3 (caverna)
   let FW = false;                                                      // modo Faroeste (ladrilhos 74x74, sem Mega Robô)
   let hero = null, raf = 0, last = 0, t = 0, cam = { x: 0, y: 0 }, running = false;
   const keys = new Set();
@@ -4837,12 +5037,13 @@ function createGame(host, A, hooks) {
   }
   function hurtHero(dmg, by) {
     if (TUT || hero.dead > 0 || (by && sameTm(by, hero))) return;
+    if (CC && hero.shield > 0) return;                              // escudo de renascimento
     if (hero.id === 'kairo' && hero.dash) return;                  // Salto Titânico: imune a tiros enquanto está no ar
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (hero.id === 'kairo') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.chargePer1000Damage * dmg / 1000);   // Passiva de Tanque: +12% a cada 1.000 de dano sofrido
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
-    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { killFeed(by, hero); fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (FW) { dropPower(hero, hero.circuits + 1); hero.circuits = 0; hero.pwr = null; hero.pwrN = 0; hero.maxHp = hero.baseHp; } hero.dead = FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; cxShow(false); el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { killFeed(by, hero); fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended) { ended = 'lose'; endT = 2.6; } } } if (CC) ccScatter(hero); if (FW) { if (!CC) dropPower(hero, hero.circuits + 1); hero.circuits = 0; hero.pwr = null; hero.pwrN = 0; hero.maxHp = hero.baseHp; } hero.dead = CC ? CC_T.resp : FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; cxShow(false); el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
   }
   function nearMate(u) {                                                // dupla: ponto livre ao lado do parceiro vivo (dentro do gás junto com ele); null se não há parceiro
     const m = u === hero ? bots.find((b) => sameTm(b, hero) && b.dead <= 0) : (sameTm(hero, u) && hero.dead <= 0 ? hero : bots.find((o) => o !== u && sameTm(o, u) && o.dead <= 0));
@@ -4864,8 +5065,9 @@ function createGame(host, A, hooks) {
   function spawnFx(u) { u.spawn = GM_SPAWNFX; rfx.push({ x: u.x, y: u.y, age: 0, life: 1.1 }); gsfx.wave && gsfx.wave(); }
   function respawn() {
     let sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
-    { const mt = TEAMS && bots.find((b) => sameTm(b, hero) && b.dead <= 0); if (mt) sp = ar.spawns.reduce((bst, p) => Math.hypot(p[0] - mt.x, p[1] - mt.y) < Math.hypot(bst[0] - mt.x, bst[1] - mt.y) ? p : bst, ar.spawns[0]); }   // dupla: renasce no ponto mais perto do parceiro
-    { const nm = TEAMS ? nearMate(hero) : null; if (nm) sp = nm; }   // dupla: renasce AO LADO do parceiro, não no ponto de início
+    { const mt = TEAMS && !CC && bots.find((b) => sameTm(b, hero) && b.dead <= 0); if (mt) sp = ar.spawns.reduce((bst, p) => Math.hypot(p[0] - mt.x, p[1] - mt.y) < Math.hypot(bst[0] - mt.x, bst[1] - mt.y) ? p : bst, ar.spawns[0]); }   // dupla: renasce no ponto mais perto do parceiro
+    if (CC) { sp = ar.spawns[Math.floor(Math.random() * 3)]; hero.shield = CC_T.shield; }
+    else { const nm = TEAMS ? nearMate(hero) : null; if (nm) sp = nm; }   // dupla: renasce AO LADO do parceiro, não no ponto de início
     hero.x = sp[0]; hero.y = sp[1]; hero.hp = hero.maxHp; hero.ammo = GM_BARS.max; hero.fuel = GM_FLAME.max; hero.dash = null; hero.dead = 0; hero.reveal = 0; hero.sinceHit = 99; spawnFx(hero);
   }
   function clientAtkSound() {                                       // amigo: o dono calcula o golpe, mas o som do seu ataque sai aqui na hora
@@ -4886,7 +5088,7 @@ function createGame(host, A, hooks) {
       NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.aL = dir && dist != null ? Math.round(dist) : null; NET.iT = 1; clientAtkSound(); return;
     }
     if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1 || hero.spin > 0) return;   // girando (super do Katsun) não ataca
-    hero.ammo -= 1;
+    hero.shield = 0; hero.ammo -= 1;
     const d = dir || autoDir();
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
     hero.face = d[0] >= 0 ? 1 : -1;
@@ -5051,6 +5253,7 @@ function createGame(host, A, hooks) {
       NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; clientSuperSound(); return;
     }
     if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
+    hero.shield = 0;
     const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
@@ -5461,7 +5664,7 @@ function createGame(host, A, hooks) {
   const BOT_SPEED = 0.8;                                             // fração da velocidade do herói
   const myName = () => { try { return store.get().profile.name || 'Jogador'; } catch (e) { return 'Jogador'; } };
   function hurtBot(b, dmg) {
-    if (b.dead > 0) return;
+    if (b.dead > 0 || (CC && b.shield > 0)) return;
     b.sinceHurt = 0; b.hp = Math.max(0, b.hp - dmg); pop(b.x, b.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (b.dummy && b.hp <= 0) { b.dead = 1e9; return; }
     if (b.hp <= 0) { b.spinT = 0; b.bq = []; msOf(b).deaths++; b.dead = FW ? 1e9 : GM_RESPAWN; pop(b.x, b.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); setTimeout(checkWipe, 0); for (let i = bwolves.length - 1; i >= 0; i--) if (bwolves[i].owner === b) bwolves.splice(i, 1); }
@@ -5471,15 +5674,16 @@ function createGame(host, A, hooks) {
     bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0;
     const ids = FW ? ['hugi', 'drak', 'jubi', 'noctus', 'bangue', 'negrito', 'katsun', 'kairo'] : ['hugi', 'drak', 'jubi'], names = BOT_NAMES.slice().sort(() => Math.random() - 0.5);
     const near = ar.spawns.filter((p) => p !== sp).sort((a, b) => Math.hypot(a[0] - sp[0], a[1] - sp[1]) - Math.hypot(b[0] - sp[0], b[1] - sp[1]));
-    for (let i = 0; i < (FW ? 9 : 2); i++) {
+    for (let i = 0; i < (CC ? 5 : FW ? 9 : 2); i++) {
       const fr = NET.role === 'host' ? (FOE ? (i === 1 ? NET.seats[1] : null) : NET.seats[i + 1]) || null : null;                  // vaga de um amigo de verdade: o herói dele, controlado à distância
       let id = fr ? fr.hero : ids[Math.floor(Math.random() * ids.length)]; if (!BOT_AI[id]) id = 'hugi'; let p = near[i] || [sp[0] + (i ? 40 : -40), sp[1]], brave = 0.2 + Math.random() * 0.8;
-      if (FW && TEAMS && (i === 0 || (i >= 2 && (i & 1) === 0))) { const ref = i === 0 ? sp : (bots[i - 1] ? [bots[i - 1].x, bots[i - 1].y] : null); if (ref) { let q = null; for (let k = 0; k < 16 && !q; k++) { const an = k * 0.7854 + 0.4, d = 44 + (k >> 3) * 22, qx = ref[0] + Math.cos(an) * d, qy = ref[1] + Math.sin(an) * d; if (!circleHitsSolid(grid, qx, qy, 16)) q = [qx, qy]; } if (q) p = q; } }   // dupla nasce colada na parceira (bot-bot também)
+      if (CC) p = ar.spawns[[0, 2, 3, 4, 5][i]].slice();
+      else if (FW && TEAMS && (i === 0 || (i >= 2 && (i & 1) === 0))) { const ref = i === 0 ? sp : (bots[i - 1] ? [bots[i - 1].x, bots[i - 1].y] : null); if (ref) { let q = null; for (let k = 0; k < 16 && !q; k++) { const an = k * 0.7854 + 0.4, d = 44 + (k >> 3) * 22, qx = ref[0] + Math.cos(an) * d, qy = ref[1] + Math.sin(an) * d; if (!circleHitsSolid(grid, qx, qy, 16)) q = [qx, qy]; } if (q) p = q; } }   // dupla nasce colada na parceira (bot-bot também)
       if (!sprites[id]) sprites[id] = load(A['sprite-' + id]);
       liveWarm(id);
       if (k3dSync(sprites), GM_WALK[id] && !sprites[id + 'walk']) sprites[id + 'walk'] = load(A[GM_WALK[id].key]);
       const lv = fr ? Math.max(1, Math.min(5, fr.lvl || 5)) : 5, hpv = fr ? hpAtLevel(id, lv) : HEROES[id].hp;
-      bots.push({ id, team: TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
+      bots.push({ id, team: CC ? (i < 2 ? 0 : 1) : TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, gems: 0, shield: 0, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
         charge: 0, brave, role: i === 0 ? 'attacker' : (Math.random() < 0.5 ? 'attacker' : 'support'), retreatAt: 0.12 + 0.18 * (1 - brave), state: 'fight', decided: false, keep: false, sinceHurt: 9, sinceAtk: 9 });
     }
   }
@@ -5537,6 +5741,7 @@ function createGame(host, A, hooks) {
     }
   }
   function botFire(b, d, sup, dist) {
+    b.shield = 0;
     let ux = d ? d[0] : 0, uy = d ? d[1] : 0; const L = Math.hypot(ux, uy);
     if (L > 0.001) { ux /= L; uy /= L; } else { ux = b.face; uy = 0; }
     if (intro || (ended && !FOE) || b.dead > 0 || b.dash) return;
@@ -5696,7 +5901,7 @@ function createGame(host, A, hooks) {
     }
     const sp = GM_HERO.baseSpeed * BOT_SPEED, Z = GM_ROBOT.range, aliveMinis = minis.reduce((n, m) => n + (m.alive && !m.returning ? 1 : 0), 0);
     for (const b of bots) {
-      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0]; b.y = nm ? nm[1] : b.home[1]; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
+      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; if (CC) b.shield = CC_T.shield; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
       if (b.dummy) { if (b.rail && TUT) { const nx = b.rail.x0 + (b.rail.x1 - b.rail.x0) * (0.5 + 0.5 * Math.sin(TUT.clock * 0.9 + b.rail.ph)); b.face = nx > b.x ? 1 : -1; b.x = nx; } b.moving = false; b.sinceHurt += dt; if (b.sinceHurt > 3 && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.5 * dt); continue; }   // boneco de treino: parado, só recupera a vida
       if (b.dash) { stepDash(b, dt); b.moving = true; b.walk += dt * 11; b.sinceAtk = 0; continue; }   // investida do Drak: só se move
       const rem = b.remote && performance.now() - b.rt < 4000;          // amigo conectado: ele controla; sem controles por 4 s, a IA assume
@@ -5721,7 +5926,7 @@ function createGame(host, A, hooks) {
       if (FW && hero.dead <= 0 && !(hero.cloak > 0) && !sameTm(b, hero)) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
       const canRobot = !!robot && robot.down <= 0;                       // sempre avança no mega robô; antes limpa os robôs/combos que estão perto
       let G = null;
-      if (FW) { G = fwPlan(b, dt, nf, nd, hpf); if (G.fight && (G.tgt || nf)) { tg = G.tgt || nf; td = Math.hypot(tg.x - b.x, tg.y - b.y); } else if (G.box) { tg = { x: G.box.c * AR_T + 20, y: G.box.r * AR_T + 20, r: 22, box: G.box }; td = Math.hypot(tg.x - b.x, tg.y - b.y); } }
+      if (FW) { G = CC ? ccPlan(b, dt, nf, nd, hpf) : fwPlan(b, dt, nf, nd, hpf); if (G.fight && (G.tgt || nf)) { tg = G.tgt || nf; td = Math.hypot(tg.x - b.x, tg.y - b.y); } else if (G.box) { tg = { x: G.box.c * AR_T + 20, y: G.box.r * AR_T + 20, r: 22, box: G.box }; td = Math.hypot(tg.x - b.x, tg.y - b.y); } }
       else if (b.state === 'fight') { if (nf && nd < 260) { tg = nf; td = nd; } else if (canRobot) { tg = robot; td = dRob; } else if (nf && nd < 400) { tg = nf; td = nd; } }
       else if (nf && nd < BOT_AI[b.id].range) { tg = nf; td = nd; }       // recuando: continua atirando em quem estiver ao alcance
       if (FW && b.state === 'retreat') {                                // recuo tático: corre para uma cobertura (parede/caixa/cacto entre ele e o inimigo) ou moita e espera curar
@@ -6146,8 +6351,8 @@ function createGame(host, A, hooks) {
   function fwOut(b, by, env) {
     killFeed(env ? null : (by || hero), b);                                            // eliminado de vez: sem renascer
     if (b.dummy) { b.dead = 1e9; pop(b.x, b.y - GM_HERO.height - 30, 'DERRUBADO!', '#ffd24a'); if (TUT) TUT.k++; return; }
-    dropPower(b, b.circuits + 1); b.circuits = 0; b.maxHp = b.baseHp || b.maxHp;
-    b.dead = TEAMS && mateAlive(b) ? DUO_RESPAWN : 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
+    if (CC) ccScatter(b); else dropPower(b, b.circuits + 1); b.circuits = 0; b.maxHp = b.baseHp || b.maxHp;
+    b.dead = CC ? CC_T.resp : TEAMS && mateAlive(b) ? DUO_RESPAWN : 1e9; b.burst = 0; b.dash = null; const who = by ? (by === hero ? myName() : by.name) : '';
     pop(b.x, b.y - GM_HERO.height - 52, who ? 'por ' + who : 'na tempestade', '#ffd24a'); fwLeft(); b.place = fwAliveN + 1;
   }
   let fwAliveN = 10, fwWon = false, fwPlace = 10, teamPl = {}, pe = {}, peEnded = false;   // teamPl: colocação de cada dupla ao cair; pe: por amigo (id -> colocação)
@@ -6171,6 +6376,117 @@ function createGame(host, A, hooks) {
     if (o.pvx === undefined) { o.pvx = x; o.pvy = y; o.vx = o.vy = 0; return; }
     const k = Math.min(1, dt * 8), d = Math.max(dt, 1e-3); o.vx += (Math.max(-300, Math.min(300, (x - o.pvx) / d)) - o.vx) * k; o.vy += (Math.max(-300, Math.min(300, (y - o.pvy) / d)) - o.vy) * k; o.pvx = x; o.pvy = y;
   }
+  // ================= CAÇA-CRISTAIS 3v3 (caverna) =================
+  // Azul (jogador + 2 aliados, embaixo) x Vermelho (3 bots, em cima). O poço do centro solta 1 cristal a cada 7 s; quem toca coleta; ao cair, solta tudo.
+  // Vence quem fecha 15 s com 10+ cristais na frente, ou quem tiver mais cristais quando o relógio (3:30) zerar.
+  const CC_T = { time: 210, wt: 7, cap: 29, loose: 15, cd: 15, resp: 3, shield: 3, need: 10 };
+  const cc = { gems: [], spawned: 0, wt: 7, time: 210, cd: null, cdT: 15, pulse: 0, over: false, tok: 0, hud: null, last: '' };
+  const ccScore = (t) => (t === 0 ? (hero.gems || 0) : 0) + bots.reduce((n, b) => n + (b.team === t ? (b.gems || 0) : 0), 0);
+  const ccBase = (t) => [800, 1120 + (t === 0 ? 1 : -1) * 740];
+  function ccUnits(t) { const L = []; if (t === 0 && hero.dead <= 0) L.push({ u: hero, p: heroP }); for (const b of bots) if (b.team === t && b.dead <= 0 && b.px) L.push({ u: b, p: b.px }); return L; }
+  function ccHudInit() {
+    if (cc.hud) return;
+    const st = document.createElement('style'); st.textContent = '#ccx{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:30;pointer-events:none;display:none;text-align:center;font-family:system-ui,sans-serif}'
+      + '#ccx .ccx-bar{display:flex;align-items:center;gap:8px;justify-content:center}#ccx .ccx-sc{min-width:58px;padding:3px 12px;border-radius:12px;font:900 22px system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.55);box-shadow:0 3px 8px rgba(0,0,0,.5)}'
+      + '#ccx .ccx-sc.ccx-b{background:linear-gradient(#4aa8ff,#1d58c8)}#ccx .ccx-sc.ccx-r{background:linear-gradient(#ff6a6a,#c72626)}#ccx .ccx-sc.ccx-hot{animation:ccp .5s infinite alternate}'
+      + '#ccx .ccx-tm{padding:3px 12px;border-radius:12px;background:rgba(16,8,36,.85);border:2px solid #a65cff;color:#fff;font:900 17px system-ui,sans-serif;min-width:62px}'
+      + '#ccx .ccx-cd{margin-top:6px;padding:5px 18px;border-radius:14px;font:900 20px system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.8);display:none;border:2px solid #fff;animation:ccp .45s infinite alternate}'
+      + '#ccx .ccx-cd.ccx-b{background:rgba(29,88,200,.88)}#ccx .ccx-cd.ccx-r{background:rgba(199,38,38,.88)}#ccx .ccx-cd.ccx-e{background:rgba(70,30,120,.92);animation:none;font-size:30px;padding:8px 30px}'
+      + '@keyframes ccp{from{transform:scale(1)}to{transform:scale(1.07)}}'
+      + '#ccx-i{position:absolute;inset:0;z-index:40;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-shadow:0 4px 10px rgba(0,0,0,.8);font-family:system-ui,sans-serif;background:rgba(8,3,20,.35)}'
+      + '#ccx-i b{font:900 84px system-ui,sans-serif;color:#e0b8ff}#ccx-i i{font:800 18px system-ui,sans-serif;font-style:normal;letter-spacing:3px}';
+    document.head.appendChild(st);
+    const host2 = document.getElementById('s-game') || document.body;
+    const d = document.createElement('div'); d.id = 'ccx'; d.innerHTML = '<div class="ccx-bar"><div class="ccx-sc ccx-b">0</div><div class="ccx-tm">3:30</div><div class="ccx-sc ccx-r">0</div></div><div class="ccx-cd"></div>'; host2.appendChild(d);
+    const o = document.createElement('div'); o.id = 'ccx-i'; host2.appendChild(o);
+    cc.hud = { root: d, b: d.querySelector('.ccx-b'), r: d.querySelector('.ccx-r'), tm: d.querySelector('.ccx-tm'), cd: d.querySelector('.ccx-cd'), ov: o };
+  }
+  function ccHudShow(on) { if (!cc.hud) return; cc.hud.root.style.display = on ? 'block' : 'none'; if (!on) cc.hud.ov.style.display = 'none'; }
+  function ccHud() {
+    const H = cc.hud; if (!H) return; const s0 = ccScore(0), s1 = ccScore(1), tl = Math.ceil(cc.time), over = cc.time <= 0;
+    const key = s0 + '|' + s1 + '|' + tl + '|' + cc.cd + '|' + Math.ceil(cc.cdT) + '|' + (ended || '');
+    if (key === cc.last) return; cc.last = key;
+    H.b.textContent = s0; H.r.textContent = s1; H.tm.textContent = over ? 'PRORROGAÇÃO' : Math.floor(tl / 60) + ':' + String(tl % 60).padStart(2, '0');
+    H.b.classList.toggle('ccx-hot', cc.cd === 0); H.r.classList.toggle('ccx-hot', cc.cd === 1);
+    if (ended) { H.cd.style.display = 'block'; H.cd.className = 'ccx-cd ccx-e'; H.cd.textContent = ended === 'win' ? 'VITÓRIA!' : 'DERROTA'; }
+    else if (cc.cd !== null) { H.cd.style.display = 'block'; H.cd.className = 'ccx-cd ' + (cc.cd === 0 ? 'ccx-b' : 'ccx-r'); H.cd.textContent = 'CONTAGEM REGRESSIVA: ' + Math.max(0, Math.ceil(cc.cdT)) + 's'; }
+    else H.cd.style.display = 'none';
+  }
+  function ccStart() {
+    cc.gems.length = 0; cc.spawned = 0; cc.wt = CC_T.wt; cc.time = CC_T.time; cc.cd = null; cc.cdT = CC_T.cd; cc.pulse = 0; cc.last = ''; const tok = ++cc.tok;
+    if (!CC) { ccHudShow(false); return; }
+    for (const b of bots) b.gems = 0;
+    ccHudInit(); ccHudShow(true); ccHud(); ar.pulse = 0;
+    const ov = cc.hud.ov; frozen = true; let i = 0; const seq = ['3', '2', '1', 'JÁ!'];
+    const step = () => { if (tok !== cc.tok) return; if (i < seq.length) { ov.innerHTML = '<i>CAÇA-CRISTAIS 3v3</i><b>' + seq[i] + '</b><i>10 CRISTAIS + LIDERANÇA POR 15 s</i>'; ov.style.display = 'flex'; i++; setTimeout(step, i <= 3 ? 850 : 550); } else { ov.style.display = 'none'; frozen = false; } };
+    step();
+  }
+  function ccToss(fx, fy, x, y) { cc.gems.push({ fx, fy, x, y, age: 0, land: 0.6 }); }
+  function ccSpawnGem() {
+    const w = ar.well; let x = w[0] + 90, y = w[1];
+    for (let k = 0; k < 12; k++) { const a = Math.random() * 6.283, d = 80 + Math.random() * 40, px = w[0] + Math.cos(a) * d, py = w[1] + Math.sin(a) * d * 0.9; if (!circleHitsSolid(grid, px, py, 8)) { x = px; y = py; break; } }
+    ccToss(w[0], w[1] - 6, x, y); cc.spawned++; gsfx.ready();
+  }
+  function ccScatter(u) {
+    const n = u.gems || 0; u.gems = 0; if (!n) return;
+    for (let i = 0; i < n; i++) { let x = u.x, y = u.y; for (let k = 0; k < 10; k++) { const a = Math.random() * 6.283, d = 30 + Math.random() * 70, px = u.x + Math.cos(a) * d, py = u.y + Math.sin(a) * d * 0.8; if (!circleHitsSolid(grid, px, py, 8)) { x = px; y = py; break; } } ccToss(u.x, u.y - 14, x, y); }
+  }
+  function ccGemPos(g) { const k = Math.min(1, g.age / g.land); return { x: g.fx + (g.x - g.fx) * k, y: g.fy + (g.y - g.fy) * k, z: Math.sin(Math.PI * k) * 46 }; }
+  function ccDrawGem(g) {
+    const p = ccGemPos(g), im = arImgs['cc-props'], a = ar.atlas.shard, sx = p.x - cam.x, sy = p.y - cam.y, bob = g.age > g.land ? Math.sin(t * 3 + g.x) * 2 : 0;
+    ctx.fillStyle = 'rgba(8,2,30,.4)'; ctx.beginPath(); ctx.ellipse(sx, sy + 4, 9, 3.5, 0, 0, 7); ctx.fill();
+    if (im) ctx.drawImage(im, a[0], a[1], a[2], a[3], sx - 15, sy - 26 - p.z - bob, 30, 36);
+  }
+  function ccBarsFx(h, cx, fy, by) {
+    if (h.shield > 0) { ctx.save(); const cy2 = fy - GM_HERO.height * 0.5; const g2 = ctx.createRadialGradient(cx, cy2, 6, cx, cy2, 36); g2.addColorStop(0, 'rgba(120,200,255,.06)'); g2.addColorStop(1, 'rgba(120,200,255,.42)'); ctx.globalAlpha = 0.65 + 0.3 * Math.sin(t * 8); ctx.fillStyle = g2; ctx.strokeStyle = 'rgba(190,235,255,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy2, 27, 36, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (h.gems > 0) { ctx.save(); const s = 'x' + h.gems; ctx.font = '900 12px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const w = ctx.measureText(s).width + 18, x0 = cx - w / 2, y0 = by - 38; ctx.fillStyle = 'rgba(20,6,46,.8)'; rr(x0 - 3, y0 - 9, w + 6, 18, 9); ctx.fill(); cvGem(ctx, x0 + 7, y0, 6.5); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#e8c8ff'; ctx.strokeText(s, x0 + 17, y0 + 1); ctx.fillText(s, x0 + 17, y0 + 1); ctx.restore(); }
+  }
+  function ccEnd(win) {
+    if (ended) return; ended = win ? 'win' : 'lose'; endT = 2.8; fwWon = win; fwPlace = win ? 1 : 2; shakeT = 0.3; cc.last = ''; gsfx.ready();
+    pop(hero.x, hero.y - GM_HERO.height - 60, win ? 'VITÓRIA!' : 'DERROTA', win ? '#ffd24a' : '#ff6a6a');
+  }
+  function ccTick(dt) {
+    for (const g of cc.gems) g.age += dt;
+    if (ended) { ar.pulse = 0; ccHud(); return; }
+    cc.time = Math.max(0, cc.time - dt);
+    const can = (cc.spawned < CC_T.cap || cc.time <= 0) && cc.gems.length < CC_T.loose;
+    if (can) { cc.wt -= dt; if (cc.wt <= 0) { cc.wt = CC_T.wt; ccSpawnGem(); } } else cc.wt = Math.max(cc.wt, 0.05);
+    ar.pulse = can && cc.wt < 3 ? 1 - cc.wt / 3 : 0;
+    for (const u of [hero, ...bots]) {
+      if (u.dead > 0) continue;
+      for (let i = cc.gems.length - 1; i >= 0; i--) { const g = cc.gems[i]; if (g.age < g.land || Math.hypot(g.x - u.x, g.y - u.y) > 30) continue; cc.gems.splice(i, 1); u.gems = (u.gems || 0) + 1; if (u === hero) { gsfx.ready(); pop(u.x, u.y - GM_HERO.height - 30, '+1', '#e0b8ff'); } }
+    }
+    const s0 = ccScore(0), s1 = ccScore(1); let L = null; if (s0 >= CC_T.need && s0 > s1) L = 0; else if (s1 >= CC_T.need && s1 > s0) L = 1;
+    if (L === null) { cc.cd = null; cc.cdT = CC_T.cd; } else if (L !== cc.cd) { cc.cd = L; cc.cdT = CC_T.cd; } else { cc.cdT -= dt; if (cc.cdT <= 0) { ccHud(); return ccEnd(L === 0); } }
+    if (cc.time <= 0 && s0 !== s1) { ccHud(); return ccEnd(s0 > s1); }
+    ccHud();
+  }
+  function ccPlan(b, dt, nf, nd, hpf) {
+    if (b.state === 'retreat') return fwPlan(b, dt, nf, nd, hpf);
+    const P = BOT_AI[b.id], R = { fight: false, box: null, goal: null, wait: false }, me = b.team, foe = 1 - me, base = ccBase(me);
+    const mine = ccUnits(me); let car = null; for (const e of mine) if ((e.u.gems || 0) > ((car && car.u.gems) || 0)) car = e;
+    const carrying = (b.gems || 0) >= 3;
+    if (nf && nd < P.range * (carrying ? 0.55 : (b.sinceHurt < 3 || b.brave > 0.5 ? 1.1 : 0.85))) { R.fight = true; return R; }
+    const foeG = ccScore(foe);
+    if (cc.cd === foe || (foeG >= 6 && b.role === 'attacker')) {              // o rival vai ganhar / está carregado: caça quem leva os cristais
+      let best = null, bd = 1e9; for (const e of ccUnits(foe)) if ((e.u.gems || 0) > 0) { const d = Math.hypot(e.u.x - b.x, e.u.y - b.y); if (d < bd) { bd = d; best = e; } }
+      if (best) { R.fight = true; R.tgt = best.p; return R; }
+    }
+    if (cc.cd === me || (car && car.u.gems >= 5)) {                           // nós vamos ganhar: o portador volta pra base e o resto o protege
+      if (car && car.u === b) { R.goal = base; return R; }
+      if (car) { const a = (bots.indexOf(b) + 1) * 2.1, k = car.u === hero ? 80 : 70; R.goal = [car.u.x + Math.cos(a) * k, car.u.y + Math.sin(a) * k * 0.8]; return R; }
+    }
+    if ((b.gems || 0) >= 4) { R.goal = base; return R; }
+    b.ct = (b.ct || 0) - dt;
+    if (b.ct <= 0 || (b.cg && !cc.gems.includes(b.cg))) {
+      b.ct = 0.4 + Math.random() * 0.2; let best = null, bs = 1e9;
+      for (const g of cc.gems) { if (g.age < g.land) continue; let d = Math.hypot(g.x - b.x, g.y - b.y); for (const o of bots) if (o !== b && o.team === me && o.dead <= 0 && o.cg === g) d += 170; if (d < bs) { bs = d; best = g; } }
+      b.cg = best;
+    }
+    if (b.cg) { R.goal = [b.cg.x, b.cg.y]; return R; }
+    const w = ar.well, sd = me === 0 ? 1 : -1, ix = bots.indexOf(b);
+    R.goal = [w[0] + ((ix % 3) - 1) * 90, w[1] + sd * (120 + (ix % 2) * 30)]; return R;
+  }
   function fwSync(dt) {                                              // bots e herói viram alvos (proxies) para os ataques dos heróis
     for (const b of bots) {
       let m = b.px;
@@ -6190,7 +6506,8 @@ function createGame(host, A, hooks) {
     for (let i = minis.length - 1; i >= 0; i--) if (minis[i].wolfOf && (minis[i].wolfOf.dead || !bwolves.includes(minis[i].wolfOf))) minis.splice(i, 1);
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0 && !(hero.cloak > 0); fwVel(heroP, hero.x, hero.y, dt);
     fwLeft();
-    if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
+    if (CC) ccTick(dt);
+    else if (TEAMS) {                                                     // dupla: a partida só acaba quando sobra uma dupla (ou a sua cai inteira)
       if (hero.dead > 0 && hero.dead < 1e8 && !mateAlive(hero)) hero.dead = 1e9;                       // o parceiro caiu enquanto eu esperava renascer: a dupla acabou
       for (const b of bots) if (b.dead > 0 && b.dead < 1e8 && !mateAlive(b)) b.dead = 1e9;
       const tm = new Set(); if (hero.dead <= 0) tm.add(0); for (const b of bots) if (b.dead <= 0) tm.add(b.team);
@@ -6662,6 +6979,7 @@ function createGame(host, A, hooks) {
 
   function drawRumbleHud() {                                       // relógio no alto da tela e aviso de fase
     if (TUT) return;
+    if (CC) return;
     if (FW) { drawGasHud(); ctx.save(); ctx.font = '800 15px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#ffd24a'; const tx = 'VIVOS: ' + fwAliveN; ctx.strokeText(tx, GM_VW / 2, 24); ctx.fillText(tx, GM_VW / 2, 24); ctx.restore(); return; }
     if (intro) { if (intro.t > 1.2 && intro.stage !== 'pan') { ctx.save(); ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.strokeText('toque para pular', GM_VW / 2, GM_VH - 12); ctx.fillText('toque para pular', GM_VW / 2, GM_VH - 12); ctx.restore(); } return; }
     const P = PAL[rm.phase], txt = rm.phase === 0 ? 'FURIOSO EM ' + fmtT(GM_RUMBLE.furiosoAt - rm.clock) : rm.phase === 1 ? 'MEGA FURIOSO EM ' + fmtT(GM_RUMBLE.megaAt - rm.clock) : 'MEGA FURIOSO!';
@@ -6725,8 +7043,9 @@ function createGame(host, A, hooks) {
     if (!frozen && !ended && hero.dead <= 0) { const m0 = msOf(hero); m0.secs = (m0.secs || 0) + dt; }   // tempo vivo na partida (missões de sobrevivência)
     if (frozen) return;                                              // cartões de batalha: herói, bots e tempestade parados
     botEmotes(dt);
-    audioDir(); if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW ? fwPlace : 0); } }
+    audioDir(); if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW && !CC ? fwPlace : 0); } }
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
+    if (CC) { if (hero.shield > 0) hero.shield -= dt; for (const b of bots) if (b.shield > 0) b.shield -= dt; }
     for (let i = rfx.length - 1; i >= 0; i--) { rfx[i].age += dt; if (rfx[i].age > rfx[i].life) rfx.splice(i, 1); }
     if (hero.dead > 0 && !ended) { hero.dead -= dt; if (hero.dead <= 0) respawn(); }
     const alive = !(hero.dead > 0);
@@ -7271,13 +7590,14 @@ function createGame(host, A, hooks) {
     if (h.dead > 0) return;
     const cx = h.x - cam.x, fy = h.y - cam.y;
     const bw = 54, bh = 8, bx = cx - bw / 2, by = fy - GM_HERO.height * GM_HS - 16, k = Math.max(0, Math.min(1, h.hp / h.maxHp));
+    if (CC) ccBarsFx(h, cx, fy, by);
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx - 1.5, by - 1.5, bw + 3, bh + 3, 4.5); ctx.fill();
     if (k > 0) { ctx.fillStyle = k > 0.3 ? '#47e04a' : '#ff5a3a'; rr(bx, by, Math.max(bh, bw * k), bh, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(bx + 2, by + 1, Math.max(0, bw * k - 4), 2, 1); ctx.fill(); }
     ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = '#fff';
     ctx.strokeText(Math.ceil(h.hp), cx, by - 8); ctx.fillText(Math.ceil(h.hp), cx, by - 8);
     { const nm = h === hero ? myName() : h.name; ctx.font = '800 10px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = h === hero ? '#ffe9a8' : (FW ? (sameTm(h, hero) ? '#9dff8a' : '#ff9a9a') : '#9fe8ff'); ctx.strokeText(nm, cx, by - 21); ctx.fillText(nm, cx, by - 21); ctx.fillStyle = '#fff'; }
-    if (h === hero || (FW && h.circuits > 0)) { const ix2 = bx + bw + 4;                           // Circuitos de Poder da partida, ao lado da barra de vida
+    if (!CC && (h === hero || (FW && h.circuits > 0))) { const ix2 = bx + bw + 4;                           // Circuitos de Poder da partida, ao lado da barra de vida
       drawCircuit(ctx, ix2 + 9, by + bh / 2, 5.6, t);
       ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#9dff8a'; ctx.strokeText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.fillText('x' + h.circuits, ix2 + 21, by + bh / 2); ctx.textAlign = 'center'; }
     const ay = fy + 12, aw = 50, ah = 6, ax = cx - aw / 2;
@@ -7644,7 +7964,7 @@ function createGame(host, A, hooks) {
     const shk = shakeT > 0 ? 3 : intro && intro.stage === 'roar' ? 3.2 * Math.min(1, (2.4 - intro.rt) / 0.6) : rm.roarT > 0 ? 3.2 * Math.min(1, rm.roarT / 0.6) : rm.stepShake > 0 ? 1.6 * Math.min(1, rm.stepShake / 0.1) : 0, shx = (Math.random() - 0.5) * shk, shy = (Math.random() - 0.5) * shk; cam.x += shx; cam.y += shy;
     if (ar.live && drawLive()) { cam.x -= shx; cam.y -= shy; return; }
     ctx.save(); ctx.scale(GM_ZOOM, GM_ZOOM);
-    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, { y: -1e9, draw: drawDrakGround }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...(TUT ? [{ y: -1e9, draw: drawTutGround }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => (b.dummy ? drawDummy(b) : drawHero(b)) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) }))], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
+    arenaDraw(ctx, ar, cam, GM_VW, GM_VH, t, { y: hero.y, draw: () => drawHero(), extra: [{ y: -1e9, draw: () => drawNocZones('ground') }, { y: -1e9, draw: drawDrakGround }, ...(FW ? [] : [{ y: robot.y, draw: drawRobot }, ...minis.filter((m) => m.alive || m.deadAge < 0.7).map((m) => ({ y: m.y, draw: () => drawMini(m) }))]), ...(wolf ? [{ y: wolf.y, draw: () => drawWolf() }] : []), ...(TUT ? [{ y: -1e9, draw: drawTutGround }] : []), ...bots.filter((b) => b.dead <= 0 && !fwHidden(b)).map((b) => ({ y: b.y, draw: () => (b.dummy ? drawDummy(b) : drawHero(b)) })), ...bwolves.map((w) => ({ y: w.y, draw: () => drawWolf(w) })), ...(CC ? cc.gems.map((g) => ({ y: ccGemPos(g).y + 2, draw: () => ccDrawGem(g) })) : [])], hole: (hero.bush || inBush(grid, hero.x, hero.y - GM_HERO.height * 0.5)) ? { x: hero.x, y: hero.y, r: heroInBush(grid, hero.x, hero.y) ? 235 : 34 } : null });   // a zona transparente depende de ESTAR na moita (nao de estar escondido): continua ao atirar
     if (TUT) drawTutShields();
     drawRangeRing(); drawWaves(); drawFlames(); drawShots(); drawMiniFx(); drawBotFx(); drawFX(); drawGarras(); drawNegrito(); drawKatsun(); drawRespawnFx(); if (!FW) drawEnemyBars(); else drawWolfBars(); for (const b of bots) if (!fwHidden(b)) drawBars(b); drawBars(); drawEmotes(); if (gas) drawBurn(-cam.x, -cam.y, t || 0); drawGas(); drawRumbleHud(); if (TUT) drawTutArrow();
     ctx.restore(); cam.x -= shx; cam.y -= shy;
@@ -7875,18 +8195,19 @@ function createGame(host, A, hooks) {
   return {
     start(heroId, speed, level, net, mode, opt) {
       TUT = mode === 'tutorial' ? { i: 0, k: 0, sp: 0, c0: 0, wait: 0, clock: 0, fade: {}, done: false } : null;
-      FW = mode === 'faroeste' || mode === 'tutorial'; TEAMS = FW && !TUT && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
+      CC = mode === 'cristais'; FW = mode === 'faroeste' || mode === 'tutorial' || CC; TEAMS = CC || FW && !TUT && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || ''; FOE = !!(net && net.foe && FW && TEAMS);
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.aL = null; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
-      ar = TUT ? createTutorial() : FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
+      ar = CC ? createCaverna() : TUT ? createTutorial() : FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
       if (!sprites.megarobo && A['sprite-megarobo']) sprites.megarobo = load(A['sprite-megarobo']);
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
       minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
-      const sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
+      const sp = CC ? ar.spawns[1] : FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
       hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else if (TUT) makeDummies(); else makeBots(sp);
-      for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
+      for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT && !CC ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
+      hero.gems = 0; hero.shield = 0; ccStart();
       robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_ROBOT.hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
@@ -7899,6 +8220,7 @@ function createGame(host, A, hooks) {
       musMode = 0; gsfx.ambient(FW && !TUT); kfEl.innerHTML = '';
       running = true; last = performance.now(); raf = requestAnimationFrame(frame);
     },
+    _cc(cmd) { if (cmd) cmd({ cc, hero, bots, ar, hurtHero, ccScore, ccEnd, ccSpawnGem, ccScatter, CC_T }); return { CC, cc: { gems: cc.gems.length, spawned: cc.spawned, time: cc.time, cd: cc.cd, cdT: cc.cdT, wt: cc.wt }, s: [ccScore(0), ccScore(1)], ended, hero: [hero.x | 0, hero.y | 0, hero.hp, hero.dead, hero.shield, hero.gems], bots: bots.map((b) => [b.team, b.x | 0, b.y | 0, b.hp | 0, b.dead > 0 ? 1 : 0, b.gems, b.state]) }; },
     tutNext() { if (TUT && !TUT.done && TUT_STEPS[TUT.i].ob === 'ok' && !TUT.wait) tutAdvance(); },
     tutSkip() { if (TUT && !TUT.done) { TUT.done = true; hooks && hooks.onTutDone && hooks.onTutDone(true); } },
     tutInfo() { return TUT ? { i: TUT.i, n: TUT_STEPS.length, k: TUT.k, sp: TUT.sp, done: TUT.done, arA: TUT.arA } : null; },
@@ -7961,7 +8283,7 @@ function createGame(host, A, hooks) {
     humansDone() { return !FOE || bots.filter((b) => b.remote).every((b) => pe[b.rid] !== undefined); },   // fila (adversário): todos os jogadores de verdade já tiveram o fim deles?
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
     _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit }; },   // só para testes
-    stop() { running = false; cancelAnimationFrame(raf); gsfx.flame(false); gsfx.ambient(false); musMode = 0; kfEl.innerHTML = ''; },
+    stop() { ccHudShow(false); cc.tok++; running = false; cancelAnimationFrame(raf); gsfx.flame(false); gsfx.ambient(false); musMode = 0; kfEl.innerHTML = ''; },
     get hero() { return hero; }, get robot() { return robot; }, get wolf() { return wolf; }, shoot, castSuper, grid, arena: ar,
     overview(c2, k) { const x = c2.getContext('2d'); x.save(); x.scale(k, k); arenaDraw(x, ar, { x: 0, y: 0 }, ar.w, ar.h, 0, null); x.restore(); },   // só para conferir o mapa inteiro (debug)
   };
@@ -9047,7 +9369,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v253';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v254';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -11005,11 +11327,11 @@ function trophyRulesText() {
 
 // ---------------------------------------------------------------- modos de jogo (Faroeste / Mega Robô)
 let selectedMode = 'mega';
-try { const m = localStorage.getItem('nexora_mode'); if (m === 'mega' || m === 'faroeste') selectedMode = m; } catch (e) { /* sem armazenamento */ }
-function savedMode() { try { const v = localStorage.getItem('nexora_mode'); if (v === 'mega' || v === 'faroeste') return v; } catch (e) { /* ok */ } return 'mega'; }
+try { const m = localStorage.getItem('nexora_mode'); if (m === 'mega' || m === 'faroeste' || m === 'cristais') selectedMode = m; } catch (e) { /* sem armazenamento */ }
+function savedMode() { try { const v = localStorage.getItem('nexora_mode'); if (v === 'mega' || v === 'faroeste' || v === 'cristais') return v; } catch (e) { /* ok */ } return 'mega'; }
 function setMode(m, persist) {
   selectedMode = m; if (persist !== false) { try { localStorage.setItem('nexora_mode', m); } catch (e) { /* ok */ } }
-  $('#img-event').src = A[m === 'mega' ? 'mode-megarobo' : fwMapChoice() === '2' ? 'mode-valeazul' : 'mode-faroeste'];
+  $('#img-event').src = A[m === 'mega' ? 'mode-megarobo' : m === 'cristais' ? 'mode-cristais' : fwMapChoice() === '2' ? 'mode-valeazul' : 'mode-faroeste'];
   document.querySelectorAll('.mcard').forEach((el) => el.classList.toggle('sel', el.dataset.fwmap ? m === 'faroeste' && fwMapChoice() === el.dataset.fwmap : el.dataset.mode === m));
   $('#fw-team').style.display = m === 'faroeste' ? '' : 'none';   // formato e mapa só existem no Faroeste
 }
@@ -11526,9 +11848,9 @@ async function startMatch(net) {                                    // protege c
 async function startMatch0(net, quick) {
   netStop();
   if (net && net.match.ver && net.match.ver !== APP_VER) { toast('Seu jogo está desatualizado. Instale a versão ' + net.match.ver + '.'); busy = false; renderLobby(); show('lobby'); return; }
-  const fwm = net ? net.match.mode === 'faroeste' : selectedMode === 'faroeste'; $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (fwm ? 10 : GAME.matchPlayers);
+  const ccm = !net && selectedMode === 'cristais', fwm = ccm || (net ? net.match.mode === 'faroeste' : selectedMode === 'faroeste'); $('#s-match').classList.toggle('fw', fwm); $('#img-match').src = A[fwm ? 'match-fw' : 'match-bg2']; $('#match-max').textContent = '/ ' + (ccm ? 6 : fwm ? 10 : GAME.matchPlayers);
   show('match');
-  const N = fwm ? 10 : GAME.matchPlayers, setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; };
+  const N = ccm ? 6 : fwm ? 10 : GAME.matchPlayers, setPct = (p) => { $('#match-fill').style.width = p + '%'; $('#match-pct').textContent = Math.round(p) + '%'; };
   const humans = net ? net.match.seats.length : 1;                    // jogadores de verdade (você + amigos)
   $('#match-n').textContent = '1'; setPct(8);
   for (let n = 2; n <= N; n++) {                                      // entram os amigos reais primeiro e depois os bots que faltarem
@@ -11935,6 +12257,7 @@ function renderParty() {
 async function onPlayBtn() {
   sfx.unlock(); sfx.tap();
   { const sh = HEROES[store.get().selectedHero]; if (sh && sh.soon) { sfx.no && sfx.no(); toast(sh.name.toUpperCase() + ' ainda não está pronto para jogar. Escolha outro herói.'); return; } }
+  if (selectedMode === 'cristais' && Party.active && Party.members().length > 1) { toast('Caça-Cristais por enquanto é só contra bots. Saia da sala para jogar.'); return; }
   if (selectedMode === 'faroeste' && Party.active && Party.members().length > 2) { toast('Faroeste é só em dupla. Tire um amigo da sala.'); return; }
   if (selectedMode === 'faroeste' && fwTeam() === 'duo' && !(Party.active && Party.members().length === 2)) { queuePlay(); return; }   // DUPLA sem amigo na sala: procura um parceiro de verdade
   if (Party.active && Party.members().length > 1) {
