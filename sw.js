@@ -1,7 +1,7 @@
-// NEXORA — service worker v254: o jogo (index.html etc.) busca SEMPRE a versão nova na internet primeiro;
+// NEXORA — service worker v255: o jogo (index.html etc.) busca SEMPRE a versão nova na internet primeiro;
 // os modelos 3D (nx-*.glb, ~5 MB cada) ficam guardados e saem do cache NA HORA (antes baixavam de novo a cada herói = ~5 s de espera).
 // Se trocar algum .glb, mude MODELS (ex.: nexora-models-2) para forçar baixar de novo.
-const CACHE = 'nexora-v254', MODELS = 'nexora-models-1';
+const CACHE = 'nexora-v255', MODELS = 'nexora-models-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {

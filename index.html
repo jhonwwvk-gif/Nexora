@@ -4,9 +4,9 @@
 // v251: tela cheia + horizontal automaticos, sem zoom de pinça
 (function(){
   var d=document,de=d.documentElement;
-  function lock(){try{var o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(function(){});}catch(e){}}
-  var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||/; wv\)|Version\/[\d.]+ Chrome/.test(navigator.userAgent);
-  function full(){if(app){lock();return;}try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(r){var q=r.call(de,{navigationUI:'hide'});if(q&&q.then)q.then(lock,function(){});}}else lock();}catch(e){}}
+  function lock(){try{var o=screen.orientation;if(o&&o.lock)return o.lock('landscape').catch(function(){});}catch(e){}return Promise.resolve();}
+  // v255: volta a pedir tela cheia (também no APK/WebView), mas SÓ depois de travar em horizontal (sem piscar a tela virada)
+  function full(){try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){var go=function(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(r){var q=r.call(de,{navigationUI:'hide'});if(q&&q.catch)q.catch(function(){});}};lock().then(go,go);}else lock();}catch(e){}}
   lock();
   var rt=0;function chk(){clearTimeout(rt);if(innerHeight<=innerWidth){de.classList.remove('rot-on');return;}rt=setTimeout(function(){lock();if(innerHeight>innerWidth)de.classList.add('rot-on');},1800);}
   addEventListener('resize',chk);addEventListener('orientationchange',chk);setTimeout(chk,0);
@@ -9369,7 +9369,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v254';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v255';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
