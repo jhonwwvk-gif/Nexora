@@ -1,6 +1,20 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{touch-action:none;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>NEXORA</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#180a3c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script>
+// v251: tela cheia + horizontal automaticos, sem zoom de pinça
+(function(){
+  var d=document,de=d.documentElement;
+  function lock(){try{var o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(function(){});}catch(e){}}
+  function full(){try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(r){var q=r.call(de,{navigationUI:'hide'});if(q&&q.then)q.then(lock,function(){});}}else lock();}catch(e){}}
+  lock();
+  ['touchend','click'].forEach(function(t){d.addEventListener(t,function f(){full();},{passive:true});});
+  d.addEventListener('fullscreenchange',function(){if(!d.fullscreenElement)setTimeout(function(){},0);});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){d.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+  d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+  d.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});
+  d.addEventListener('dblclick',function(e){e.preventDefault();});
+})();
+</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#180a3c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -1139,6 +1153,7 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
 #rotate { position: fixed; inset: 0; z-index: 999; background: #05061a; color: #fff; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 26px; }
 #rotate svg { font-size: 80px; display: block; margin: 0 auto 14px; }
 @media (orientation: portrait) { #rotate { display: flex; } }
+html, body { touch-action: none; overscroll-behavior: none; }
 </style>
 
 <div id="fit"><div id="stage">
@@ -9017,7 +9032,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v250';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v251';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
