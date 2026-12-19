@@ -4794,6 +4794,7 @@ const GM_FLAME = { max: 40, drain: 10, refill: 40 / 8, speed: 560, life: 0.42, s
 const GM_WAVE = { range: 200, speed: 300, w0: 9, w1: 22 };                                    // Jubi: onda de choque curta pelo chão, estilo Nita (alcance e largura PROVISÓRIOS, sem dano ainda)
 const GM_BURST = { n: 6, gap: 0.055 };                                                         // Hugi (estilo Colt): 6 balas seguidas em linha reta, uma atrás da outra (o documento diz 5: aguardando confirmação)
 const GM_SUP = { hits: { hugi: 18, drak: 10, jubi: 5, noctus: 6, kairo: HEROES.kairo.super.chargeHits, bangue: HEROES.bangue.super.chargeHits, negrito: HEROES.negrito.super.chargeHits, katsun: HEROES.katsun.super.chargeHits }, x: 1002, y: 610, grab: 58 };            // Super: carga = nº de ataques básicos que ACERTARAM um inimigo (Hugi 18 balas, Drak 25 golpes de chama, Jubi 5 ondas); começa vazia
+const GM_DZ = 16;                                                                             // zona morta do botão de ataque/Super (px do palco): dentro dela = toque (auto-fire); fora = mira manual exata
 const GM_CANCEL = 24;                                                                          // arrastar de volta para dentro deste raio (px do palco) cancela o ataque/Super
 // v256: dificuldades do Mega Robô. t = [furioso, mega furioso, invencível] em segundos de partida
 const GM_DIFF = [
@@ -4970,10 +4971,8 @@ function createGame(host, A, hooks) {
   const joyHide = () => { if (GM_HUD.jfix && !frozen) joyShowFixed(); else { el.ring.style.display = 'none'; el.knob.style.display = 'none'; } };
   const hudLocal = () => { hudApply(); JOY_R = 70 * GM_HUD.js; joyHide(); };
   // v233: cancelar = arrastar o dedo até o X que aparece ao lado do botão (ataque ou Super) enquanto se mira
-  const cxEl = document.createElement('div'); cxEl.id = 'cx-x'; cxEl.textContent = '✕'; (document.getElementById('s-game') || document.body).appendChild(cxEl);
-  const cxPos = () => aim.kind === 'sup' ? [Math.max(70, GM_SUP.x - 130), Math.max(70, GM_SUP.y - 150)] : [Math.max(70, GM_ATK.x - 165), Math.max(70, GM_ATK.y - 135)];
-  const cancelZone = () => !!aim.overX;
-  const cxShow = (on) => { if (on) { const [cx, cy] = cxPos(); cxEl.style.cssText = `display:grid;left:${cx - 40}px;top:${cy - 40}px`; cxEl.classList.remove('hot'); } else cxEl.style.display = 'none'; };
+  const cancelZone = () => !!(aim.on && aim.moved && aim.dist <= GM_DZ);   // arrastou para fora e VOLTOU ao centro do botão (zona morta): soltar cancela o ataque/Super
+  const cxShow = () => {};
   const onDown = (e) => {
     gsfx.init();
     if (frozen) return;
@@ -4984,12 +4983,12 @@ function createGame(host, A, hooks) {
     if (Math.hypot(x - GM_SUP.x, y - GM_SUP.y) < GM_SUP.grab) {                     // botão de Super
       if (aim.on || (TUT && !TUT.supOn)) return;
       if (!superReady()) { el.sup.classList.remove('no'); void el.sup.offsetWidth; el.sup.classList.add('no'); return; }
-      aim.overX = false; aim.on = true; aim.kind = 'sup'; aim.id = e.pointerId; aim.dx = 0; aim.dy = 0; aim.dist = 0; aim.moved = false; aim.x0 = x; aim.y0 = y; cxShow(true);
+      aim.on = true; aim.kind = 'sup'; aim.id = e.pointerId; aim.dx = 0; aim.dy = 0; aim.dist = 0; aim.moved = false; aim.x0 = x; aim.y0 = y; cxShow(true);
       host.setPointerCapture?.(e.pointerId); el.sup.classList.add('on'); return;
     }
     if (Math.hypot(x - GM_ATK.x, y - GM_ATK.y) < GM_ATK.grab) {
       if (aim.on || (TUT && !TUT.atkOn)) return;
-      aim.overX = false; aim.on = true; aim.kind = 'atk'; aim.id = e.pointerId; aim.dx = 0; aim.dy = 0; aim.dist = 0; aim.moved = false; aim.x0 = x; aim.y0 = y; cxShow(true);
+      aim.on = true; aim.kind = 'atk'; aim.id = e.pointerId; aim.dx = 0; aim.dy = 0; aim.dist = 0; aim.moved = false; aim.x0 = x; aim.y0 = y; cxShow(true);
       host.setPointerCapture?.(e.pointerId); el.atk.classList.add('on'); return;
     }
     if (joy.on) return;
@@ -5006,8 +5005,7 @@ function createGame(host, A, hooks) {
   const onMove = (e) => {
     if (aim.on && e.pointerId === aim.id) {
       const [x, y] = toStage(e); let dx = x - aim.x0, dy = y - aim.y0; const d = Math.hypot(dx, dy);
-      aim.dist = d; if (d > 8) { aim.dx = dx / d; aim.dy = dy / d; } if (d > GM_CANCEL) aim.moved = true;
-      { const [cx, cy] = cxPos(); aim.overX = Math.hypot(x - cx, y - cy) < 62; cxEl.classList.toggle('hot', aim.overX); }
+      aim.dist = d; if (d > GM_DZ) { aim.dx = dx / d; aim.dy = dy / d; aim.moved = true; }
       const k = Math.min(1, d / 70) * 34, n = d || 1, kn = aim.kind === 'sup' ? el.supKnob : el.atkKnob;
       kn.style.transform = `translate(${dx / n * k}px,${dy / n * k}px)`;
       (aim.kind === 'sup' ? el.sup : el.atk).classList.toggle('cx', cancelZone());     // cinza = voltou ao botão: soltar cancela
@@ -5021,9 +5019,13 @@ function createGame(host, A, hooks) {
   };
   const onUp = (e) => {
     if (aim.on && e.pointerId === aim.id) {
-      const cancel = cancelZone(), kind = aim.kind, dir = aim.dist > 8 ? [aim.dx, aim.dy] : null;
-      aim.on = false; cxShow(false); aim.overX = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); el.atkKnob.style.transform = ''; el.supKnob.style.transform = '';
-      if (e.type === 'pointerup' && !cancel) { if (kind === 'sup') castSuper(dir, dir ? aim.dist : null); else shoot(dir, dir ? aim.dist : null); }   // voltar o dedo ao botão = cancelar
+      const cancel = cancelZone(), kind = aim.kind, dir = aim.dist > GM_DZ ? [aim.dx, aim.dy] : null;
+      aim.on = false; el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); el.atkKnob.style.transform = ''; el.supKnob.style.transform = '';
+      if (e.type === 'pointerup' && !cancel) {
+        let d2 = dir, ds = dir ? aim.dist : null;                    // arrastou: ângulo EXATO do dedo (sem imã). Toque rápido (dentro da zona morta): auto-fire
+        if (!dir) { const A = autoAim(kind); d2 = A.dir; ds = A.dist; }
+        if (kind === 'sup') castSuper(d2, ds); else shoot(d2, ds);
+      }                                                              // voltar o dedo ao botão (zona morta) depois de arrastar = cancelar
       return;
     }
     if (e.pointerId !== joy.id) return;
@@ -5046,12 +5048,53 @@ function createGame(host, A, hooks) {
   const supNeed = () => GM_SUP.hits[hero.id] || 18;
   const gainCharge = (a) => { hero.charge = Math.min(supNeed(), hero.charge + (a === true ? 1 : a)); };   // cada projétil/golpe que acerta cada inimigo soma (Jubi: 0,5 por onda; Super do Hugi: 1/8 da barra por projétil)
   const superReady = () => hero.charge >= supNeed() && !(hero.id === 'jubi' && (NET.role === 'client' ? bwolves.some((w) => w.owner === hero) : wolf));   // lobo vivo: não invoca outro (decisão provisória)
-  function autoDir() {                                            // toque rápido: mira sozinho no inimigo mais perto (como o Brawl), senão para onde o herói olha
-    let bd = 640, bx = null; const cand = [...(robot && !robot.down ? [robot] : []), ...minis.filter((m) => m.alive && m.born > 0.3)];
-    for (const c of cand) { const d = Math.hypot(c.x - hero.x, c.y - hero.y); if (d < bd && d > 1) { bd = d; bx = c; } }
-    if (bx) return [(bx.x - hero.x) / bd, (bx.y - hero.y) / bd];
-    return [hero.face, 0];
+  // ---------- AUTO-FIRE (toque rápido) estilo Brawl Stars ----------
+  // 1º inimigo/chefe VISÍVEL mais perto no alcance; 2º Caixa de Poder (ou invocação inimiga) mais perto no alcance; 3º reto para onde o herói olha/anda.
+  // Mira na posição EXATA do alvo no instante em que solta o dedo; o projétil não persegue (sem homing).
+  const SUP_KIND = { hugi: 'shot', drak: 'shot', jubi: 'shot', kairo: 'dash', katsun: 'self', negrito: 'ground', bangue: 'ground', noctus: 'ground' };
+  function aimRange(kind) {                                          // alcance máximo do ataque/Super atual (px)
+    const id = hero.id;
+    if (kind === 'sup') return id === 'hugi' ? GM_ATK.range * FX.hugiSuper.range : id === 'drak' ? GARRA.L : id === 'kairo' ? HEROES.kairo.super.rangePx : id === 'jubi' ? GM_WAVE.range : id === 'negrito' ? NSP.rangePx : id === 'bangue' ? BR.R : id === 'noctus' ? NS.R : 0;
+    return id === 'hugi' ? GM_ATK.range * FX.hugi.range : id === 'drak' ? GM_CLAW.range : id === 'kairo' ? KA.rangePx : id === 'jubi' ? GM_WAVE.range : id === 'noctus' ? NL.R : id === 'bangue' ? BL.R : id === 'katsun' ? KT.range1 : id === 'negrito' ? NG.rangePx : GM_ATK.range;
   }
+  function foeSeen(e) {                                              // inimigo escondido em moita só conta se estiver VISÍVEL para o jogador
+    if (e === robot) return true;
+    const real = e.bot || e, ex = e.x, ey = e.y;
+    if (real.cloak > 0 && !(real.reveal > 0)) return false;          // invisível (efeito de camuflagem)
+    if (!heroInBush(grid, ex, ey)) return true;
+    if (Math.hypot(ex - hero.x, ey - hero.y) <= 4 * AR_T) return true;                       // raio de visão de 4 tiles
+    if (real.reveal > 0 || real.sinceAtk < 2 || real.sinceHurt < 2) return true;             // acabou de atirar / tomar dano (2 s)
+    return false;
+  }
+  function autoPick(range) {                                         // devolve {x,y,d,r,box} do alvo no alcance (ou null)
+    const pf = fwSelf; fwSelf = hero; let foes; try { foes = botFoes(); } finally { fwSelf = pf; }
+    let best = null, bd = 1e9;
+    for (const e of foes) {                                          // 1ª prioridade: jogador inimigo / chefe / robôs inimigos visíveis
+      if (e.ally || e.wolfOf || (e !== robot && e.born !== undefined && e.born < 0.3) || !foeSeen(e)) continue;
+      const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue;
+      if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; }
+    }
+    if (best) return best;
+    bd = 1e9;                                                        // 2ª prioridade: Caixa de Poder / invocação inimiga
+    for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const x = bx.c * AR_T + 20, y = bx.r * AR_T + 16, d = Math.hypot(x - hero.x, y - hero.y); if (d > range + 20) continue; if (d < bd) { bd = d; best = { x, y, d, r: 22, box: true }; } }
+    for (const e of foes) { if (!e.wolfOf || e.ally || !foeSeen(e)) continue; const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue; if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; } }
+    return best;
+  }
+  function faceDir() { const m = Math.hypot(joy.x, joy.y); if (m > 0.15) return [joy.x / m, joy.y / m]; return hero.look && hero.lookHold > 0 ? hero.look : [hero.face || 1, 0]; }   // 3ª: para onde anda/olha
+  function autoAim(kind) {                                           // { dir, dist }: o mesmo que o jogador teria arrastando EXATAMENTE até o alvo
+    const id = hero.id, sup = kind === 'sup', sk = sup ? SUP_KIND[id] : 'atk', R = aimRange(kind) || 330;
+    if (sk === 'self') return { dir: faceDir(), dist: null };         // Super ao redor de si (giro do Katsun): ativa na hora, centrado no herói
+    const tg = autoPick(sk === 'dash' ? R * 1.4 : R);
+    let dir, len;
+    if (tg && tg.d > 1) { dir = [(tg.x - hero.x) / tg.d, (tg.y - hero.y) / tg.d]; len = tg.d; }
+    else { dir = faceDir(); len = Math.min(R, 130); }
+    let dist = 100;
+    if (id === 'noctus' || id === 'bangue' || (id === 'negrito' && sup)) dist = Math.max(0, Math.min(R, len)) / R * 140;   // arremesso/área: centro exato na posição do alvo
+    else if (id === 'kairo' && sup) { const mx = HEROES.kairo.super.rangePx, l2 = tg ? Math.max(40, Math.min(mx, tg.d - tg.r - GM_HERO.radius + 16)) : mx; dist = 90 * l2 / mx; }
+    else if (id === 'jubi' && sup) dist = 90 * Math.min(GM_WAVE.range, len) / GM_WAVE.range;
+    return { dir, dist };
+  }
+  function autoDir(kind) { return autoAim(kind || 'atk').dir; }
   // Super quebra objetos (caixote, barril, cerca, pedra, cacto); nunca a borda, casas ou montanhas (AR_BREAK)
   const DEB = { c: ['#d98c3f', '#a85f24', '#f0aa5c'], b: ['#2f5fd0', '#1a2f8a', '#7fd0ff'], f: ['#d98c3f', '#a85f24', '#f0aa5c'], R: ['#f3786b', '#b8453f', '#ff9b8a'], k: ['#3fae3f', '#2b8a33', '#7fd45a'], x: ['#c8352a', '#7d1d1a', '#ffb02e'], r: ['#c9745a', '#8a4636', '#e9a088'] };
   // ---- Mega Robô: paredes e blocos do mapa quebram (Super dos heróis / mísseis do INVENCÍVEL) ----
@@ -5171,12 +5214,12 @@ function createGame(host, A, hooks) {
   function shoot(dir, dist) {
     if (NET.role === 'client') {                                    // amigo: só avisa o dono (que roda o golpe de verdade)
       if (ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1) return;
-      const d = dir || autoDir(); hero.ammo -= 1; cool = GM_ATK.cooldown; hero.look = d; hero.lookHold = 0.45; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
+      const d = dir || autoDir('atk'); hero.ammo -= 1; cool = GM_ATK.cooldown; hero.look = d; hero.lookHold = 0.45; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2;
       NET.aN++; NET.aD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.aL = dir && dist != null ? Math.round(dist) : null; NET.iT = 1; clientAtkSound(); return;
     }
     if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1 || hero.spin > 0) return;   // girando (super do Katsun) não ataca
     hero.shield = 0; hero.ammo -= 1;
-    const d = dir || autoDir();
+    const d = dir || autoDir('atk');
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
     hero.face = d[0] >= 0 ? 1 : -1;
     if (hero.id === 'katsun') { katsunCut(d, 0); ktQ.push({ t: KT.gapSec, d }); return; }
@@ -5337,12 +5380,12 @@ function createGame(host, A, hooks) {
   function castSuper(dir, dist) {
     if (NET.role === 'client') {
       if (ended || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
-      const d = dir || autoDir(); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; msOf(hero).sup++;
+      const d = dir || autoDir('sup'); hero.charge = 0; hero.look = d; hero.lookHold = 0.6; hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; msOf(hero).sup++;
       NET.sN++; NET.sD = [Math.round(d[0] * 100) / 100, Math.round(d[1] * 100) / 100]; NET.sDist = dir ? Math.round(dist) : null; NET.iT = 1; clientSuperSound(); return;
     }
     if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
     hero.shield = 0;
-    const d = dir || autoDir(); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
+    const d = dir || autoDir('sup'); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
     } else if (hero.id === 'drak') {                               // Drak: Garra de Brasa
@@ -7278,7 +7321,7 @@ function createGame(host, A, hooks) {
     }
     {                                                                  // para onde o corpo olha: mira > tiro recente > direção do andar
       let lx = null, ly = 0;
-      if (alive && aim.on && aim.dist > 8 && !cancelZone()) { lx = aim.dx; ly = aim.dy; hero.lookHold = 0.45; hero.look = [lx, ly]; }
+      if (alive && aim.on && aim.dist > GM_DZ && !cancelZone()) { lx = aim.dx; ly = aim.dy; hero.lookHold = 0.45; hero.look = [lx, ly]; }
       else if (hero.lookHold > 0) { hero.lookHold -= dt; lx = hero.look[0]; ly = hero.look[1]; }
       else if (ix || iy) { const m = Math.hypot(ix, iy); lx = ix / m; ly = iy / m; }
       if (lx !== null) hero.yawT = ((Math.atan2(-lx, ly) * 180 / Math.PI) + 360) % 360;
@@ -7941,7 +7984,7 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   function drawBgAim(sup) {                                           // Banguê: círculo-limite + mira de explosão (e a região grande no Super)
-    const ng2 = hero.id === 'negrito', R = ng2 ? NSP.rangePx : sup ? BR.R : BL.R, rr = ng2 ? NSP.radiusPx : sup ? BR.r : BL.r, dir = aim.dist > 8 ? [aim.dx, aim.dy] : autoDir(), len = nocAimLen(aim.dist > 8 ? aim.dist : null, R, hero), [wx, wy] = nocTarget(hero, dir[0], dir[1], len, R), fx = hero.x - cam.x, fy = hero.y - cam.y, tx = wx - cam.x, ty = wy - cam.y, tt = performance.now() / 1000;
+    const ng2 = hero.id === 'negrito', R = ng2 ? NSP.rangePx : sup ? BR.R : BL.R, rr = ng2 ? NSP.radiusPx : sup ? BR.r : BL.r, dir = aim.dist > GM_DZ ? [aim.dx, aim.dy] : autoDir(sup ? 'sup' : 'atk'), len = nocAimLen(aim.dist > GM_DZ ? aim.dist : autoAim(sup ? 'sup' : 'atk').dist, R, hero), [wx, wy] = nocTarget(hero, dir[0], dir[1], len, R), fx = hero.x - cam.x, fy = hero.y - cam.y, tx = wx - cam.x, ty = wy - cam.y, tt = performance.now() / 1000;
     ctx.save();
     ctx.fillStyle = 'rgba(255,140,40,.08)'; ctx.strokeStyle = 'rgba(255,190,90,.7)'; ctx.lineWidth = 3; ctx.setLineDash([12, 9]); ctx.lineDashOffset = -tt * 18;
     ctx.beginPath(); ctx.arc(fx, fy, R, 0, 7); ctx.fill(); ctx.stroke();
@@ -7952,7 +7995,7 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   function drawNocAim(sup) {                                          // Noctus (lançador): círculo-limite + mira de impacto que se move livre dentro dele (até nos próprios pés)
-    const R = sup ? NS.R : NL.R, rr = sup ? NS.r : NL.r, dir = aim.dist > 8 ? [aim.dx, aim.dy] : autoDir(), len = nocAimLen(aim.dist > 8 ? aim.dist : null, R, hero), [wx, wy] = nocTarget(hero, dir[0], dir[1], len, R), fx = hero.x - cam.x, fy = hero.y - cam.y, tx = wx - cam.x, ty = wy - cam.y, tt = performance.now() / 1000;
+    const R = sup ? NS.R : NL.R, rr = sup ? NS.r : NL.r, dir = aim.dist > GM_DZ ? [aim.dx, aim.dy] : autoDir(sup ? 'sup' : 'atk'), len = nocAimLen(aim.dist > GM_DZ ? aim.dist : autoAim(sup ? 'sup' : 'atk').dist, R, hero), [wx, wy] = nocTarget(hero, dir[0], dir[1], len, R), fx = hero.x - cam.x, fy = hero.y - cam.y, tx = wx - cam.x, ty = wy - cam.y, tt = performance.now() / 1000;
     ctx.save();
     ctx.fillStyle = 'rgba(110,40,190,.09)'; ctx.strokeStyle = 'rgba(205,140,255,.7)'; ctx.lineWidth = 3; ctx.setLineDash([12, 9]); ctx.lineDashOffset = -tt * 18;
     ctx.beginPath(); ctx.arc(fx, fy, R, 0, 7); ctx.fill(); ctx.stroke();                          // círculo-limite
@@ -7966,9 +8009,9 @@ function createGame(host, A, hooks) {
     const sup = aim.kind === 'sup', kts = hero.id === 'katsun', neg = hero.id === 'negrito', kai = hero.id === 'kairo', drak = hero.id === 'drak' || kai, jubi = hero.id === 'jubi', noc = hero.id === 'noctus';
     if (aim.on && !cancelZone() && (hero.id === 'bangue' || (hero.id === 'negrito' && sup))) drawBgAim(sup);
     else if (aim.on && !cancelZone() && noc) drawNocAim(sup);
-    else if (aim.on && !cancelZone() && (aim.dist > 8 || (drak && !sup) || sup)) {   // mira: cada herói tem a sua forma e alcance; voltar ao botão esconde (cancelar)
+    else if (aim.on && !cancelZone() && (aim.dist > GM_DZ || (drak && !sup) || sup)) {   // mira: cada herói tem a sua forma e alcance; voltar ao botão esconde (cancelar)
       const x = hero.x - cam.x, y = hero.y - cam.y - GM_HERO.height * 0.42;
-      const dir = aim.dist > 8 ? [aim.dx, aim.dy] : (sup || drak) ? autoDir() : [hero.face, 0], dx = dir[0], dy = dir[1];
+      const dir = aim.dist > GM_DZ ? [aim.dx, aim.dy] : (sup || drak) ? autoDir(sup ? 'sup' : 'atk') : [hero.face, 0], dx = dir[0], dy = dir[1];
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
       if (kts) {
         if (sup) { ctx.rotate(-Math.atan2(dy, dx)); ctx.setLineDash([8, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,215,100,.9)'; ctx.fillStyle = 'rgba(190,120,255,.15)'; ctx.beginPath(); ctx.ellipse(0, GM_HERO.height * 0.42, KU.radiusPx, KU.radiusPx * .6, 0, 0, 7); ctx.fill(); ctx.stroke(); }
@@ -7976,9 +8019,9 @@ function createGame(host, A, hooks) {
       } else if (neg) {
         if (!sup) { const L2 = NG.rangePx; ctx.fillStyle = 'rgba(190,110,255,.35)'; ctx.fillRect(0, -6, L2, 12); ctx.strokeStyle = 'rgba(230,200,255,.8)'; ctx.lineWidth = 2; ctx.strokeRect(0, -6, L2, 12); }
       } else if (sup && (jubi || noc)) {                                           // Super da Jubi / Noctus: sem direção, só mostra onde o lobo aparece
-        ctx.rotate(-Math.atan2(dy, dx)); const jl = noc ? nocLen(aim.dist > 8 ? aim.dist : null) : (aim.dist > 8 ? jubiLen(aim.dist) : 26), nr = noc ? NOC.super.radiusPx : 34, nk = (aim.dist > 8 || noc) ? 1 : 0; ctx.strokeStyle = 'rgba(210,150,255,.8)'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); if (aim.dist > 8 || noc) { ctx.beginPath(); ctx.moveTo(0, GM_HERO.height * 0.42 - 4); ctx.lineTo(dx * jl, GM_HERO.height * 0.42 - 4 + dy * jl); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(dx * jl * nk, GM_HERO.height * 0.42 - 4 + dy * jl * nk, nr, nr * 0.64, 0, 0, 7); ctx.stroke();
+        ctx.rotate(-Math.atan2(dy, dx)); const jl = noc ? nocLen(aim.dist > GM_DZ ? aim.dist : null) : (aim.dist > GM_DZ ? jubiLen(aim.dist) : 26), nr = noc ? NOC.super.radiusPx : 34, nk = (aim.dist > GM_DZ || noc) ? 1 : 0; ctx.strokeStyle = 'rgba(210,150,255,.8)'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); if (aim.dist > GM_DZ || noc) { ctx.beginPath(); ctx.moveTo(0, GM_HERO.height * 0.42 - 4); ctx.lineTo(dx * jl, GM_HERO.height * 0.42 - 4 + dy * jl); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(dx * jl * nk, GM_HERO.height * 0.42 - 4 + dy * jl * nk, nr, nr * 0.64, 0, 0, 7); ctx.stroke();
       } else {
-        const L = sup ? (drak ? (kai ? drakLen(dir, aim.dist > 8 ? dir : null, aim.dist > 8 ? aim.dist : null) : GARRA.L) : GM_ATK.range * FX.hugiSuper.range) : drak ? (kai ? KA.rangePx : GM_CLAW.range) : jubi ? GM_WAVE.range : noc ? GM_ATK.range * FX.noctus.range : GM_ATK.range * FX.hugi.range;   // igual ao alcance real
+        const L = sup ? (drak ? (kai ? drakLen(dir, aim.dist > GM_DZ ? dir : null, aim.dist > GM_DZ ? aim.dist : null) : GARRA.L) : GM_ATK.range * FX.hugiSuper.range) : drak ? (kai ? KA.rangePx : GM_CLAW.range) : jubi ? GM_WAVE.range : noc ? GM_ATK.range * FX.noctus.range : GM_ATK.range * FX.hugi.range;   // igual ao alcance real
         const g2 = ctx.createLinearGradient(0, 0, L, 0); g2.addColorStop(0, sup ? 'rgba(255,225,90,.6)' : 'rgba(255,255,255,.55)'); g2.addColorStop(1, sup ? 'rgba(255,225,90,.15)' : 'rgba(255,255,255,.12)');
         ctx.fillStyle = g2; ctx.beginPath();
         if (sup && drak && !kai) { ctx.moveTo(0, -GARRA.W / 2); ctx.lineTo(L, -GARRA.W / 2); ctx.lineTo(L, GARRA.W / 2); ctx.lineTo(0, GARRA.W / 2); }
@@ -8306,7 +8349,7 @@ function createGame(host, A, hooks) {
     hero.bush = heroInBush(grid, hero.x, hero.y) && !(hero.reveal > 0);   // basta uma parte do corpo tocar o arbusto
     {                                                                  // para onde o corpo olha (igual ao dono)
       let lx = null, ly = 0;
-      if (alive && aim.on && aim.dist > 8 && !cancelZone()) { lx = aim.dx; ly = aim.dy; hero.lookHold = 0.45; hero.look = [lx, ly]; }
+      if (alive && aim.on && aim.dist > GM_DZ && !cancelZone()) { lx = aim.dx; ly = aim.dy; hero.lookHold = 0.45; hero.look = [lx, ly]; }
       else if (hero.lookHold > 0) { hero.lookHold -= dt; lx = hero.look[0]; ly = hero.look[1]; }
       else if (ix || iy) { const m = Math.hypot(ix, iy); lx = ix / m; ly = iy / m; }
       if (lx !== null) hero.yawT = ((Math.atan2(-lx, ly) * 180 / Math.PI) + 360) % 360;
@@ -8431,7 +8474,7 @@ function createGame(host, A, hooks) {
     },                                                                         // foto do estado (só o amigo usa)
     humansDone() { return !FOE || bots.filter((b) => b.remote).every((b) => pe[b.rid] !== undefined); },   // fila (adversário): todos os jogadores de verdade já tiveram o fim deles?
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
-    _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit, supBreak, missiles }; },   // só para testes
+    _dbg() { return { NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit, supBreak, missiles, autoPick, autoAim, foeSeen, grid, get aim() { return aim; } }; },   // só para testes
     stop() { ccHudShow(false); cc.tok++; running = false; cancelAnimationFrame(raf); gsfx.flame(false); gsfx.ambient(false); musMode = 0; kfEl.innerHTML = ''; },
     get hero() { return hero; }, get robot() { return robot; }, get wolf() { return wolf; }, shoot, castSuper, grid, arena: ar,
     overview(c2, k) { const x = c2.getContext('2d'); x.save(); x.scale(k, k); arenaDraw(x, ar, { x: 0, y: 0 }, ar.w, ar.h, 0, null); x.restore(); },   // só para conferir o mapa inteiro (debug)
@@ -9518,7 +9561,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v260';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v261';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
