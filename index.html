@@ -4049,16 +4049,19 @@ const liveDisposeBy = (fn) => { for (const v of LIVE_OPEN.slice()) if (fn(v)) { 
 const SHG = {};
 const sharedGL = (kind) => {
   let s = SHG[kind]; if (s && !s.gl.isContextLost()) return s;
-  const cv = document.createElement('canvas'); cv.width = kind === 'L' ? 588 : 256; cv.height = kind === 'L' ? 696 : 256;
+  const cv = document.createElement('canvas'); cv.width = kind === 'L' ? 588 : kind === 'R' ? 512 : 256; cv.height = kind === 'L' ? 696 : kind === 'R' ? 512 : 256;
   const gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true, antialias: false }); if (!gl) throw new Error('sem webgl2');
   s = SHG[kind] = { cv, gl, pr: null, U: {}, users: [] };
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); SHG[kind] = null; for (const u of s.users) u.lost(); s.users = []; });
   return s;
 };
-const makeLive = (url, cam, W, Hh) => {
+const LV_I3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+const lvHue = (deg, sat, br) => { const a = Math.cos(deg * Math.PI / 180), b = -Math.sin(deg * Math.PI / 180), r = [[.213 + .787 * a - .213 * b, .213 - .213 * a + .143 * b, .213 - .213 * a - .787 * b], [.715 - .715 * a - .715 * b, .715 + .285 * a + .14 * b, .715 - .715 * a + .715 * b], [.072 - .072 * a + .928 * b, .072 - .072 * a - .283 * b, .072 + .928 * a + .072 * b]];   // rotação de matiz (como o filtro hue-rotate do CSS) + brilho
+  const g = (i, j) => r[i][j] * br; return new Float32Array([g(0, 0), g(1, 0), g(2, 0), g(0, 1), g(1, 1), g(2, 1), g(0, 2), g(1, 2), g(2, 2)]); };
+const makeLive = (url, cam, W, Hh, kindOpt) => {
   const DUR = 6.4;
   const o = { ready: false, failed: false, loading: false, cv: null, W, H: Hh, url };
-  let gl, pr, SHD, res = [], J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
+  let clips = [], gl, pr, SHD, res = [], J, BIN, prims = [], texs = [], chans = [], parent = [], skin, ibm, jtex, jdata, U = {};
   const comp = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
   const nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
   function acc(i) { const a = J.accessors[i], bv = J.bufferViews[a.bufferView], C = comp[a.componentType], n = a.count * nc[a.type], off = (bv.byteOffset || 0) + (a.byteOffset || 0); return new C(BIN.buffer.slice(BIN.byteOffset + off, BIN.byteOffset + off + n * C.BYTES_PER_ELEMENT)); }
@@ -4092,16 +4095,16 @@ mat4 J(int i){return mat4(texelFetch(jt,ivec2(0,i),0),texelFetch(jt,ivec2(1,i),0
 void main(){mat4 S=M;if(skin==1){S=J(int(j.x))*w.x+J(int(j.y))*w.y+J(int(j.z))*w.z+J(int(j.w))*w.w;}
 vec4 wp=S*vec4(p,1.);vn=mat3(S)*n;vt=t;vc=col;gl_Position=VP*wp;}`;
   const FS = `#version 300 es
-precision highp float;in vec3 vn;in vec2 vt;in vec4 vc;uniform sampler2D tex;uniform int mode;uniform vec3 L;out vec4 o;
-void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn);float d=max(dot(N,normalize(L)),0.);float h=.5+.5*N.y;o=vec4(c.rgb*(.52+.62*d+.12*h),1.);}`;
+precision highp float;in vec3 vn;in vec2 vt;in vec4 vc;uniform sampler2D tex;uniform int mode;uniform vec3 L;uniform mat3 CM;out vec4 o;
+void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);return;}vec4 c=texture(tex,vt);vec3 N=normalize(vn);float d=max(dot(N,normalize(L)),0.);float h=.5+.5*N.y;o=vec4(CM*(c.rgb*(.52+.62*d+.12*h)),1.);}`;
   function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
   async function load() {
     prims = []; texs = []; chans = []; parent = []; U = {};
     const buf = await glbBuf(url), dv = new DataView(buf), jl = dv.getUint32(12, true);
     J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); BIN = new Uint8Array(buf, 20 + jl + 8);
-    SHD = sharedGL(Hh >= 400 ? 'L' : 'M'); gl = SHD.gl; o.cv = SHD.cv; if (!SHD.users.includes(o)) SHD.users.push(o);
+    SHD = sharedGL(kindOpt || (Hh >= 400 ? 'L' : 'M')); gl = SHD.gl; o.cv = SHD.cv; if (!SHD.users.includes(o)) SHD.users.push(o);
     if (!SHD.pr) { const p0 = gl.createProgram(); gl.attachShader(p0, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p0, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p0); if (!gl.getProgramParameter(p0, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p0)); gl.useProgram(p0);
-      for (const n of ['VP', 'M', 'jt', 'skin', 'tex', 'mode', 'L']) SHD.U[n] = gl.getUniformLocation(p0, n); SHD.pr = p0; }
+      for (const n of ['VP', 'M', 'jt', 'skin', 'tex', 'mode', 'L', 'CM']) SHD.U[n] = gl.getUniformLocation(p0, n); SHD.pr = p0; }
     pr = SHD.pr; U = SHD.U; gl.useProgram(pr); res = [];
     J.nodes.forEach((nd, ni) => { if (nd.mesh == null) return; J.meshes[nd.mesh].primitives.forEach(pm => {
       const at = pm.attributes, vao = gl.createVertexArray(); res.push(['v', vao]); gl.bindVertexArray(vao);
@@ -4112,7 +4115,7 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
       const ib = gl.createBuffer(); res.push(['b', ib]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const idx = acc(pm.indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       prims.push({ ni, vao, n: idx.length, it: J.accessors[pm.indices].componentType === 5125 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, mat: J.materials[pm.material], skin: nd.skin });
     }); });
-    const MAXT = Hh >= 400 ? 1024 : 512;   // v249: textura reduzida (era 2048): decodifica/envia 4x mais rapido e gasta 4x menos memoria de video
+    const MAXT = (Hh >= 400 || kindOpt === 'R') ? 1024 : 512;   // v249: textura reduzida (era 2048): decodifica/envia 4x mais rapido e gasta 4x menos memoria de video
     const bms = await Promise.all(J.images.map((im) => { const bv = J.bufferViews[im.bufferView], u8 = BIN.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([u8], { type: im.mimeType });
       let w = 0, h = 0; if (u8[1] === 0x50) { const d = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); w = d.getUint32(16); h = d.getUint32(20); }
       const op = { premultiplyAlpha: 'none' }; if (w > MAXT) { op.resizeWidth = MAXT; op.resizeHeight = Math.max(1, Math.round(h * MAXT / w)); op.resizeQuality = 'medium'; }
@@ -4120,7 +4123,7 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
     for (const bm of bms) { const t = gl.createTexture(); res.push(['t', t]); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); if (bm.close) bm.close();
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); texs.push(t); }
-    const an = J.animations[0]; chans = an.channels.map(c => { const s = an.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, t: acc(s.input), v: acc(s.output) }; });
+    clips = J.animations.map((an) => { const ch = an.channels.map(c => { const s = an.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, t: acc(s.input), v: acc(s.output) }; }); return { name: an.name, ch, dur: Math.max(...ch.map((c) => c.t[c.t.length - 1])) }; }); chans = clips[0].ch; o.clips = clips;
     J.nodes.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i)); parent.length = J.nodes.length; for (let i = 0; i < parent.length; i++) if (parent[i] == null) parent[i] = -1;
     skin = J.skins[0]; ibm = acc(skin.inverseBindMatrices); const nj = skin.joints.length; jdata = new Float32Array(4 * nj * 4);
     jtex = gl.createTexture(); res.push(['t', jtex]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex);
@@ -4141,11 +4144,12 @@ void main(){if(mode==2){o=vc;return;}if(mode==3){o=vec4(texture(tex,vt).rgb,1.);
     { const i = LIVE_OPEN.indexOf(o); if (i >= 0 && i !== LIVE_OPEN.length - 1) { LIVE_OPEN.splice(i, 1); LIVE_OPEN.push(o); } }
     if (!o.ready) return false;
     opt = opt || {};
-    const Wd = pose(((timeSec % DUR) + DUR) % DUR, opt.mods, opt.rest); gl.useProgram(pr); const CY = SHD.cv.height - Hh; gl.viewport(0, CY, W, Hh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, CY, W, Hh); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    let dur = DUR; if (opt.clip != null && clips[opt.clip]) { chans = clips[opt.clip].ch; dur = clips[opt.clip].dur || DUR; } else if (clips.length) chans = clips[0].ch;
+    const Wd = pose(((timeSec % dur) + dur) % dur, opt.mods, opt.rest); gl.useProgram(pr); const CY = SHD.cv.height - Hh; gl.viewport(0, CY, W, Hh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, CY, W, Hh); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     const c = Math.cos(yaw), s = Math.sin(yaw); let V = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
     if (opt.pitch) { const pc = Math.cos(opt.pitch), ps = Math.sin(opt.pitch); V = mul(new Float32Array([1, 0, 0, 0, 0, pc, ps, 0, 0, -ps, pc, 0, 0, 0, 0, 1]), V); }   // inclinação da câmera (vista de cima)
     const l = cam.l, r = cam.r, b = cam.b, t = cam.t, P = new Float32Array(16); P[0] = 2 / (r - l); P[5] = 2 / (t - b); P[10] = -2 / 10; P[12] = -(r + l) / (r - l); P[13] = -(t + b) / (t - b); P[14] = 0; P[15] = 1;
-    gl.uniformMatrix4fv(U.VP, false, mul(P, V)); { const lx = .3, ly = .75, lz = .62; gl.uniform3f(U.L, V[0] * lx + V[1] * ly + V[2] * lz, V[4] * lx + V[5] * ly + V[6] * lz, V[8] * lx + V[9] * ly + V[10] * lz); }   // luz fixa em relação à CÂMERA (V^T·luz), não ao modelo
+    gl.uniformMatrix3fv(U.CM, false, opt.cm || LV_I3); gl.uniformMatrix4fv(U.VP, false, mul(P, V)); { const lx = .3, ly = .75, lz = .62; gl.uniform3f(U.L, V[0] * lx + V[1] * ly + V[2] * lz, V[4] * lx + V[5] * ly + V[6] * lz, V[8] * lx + V[9] * ly + V[10] * lz); }   // luz fixa em relação à CÂMERA (V^T·luz), não ao modelo
     skin.joints.forEach((jn, k) => jdata.set(mul(Wd[jn], ibm.subarray(k * 16, k * 16 + 16)), k * 16));
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, jtex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, skin.joints.length, 0, gl.RGBA, gl.FLOAT, jdata); gl.uniform1i(U.jt, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(U.tex, 0);
     const order = prims.slice().sort((a, b2) => (a.mat.alphaMode === 'BLEND') - (b2.mat.alphaMode === 'BLEND'));
@@ -4352,6 +4356,10 @@ function kairoMods(ph, idle, stg, hand, su, tm) {
   return m;
 }
 const LIVE3 = { bangue: BG3, katsun: KT3, negrito: NG3, hugi: HU3, noctus: NOC3, drak: DRL, jubi: JBL, kairo: KAL };
+
+// v260: MEGA ROBÔ 3D (modelo animado do usuário: clipes 0 = Walk, 1 = Hop). Canvas próprio 512x512; vista de cima inclinada.
+const MR3 = makeLive('nx-megarobo.glb', { l: -0.75, r: 0.75, b: -0.2, t: 1.3 }, 512, 512, 'R');
+if (location.search.indexOf('debug') >= 0) window.__mr3 = MR3, window.__lvHue = lvHue;
 // ---- jubi.js
 // NEXORA — Jubi animada (arquivo heroina-animacao.html do usuário, adaptado para várias telas).
 // Malha deformável em WebGL (corpo respira, rabo de cavalo, mechas e mão acenando) + efeitos em canvas 2D
@@ -7317,6 +7325,18 @@ function createGame(host, A, hooks) {
     g.fillStyle = kind === 'f1' ? 'rgba(255,205,40,.34)' : kind === 'f2' ? 'rgba(255,30,30,.38)' : kind === 'f3' ? 'rgba(176,70,255,.62)' : '#ffffff'; g.fillRect(0, 0, c.width, c.height);
     return (megaAtl[kind] = c);
   }
+  const MR_CM = [lvHue(-28, 1, 1.05), lvHue(100, 1, 1.1), lvHue(34, 1, 1.0), lvHue(0, 1, 1.35)], MR_CMF = [lvHue(-28, 1, 2.4), lvHue(100, 1, 2.4), lvHue(34, 1, 2.4), lvHue(0, 1, 2.6)];   // matiz do modelo roxo por nível: azul-aço, amarelo, vermelho, roxo brilhante
+  function robot3d() {                                                // desenha o robô 3D no canvas MR3.cv (512x512); devolve null se ainda não dá
+    if (MR3.failed) return null;
+    if (!MR3.ready) { MR3.init(); return null; }
+    const hopping = rm.roarT > 0 || (intro && intro.stage === 'roar');
+    let tg = hero; if (bots.length) for (const b of bots) if (b.dead <= 0 && (hero.dead > 0 || Math.hypot(b.x - robot.x, b.y - robot.y) < Math.hypot(hero.x - robot.x, hero.y - robot.y))) tg = b;
+    const want = Math.max(-1, Math.min(1, (tg.x - robot.x) / 280)) * 0.5; robot._yaw = (robot._yaw || 0) + (want - (robot._yaw || 0)) * 0.12;
+    const o = { pitch: 0.32, cm: (robot.flash > 0 && robot.down <= 0 ? MR_CMF : MR_CM)[rm.phase] };
+    if (hopping) { o.clip = 1; } else { o.clip = 0; }
+    const tm = hopping ? t * 0.9 : robot.moving ? robot.walk / 7 : 0;
+    return MR3.draw(tm, robot._yaw, o) ? { sc: 1 } : null;
+  }
   function drawRobot() {
     if (!robot) return;
     const A2 = GM_MEGAART, k = A2.k, em = robot.emerge === undefined ? 1 : robot.emerge, ro = robot.roar || 0, down = robot.down > 0;
@@ -7339,13 +7359,15 @@ function createGame(host, A, hooks) {
       ctx.restore();
     }
     if (rm.phase === 2 && !intro) { ctx.save(); ctx.globalAlpha = 0.22 + 0.12 * Math.sin(t * 8); const gg = ctx.createRadialGradient(0, -70, 10, 0, -70, 130); gg.addColorStop(0, 'rgba(255,40,60,.8)'); gg.addColorStop(1, 'rgba(255,40,60,0)'); ctx.fillStyle = gg; ctx.fillRect(-140, -200, 280, 220); ctx.restore(); }
+    const r3 = robot3d();                                                 // modelo 3D animado (nx-megarobo.glb); enquanto carrega (ou se falhar) fica o sprite 2D
     const sx = (fr % 4) * A2.cw, sy = Math.floor(fr / 4) * A2.ch, sh1 = (204 - A2.head[fr]) * 0.7 * k;
-    ctx.drawImage(atl, sx, sy, A2.cw, A2.ch, ox + sh1, oy + bob, dw, dh);
-    if (robot.moving && fq > 0.02) { const sx2 = (fr2 % 4) * A2.cw, sy2 = Math.floor(fr2 / 4) * A2.ch; ctx.save(); ctx.globalAlpha *= fq; ctx.drawImage(atl, sx2, sy2, A2.cw, A2.ch, ox + (204 - A2.head[fr2]) * 0.7 * k, oy + bob, dw, dh); ctx.restore(); }   // mistura suave entre quadros
-    if (robot.flash > 0 && !down) { const wa = megaAtlas('white'); if (wa) { ctx.save(); ctx.globalAlpha = Math.min(.55, robot.flash * 5); ctx.drawImage(wa, sx, sy, A2.cw, A2.ch, ox, oy + bob, dw, dh); ctx.restore(); } }
-    if (robot.recoil > 0 && !down) { ctx.fillStyle = 'rgba(255,200,80,.9)'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(s2 * 78 * k, -118 * k, 5 + robot.recoil * 24, 0, 7); ctx.fill(); } }
+    if (r3) { const S3 = 310 * (r3.sc || 1); ctx.drawImage(MR3.cv, 0, 0, 512, 512, -S3 / 2, -0.867 * S3 + 22 + bob, S3, S3); }
+    else ctx.drawImage(atl, sx, sy, A2.cw, A2.ch, ox + sh1, oy + bob, dw, dh);
+    if (!r3 && robot.moving && fq > 0.02) { const sx2 = (fr2 % 4) * A2.cw, sy2 = Math.floor(fr2 / 4) * A2.ch; ctx.save(); ctx.globalAlpha *= fq; ctx.drawImage(atl, sx2, sy2, A2.cw, A2.ch, ox + (204 - A2.head[fr2]) * 0.7 * k, oy + bob, dw, dh); ctx.restore(); }   // mistura suave entre quadros
+    if (!r3 && robot.flash > 0 && !down) { const wa = megaAtlas('white'); if (wa) { ctx.save(); ctx.globalAlpha = Math.min(.55, robot.flash * 5); ctx.drawImage(wa, sx, sy, A2.cw, A2.ch, ox, oy + bob, dw, dh); ctx.restore(); } }
+    if (!r3 && robot.recoil > 0 && !down) { ctx.fillStyle = 'rgba(255,200,80,.9)'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(s2 * 78 * k, -118 * k, 5 + robot.recoil * 24, 0, 7); ctx.fill(); } }
     // faíscas saindo dos fios quebrados da barriga (sem estado: calculadas pelo tempo)
-    if (em >= 0.7) {
+    if (em >= 0.7 && !r3) {
       const wx = A2.wire[0] * k, wy = A2.wire[1] * k + bob;
       for (let i = 0; i < 7; i++) {
         const ph = (t * 2.6 + i * 0.619) % 1, a0 = (i * 2.399) % 6.283, vx = Math.cos(a0) * 26 * k * 1.6, up = 8 + (i % 3) * 8;
@@ -8327,6 +8349,7 @@ function createGame(host, A, hooks) {
       rdust.length = 0; stepIdx = -1;
       ar = CC ? createCaverna() : TUT ? createTutorial() : FW ? createFaroeste(net && net.map !== undefined && net.map !== null ? net.map : fwMapPick()) : createArena(); grid = ar.grid; this.arena = ar; this.grid = grid; pcols = Math.ceil(ar.w / PC); prows = Math.ceil(ar.h / PC); pass = null; pdist = new Int16Array(pcols * prows); pTarget = -1; tntQ.length = 0; debris.length = 0; orbs.length = 0; bursts.length = 0;
       if (!sprites.megarobo && A['sprite-megarobo']) sprites.megarobo = load(A['sprite-megarobo']);
+      if (!FW && !CC && !TUT && typeof MR3 !== 'undefined') MR3.init();                   // começa a baixar/montar o robô 3D já (o sprite 2D cobre até ficar pronto)
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
       minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.T = GM_DIFF[rmDiff].t; rm.diff = rmDiff; rm.flashT = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
       const sp = CC ? ar.spawns[1] : FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
@@ -9495,7 +9518,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v259';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v260';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
