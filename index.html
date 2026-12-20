@@ -239,6 +239,22 @@ svg.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em
 #btn-event img { width: 100%; display: block; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
 #btn-event:active { transform: translateY(3px); }
 #btn-missions { top: 216px; }
+#oc-choice { position: absolute; inset: 0; z-index: 70; background: rgba(0,0,20,.5); }
+#oc-choice .oc-p { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); width: 300px; padding: 18px; border-radius: 18px; border: 4px solid #ffd23a; background: linear-gradient(#1c3a9a, #0e2064); box-shadow: 0 8px 0 rgba(0,0,0,.5); text-align: center; }
+#oc-choice .oc-t { font-size: 26px; color: #ffe08a; margin-bottom: 12px; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+#oc-choice .oc-b { display: block; width: 100%; margin-top: 12px; height: 86px; border-radius: 14px; border: 4px solid #5a2f00; font-size: 24px; line-height: 1.1; color: #3a2204; background: linear-gradient(#ffd96a, #e0900f); box-shadow: 0 5px 0 #3b1d00; } #oc-choice .oc-b.one { color: #fff; border-color: #0b4a1d; background: linear-gradient(#5be07a, #22a845); box-shadow: 0 5px 0 #063012; }
+#oc-choice .oc-h { margin-top: 12px; font-size: 12px; color: #bcd0ff; }
+#lb-ms { left: 16px; top: 449px; width: 300px; height: 50px; display: flex; align-items: stretch; gap: 3px; z-index: 3; }
+#lb-ms[hidden] { display: none; }
+#lb-ms button { border: 3px solid #0a1550; background: linear-gradient(#3f6bff, #1f3bc2 60%, #182c96); color: #fff; box-shadow: 0 3px 0 #0a1038; padding: 0; font-family: inherit; }
+#lb-ms .lm-a { flex: 0 0 26px; border-radius: 10px; font-size: 26px; line-height: 1; } #lb-ms .lm-a:active, #lb-ms .lm-mid:active { transform: translateY(2px); }
+#lb-ms .lm-mid { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 10px; text-align: left; }
+#lb-ms .lm-ic { flex: 0 0 32px; display: flex; justify-content: center; } #lb-ms .lm-ic svg { width: 30px; height: 30px; } #lb-ms .lm-ic img { height: 34px; border-radius: 5px; }
+#lb-ms .lm-tx { flex: 1 1 auto; min-width: 0; } #lb-ms .lm-tx b { display: block; font-size: 12px; font-weight: normal; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+#lb-ms .lm-bar { position: relative; display: block; height: 14px; margin-top: 3px; border-radius: 7px; background: #0a1550; border: 2px solid #0a1038; overflow: hidden; } #lb-ms .lm-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#7af08f, #22a845); } #lb-ms .lm-bar u { position: absolute; inset: 0; text-decoration: none; font-size: 10px; line-height: 11px; text-align: center; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+.card .mkx { position: absolute; right: -8px; top: -10px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #ffe66a, #ff9a00); box-shadow: 0 0 16px 4px rgba(255,210,70,.9), 0 3px 0 rgba(0,0,0,.45); z-index: 6; display: flex; align-items: center; justify-content: center; font-size: 24px; animation: mkx-p 1.1s ease-in-out infinite; }
+@keyframes mkx-p { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+
 #btn-shop { left: 172px; top: 92px; width: 118px; }
 #cur-nex { padding-right: 10px; } #cur-nex::before { content: ""; position: absolute; left: 0; top: 11px; width: 3px; height: 28px; border-radius: 2px; background: #fff; opacity: .9; }
 #cur-nex img.nx { width: 40px; height: 40px; flex: none; animation: nx-pulse 1.8s ease-in-out infinite; }
@@ -1111,8 +1127,16 @@ body.tutmode #g-end, body.tutmode #g-hint { display: none !important; }
 #g-result.rvx #rs-place { left: 4%; top: 25%; }
 .rs-btn { position: absolute; border: 0; cursor: pointer; font-family: inherit; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.55); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
 .rs-btn:active { transform: translateY(3px); }
-#rs-again { left: 828px; top: 634px; width: 290px; height: 72px; font-size: 27px; background: linear-gradient(180deg, #ffe23a, #ffa400); box-shadow: 0 6px 0 #a45a00, inset 0 0 0 3px #fff3a0; }
+#rs-again { left: 828px; top: 634px; width: 290px; height: 72px; font-size: 23px; background: linear-gradient(180deg, #ffe23a, #ffa400); box-shadow: 0 6px 0 #a45a00, inset 0 0 0 3px #fff3a0; }
 #rs-again small { font-size: 26px; }
+#rs-ms { position: absolute; left: 975px; top: 120px; width: 285px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+#rs-ms[hidden] { display: none; }
+#rs-ms .t { font-size: 20px; color: #ffe08a; text-shadow: 0 2px 0 rgba(0,0,0,.8); letter-spacing: 1px; }
+#rs-ms .r { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(5,16,70,.78); border: 3px solid #4f8cff; box-shadow: 0 4px 0 rgba(0,0,0,.35); animation: rwx-fade .5s both; }
+#rs-ms .r.ok { border-color: #ffd23a; box-shadow: 0 0 16px rgba(255,210,70,.8); }
+#rs-ms .ic svg { width: 34px; height: 34px; } #rs-ms .ic img { height: 38px; border-radius: 6px; } #rs-ms .mid { flex: 1 1 auto; min-width: 0; } #rs-ms .tx { font-size: 14px; line-height: 1.05; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+#rs-ms .mbar { position: relative; height: 16px; margin-top: 3px; border-radius: 8px; background: #0a1550; border: 2px solid #040a30; overflow: hidden; } #rs-ms .mbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#7af08f, #22a845); transition: width 1.4s cubic-bezier(.2,.8,.2,1); } #rs-ms .mbar b { position: absolute; inset: 0; font-size: 11px; font-weight: normal; line-height: 12px; text-align: center; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.8); }
+#rs-ms .ck { font-size: 26px; color: #7af08f; }
 #rs-again.wait, #rs-again.off { filter: grayscale(.85) brightness(.8); }
 #rs-lobby { left: 1130px; top: 638px; width: 130px; height: 64px; font-size: 30px; background: linear-gradient(180deg, #3a8cff, #0b52e6); box-shadow: 0 6px 0 #0a2f96, inset 0 0 0 3px #7fc0ff; }
 #ov-collect { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); width: 480px; z-index: 5; display: none; background: none !important; border: 0 !important; box-shadow: none !important; color: #fff; font-size: 34px; -webkit-text-stroke: 0; text-shadow: 0 2px 6px rgba(0,0,40,.5); animation: col-fade 1.8s ease-in-out infinite; }
@@ -1220,6 +1244,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
     <button class="hud emo-btn" id="emo-lb" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="eb" id="eb-lb" hidden><img alt=""></div><div class="ew" id="ew-lb" hidden></div>
     <button class="hud side-btn" id="btn-heroes" aria-label="Heróis"><img id="img-btn-heroes" alt="Heróis"></button>
     <button class="hud" id="btn-event" aria-label="Escolher modo de jogo"><img id="img-event" alt="Modo de jogo"></button>
+    <div class="hud" id="lb-ms" hidden><button class="lm-a" data-d="-1" aria-label="Anterior">‹</button><button class="lm-mid"><span class="lm-ic"></span><span class="lm-tx"><b class="d"></b><span class="lm-bar"><i></i><u class="d"></u></span></span></button><button class="lm-a" data-d="1" aria-label="Próxima">›</button></div>
     <button class="hud side-btn" id="btn-missions" aria-label="Missões"><img id="img-btn-missions" alt="Missões"></button>
     <button class="hud side-btn" id="btn-shop" aria-label="Loja"><img id="img-btn-shop" alt="Loja"></button>
     <button class="hud side-btn" id="btn-friends" aria-label="Amigos"><span class="fr-ic"></span><span class="d fr-tx">AMIGOS</span></button>
@@ -1329,8 +1354,8 @@ html, body { touch-action: none; overscroll-behavior: none; }
     <button class="emo-btn" id="emo-g" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="ew" id="ew-g" hidden></div>
     <div id="g-tut" hidden><div class="tt-box"><small id="tut-step"></small><div id="tut-txt" class="d"></div><button id="tut-ok" class="pill-btn green d" hidden>COMEÇAR A JOGAR!</button></div><div class="tt-joy"><i></i><b class="d">ARRASTE AQUI</b></div><button id="tut-skip" class="hud pill-btn d">PULAR</button></div>
     <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d" id="bi-ttl">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
-    <div id="g-result" hidden><canvas id="rs-bg" width="1280" height="720"></canvas><div id="rs-rays"></div><div id="rs-title" class="d"></div><div id="rs-conf"></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
-      <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR DE NOVO</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
+    <div id="g-result" hidden><canvas id="rs-bg" width="1280" height="720"></canvas><div id="rs-rays"></div><div id="rs-title" class="d"></div><div id="rs-conf"></div><div id="rs-ms" hidden></div><div class="rs-num d" id="rs-trophy"></div><div class="d" id="rs-place" hidden></div><div class="rs-slot" id="rs-s0" style="left:235px;--fh:270px;--fb:455px;--cw:250px;--dl:.35s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s1" style="left:640px;--fh:345px;--fb:470px;--cw:290px;--dl:.15s;z-index:2" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div class="rs-slot" id="rs-s2" style="left:1045px;--fh:270px;--fb:455px;--cw:250px;--dl:.5s" hidden><div class="rs-floor"></div><div class="ps-fig"><div class="hgx ps-hg"></div><div class="jbx ps-jb"></div><div class="dkx ps-dk"></div><div class="nxx ps-nx"></div><img class="ps-img" alt=""></div><div class="rs-card"></div></div><div id="rs-emotes"></div>
+      <button class="rs-btn d" id="rs-again"><span id="rs-again-t">JOGAR NOVAMENTE</span><small id="rs-timer"></small></button><button class="rs-btn d" id="rs-lobby">SAIR</button></div>
     <div id="g-hint" class="d">Arraste à esquerda para andar · arraste o botão vermelho para mirar e solte para atirar</div>
   </section>
 
@@ -1734,6 +1759,7 @@ function createInitialState() {
     nexos: 0, // moeda premium: só se compra com dinheiro real (modo teste por enquanto)
     shop: { giftDay: '' }, // dia (AAAA-MM-DD) do último Presente Diário resgatado
     trophies: 0,
+    roadPend: { s: 0, b: 0 }, // baús da Estrada de Troféus ainda não abertos na tela (abrem sozinhos ao voltar ao lobby)
     claimedTrophyMilestones: [], // marcos (100, 200, …) cuja Orbe já foi concedida
     orbs: {
       progress: 0, // partidas contadas rumo à próxima Orbe (0–4)
@@ -1748,7 +1774,7 @@ function createInitialState() {
     profile: { name: 'Jogador', favoriteHero: STARTING_HERO },
     stats: { matchesPlayed: 0, matchesCounted: 0 },
     missions: null, // missões do dia e da semana (geradas por missions.js)
-    settings: { musicVolume: 0.7, muteEmotes: false },
+    settings: { musicVolume: 0.7, muteEmotes: false, chestMode: 'ask' },
   };
 }
 
@@ -1852,7 +1878,8 @@ function addTrophies(state, amount) {
   for (let m = TROPHIES.milestoneEvery; m <= next.trophies; m += TROPHIES.milestoneEvery) {
     if (!next.claimedTrophyMilestones.includes(m)) {
       next.claimedTrophyMilestones.push(m);
-      next.orbs.ready += 1;
+      if (m % 500 === 0) { next.orbs.bigReady = (next.orbs.bigReady || 0) + 2; next.roadPend = { s: (next.roadPend?.s || 0), b: (next.roadPend?.b || 0) + 2 }; }   // a cada 500 troféus: 2 MEGA BAÚS
+      else { next.orbs.ready += 1; next.roadPend = { s: (next.roadPend?.s || 0) + 1, b: (next.roadPend?.b || 0) }; }
     }
   }
   return next;
@@ -2093,8 +2120,10 @@ function sanitize(raw) {
   s.orbs.pityBig = num(o.pityBig, 0, 1e6, 0);
   s.stats.matchesPlayed = num(raw.stats?.matchesPlayed, 0, 1e9, 0);
   s.stats.matchesCounted = num(raw.stats?.matchesCounted, 0, 1e9, 0);
-  { const m = raw.missions; s.missions = m && Array.isArray(m.daily) && Array.isArray(m.weekly) && typeof m.day === 'string' && typeof m.week === 'string' ? m : null; }
+  { const m = raw.missions; s.missions = m && m.v === 2 && m.rot && Array.isArray(m.rot.list) && m.weekly && Array.isArray(m.weekly.list) && m.mega && Array.isArray(m.mega.list) ? m : null; }
+  s.roadPend = { s: num(raw.roadPend?.s, 0, 99, 0), b: num(raw.roadPend?.b, 0, 99, 0) };
   s.settings.muteEmotes = raw.settings?.muteEmotes === true;
+  s.settings.chestMode = ['ask', 'all', 'one'].includes(raw.settings?.chestMode) ? raw.settings.chestMode : 'ask';
   s.settings.musicVolume = Number.isFinite(raw.settings?.musicVolume)
     ? Math.min(1, Math.max(0, raw.settings.musicVolume)) : 0.7;
   s.v = GAME.saveVersion;
@@ -5273,14 +5302,14 @@ function createGame(host, A, hooks) {
     const pf = fwSelf; fwSelf = hero; let foes; try { foes = botFoes(); } finally { fwSelf = pf; }
     let best = null, bd = 1e9;
     for (const e of foes) {                                          // 1ª prioridade: jogador inimigo / chefe / robôs inimigos visíveis
-      if (e.ally || e.wolfOf || (e !== robot && e.born !== undefined && e.born < 0.3) || !foeSeen(e)) continue;
+      if (e.ally || sameTm(e.bot || e, hero) || (e.wolfOf && sameTm(e.wolfOf.owner || e.wolfOf, hero)) || e.wolfOf || (e !== robot && e.born !== undefined && e.born < 0.3) || !foeSeen(e)) continue;
       const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue;
       if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; }
     }
     if (best) return best;
     bd = 1e9;                                                        // 2ª prioridade: Caixa de Poder / invocação inimiga
     for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const x = bx.c * AR_T + 20, y = bx.r * AR_T + 16, d = Math.hypot(x - hero.x, y - hero.y); if (d > range + 20) continue; if (d < bd) { bd = d; best = { x, y, d, r: 22, box: true }; } }
-    for (const e of foes) { if (!e.wolfOf || e.ally || !foeSeen(e)) continue; const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue; if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; } }
+    for (const e of foes) { if (!e.wolfOf || e.ally || (e.wolfOf.owner && sameTm(e.wolfOf.owner, hero)) || !foeSeen(e)) continue; const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue; if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; } }
     return best;
   }
   function faceDir() { const m = Math.hypot(joy.x, joy.y); if (m > 0.15) return [joy.x / m, joy.y / m]; return hero.look && hero.lookHold > 0 ? hero.look : [hero.face || 1, 0]; }   // 3ª: para onde anda/olha
@@ -5372,7 +5401,7 @@ function createGame(host, A, hooks) {
   }
   function hurtHero(dmg, by) {
     if (TUT || hero.dead > 0 || (by && sameTm(by, hero))) return;
-    if (CC && hero.shield > 0) return;                              // escudo de renascimento
+    if (hero.shield > 0) return;                                    // escudo de início/renascimento (4,5 s, todos os modos)
     if (hero.id === 'kairo' && hero.dash) return;                  // Salto Titânico: imune a tiros enquanto está no ar
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
@@ -5401,9 +5430,9 @@ function createGame(host, A, hooks) {
   function respawn() {
     let sp = FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
     { const mt = TEAMS && !CC && bots.find((b) => sameTm(b, hero) && b.dead <= 0); if (mt) sp = ar.spawns.reduce((bst, p) => Math.hypot(p[0] - mt.x, p[1] - mt.y) < Math.hypot(bst[0] - mt.x, bst[1] - mt.y) ? p : bst, ar.spawns[0]); }   // dupla: renasce no ponto mais perto do parceiro
-    if (CC) { sp = ar.spawns[Math.floor(Math.random() * 3)]; hero.shield = CC_T.shield; }
+    if (CC) { sp = ar.spawns[Math.floor(Math.random() * 3)]; }
     else { const nm = TEAMS ? nearMate(hero) : null; if (nm) sp = nm; }   // dupla: renasce AO LADO do parceiro, não no ponto de início
-    hero.x = sp[0]; hero.y = sp[1]; hero.hp = hero.maxHp; hero.ammo = GM_BARS.max; hero.fuel = GM_FLAME.max; hero.dash = null; hero.dead = 0; hero.reveal = 0; hero.sinceHit = 99; spawnFx(hero);
+    hero.x = sp[0]; hero.y = sp[1]; hero.hp = hero.maxHp; hero.ammo = GM_BARS.max; hero.fuel = GM_FLAME.max; hero.dash = null; hero.dead = 0; hero.reveal = 0; hero.sinceHit = 99; hero.shield = SH_T; spawnFx(hero);
   }
   function clientAtkSound() {                                       // amigo: o dono calcula o golpe, mas o som do seu ataque sai aqui na hora
     const id = hero.id;
@@ -5424,7 +5453,7 @@ function createGame(host, A, hooks) {
     }
     if (NB && nbHold(hero)) { nbHeroKick(dir, false); return; }
     if (frozen || intro || ended || cool > 0 || !hero || hero.dead > 0 || hero.dash || hero.ammo < 1 || hero.spin > 0) return;   // girando (super do Katsun) não ataca
-    hero.shield = 0; hero.ammo -= 1;
+    hero.ammo -= 1;
     const d = dir || autoDir('atk');
     cool = GM_ATK.cooldown; hero.reveal = 2; hero.look = d; hero.lookHold = 0.45;
     hero.face = d[0] >= 0 ? 1 : -1;
@@ -5591,7 +5620,7 @@ function createGame(host, A, hooks) {
     }
     if (NB && nbHold(hero)) { nbHeroKick(dir, true); return; }
     if (frozen || intro || !hero || hero.dead > 0 || hero.dash || !superReady()) return;
-    hero.shield = 0;
+
     const d = dir || autoDir('sup'); hero.face = d[0] >= 0 ? 1 : -1; hero.reveal = 2; hero.charge = 0; hero.look = d; hero.lookHold = 0.6; msOf(hero).sup++; if (TUT) TUT.sp++;
     if (hero.id === 'hugi') {                                      // esfera grande de bala, alcance muito longo
       for (let i = 0; i < GM_SUPBURST.n; i++) queue.push({ t: i * GM_SUPBURST.gap, d, sup: true });   // 3 balas douradas grandes em sequência
@@ -6005,7 +6034,7 @@ function createGame(host, A, hooks) {
   const BOT_SPEED = 0.8;                                             // fração da velocidade do herói
   const myName = () => { try { return store.get().profile.name || 'Jogador'; } catch (e) { return 'Jogador'; } };
   function hurtBot(b, dmg) {
-    if (b.dead > 0 || (CC && b.shield > 0)) return;
+    if (b.dead > 0 || b.shield > 0) return;
     b.sinceHurt = 0; b.hp = Math.max(0, b.hp - dmg); pop(b.x, b.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (b.dummy && b.hp <= 0) { b.dead = 1e9; return; }
     if (b.hp <= 0) { b.spinT = 0; b.bq = []; msOf(b).deaths++; b.dead = FW ? 1e9 : GM_RESPAWN; pop(b.x, b.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); setTimeout(checkWipe, 0); for (let i = bwolves.length - 1; i >= 0; i--) if (bwolves[i].owner === b) bwolves.splice(i, 1); }
@@ -6024,7 +6053,7 @@ function createGame(host, A, hooks) {
       liveWarm(id);
       if (k3dSync(sprites), GM_WALK[id] && !sprites[id + 'walk']) sprites[id + 'walk'] = load(A[GM_WALK[id].key]);
       const lv = fr ? Math.max(1, Math.min(5, fr.lvl || 5)) : 5, hpv = fr ? hpAtLevel(id, lv) : HEROES[id].hp;
-      bots.push({ id, team: CC ? (i < 2 ? 0 : 1) : TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, gems: 0, shield: 0, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
+      bots.push({ id, team: CC ? (i < 2 ? 0 : 1) : TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, gems: 0, shield: SH_T, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
         charge: 0, brave, role: i === 0 ? 'attacker' : (Math.random() < 0.5 ? 'attacker' : 'support'), retreatAt: 0.12 + 0.18 * (1 - brave), state: 'fight', decided: false, keep: false, sinceHurt: 9, sinceAtk: 9 });
     }
   }
@@ -6082,7 +6111,7 @@ function createGame(host, A, hooks) {
     }
   }
   function botFire(b, d, sup, dist) {
-    b.shield = 0;
+
     let ux = d ? d[0] : 0, uy = d ? d[1] : 0; const L = Math.hypot(ux, uy);
     if (L > 0.001) { ux /= L; uy /= L; } else { ux = b.face; uy = 0; }
     if (intro || (ended && !FOE) || b.dead > 0 || b.dash) return;
@@ -6243,7 +6272,7 @@ function createGame(host, A, hooks) {
     if (ended) { for (const b of bots) { b.moving = false; b.burst = 0; } return; }   // fim da partida: os bots param de mexer e de atirar
     const sp = GM_HERO.baseSpeed * BOT_SPEED, Z = GM_ROBOT.range, aliveMinis = minis.reduce((n, m) => n + (m.alive && !m.returning ? 1 : 0), 0);
     for (const b of bots) {
-      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; if (CC) b.shield = CC_T.shield; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
+      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; b.shield = SH_T; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
       if (b.dummy) { if (b.rail && TUT) { const nx = b.rail.x0 + (b.rail.x1 - b.rail.x0) * (0.5 + 0.5 * Math.sin(TUT.clock * 0.9 + b.rail.ph)); b.face = nx > b.x ? 1 : -1; b.x = nx; } b.moving = false; b.sinceHurt += dt; if (b.sinceHurt > 3 && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.5 * dt); continue; }   // boneco de treino: parado, só recupera a vida
       if (b.dash) { stepDash(b, dt); b.moving = true; b.walk += dt * 11; b.sinceAtk = 0; continue; }   // investida do Drak: só se move
       const rem = b.remote && performance.now() - b.rt < 4000;          // amigo conectado: ele controla; sem controles por 4 s, a IA assume
@@ -6543,20 +6572,28 @@ function createGame(host, A, hooks) {
       if (!blocked) boxHit(bx.c, bx.r, atk('drak'));
     }
   }
+  function pwrShare(src) {                                           // dupla (Faroeste): o Circuito de Poder que um pega também vale para o parceiro vivo
+    if (!FW || !TEAMS || CC || !src) return;
+    const mate = src === hero ? bots.find((b) => b !== hero && sameTm(b, hero) && !b.dummy) : (sameTm(src, hero) ? hero : bots.find((b) => b !== src && sameTm(b, src)));
+    if (!mate || mate.dead > 0) return;
+    const inc = Math.round((mate.baseHp || mate.maxHp) * POWER.hpPct); mate.circuits = (mate.circuits || 0) + 1; mate.maxHp += inc; mate.hp += inc;
+    if (mate === hero) { msOf(hero).circ++; hero.pwrN = (hero.pwrN || 0) + 1; if (hero.pwrN % 3 === 0) hero.pwr = { t0: performance.now() }; gsfx.ready(); }
+    pop(mate.x, mate.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a');
+  }
   function updatePower(dt) {
     for (const bx of ar.boxes) if (bx.flash > 0) bx.flash -= dt;
     if (NET.role === 'host') for (let i = orbs.length - 1; i >= 0; i--) {   // amigo passa por cima do Circuito de Poder: pega, como o dono
       const o = orbs[i]; if (o.age <= 0.35) continue;
-      for (const b of bots) if (b.remote && b.dead <= 0 && Math.hypot(b.x - o.x, b.y - o.y) < POWER.pickR) { const inc = Math.round(b.baseHp * POWER.hpPct); b.circuits++; b.maxHp += inc; b.hp += inc; orbs.splice(i, 1); pop(b.x, b.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); break; }
+      for (const b of bots) if (b.remote && b.dead <= 0 && Math.hypot(b.x - o.x, b.y - o.y) < POWER.pickR) { const inc = Math.round(b.baseHp * POWER.hpPct); b.circuits++; b.maxHp += inc; b.hp += inc; orbs.splice(i, 1); pwrShare(b); pop(b.x, b.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); break; }
     }
     for (const k of Object.keys(ar.rubble)) { const e = ar.rubble[k]; e.age += dt; if (e.age > 1.8) { const r = Math.floor(k / 100), c = k % 100; if (ar.T[r][c] === 'q') ar.T[r][c] = '.'; delete ar.rubble[k]; } }
     for (let i = bursts.length - 1; i >= 0; i--) { bursts[i].age += dt; if (bursts[i].age > 0.6) bursts.splice(i, 1); }
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i]; o.age += dt;
       if (FW && o.age > 0.35) { let got = null; for (const b of bots) if (b.dead <= 0 && Math.hypot(b.x - o.x, b.y - o.y) < POWER.pickR) { got = b; break; }
-        if (got) { const inc = Math.round(got.baseHp * POWER.hpPct); got.circuits++; got.maxHp += inc; got.hp += inc; orbs.splice(i, 1); if (Math.hypot(got.x - hero.x, got.y - hero.y) < 450) pop(got.x, got.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); continue; } }
+        if (got) { const inc = Math.round(got.baseHp * POWER.hpPct); got.circuits++; got.maxHp += inc; got.hp += inc; orbs.splice(i, 1); pwrShare(got); if (Math.hypot(got.x - hero.x, got.y - hero.y) < 450) pop(got.x, got.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); continue; } }
       if (hero.dead <= 0 && o.age > 0.35 && Math.hypot(hero.x - o.x, hero.y - o.y) < POWER.pickR) {
-        const inc = Math.round(hero.baseHp * POWER.hpPct); hero.circuits++; msOf(hero).circ++; hero.maxHp += inc; hero.hp += inc; orbs.splice(i, 1); hero.pwrN = (hero.pwrN || 0) + 1; if (hero.pwrN % 3 === 0) hero.pwr = { t0: performance.now() };
+        const inc = Math.round(hero.baseHp * POWER.hpPct); hero.circuits++; msOf(hero).circ++; hero.maxHp += inc; hero.hp += inc; orbs.splice(i, 1); pwrShare(hero); hero.pwrN = (hero.pwrN || 0) + 1; if (hero.pwrN % 3 === 0) hero.pwr = { t0: performance.now() };
         pop(hero.x, hero.y - GM_HERO.height - 26, '+' + Math.round(POWER.hpPct * 100) + '% VIDA', '#7dff5a'); pop(hero.x, hero.y - GM_HERO.height - 42, '+' + POWER.atkAdd + ' FORÇA', '#ffd24a'); gsfx.ready();
       }
     }
@@ -6723,6 +6760,7 @@ function createGame(host, A, hooks) {
   // ================= CAÇA-CRISTAIS 3v3 (caverna) =================
   // Azul (jogador + 2 aliados, embaixo) x Vermelho (3 bots, em cima). O poço do centro solta 1 cristal a cada 7 s; quem toca coleta; ao cair, solta tudo.
   // Vence quem fecha 15 s com 10+ cristais na frente, ou quem tiver mais cristais quando o relógio (3:30) zerar.
+  const SH_T = 4.5;
   const CC_T = { time: 210, wt: 7, cap: 29, loose: 15, cd: 15, resp: 3, shield: 3, need: 10 };
   const cc = { gems: [], spawned: 0, wt: 7, time: 210, cd: null, cdT: 15, pulse: 0, over: false, tok: 0, hud: null, last: '' };
   const ccScore = (t) => (t === 0 ? (hero.gems || 0) : 0) + bots.reduce((n, b) => n + (b.team === t ? (b.gems || 0) : 0), 0);
@@ -6785,6 +6823,13 @@ function createGame(host, A, hooks) {
     const p = ccGemPos(g), im = arImgs['cc-props'], a = ar.atlas.shard, sx = p.x - cam.x, sy = p.y - cam.y, bob = g.age > g.land ? Math.sin(t * 3 + g.x) * 2 : 0;
     ctx.fillStyle = 'rgba(8,2,30,.4)'; ctx.beginPath(); ctx.ellipse(sx, sy + 4, 9, 3.5, 0, 0, 7); ctx.fill();
     if (im) ctx.drawImage(im, a[0], a[1], a[2], a[3], sx - 15, sy - 26 - p.z - bob, 30, 36);
+  }
+  function shieldFx(h, cx, fy) {                                     // escudo de invulnerabilidade: bolha brilhante (pisca no último segundo)
+    const cy2 = fy - GM_HERO.height * 0.5, last = h.shield < 1 ? (Math.sin(t * 22) > 0 ? 0.45 : 1) : 1; ctx.save(); ctx.globalAlpha = last;
+    const g2 = ctx.createRadialGradient(cx, cy2, 8, cx, cy2, 44); g2.addColorStop(0, 'rgba(140,220,255,.10)'); g2.addColorStop(0.7, 'rgba(110,200,255,.38)'); g2.addColorStop(1, 'rgba(210,245,255,.75)');
+    ctx.shadowColor = '#7fd8ff'; ctx.shadowBlur = 18; ctx.fillStyle = g2; ctx.strokeStyle = 'rgba(225,248,255,.98)'; ctx.lineWidth = 2.5 + 0.8 * Math.sin(t * 9);
+    ctx.beginPath(); ctx.ellipse(cx, cy2, 31, 42, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.globalAlpha = last * 0.7; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy2, 25, 35, 0, -2.4 + t * 2, -1.2 + t * 2); ctx.stroke(); ctx.restore();
   }
   function ccBarsFx(h, cx, fy, by) {
     if (h.shield > 0) { ctx.save(); const cy2 = fy - GM_HERO.height * 0.5; const g2 = ctx.createRadialGradient(cx, cy2, 6, cx, cy2, 36); g2.addColorStop(0, 'rgba(120,200,255,.06)'); g2.addColorStop(1, 'rgba(120,200,255,.42)'); ctx.globalAlpha = 0.65 + 0.3 * Math.sin(t * 8); ctx.fillStyle = g2; ctx.strokeStyle = 'rgba(190,235,255,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy2, 27, 36, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
@@ -7625,7 +7670,7 @@ function createGame(host, A, hooks) {
     botEmotes(dt);
     audioDir(); if (ended) { endT -= dt; if (endT <= 0 && !endSent) { endSent = true; hooks && hooks.onEnd && hooks.onEnd(ended === 'win', endStats(), FW && !CC ? fwPlace : 0); } }
     if (hero.spawn > 0) hero.spawn -= dt; for (const b of bots) if (b.spawn > 0) b.spawn -= dt;
-    if (CC) { if (hero.shield > 0) hero.shield -= dt; for (const b of bots) if (b.shield > 0) b.shield -= dt; }
+    if (hero.shield > 0) hero.shield -= dt; for (const b of bots) if (b.shield > 0) b.shield -= dt;
     for (let i = rfx.length - 1; i >= 0; i--) { rfx[i].age += dt; if (rfx[i].age > rfx[i].life) rfx.splice(i, 1); }
     if (hero.dead > 0 && !ended) { hero.dead -= dt; if (hero.dead <= 0) respawn(); }
     const alive = !(hero.dead > 0);
@@ -8201,7 +8246,7 @@ function createGame(host, A, hooks) {
     if (h.dead > 0) return;
     const cx = h.x - cam.x, fy = h.y - cam.y;
     const bw = 54, bh = 8, bx = cx - bw / 2, by = fy - GM_HERO.height * GM_HS - 16, k = Math.max(0, Math.min(1, h.hp / h.maxHp));
-    if (CC) ccBarsFx(h, cx, fy, by);
+    if (CC) ccBarsFx(h, cx, fy, by); else if (h.shield > 0) shieldFx(h, cx, fy);
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx - 1.5, by - 1.5, bw + 3, bh + 3, 4.5); ctx.fill();
     if (k > 0) { ctx.fillStyle = k > 0.3 ? '#47e04a' : '#ff5a3a'; rr(bx, by, Math.max(bh, bw * k), bh, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(bx + 2, by + 1, Math.max(0, bw * k - 4), 2, 1); ctx.fill(); }
@@ -8815,7 +8860,7 @@ function createGame(host, A, hooks) {
     start(heroId, speed, level, net, mode, opt) {
       TUT = mode === 'tutorial' ? { i: 0, k: 0, sp: 0, c0: 0, wait: 0, clock: 0, fade: {}, done: false } : null;
       rmDiff = mode === 'mega' && !(net && net.role && net.role !== 'solo') ? Math.max(0, Math.min(3, (opt && opt.diff) | 0)) : 0;
-      NB = mode === 'nexobol'; CC = mode === 'cristais' || NB; { const nz = NB ? 0.75 : 1; if (nz !== GM_NBZ) { GM_NBZ = nz; const w0 = GM_VIEW.w; GM_VIEW.w = -1; gmSetW(w0); } } FW = mode === 'faroeste' || mode === 'tutorial' || CC; TEAMS = CC || FW && !TUT && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
+      NB = mode === 'nexobol'; CC = mode === 'cristais' || NB; { const nz = NB ? 0.75 : 0.87; if (nz !== GM_NBZ) { GM_NBZ = nz; const w0 = GM_VIEW.w; GM_VIEW.w = -1; gmSetW(w0); } } FW = mode === 'faroeste' || mode === 'tutorial' || CC; TEAMS = CC || FW && !TUT && ((!!net && net.role !== 'solo' && !!net.seats && net.seats.length > 1) || !!(opt && opt.duo));   // dupla: com amigo (rede) ou com um bot de parceiro
       NET.role = net ? net.role : 'solo'; NET.seats = net ? net.seats : null; NET.seat = net && net.seat || 0; NET.sendSnap = net && net.sendSnap || null; NET.sendInput = net && net.sendInput || null; NET.fast = net && net.fast || null; NET.myPid = net && net.myPid || ''; FOE = !!(net && net.foe && FW && TEAMS);
       NET.snap = null; NET.got = 0; NET.applied = 0; NET.lastTs = 0; NET.curTs = undefined; NET.arr.length = 0; NET.tileDone = 0; NET.n = 0; NET.aN = 0; NET.aL = null; NET.sN = 0; NET.iT = 0; NET.sT = 0; NET.lost = false; NET.snapAt = performance.now(); NET.seenFx.clear(); NET.pv = null; tileEv.length = 0; rayCache.clear(); cracks.length = 0;
       rdust.length = 0; stepIdx = -1;
@@ -8828,7 +8873,7 @@ function createGame(host, A, hooks) {
       hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else if (TUT) makeDummies(); else makeBots(sp);
       for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT && !CC ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
-      hero.gems = 0; hero.shield = 0; ccStart();
+      hero.gems = 0; hero.shield = SH_T; ccStart();
       robot = FW ? { x: -9000, y: -9000, r: 1, hp: 1, cd: 99, flash: 0, recoil: 0, down: 1e9 } : { x: GM_ROBOT.x, y: GM_ROBOT.y, r: GM_ROBOT.r, hp: GM_DIFF[rmDiff].hp, max: GM_DIFF[rmDiff].hp, cd: 1.2, flash: 0, recoil: 0, down: 0 }; wolf = null;
       if (!sprites.wolf) sprites.wolf = load(A['sprite-wolf']); if (!sprites.wolfwalk2) sprites.wolfwalk2 = load(A['sprite-wolfwalk2']);
       if (!sprites[heroId]) sprites[heroId] = load(A[GM_3D[heroId] ? GM_3D[heroId].key : 'sprite-' + heroId]);
@@ -10038,7 +10083,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v265';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v266';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -11035,118 +11080,124 @@ function chestWagon() {
   g.fillStyle = '#c8cfdc'; g.fillRect(0, 205, 340, 5);
   return (chWagonURL = cv.toDataURL());
 }
-// ================================================================ MISSÕES — diárias (3) e semanais (3), dentro de um vagão de trem
-// Estado em store.get().missions = { day, week, swapUsed, daily:[m], weekly:[m] }; m = { t:tipo, goal, prog, hero?, tier, coins, imp, chest, claimed, seen? }.
-// Renovam à meia-noite do horário do celular (semanais: segunda-feira). Tudo é função pura estado -> estado, igual ao resto da economia.
+// ================================================================ MISSÕES v266
+// st.missions = { v:2, rot:{ t0, list:[m] }, weekly:{ week, list:[m] }, mega:{ slot, list:[m] } }
+// m = { id, t:tipo, goal, prog, hero?, mode?, diff?, n, coins, imp, chest, big, claimed, big2? (cartão grande) }
+// ROTATIVA: 5 missões, renova a cada 2h30 (as já cumpridas e não coletadas ficam) e gera um lote novo na hora se tudo for coletado.
+// SEMANAL: 6 missões com prêmios altos. MEGA ROBÔ: 4 missões que zeram a cada 10 h.
+const MS_ROT_MS = 2.5 * 3600e3, MS_MEGA_MS = 10 * 3600e3;
+const MS_MODES = { mega: 'Mega Robô', faroeste: 'Faroeste', cristais: 'Caça-Cristais', nexobol: 'NEXOBOL' };
+const MS_DIFFN = ['Normal', 'Furioso', 'Mega Furioso', 'Invencível'];
 const MS_TYPES = {
-  play:   { txt: (g) => `Jogue ${g} partidas`, ev: () => 1 },
-  top5:   { txt: (g) => `Termine em top 5 ${g} ${g > 1 ? 'vezes' : 'vez'}`, ev: (e) => (e.place <= 5 ? 1 : 0) },
-  win:    { txt: (g) => `Vença ${g} ${g > 1 ? 'partidas' : 'partida'}`, ev: (e) => (e.win ? 1 : 0) },
-  kills:  { txt: (g) => `Derrote ${g} inimigos`, ev: (e) => e.kills },
-  dmg:    { txt: (g) => `Cause ${fmt(g)} de dano`, ev: (e) => e.dmg },
-  sup:    { txt: (g) => `Use o Super ${g} vezes`, ev: (e) => e.sup },
-  circ:   { txt: (g) => `Pegue ${g} circuitos de poder`, ev: (e) => e.circ },
-  playH:  { hero: true, txt: (g, h) => `Jogue ${g} partidas com ${heroName(h)}`, ev: (e, m) => (e.hero === m.hero ? 1 : 0) },
-  killsH: { hero: true, txt: (g, h) => `Derrote ${g} inimigos com ${heroName(h)}`, ev: (e, m) => (e.hero === m.hero ? e.kills : 0) },
-  top3fw: { txt: (g) => `Fique no Top 3 ${g} ${g > 1 ? 'vezes' : 'vez'} no Faroeste`, ev: (e) => (e.fw && e.place <= 3 ? 1 : 0) },
-  top2fw: { txt: (g) => `Fique entre os 2 primeiros (Top 2) ${g} vezes no Faroeste`, ev: (e) => (e.fw && e.place <= 2 ? 1 : 0) },
-  boxes:  { txt: (g) => `Destrua ${g} Caixas de Poder no Faroeste`, ev: (e) => e.boxes || 0 },
-  secs:   { txt: (g) => `Sobreviva por ${Math.round(g / 60)} minutos somados nas partidas`, ev: (e) => e.secs || 0, show: (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}` },
-  dmgM:   { best: true, txt: (g) => `Cause ${fmt(g)} de dano em uma única partida`, ev: (e) => e.dmg || 0 },
-  killsM: { best: true, txt: (g) => `Elimine ${g} inimigos em uma única partida`, ev: (e) => e.kills || 0 },
-  allH:   { seen: true, txt: (g) => `Jogue com ${g} heróis diferentes`, ev: () => 0 },
+  play:  { txt: (g) => `Jogue ${g} ${g > 1 ? 'partidas' : 'partida'}`, ev: () => 1 },
+  win:   { txt: (g) => `Vença ${g} ${g > 1 ? 'partidas' : 'partida'}`, ev: (e) => (e.win ? 1 : 0) },
+  kills: { txt: (g) => `Elimine ${g} ${g > 1 ? 'inimigos' : 'inimigo'}`, ev: (e) => e.kills || 0 },
+  dmg:   { txt: (g) => `Cause ${fmt(g)} de dano`, ev: (e) => e.dmg || 0 },
+  sup:   { txt: (g) => `Use o Super ${g} vezes`, ev: (e) => e.sup || 0 },
+  circ:  { txt: (g) => `Pegue ${g} Circuitos de Poder`, ev: (e) => e.circ || 0 },
+  boxes: { txt: (g) => `Destrua ${g} Caixas de Poder`, ev: (e) => e.boxes || 0 },
+  top5:  { txt: (g) => `Termine no Top 5 ${g} ${g > 1 ? 'vezes' : 'vez'}`, ev: (e) => (e.place <= 5 ? 1 : 0) },
+  secs:  { txt: (g) => `Sobreviva ${Math.round(g / 60)} min somados`, ev: (e) => e.secs || 0, show: (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}` },
+  dmgM:  { best: true, txt: (g) => `Cause ${fmt(g)} de dano em uma partida`, ev: (e) => e.dmg || 0 },
+  killsM: { best: true, txt: (g) => `Elimine ${g} inimigos em uma partida`, ev: (e) => e.kills || 0 },
 };
-// [tipo, meta, nível 0-2]
-const MS_DAILY_POOL = [['play', 2, 0], ['play', 3, 1], ['play', 5, 2], ['top5', 1, 0], ['top5', 2, 1], ['top5', 3, 2], ['win', 1, 2], ['kills', 4, 0], ['kills', 8, 1], ['kills', 14, 2],
-  ['dmg', 8000, 0], ['dmg', 16000, 1], ['dmg', 28000, 2], ['sup', 3, 0], ['sup', 5, 1], ['sup', 8, 2], ['circ', 3, 0], ['circ', 5, 1], ['circ', 8, 2], ['playH', 2, 1], ['killsH', 6, 1]];
-const MS_WEEKLY_POOL = [['play', 12, 1], ['play', 20, 2], ['win', 3, 1], ['win', 6, 2], ['top5', 6, 1], ['top5', 10, 2], ['kills', 30, 1], ['kills', 60, 2], ['dmg', 80000, 1], ['dmg', 150000, 2],
-  ['sup', 25, 1], ['circ', 25, 1], ['allH', 4, 2]];
-// banco novo (15 missões do documento): [tipo, meta, nível, { n: nome, coins, imp, chest }]
-const MS_NEW_NORMAL = [['win', 2, 0, { n: 'Primeira Vitória', coins: 150 }], ['dmg', 15000, 1, { n: 'Mão Pesada', imp: 100 }], ['kills', 5, 1, { n: 'Eliminação Rápida', chest: 1 }],
-  ['boxes', 6, 1, { n: 'Coletor de Poder', coins: 150 }], ['play', 3, 0, { n: 'Aquecimento', imp: 100 }], ['top3fw', 2, 1, { n: 'Quase Lá', chest: 1 }], ['sup', 6, 1, { n: 'Poder Supremo', coins: 150 }],
-  ['killsM', 3, 1, { n: 'Precisão', imp: 120 }], ['secs', 180, 1, { n: 'Resistência', coins: 150 }], ['dmgM', 8000, 1, { n: 'Treino Diário', chest: 1 }]];
-const MS_SPECIAL = [['win', 8, 2, { n: 'Campeão da Arena', coins: 1000 }], ['dmg', 60000, 2, { n: 'Energia Máxima', imp: 1000 }], ['top2fw', 5, 2, { n: 'Sobrevivente Nato', big: 1 }],
-  ['kills', 20, 2, { n: 'Caçador Implacável', coins: 1000 }], ['play', 10, 2, { n: 'Mestre do NEXORA', big: 1 }]];
-const MS_ICON = { top3fw: 'top5', top2fw: 'top5', boxes: 'circ', secs: 'play', dmgM: 'dmg', killsM: 'kills' };
-const MS_PAY_D = { coins: [180, 300, 450], imp: [20, 40, 70] }, MS_PAY_W = { coins: [0, 700, 1100], imp: [0, 120, 200] };
-
+const MS_ICON = { top5: 'top5', boxes: 'circ', secs: 'play', dmgM: 'dmg', killsM: 'kills' };
+function msText(m) {
+  const T = MS_TYPES[m.t]; let s = T.txt(m.goal);
+  if (m.hero) s += ` com ${heroName(m.hero)}`;
+  if (m.mode) s += ` no ${MS_MODES[m.mode]}`;
+  if (m.diff !== undefined) s += ` (${MS_DIFFN[m.diff]})`;
+  return s;
+}
+// [tipo, meta curta, meta longa, ‘modo’ (opcional)]
+const MS_BASE = [['win', 1, 3], ['win', 2, 4], ['play', 2, 5], ['play', 3, 6], ['kills', 5, 14], ['kills', 8, 22], ['dmg', 8000, 30000], ['dmg', 15000, 50000], ['sup', 3, 10], ['sup', 5, 14],
+  ['dmgM', 6000, 14000], ['killsM', 3, 6], ['secs', 180, 480], ['circ', 4, 12, 'faroeste'], ['boxes', 6, 16, 'faroeste'], ['top5', 1, 3, 'faroeste'], ['win', 1, 2, 'mega'], ['win', 1, 2, 'cristais'], ['win', 1, 2, 'nexobol'],
+  ['play', 2, 4, 'cristais'], ['play', 2, 4, 'nexobol'], ['play', 2, 4, 'mega'], ['kills', 4, 10, 'cristais'], ['dmg', 10000, 30000, 'mega'], ['dmg', 8000, 24000, 'faroeste']];
+const MS_HERO = [['play', 2, 5], ['win', 1, 3], ['kills', 6, 16], ['dmg', 10000, 36000], ['sup', 3, 9], ['play', 3, 6]];
 const msPad = (n) => String(n).padStart(2, '0');
-const msDayKey = (d = new Date()) => `${d.getFullYear()}-${msPad(d.getMonth() + 1)}-${msPad(d.getDate())}`;
-function msWeekStart(d = new Date()) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }   // segunda-feira 00:00
-const msWeekKey = (d = new Date()) => msDayKey(msWeekStart(d));
+function msWeekStart(d = new Date()) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+const msWeekKey = (d = new Date()) => { const w = msWeekStart(d); return `${w.getFullYear()}-${w.getMonth() + 1}-${w.getDate()}`; };
 function msRng(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const msHeroes = (st) => HERO_ORDER.filter((h) => st.heroes[h].unlocked && !HEROES[h].soon);
+const msClone = (m) => JSON.parse(JSON.stringify(m));
+let msSeq = 0; const msId = () => 'm' + Date.now().toString(36) + (msSeq++).toString(36);
+const msPick = (R, a) => a[Math.floor(R() * a.length)];
 
-function msMake(pool, pay, def, st, R) {
-  const [t, goal, tier, ov] = def, m = { t, goal, prog: 0, tier, coins: pay.coins[tier], imp: pay.imp[tier], chest: 0, claimed: false };
-  if (ov) { m.n = ov.n; m.coins = ov.coins || 0; m.imp = ov.imp || 0; m.chest = ov.chest || 0; if (ov.big) m.big = ov.big; }   // recompensa própria da missão (banco novo)
-  if (MS_TYPES[t].hero) { const un = HERO_ORDER.filter((h) => st.heroes[h].unlocked && !HEROES[h].soon); m.hero = un[Math.floor(R() * un.length)] || 'hugi'; }
-  if (MS_TYPES[t].seen) { m.seen = []; m.goal = Math.max(2, Math.min(goal, HERO_ORDER.filter((h) => st.heroes[h].unlocked && !HEROES[h].soon).length)); }
-  return m;
-}
-function msPick(pool, n, pay, st, R, avoid = []) {
-  const out = [], used = new Set(avoid), pl = pool.filter((p) => !(MS_TYPES[p[0]].seen && HERO_ORDER.filter((h) => st.heroes[h].unlocked && !HEROES[h].soon).length < 2));
-  let guard = 0;
-  while (out.length < n && guard++ < 200) { const d = pl[Math.floor(R() * pl.length)]; if (used.has(d[0])) continue; used.add(d[0]); out.push(msMake(pool, pay, d, st, R)); }
-  return out;
-}
-function msGenDaily(st, key, swaps = 0) {                                          // 2 do banco novo + 1 do banco misto (novas + antigas), sempre de tipos diferentes
-  const R = msRng('d' + key + swaps), a = msPick(MS_NEW_NORMAL, 2, MS_PAY_D, st, R);
-  return a.concat(msPick(MS_DAILY_POOL.concat(MS_NEW_NORMAL), 1, MS_PAY_D, st, R, a.map((x) => x.t)));
-}
-function msGenSpecial(st, have, R) {                                               // especiais: duram até serem cumpridas e coletadas (a troca vem no dia seguinte)
-  const used = new Set(have.map((x) => x.n)), pool = MS_SPECIAL.filter((d) => !used.has(d[3].n)), out = [];
-  while (have.length + out.length < 2 && pool.length) { const d = pool.splice(Math.floor(R() * pool.length), 1)[0]; const m = msMake(MS_SPECIAL, MS_PAY_D, d, st, R); m.sp = 1; out.push(m); }
+function msNew(t, goal, extra) { return Object.assign({ id: msId(), t, goal, prog: 0, coins: 0, imp: 0, chest: 0, big: 0, claimed: false }, extra); }
+// lote rotativo: 5 missões; 3 curtas (compactas) + 1 de herói + 1 grande (cartão brilhante). Prêmios pequenos; raramente 1 baú e/ou 1 Mega Baú no lote.
+function msGenRot(st, seed) {
+  const R = msRng('r' + seed + Math.random()), out = [], used = new Set(), hs = msHeroes(st);
+  const rw = (m, big) => { const c = R() < 0.5; if (c) m.coins = big ? 600 : 300; else m.imp = big ? 500 : 250; return m; };
+  let g = 0;
+  while (out.length < 3 && g++ < 80) { const d = msPick(R, MS_BASE), k = d[0] + (d[3] || ''); if (used.has(k)) continue; used.add(k); out.push(rw(msNew(d[0], d[1], d[3] ? { mode: d[3] } : {}), false)); }
+  if (hs.length) { const d = msPick(R, MS_HERO), h = msPick(R, hs); out.push(rw(msNew(d[0], d[1], { hero: h }), false)); }
+  { const pool = MS_BASE.filter((d) => !used.has(d[0] + (d[3] || ''))), d = msPick(R, pool.length ? pool : MS_BASE); const m = rw(msNew(d[0], d[2], d[3] ? { mode: d[3] } : {}), true); m.big2 = 1; out.push(m); }
+  if (R() < 0.18) { const m = out[Math.floor(R() * out.length)]; m.chest = 1; }
+  if (R() < 0.08) { const m = out[out.length - 1]; m.big = 1; }
+  out.forEach((m) => { if (MS_TYPES[m.t].best) m.goal = Math.max(m.goal, MS_BASE.find((d) => d[0] === m.t)[1]); m.n = m.big2 ? 'MISSÃO GRANDE' : m.hero ? 'DO HERÓI' : 'MISSÃO'; });
   return out;
 }
 function msGenWeekly(st, key) {
-  const R = msRng('w' + key), hard = MS_WEEKLY_POOL.filter((p) => p[2] === 2 && !(MS_TYPES[p[0]].seen && HERO_ORDER.filter((h) => st.heroes[h].unlocked && !HEROES[h].soon).length < 2));
-  const first = hard[Math.floor(R() * hard.length)], list = [msMake(MS_WEEKLY_POOL, MS_PAY_W, first, st, R)];
-  list[0].chest = 1;                                                                // a missão mais difícil da semana dá 1 baú
-  return list.concat(msPick(MS_WEEKLY_POOL.filter((p) => p[2] === 1), 2, MS_PAY_W, st, R, [first[0]]));
+  const R = msRng('w' + key), hs = msHeroes(st), h1 = hs.length ? msPick(R, hs) : 'hugi', h2 = hs.length ? msPick(R, hs) : 'hugi';
+  const L = [
+    msNew('play', 20, { n: 'MARATONISTA', coins: 1000, imp: 300 }),
+    msNew('win', 8, { n: 'CAMPEÃO DA SEMANA', coins: 1000, imp: 1000, chest: 3 }),
+    msNew('dmg', 150000, { n: 'FORÇA TOTAL', imp: 1000, chest: 2 }),
+    msNew('kills', 60, { n: 'CAÇADOR', coins: 1000, chest: 4, big: 1 }),
+    msNew('win', 6, { n: 'MESTRE DO HERÓI', hero: h1, coins: 1000, imp: 500, chest: 5, big: 2 }),
+    msNew('dmg', 300000, { n: 'LENDA DO NEXORA', hero: h2, coins: 1000, imp: 1000, chest: 8, big: 5 }),
+  ];
+  L.forEach((m) => { m.big2 = 1; }); return L;
 }
-const msClone = (m) => JSON.parse(JSON.stringify(m));
-// garante missões do dia/semana atuais (devolve o MESMO estado se nada mudou)
-function msEnsure(st, now = new Date()) {
-  const day = msDayKey(now), week = msWeekKey(now), m = st.missions;
-  if (m && m.day === day && m.week === week && m.special && m.special.length >= 2) return st;
-  const n = m ? msClone(m) : { swapUsed: false, daily: [], weekly: [] };
-  { const R = msRng('sp' + day + Date.now()); n.special = (!m || m.day !== day ? (n.special || []).filter((x) => !x.claimed) : (n.special || [])); n.special = n.special.concat(msGenSpecial(st, n.special, R)); }
-  if (!m || m.day !== day) { n.day = day; n.swapUsed = false; n.daily = msGenDaily(st, day); }
-  if (!m || m.week !== week) { n.week = week; n.weekly = msGenWeekly(st, week); }
+function msGenMega() {
+  return [msNew('win', 1, { n: 'NORMAL', mode: 'mega', diff: 0, chest: 2 }), msNew('win', 1, { n: 'FURIOSO', mode: 'mega', diff: 1, chest: 2 }),
+    msNew('win', 1, { n: 'MEGA FURIOSO', mode: 'mega', diff: 2, big: 2 }), msNew('win', 1, { n: 'INVENCÍVEL', mode: 'mega', diff: 3, chest: 3, big: 3 })];
+}
+// garante os 3 grupos atuais (devolve o MESMO estado se nada mudou)
+function msEnsure(st, now = Date.now()) {
+  const m = st.missions, wk = msWeekKey(new Date(now)), slot = Math.floor(now / MS_MEGA_MS);
+  if (m && m.v === 2 && m.rot && now < m.rot.t0 + MS_ROT_MS && m.weekly.week === wk && m.mega.slot === slot && m.rot.list.some((x) => !x.claimed)) return st;
+  const n = m && m.v === 2 ? msClone(m) : { v: 2, rot: null, weekly: { week: '', list: [] }, mega: { slot: -1, list: [] } };
+  if (!n.rot || now >= n.rot.t0 + MS_ROT_MS) { const keep = n.rot ? n.rot.list.filter((x) => !x.claimed && x.prog >= x.goal) : []; n.rot = { t0: now, list: keep.concat(msGenRot(st, now).slice(0, 5 - keep.length)) }; }
+  else if (!n.rot.list.some((x) => !x.claimed)) n.rot = { t0: now, list: msGenRot(st, now) };      // tudo coletado: lote novo na hora
+  if (n.weekly.week !== wk) n.weekly = { week: wk, list: msGenWeekly(st, wk) };
+  if (n.mega.slot !== slot) n.mega = { slot, list: msGenMega() };
   return { ...st, missions: n };
 }
-// fim de partida: e = { place, win, hero, kills, dmg, sup, circ }
+const msAll = (n) => [...n.rot.list, ...n.weekly.list, ...n.mega.list];
+// fim de partida: e = { place, win, hero, kills, dmg, sup, circ, boxes, secs, mode, diff }
+function msMatches(m, e) { return (!m.hero || m.hero === e.hero) && (!m.mode || m.mode === e.mode) && (m.diff === undefined || m.diff === e.diff); }
 function msApply(st, e) {
   st = msEnsure(st); const n = msClone(st.missions);
-  for (const m of [...n.daily, ...n.weekly, ...(n.special || [])]) {
-    if (m.claimed || m.prog >= m.goal) continue;
-    if (m.seen) { if (e.hero && !m.seen.includes(e.hero)) m.seen.push(e.hero); m.prog = Math.min(m.goal, m.seen.length); continue; }
-    if (MS_TYPES[m.t].best) { m.prog = Math.min(m.goal, Math.max(m.prog, Math.round(MS_TYPES[m.t].ev(e, m) || 0))); continue; }
-    m.prog = Math.min(m.goal, m.prog + Math.max(0, Math.round(MS_TYPES[m.t].ev(e, m) || 0)));
+  for (const m of msAll(n)) {
+    if (m.claimed || m.prog >= m.goal || !msMatches(m, e)) continue;
+    const T = MS_TYPES[m.t], v = Math.max(0, Math.round(T.ev(e, m) || 0));
+    m.prog = Math.min(m.goal, T.best ? Math.max(m.prog, v) : m.prog + v);
   }
   return { ...st, missions: n };
 }
-function msClaim(st, scope, i) {
-  st = msEnsure(st); const n = msClone(st.missions), m = n[scope === 'w' ? 'weekly' : scope === 's' ? 'special' : 'daily'][i];
+// quais missões andaram entre dois estados (tela de fim de partida)
+function msDiff(a, b) {
+  const pa = {}; if (a.missions && a.missions.v === 2) for (const m of msAll(a.missions)) pa[m.id] = m.prog;
+  const out = []; if (b.missions && b.missions.v === 2) for (const m of msAll(b.missions)) { const f = pa[m.id]; if (f !== undefined && m.prog > f) out.push({ m, from: f, to: m.prog }); }
+  return out;
+}
+function msClaim(st, scope, id) {
+  st = msEnsure(st); const n = msClone(st.missions), L = scope === 'w' ? n.weekly.list : scope === 'm' ? n.mega.list : n.rot.list, m = L.find((x) => x.id === id);
   if (!m || m.claimed || m.prog < m.goal) return st;
   m.claimed = true;
   const o = { ...st.orbs, ready: st.orbs.ready + (m.chest || 0), bigReady: (st.orbs.bigReady || 0) + (m.big || 0) };
-  return { ...st, coins: Math.min(1e9, st.coins + m.coins), impulse: Math.min(1e9, st.impulse + m.imp), orbs: o, missions: n };
+  return msEnsure({ ...st, coins: Math.min(1e9, st.coins + m.coins), impulse: Math.min(1e9, st.impulse + m.imp), orbs: o, missions: n });
 }
-function msSwap(st, i) {
-  st = msEnsure(st); const n = msClone(st.missions), m = n.daily[i];
-  if (!m || n.swapUsed || m.claimed || m.prog >= m.goal) return st;
-  const have = n.daily.map((x) => x.t), R = msRng('s' + n.day + i + Date.now());
-  const nm = msPick(MS_DAILY_POOL, 1, MS_PAY_D, st, R, have);
-  if (!nm.length) return st;
-  n.daily[i] = nm[0]; n.swapUsed = true; return { ...st, missions: n };
+function msHasReward(st) { const m = st.missions; return !!(m && m.v === 2 && msAll(m).some((x) => !x.claimed && x.prog >= x.goal)); }
+// missões em andamento (para o atalho do lobby e o ícone no card do herói)
+function msActive(st) {
+  const m = st.missions; if (!m || m.v !== 2) return [];
+  const sc = (L, s) => L.filter((x) => !x.claimed).map((x) => ({ m: x, sc: s }));
+  return [...sc(m.rot.list, 'r'), ...sc(m.mega.list, 'm'), ...sc(m.weekly.list, 'w')];
 }
-function msHasReward(st) {
-  const m = st.missions; if (!m || m.day !== msDayKey() || m.week !== msWeekKey()) return false;
-  return [...m.daily, ...m.weekly, ...(m.special || [])].some((x) => !x.claimed && x.prog >= x.goal);
-}
+const msForHero = (st, h) => msActive(st).find((x) => x.m.hero === h && x.m.prog < x.m.goal) || null;
 
-// ---------------- visual: dentro de um vagão (parede de madeira, janelas com a paisagem passando, cortinas, lâmpada, piso)
 let msIconCache = {};
 const msMk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 function msMesa(g, x, base, w, h, c1, c2, ln) { const q = g.createLinearGradient(0, base - h, 0, base); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.strokeStyle = ln; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, base); g.lineTo(x + w * 0.08, base - h * 0.7); g.lineTo(x + w * 0.16, base - h); g.lineTo(x + w * 0.84, base - h); g.lineTo(x + w * 0.92, base - h * 0.7); g.lineTo(x + w, base); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,200,160,.3)'; g.fillRect(x + w * 0.16, base - h, w * 0.68, 4); }
@@ -11208,8 +11259,9 @@ function msChestIcon() {
   const c = document.createElement('canvas'); c.width = 120; c.height = 96; const g = c.getContext('2d'); g.translate(60, 90); g.scale(0.3, 0.3); chDrawChest(g, 'A', 0, 0); return (msChestImg = c.toDataURL());
 }
 
-let msOv = null, msTab = 'd', msRaf = 0, msTick = 0;
-function msFmtLeft(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d}d ${msPad(h)}h ${msPad(m)}m` : `${msPad(h)}:${msPad(m)}:${msPad(x)}`; }
+
+let msOv = null, msTab = 'r', msRaf = 0, msTick = 0, msFocus = null;
+const msFmtLeft = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d}d ${msPad(h)}h ${msPad(m)}m` : `${msPad(h)}:${msPad(m)}:${msPad(x)}`; };
 function msStyle() {
   if (document.getElementById('ms-css')) return;
   const s = document.createElement('style'); s.id = 'ms-css';
@@ -11217,105 +11269,81 @@ function msStyle() {
 #ms { position: absolute; inset: 0; z-index: 60; background: #1a0a04; overflow: hidden; opacity: 0; transition: opacity .35s; }
 #ms.on { opacity: 1; }
 #ms canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#ms .ms-plaque { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 38px 8px; font-size: 40px; color: #fff3c8; background: linear-gradient(#7a3a14, #4a2008); border: 4px solid #e8b030; border-radius: 12px; box-shadow: 0 5px 0 rgba(0,0,0,.5); text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+#ms .ms-plaque { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 38px 8px; font-size: 40px; color: #fff3c8; background: linear-gradient(#7a3a14, #4a2008); border: 4px solid #e8b030; border-radius: 12px; box-shadow: 0 5px 0 rgba(0,0,0,.5); text-shadow: 0 3px 0 rgba(0,0,0,.6); }
 #ms .ms-back { position: absolute; left: 18px; top: 14px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #5a2f00; background: linear-gradient(#ffd34d, #e0900f); box-shadow: 0 5px 0 #3b1d00; display: flex; align-items: center; justify-content: center; padding: 0; }
 #ms .ms-back svg { width: 34px; height: 34px; }
-#ms .ms-tabs { position: absolute; right: 24px; top: 20px; display: flex; gap: 10px; }
-#ms .ms-tab { height: 50px; padding: 0 20px; font-size: 24px; color: #fff3c8; background: linear-gradient(#6a3014, #3a1806); border: 4px solid #8a5a20; border-radius: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.5); }
+#ms .ms-tabs { position: absolute; left: 0; right: 0; top: 86px; display: flex; gap: 10px; justify-content: center; }
+#ms .ms-tab { position: relative; height: 46px; padding: 0 22px; font-size: 22px; color: #fff3c8; background: linear-gradient(#6a3014, #3a1806); border: 4px solid #8a5a20; border-radius: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.5); }
 #ms .ms-tab.on { color: #3a2204; background: linear-gradient(#ffd96a, #e0900f); border-color: #5a2f00; }
-#ms .ms-timer { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 22px; color: #ffe9a0; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
-#ms .ms-cards { position: absolute; left: 0; right: 0; top: 268px; height: 360px; }
-#ms .ms-card { position: absolute; top: 0; width: 340px; height: 350px; padding: 14px 18px 12px; box-sizing: border-box; background: linear-gradient(#fff4d6, #f0d9a2); color: #3a2204; border: 3px solid #8a5a20; border-radius: 14px; box-shadow: 0 8px 0 rgba(0,0,0,.45); text-align: center; animation: ms-in .5s cubic-bezier(.2,1.4,.4,1) both; -webkit-mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
-#ms .ms-card::before { content: ''; position: absolute; left: 14px; right: 14px; top: 44px; border-top: 3px dashed rgba(138,90,32,.55); }
-#ms .ms-kind { display: flex; justify-content: space-between; font-size: 18px; color: #b02030; letter-spacing: 1px; }
-#ms .ms-ic { height: 78px; margin-top: 22px; display: flex; align-items: center; justify-content: center; }
-#ms .ms-tx { font-size: 26px; line-height: 1.05; margin: 6px 4px 0; min-height: 56px; display: flex; align-items: center; justify-content: center; }
-#ms .ms-bar { position: relative; height: 26px; margin: 8px 6px 0; border-radius: 13px; background: #6a4a24; border: 3px solid #3a2204; overflow: hidden; }
-#ms .ms-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#7af08f, #22a845); transition: width .6s; }
-#ms .ms-bar b { position: absolute; inset: 0; font-size: 18px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.7); line-height: 20px; font-weight: normal; }
-#ms .ms-rw { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 8px; font-size: 24px; height: 36px; }
-#ms .ms-rw span { display: flex; align-items: center; gap: 4px; } #ms .ms-rw .ic, #ms .ms-rw img { width: 30px; height: 30px; }
-#ms .ms-btn { position: absolute; left: 18px; right: 18px; bottom: 12px; height: 52px; font-size: 26px; border-radius: 14px; border: 4px solid #5a2f00; box-shadow: 0 5px 0 #3b1d00; background: linear-gradient(#cbb98e, #a89468); color: #6a5a38; }
-#ms .ms-btn.go { background: linear-gradient(#ffd96a, #e0900f); color: #3a2204; animation: ms-pulse 1s ease-in-out infinite; }
-#ms .ms-btn.got { background: linear-gradient(#7af08f, #22a845); color: #fff; border-color: #0b4a1d; box-shadow: 0 5px 0 #063012; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
-#ms .ms-swap { position: absolute; right: 12px; top: 56px; font-size: 14px; height: 28px; padding: 0 10px; border-radius: 9px; border: 3px solid #3a2204; background: #e8c880; color: #3a2204; }
-#ms .ms-card.done { box-shadow: 0 0 26px rgba(255,210,70,.8), 0 8px 0 rgba(0,0,0,.45); }
-#ms.vF .ms-cards { top: 150px; } #ms.vF .ms-timer { top: 654px; }
-#ms.vF .ms-card { -webkit-mask: none; mask: none; }
-#ms.vF .ms-card { border: 4px solid #1a0a04; border-radius: 8px; color: #fff3c8; background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(0,0,0,.25) 78px 80px), linear-gradient(#b07a3e, #7a4a24); box-shadow: 0 8px 0 rgba(0,0,0,.5); transform-origin: 50% -26px; animation: ms-in .5s cubic-bezier(.2,1.4,.4,1) both, ms-sway 3.4s ease-in-out infinite; }
-#ms.vF .ms-card::before { left: 50px; right: 50px; top: -30px; height: 28px; border: 0; border-left: 4px solid #d8b070; border-right: 4px solid #d8b070; }
-#ms.vF .ms-kind { color: #ffe08a; text-shadow: 0 2px 0 rgba(0,0,0,.6); } #ms.vF .ms-tx { text-shadow: 0 2px 0 rgba(0,0,0,.7); } #ms.vF .ms-card.done { box-shadow: 0 0 28px rgba(255,210,70,.85), 0 8px 0 rgba(0,0,0,.5); }
-#ms.vF .ms-bar { border-color: #1a0a04; } #ms.vF .ms-rw { color: #fff3c8; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
-#ms .ms-card.cp { height: 238px; padding: 6px 14px 6px; }
-#ms .ms-card.cp .ms-ic { height: 38px; margin-top: 4px; } #ms .ms-card.cp .ms-ic svg { width: 36px; height: 36px; } #ms .ms-card.cp .ms-ic img { height: 38px; }
-#ms .ms-card.cp .ms-tx { font-size: 19px; min-height: 40px; margin: 2px 4px 0; } #ms .ms-card.cp .ms-bar { height: 20px; margin-top: 2px; } #ms .ms-card.cp .ms-bar b { font-size: 14px; line-height: 14px; }
-#ms .ms-card.cp .ms-rw { margin-top: 2px; font-size: 20px; height: 26px; } #ms .ms-card.cp .ms-rw .ic, #ms .ms-card.cp .ms-rw img { width: 24px; height: 24px; } #ms .ms-card.cp .ms-btn { height: 38px; font-size: 20px; bottom: 6px; border-width: 3px; } #ms .ms-card.cp .ms-kind { font-size: 14px; }
-#ms .ms-card.cp .ms-swap { top: 30px; right: 8px; height: 22px; font-size: 11px; padding: 0 8px; } #ms .ms-card.cp::before { display: none; }
-#ms.vF .ms-card.sp { width: 560px; height: 218px; padding: 0; display: flex; align-items: center; gap: 14px; color: #fff3c8; border: 5px solid #FFD700; border-radius: 16px; background: radial-gradient(circle at 18% 40%, rgba(255,215,0,.28), transparent 55%), linear-gradient(#4a2078, #2a0f48 70%); box-shadow: 0 0 22px rgba(255,215,0,.55), 0 9px 0 rgba(0,0,0,.5); padding: 30px 16px 8px 16px; box-sizing: border-box; }
-#ms.vF .ms-card.sp::before { left: 90px; right: 90px; top: -34px; height: 32px; }
-#ms .sp-ribbon { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); padding: 3px 22px; font-size: 21px; color: #3a2204; background: linear-gradient(#fff1a0, #FFD700 60%, #d99a00); border: 3px solid #7a4a00; border-radius: 14px; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
-#ms .sp-ic { position: relative; flex: 0 0 92px; display: flex; align-items: center; justify-content: center; } #ms .sp-ic svg { width: 84px; height: 84px; filter: drop-shadow(0 0 10px rgba(255,215,0,.8)); }
-#ms .sp-ic i { position: absolute; right: -2px; top: -12px; font-style: normal; font-size: 34px; color: #FFD700; text-shadow: 0 0 10px #ffd700, 0 3px 0 #5a3a00; }
-#ms .sp-mid { flex: 1 1 auto; min-width: 0; text-align: left; } #ms .sp-name { font-size: 30px; color: #FFD700; text-shadow: 0 3px 0 rgba(0,0,0,.6); line-height: 1; }
-#ms .sp-mid .ms-tx { justify-content: flex-start; text-align: left; font-size: 21px; min-height: 0; margin: 6px 0 0; text-shadow: 0 2px 0 rgba(0,0,0,.7); } #ms .sp-mid .ms-bar { margin: 8px 0 0; height: 24px; border-color: #1a0830; }
-#ms .sp-end { flex: 0 0 176px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; } #ms .sp-end .ms-rw { flex-wrap: wrap; margin: 0; height: auto; font-size: 22px; gap: 8px; } #ms .sp-end .ms-rw .bg { font-size: 15px; white-space: nowrap; } #ms .sp-end .ms-rw .bg img { height: 34px; width: auto; }
-#ms .sp-end .ms-btn { position: static; height: 44px; font-size: 18px; width: 100%; padding: 0; white-space: nowrap; }
-#ms.dd .ms-timer { top: 662px; font-size: 18px; }
-@keyframes ms-sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
-@keyframes ms-in { from { transform: translateY(70px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+#ms .ms-tab.wk { border-color: #ffd700; } #ms .ms-tab.mg { border-color: #ff7a3a; }
+#ms .ms-list { position: absolute; left: 90px; right: 90px; top: 144px; bottom: 56px; overflow-y: auto; padding: 8px 12px 24px; scrollbar-width: thin; }
+#ms .ms-timer { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 22px; color: #ffe9a0; text-shadow: 0 2px 0 rgba(0,0,0,.7); }
+#ms .mrow { position: relative; display: flex; align-items: center; gap: 14px; height: 78px; margin: 0 0 12px; padding: 0 14px; box-sizing: border-box; border: 4px solid #1a0a04; border-radius: 12px; color: #fff3c8; background: repeating-linear-gradient(90deg, transparent 0 78px, rgba(0,0,0,.22) 78px 80px), linear-gradient(#b07a3e, #7a4a24); box-shadow: 0 6px 0 rgba(0,0,0,.5); animation: ms-in .4s both; }
+#ms .mrow .ic { flex: 0 0 56px; display: flex; justify-content: center; } #ms .mrow .ic svg { width: 46px; height: 46px; } #ms .mrow .ic img { height: 56px; border-radius: 8px; }
+#ms .mrow .mid { flex: 1 1 auto; min-width: 0; } #ms .mrow .tx { font-size: 21px; line-height: 1.05; text-shadow: 0 2px 0 rgba(0,0,0,.7); } #ms .mrow .tg { font-size: 12px; color: #ffe08a; letter-spacing: 1px; }
+#ms .mbar { position: relative; height: 20px; margin-top: 5px; border-radius: 10px; background: #3a2208; border: 3px solid #1a0a04; overflow: hidden; } #ms .mbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#7af08f, #22a845); transition: width .6s; } #ms .mbar b { position: absolute; inset: 0; font-size: 13px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.7); line-height: 15px; font-weight: normal; }
+#ms .mrw { flex: 0 0 auto; display: flex; gap: 10px; align-items: center; font-size: 20px; text-shadow: 0 2px 0 rgba(0,0,0,.6); } #ms .mrw span { display: flex; align-items: center; gap: 4px; } #ms .mrw .ic2, #ms .mrw img { width: 28px; height: 28px; }
+#ms .mbt { flex: 0 0 150px; height: 46px; font-size: 15px; line-height: 1.05; border-radius: 12px; border: 4px solid #5a2f00; box-shadow: 0 4px 0 #3b1d00; background: linear-gradient(#cbb98e, #a89468); color: #6a5a38; padding: 0; }
+#ms .mbt.go { background: linear-gradient(#ffd96a, #e0900f); color: #3a2204; animation: ms-pulse 1s ease-in-out infinite; } #ms .mbt.got { background: linear-gradient(#7af08f, #22a845); color: #fff; border-color: #0b4a1d; box-shadow: 0 4px 0 #063012; }
+#ms .mrow.big { height: 112px; border-color: #FFD700; color: #fff3c8; background: radial-gradient(circle at 12% 40%, rgba(255,215,0,.3), transparent 55%), linear-gradient(#4a2078, #2a0f48 70%); box-shadow: 0 0 22px rgba(255,215,0,.55), 0 6px 0 rgba(0,0,0,.5); }
+#ms .mrow.big .tx { font-size: 26px; } #ms .mrow.big .ic svg { width: 66px; height: 66px; filter: drop-shadow(0 0 8px rgba(255,215,0,.8)); } #ms .mrow.big .ic img { height: 80px; } #ms .mrow.big .tg { color: #FFD700; font-size: 15px; } #ms .mrow.big .mbar { height: 24px; } #ms .mrow.big .mbt { height: 56px; font-size: 22px; flex-basis: 170px; }
+#ms .mrow.big .mrw { font-size: 24px; flex-wrap: wrap; max-width: 250px; justify-content: flex-end; }
+#ms .mrow.mg { border-color: #ff7a3a; background: radial-gradient(circle at 12% 40%, rgba(255,120,50,.28), transparent 55%), linear-gradient(#5a1a14, #2e0a08 70%); }
+#ms .mrow.done { box-shadow: 0 0 26px rgba(255,210,70,.85), 0 6px 0 rgba(0,0,0,.5); }
+#ms .mrow.fk { animation: ms-fk 1s ease-in-out 4; outline: 4px solid #fff; }
+#ms .mrow.cl { opacity: .55; }
+#ms .msh { font-size: 20px; color: #ffe08a; text-shadow: 0 2px 0 rgba(0,0,0,.8); margin: 4px 4px 8px; letter-spacing: 1px; }
+@keyframes ms-in { from { transform: translateY(40px) scale(.95); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ms-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-.ms-dot { position: absolute; right: -6px; top: -6px; min-width: 30px; height: 30px; border-radius: 15px; background: #e8203a; color: #fff; border: 3px solid #fff; font-size: 20px; line-height: 24px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.4); animation: ms-pulse 1s ease-in-out infinite; pointer-events: none; }
+@keyframes ms-fk { 0%, 100% { box-shadow: 0 0 10px #fff, 0 6px 0 rgba(0,0,0,.5); } 50% { box-shadow: 0 0 46px 10px #ffe066, 0 6px 0 rgba(0,0,0,.5); } }
+.ms-dot { position: absolute; right: -6px; top: -6px; min-width: 30px; height: 30px; border-radius: 15px; background: #e8203a; color: #fff; border: 3px solid #fff; font-size: 20px; line-height: 24px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.4); animation: ms-pulse 1s ease-in-out infinite; }
 `;
   document.head.appendChild(s);
+}
+const msRwHtml = (m) => `${m.coins ? `<span>${ICON.coin}${fmt(m.coins)}</span>` : ''}${m.imp ? `<span>${ICON.impulse}${fmt(m.imp)}</span>` : ''}${m.chest ? `<span><img alt="" src="${msChestIcon()}">${m.chest}</span>` : ''}${m.big ? `<span><img alt="" src="${msBigChestIcon()}">${m.big}</span>` : ''}`;
+const msToast = (m) => ('+' + [m.coins ? fmt(m.coins) + ' Coins' : '', m.imp ? fmt(m.imp) + ' Impulso' : '', m.chest ? m.chest + ' Baú Simples' : '', m.big ? m.big + ' Mega Baú' : ''].filter(Boolean).join(' · '));
+function msRowHtml(m, tag) {
+  const ok = m.prog >= m.goal, T = MS_TYPES[m.t], fv = T.show || fmt, pct = Math.round(100 * m.prog / m.goal);
+  return `<div class="ic">${msSvg(m.t, m.hero)}</div><div class="mid"><div class="tg d">${tag}</div><div class="tx d">${msText(m)}</div><div class="mbar"><i style="width:${pct}%"></i><b class="d">${fv(m.prog)}/${fv(m.goal)}</b></div></div>
+    <div class="mrw d">${msRwHtml(m)}</div><button class="mbt d ${m.claimed ? 'got' : ok ? 'go' : ''}" ${ok && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'COLETADO ✓' : ok ? 'COLETAR' : 'EM ANDAMENTO'}</button>`;
 }
 function msRender() {
   if (!msOv) return;
   const st = msEnsure(store.get()); if (st !== store.get()) store.update(() => st);
-  const daily = msTab === 'd', list = daily ? st.missions.daily : st.missions.weekly, xs = daily ? [70, 470, 870] : [70, 470, 870];
+  const M = st.missions, box = msOv.querySelector('.ms-list'), keep = box.scrollTop;
   msOv.querySelectorAll('.ms-tab').forEach((b) => b.classList.toggle('on', b.dataset.t === msTab));
-  const box = msOv.querySelector('.ms-cards'); box.innerHTML = '';
-  const rwHtml = (m) => `${m.coins ? `<span>${ICON.coin}${fmt(m.coins)}</span>` : ''}${m.imp ? `<span>${ICON.impulse}${fmt(m.imp)}</span>` : ''}${m.chest ? `<span><img alt="" src="${msChestIcon()}">${m.chest}</span>` : ''}${m.big ? `<span class="bg"><img alt="" src="${msBigChestIcon()}">${m.big} BAÚ GRANDE</span>` : ''}`;
-  const toastOf = (m) => `+${m.coins ? fmt(m.coins) + ' Coins' : ''}${m.imp ? ' +' + fmt(m.imp) + ' Impulso' : ''}${m.chest ? ' +' + m.chest + ' baú' : ''}${m.big ? ' +' + m.big + ' Baú Grande' : ''}`.trim();
-  const mk = (m, i, scope, x, y, cls, delay) => {
-    const d = document.createElement('div'), ok = m.prog >= m.goal, T = MS_TYPES[m.t], fv = T.show || fmt;
-    d.className = 'ms-card d ' + cls + (ok && !m.claimed ? ' done' : ''); d.style.left = x + 'px'; if (y != null) d.style.top = y + 'px'; d.style.animationDelay = `${delay}s, ${0.7 + delay * 3}s`; d.style.setProperty('--r', ['-2.5deg', '1deg', '2.5deg'][i] || '0deg');
-    const pct = Math.round(100 * m.prog / m.goal), bar = `<div class="ms-bar"><i style="width:${pct}%"></i><b>${fv(m.prog)}/${fv(m.goal)}</b></div>`;
-    const btn = `<button class="ms-btn d ${m.claimed ? 'got' : ok ? 'go' : ''}" ${ok && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'COLETADO ✓' : ok ? 'COLETAR' : 'EM ANDAMENTO'}</button>`;
-    if (scope === 's') d.innerHTML = `<div class="sp-ribbon d">★ MISSÃO ESPECIAL ★</div><div class="sp-ic">${msSvg(m.t, m.hero)}<i>★</i></div>
-      <div class="sp-mid"><div class="sp-name d">${m.n}</div><div class="ms-tx">${T.txt(m.goal, m.hero)}</div>${bar}</div><div class="sp-end"><div class="ms-rw">${rwHtml(m)}</div>${btn}</div>`;
-    else d.innerHTML = `<div class="ms-kind"><span>${m.n ? m.n.toUpperCase() : 'AVISO Nº ' + (i + 1)}</span><span>${daily ? 'DIÁRIA' : 'SEMANAL'}</span></div>
-      <div class="ms-ic">${msSvg(m.t, m.hero)}</div><div class="ms-tx">${T.txt(m.goal, m.hero)}</div>${bar}
-      <div class="ms-rw">${rwHtml(m)}</div>${btn}
-      ${daily && !st.missions.swapUsed && !m.claimed && !ok ? '<button class="ms-swap d">TROCAR</button>' : ''}`;
-    const go = d.querySelector('.ms-btn');
-    go.onclick = () => { if (go.disabled) return; sfx.item(0); store.update((s0) => msClaim(s0, scope, i)); renderLobby(); toast(toastOf(m)); msRender(); };
-    const sw = d.querySelector('.ms-swap'); if (sw) sw.onclick = () => { sfx.tap(); store.update((s0) => msSwap(s0, i)); msRender(); };
+  const L = msTab === 'r' ? M.rot.list : msTab === 'w' ? M.weekly.list : M.mega.list, sc = msTab;
+  const order = msTab === 'r' ? [...L.filter((m) => m.big2), ...L.filter((m) => !m.big2)] : L;
+  box.innerHTML = (msTab === 'w' ? '<div class="msh d">★ MISSÕES SEMANAIS — PRÊMIOS ALTOS ★</div>' : msTab === 'm' ? '<div class="msh d">🤖 MISSÕES DO MEGA ROBÔ — ZERAM A CADA 10 HORAS</div>' : '<div class="msh d">MISSÕES — NOVO LOTE A CADA 2H30 OU AO COLETAR TUDO</div>');
+  order.forEach((m, i) => {
+    const d = document.createElement('div'), ok = m.prog >= m.goal;
+    d.className = 'mrow ' + (m.big2 ? 'big ' : '') + (msTab === 'm' ? 'mg ' : '') + (ok && !m.claimed ? 'done ' : '') + (m.claimed ? 'cl' : ''); d.dataset.id = m.id; d.style.animationDelay = i * 0.05 + 's';
+    d.innerHTML = msRowHtml(m, m.n || 'MISSÃO'); const b = d.querySelector('.mbt');
+    b.onclick = () => { if (b.disabled) return; sfx.item(0); store.update((s0) => msClaim(s0, sc, m.id)); renderLobby(); toast(msToast(m)); msRender(); };
     box.appendChild(d);
-  };
-  if (daily) {
-    (st.missions.special || []).slice(0, 2).forEach((m, i) => mk(m, i, 's', 40 + i * 600, 26, 'sp', i * 0.1));
-    list.forEach((m, i) => mk(m, i, 'd', xs[i], 262, 'cp', 0.2 + i * 0.1));
-  } else list.forEach((m, i) => mk(m, i, 'w', xs[i], null, '', i * 0.1));
-  msOv.classList.toggle('dd', daily);
+  });
+  box.scrollTop = keep;
+  if (msFocus) { const e = box.querySelector(`[data-id="${msFocus}"]`); msFocus = null; if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('fk'); } }
   msTimer();
 }
 function msTimer() {
-  if (!msOv) return; const n = new Date(), nx = msTab === 'd' ? new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) : (() => { const x = msWeekStart(n); x.setDate(x.getDate() + 7); return x; })();
-  msOv.querySelector('.ms-timer').textContent = `${msTab === 'd' ? 'Missões do dia' : 'Missões da semana'} · renova em ${msFmtLeft(nx - n)}${msTab === 'd' && !store.get().missions.swapUsed ? ' · 1 troca disponível hoje' : msTab === 'd' ? ' · troca de hoje já usada' : ''}${msTab === 'd' ? ' · especiais não expiram' : ''}`;
+  if (!msOv) return; const now = Date.now(), M = store.get().missions; if (!M || M.v !== 2) return;
+  if (msEnsure(store.get(), now) !== store.get()) { store.update((s) => msEnsure(s)); msRender(); return; }
+  const left = msTab === 'r' ? M.rot.t0 + MS_ROT_MS - now : msTab === 'm' ? (M.mega.slot + 1) * MS_MEGA_MS - now : (() => { const x = msWeekStart(new Date(now)); x.setDate(x.getDate() + 7); return x - now; })();
+  msOv.querySelector('.ms-timer').textContent = `${msTab === 'r' ? 'Renova em' : msTab === 'm' ? 'Zera em' : 'Semana renova em'} ${msFmtLeft(left)}`;
 }
-function msOpen() {
-  if (msOv) return; msStyle(); msTab = 'd';
-  const root = document.querySelector('#orb-ov').parentElement, ov = document.createElement('div'); ov.id = 'ms'; ov.className = 'vF';
-  ov.innerHTML = `<canvas width="1280" height="720"></canvas><button class="ms-back" aria-label="Voltar">${ICON.back}</button><div class="ms-plaque d">MISSÕES</div><div class="ms-tabs"><button class="ms-tab d" data-t="d">DIÁRIAS</button><button class="ms-tab d" data-t="w">SEMANAIS</button></div><div class="ms-timer d"></div><div class="ms-cards"></div>`;
+function msOpen(focusId) {
+  if (msOv) return; msStyle(); msTab = 'r';
+  if (focusId) { const st = msEnsure(store.get()); if (st !== store.get()) store.update(() => st); const M = store.get().missions; msTab = M.weekly.list.some((x) => x.id === focusId) ? 'w' : M.mega.list.some((x) => x.id === focusId) ? 'm' : 'r'; msFocus = focusId; }
+  const root = document.querySelector('#orb-ov').parentElement, ov = document.createElement('div'); ov.id = 'ms';
+  ov.innerHTML = `<canvas width="1280" height="720"></canvas><button class="ms-back" aria-label="Voltar">${ICON.back}</button><div class="ms-plaque d">MISSÕES</div><div class="ms-tabs"><button class="ms-tab d" data-t="r">ROTATIVAS</button><button class="ms-tab wk d" data-t="w">SEMANAIS ★</button><button class="ms-tab mg d" data-t="m">MEGA ROBÔ</button></div><div class="ms-list"></div><div class="ms-timer d"></div>`;
   root.appendChild(ov); msOv = ov; void ov.offsetWidth; ov.classList.add('on');
   const g = ov.querySelector('canvas').getContext('2d'); let last = 0;
   const loop = (now) => { if (msOv !== ov) return; msRaf = requestAnimationFrame(loop); if (now - last < 30 || document.hidden) return; last = now; msBgDraw(g, now); };
-  msRaf = requestAnimationFrame(loop);
-  msTick = setInterval(msTimer, 1000);
+  msRaf = requestAnimationFrame(loop); msTick = setInterval(msTimer, 1000);
   ov.querySelector('.ms-back').onclick = () => { sfx.tap(); msClose(); };
-  ov.querySelectorAll('.ms-tab').forEach((b) => { b.onclick = () => { if (msTab === b.dataset.t) return; sfx.tap(); msTab = b.dataset.t; msRender(); }; });
-  sfx.unlock(); sfx.rumble && sfx.rumble(1.2);
-  msRender();
+  ov.querySelectorAll('.ms-tab').forEach((b) => { b.onclick = () => { if (msTab === b.dataset.t) return; sfx.tap(); msTab = b.dataset.t; ov.querySelector('.ms-list').scrollTop = 0; msRender(); }; });
+  sfx.unlock(); msRender();
 }
 function msClose() {
   const ov = msOv; if (!ov) return; msOv = null; cancelAnimationFrame(msRaf); clearInterval(msTick);
@@ -11515,15 +11543,32 @@ const ResBg = (() => {
       init: () => ({ d: dust(40, ['rgba(180,190,210,.35)'], 60, 4) }), dy(c, t, dt, s) { stepDust(c, s.d, dt, true); vign(c, .5); } },
   ];
 
+  // ---------- v266: fundo único estilo Brawl Stars — azul escuro vibrante limpo, com feixes de luz diagonais suaves ----------
+  const bsScene = (win) => ({
+    st(c) {
+      c.fillStyle = lg(c, 0, 0, 0, H, win ? [[0, '#0b2a8f'], [.55, '#1244c4'], [1, '#07196b']] : [[0, '#0a1a52'], [.55, '#0d2670'], [1, '#050f3a']]); c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(W / 2, H * .42, 40, W / 2, H * .5, H * 1.0); g.addColorStop(0, win ? 'rgba(70,150,255,.40)' : 'rgba(60,110,230,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = win ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.02)'; for (let i = -4; i < 14; i++) { c.beginPath(); c.moveTo(i * 120, 0); c.lineTo(i * 120 + 60, 0); c.lineTo(i * 120 - 280, H); c.lineTo(i * 120 - 340, H); c.closePath(); c.fill(); }   // listras diagonais fixas, quase invisíveis
+      const v = c.createRadialGradient(W / 2, H * .5, H * .45, W / 2, H * .5, H * .98); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,4,30,.55)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    },
+    init: () => ({ b: Array.from({ length: 7 }, (_, i) => ({ x: R(-200, W + 200), w: R(50, 130), sp: R(14, 34) * (i % 2 ? 1 : -1), a: R(.05, .11) })), sp: sparks(win ? 26 : 10, win ? 'rgba(170,215,255,.9)' : 'rgba(130,160,230,.6)') }),
+    dy(c, t, dt, s) {
+      c.globalCompositeOperation = 'lighter';
+      for (const b of s.b) { b.x += b.sp * dt; if (b.x > W + 300) b.x = -300; if (b.x < -300) b.x = W + 300; const g = c.createLinearGradient(b.x, 0, b.x - 360, H); g.addColorStop(0, `rgba(150,205,255,${b.a})`); g.addColorStop(.5, `rgba(120,180,255,${b.a * .8})`); g.addColorStop(1, 'rgba(120,180,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(b.x - b.w / 2, 0); c.lineTo(b.x + b.w / 2, 0); c.lineTo(b.x - 360 + b.w, H); c.lineTo(b.x - 360 - b.w, H); c.closePath(); c.fill(); }
+      c.globalCompositeOperation = 'source-over'; stepSparks(c, s.sp, dt, t);
+    },
+  });
+  const NEWW = [bsScene(true)], NEWL = [bsScene(false)];
+
   function frame(now) {
     if (!alive) return; if (cv.parentNode && cv.parentNode.hidden) { alive = false; raf = 0; return; } raf = requestAnimationFrame(frame);
     if (now - last < 30) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
     const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.drawImage(bgc, 0, 0); sc.dy(c, t, dt, S);
   }
   return {
-    count: { win: WIN.length, lose: LOSE.length },
+    count: { win: NEWW.length, lose: NEWL.length },
     start(canvas, win, idx) {
-      this.stop(); cv = canvas; cv.width = W; cv.height = H; const list = win ? WIN : LOSE; sc = list[((idx | 0) % list.length + list.length) % list.length];
+      this.stop(); cv = canvas; cv.width = W; cv.height = H; const list = win ? NEWW : NEWL; sc = list[((idx | 0) % list.length + list.length) % list.length];
       bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H; const q = bgc.getContext('2d'); sc.st(q); S = sc.init(); t0 = performance.now(); last = t0; alive = true; raf = requestAnimationFrame(frame);
     },
     stop() { alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
@@ -11854,6 +11899,9 @@ function renderLobby() {
   { const sb = $('#img-btn-shop'); if (sb && !sb.src) sb.src = A['btn-shop']; }
   if (shOv) { const b = shOv.querySelector('.sh-bal b'); if (b) b.textContent = fmt(s.nexos || 0); }
   renderOrb(); renderParty();
+  { const act = msActive(s).filter((x) => x.m.prog < x.m.goal), pn = $('#lb-ms'); if (pn) {
+      if (!act.length) pn.hidden = true; else { pn.hidden = false; msPi = ((msPi % act.length) + act.length) % act.length; const x = act[msPi], m = x.m;
+        $('.lm-ic', pn).innerHTML = msSvg(m.t, m.hero); $('b', pn).textContent = msText(m); const T = MS_TYPES[m.t], fv = T.show || fmt; $('.lm-bar i', pn).style.width = Math.round(100 * m.prog / m.goal) + '%'; $('.lm-bar u', pn).textContent = fv(m.prog) + '/' + fv(m.goal); pn.dataset.id = m.id; pn.querySelectorAll('.lm-a').forEach((b) => { b.hidden = act.length < 2; }); } } }
   { const bm = $('#btn-missions'); if (bm) { let dot = bm.querySelector('.ms-dot'); const has = msHasReward(s); if (has && !dot) { dot = document.createElement('i'); dot.className = 'ms-dot d'; dot.textContent = '!'; bm.appendChild(dot); } else if (!has && dot) dot.remove(); } }
 }
 
@@ -11909,6 +11957,7 @@ function openSettings() {
     <div id="lob-mus" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${MUS_LOBBY_NAMES.map((n, i) => `<button class="pill-btn d lm-b" data-i="${i + 1}" style="font-size:20px;padding:10px 4px">${n}</button>`).join('')}</div>
     <button id="mute-emo" class="pill-btn d" style="width:100%;margin-top:14px;font-size:24px;padding:10px 6px"></button>
     <button id="cam-opt" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px"></button>
+    <button id="chest-opt" class="pill-btn d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px"></button>
     <button id="hud-opt" class="pill-btn green d" style="width:100%;margin-top:10px;font-size:24px;padding:10px 6px">AJUSTAR BOTÕES (TAMANHO E POSIÇÃO)</button>
     <p class="hint">Katsun na partida: 3D ao vivo (gira livre, mais pesado), 3D em imagens (mais leve) ou o boneco 2D de antes. Vale a partir da próxima partida.</p>
     <p class="hint">Silenciado: você não vê os emotes dos outros jogadores e também não consegue mandar os seus.</p>
@@ -11944,6 +11993,9 @@ function openSettings() {
   { const cb = $('#cam-opt', w.el), on = () => { try { return localStorage.getItem('nexora_camz') === '1'; } catch (e) { return false; } };
     const paintC = () => { const o = on(); cb.textContent = 'CÂMERA: ' + (o ? 'ZOOBA (PERTO)' : 'PADRÃO'); cb.style.background = o ? 'linear-gradient(#5be07a,#22a845)' : 'linear-gradient(#9aa6c0,#5d6b8c)'; cb.style.color = '#fff'; };
     paintC(); cb.onclick = () => { sfx.tap(); try { localStorage.setItem('nexora_camz', on() ? '0' : '1'); } catch (e) { /* ok */ } paintC(); if (typeof fitStage === 'function') fitStage(); }; }
+  { const cb = $('#chest-opt', w.el), L = { ask: 'PERGUNTAR', all: 'TUDO DE UMA VEZ', one: 'UM POR UM' }, O = ['ask', 'all', 'one'];
+    const paintB = () => { const c = store.get().settings.chestMode || 'ask'; cb.textContent = 'ABRIR VÁRIOS BAÚS: ' + L[c]; cb.style.background = c === 'ask' ? 'linear-gradient(#9aa6c0,#5d6b8c)' : 'linear-gradient(#5be07a,#22a845)'; cb.style.color = '#fff'; };
+    paintB(); cb.onclick = () => { sfx.tap(); store.update((st) => ({ ...st, settings: { ...st.settings, chestMode: O[(O.indexOf(st.settings.chestMode || 'ask') + 1) % 3] } })); paintB(); }; }
   $('#hud-opt', w.el).onclick = () => { sfx.tap(); openHudEditor(); };
   $('#give-orbs', w.el).onclick = () => {
     store.update((st) => ({ ...st, orbs: { ...st.orbs, ready: st.orbs.ready + 50 } }));
@@ -12069,7 +12121,7 @@ function renderTrail() {
   const nodes = pts.slice(1).map(([x, y], k) => {
     const m = (k + 1) * TROPHIES.milestoneEvery;
     const cls = `${s.trophies >= m ? 'done' : ''} ${m === next ? 'next' : ''} ${k === n - 1 ? 'last' : ''}`;
-    return `<div class="tn ${cls}" style="left:${x}px;top:${y - 56}px"><div class="orbwrap"><img src="${chestWagon()}" alt="Baú"><span class="ck">✔</span></div><div class="num d">${ICON.trophy}${fmt(m)}</div><div class="rwd d">${k === n - 1 ? 'BAÚ FINAL' : '+1 BAÚ'}</div></div>`;
+    return `<div class="tn ${cls}" style="left:${x}px;top:${y - 56}px"><div class="orbwrap"><img src="${chestWagon()}" alt="Baú"><span class="ck">✔</span></div><div class="num d">${ICON.trophy}${fmt(m)}</div><div class="rwd d">${m % 500 === 0 ? '+2 MEGA BAÚS' : '+1 BAÚ'}</div></div>`;
   }).join('');
   $('#tr-world').style.width = W + 'px';
   $('#tr-world').innerHTML = `<svg id="tr-svg" width="${W}" height="${TR.h}" viewBox="0 0 ${W} ${TR.h}">
@@ -12184,6 +12236,7 @@ function heroesFx() {
 function renderHeroes() {
   heroesFx();
   const s = store.get();
+  const msHeroMk = {}; for (const x of msActive(s)) if (x.m.hero && x.m.prog < x.m.goal && !msHeroMk[x.m.hero]) msHeroMk[x.m.hero] = x.m.id;
   $('#cards').innerHTML = CARD_ORDER.map((id) => {
     const h = s.heroes[id], H = HEROES[id];
     const sel = s.selectedHero === id;
@@ -12199,10 +12252,10 @@ function renderHeroes() {
       <div class="hcx-plate"><div class="hcx-name" style="font-size:${Math.min(10, 30 / (H.name.length * 0.62))}cqw">${H.name.toUpperCase()}</div><div class="hcx-rar">${c.rot}</div></div>
       <div class="hcx-badge"><img alt="" src="${c.ic}"></div><div class="hcx-power"><small>PODER</small><strong>${h.level}</strong></div>
       <span class="lock d">${ICON.lock}</span>
-      <div class="tag d ${sel ? 'sel' : ''}">${sel ? '<span>✔ SELECIONADO</span>' : (h.unlocked ? '' : '<span>BLOQUEADO</span>')}</div></button>`;
+      <div class="tag d ${sel ? 'sel' : ''}">${sel ? '<span>✔ SELECIONADO</span>' : (h.unlocked ? '' : '<span>BLOQUEADO</span>')}</div>${msHeroMk[id] ? `<span class="mkx" data-mid="${msHeroMk[id]}" title="Missão ativa">🎯</span>` : ''}</button>`;
   }).join('');
   document.querySelectorAll('#cards .card').forEach((c) => {
-    c.onclick = () => { sfx.tap(); openHero(c.dataset.hero); };
+    c.onclick = (e) => { const mk = e.target.closest && e.target.closest('.mkx'); if (mk) { e.stopPropagation(); sfx.tap(); openMissions(mk.dataset.mid); return; } sfx.tap(); openHero(c.dataset.hero); };
   });
 
 }
@@ -12773,7 +12826,7 @@ function hostLost() {
 setInterval(() => {                                                   // o dono voltou ao lobby no meio da partida (a sala deixa de estar "playing")
   if (netMatch && netMatch.role === 'client' && game && !game.ended && Party.room && Party.room.state === 'lobby') hostLost();
 }, 500);
-function leaveGameToLobby() { stopIntroCards(); tutHide(); closeWheel('g', true); migrated = false; migrating = false; stopRes(); if (game) game.stop(); $('#g-result').hidden = true; if (netMatch) { const own = netMatch.role === 'host'; netStop(); Party.backToLobby(); if (own) { /* o dono já devolveu a sala ao lobby */ } } renderLobby(); show('lobby'); }
+function leaveGameToLobby() { stopIntroCards(); tutHide(); closeWheel('g', true); migrated = false; migrating = false; stopRes(); if (game) game.stop(); $('#g-result').hidden = true; if (netMatch) { const own = netMatch.role === 'host'; netStop(); Party.backToLobby(); if (own) { /* o dono já devolveu a sala ao lobby */ } } renderLobby(); show('lobby'); setTimeout(roadOpenPending, 900); }
 
 // fim da partida: Vitória (derrotou o Mega Robô) ou Derrota (todos caídos ao mesmo tempo)
 let lastTrophyGain = null;
@@ -12835,12 +12888,12 @@ function rsTick() {
   if (net) {
     const exp = left <= 0 && !res.pressed;
     bt.classList.toggle('off', exp); bt.classList.toggle('wait', res.pressed);
-    tt.textContent = res.pressed ? 'ESPERANDO…' : 'JOGAR DE NOVO'; tm.textContent = exp ? '' : Math.ceil(left) + 's';
+    tt.textContent = res.pressed ? 'ESPERANDO…' : 'JOGAR NOVAMENTE'; tm.textContent = exp ? '' : Math.ceil(left) + 's';
     const em = seats.map((s) => ({ s, st: rsState(s) })).filter((x) => x.st !== 0);
     const key = em.map((x) => x.s.id + x.st).join('|');
     if (key !== res.ek) { res.ek = key; $('#rs-emotes').innerHTML = em.map((x) => `<div class="em${x.st < 0 ? ' x' : ''}" style="background-image:url(${A['card-' + x.s.hero] || ''})">${x.st < 0 ? RS_SVG.x : RS_SVG.thumb}</div>`).join(''); }
     if (res.pressed && !res.done && (left <= 0 || seats.every((s) => rsState(s) !== 0))) rsGoAgain();
-  } else { tm.textContent = ''; tt.textContent = 'JOGAR DE NOVO'; }
+  } else { tm.textContent = ''; tt.textContent = 'JOGAR NOVAMENTE'; }
 }
 function rsGoAgain() {                                                 // quem apertou volta para a sala já PRONTO; o dono aperta COMEÇAR
   res.done = true; clearInterval(res.iv);
@@ -12848,13 +12901,20 @@ function rsGoAgain() {                                                 // quem a
   leaveGameToLobby();
   if (!owner) setTimeout(() => Party.setReady(true), 700); else toast('Todos que quiseram jogar de novo estão na sala. Aperte COMEÇAR PARTIDA.');
 }
+let msBefore = null;
+function rsMissions() {                                                 // barras das missões que andaram nesta partida (enchem em tempo real)
+  const box = $('#rs-ms'); if (!box) return; const L = msBefore ? msDiff(msBefore, store.get()).slice(0, 4) : [];
+  if (!L.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false; box.innerHTML = '<div class="t d">MISSÕES</div>' + L.map((x) => { const m = x.m, T = MS_TYPES[m.t], fv = T.show || fmt, ok = x.to >= m.goal; return `<div class="r${ok ? ' ok' : ''}"><div class="ic">${msSvg(m.t, m.hero)}</div><div class="mid"><div class="tx d">${msText(m)}</div><div class="mbar"><i style="width:${Math.round(100 * x.from / m.goal)}%"></i><b class="d">${fv(x.from)}/${fv(m.goal)}</b></div></div>${ok ? '<span class="ck d">✓</span>' : ''}</div>`; }).join('');
+  setTimeout(() => { const rs = box.querySelectorAll('.r'); L.forEach((x, i) => { const r = rs[i]; if (!r) return; const m = x.m, T = MS_TYPES[m.t], fv = T.show || fmt; r.querySelector('i').style.width = Math.round(100 * x.to / m.goal) + '%'; r.querySelector('b').textContent = fv(x.to) + '/' + fv(m.goal); }); }, 1300);
+}
 function onMatchEnd(win, stats, fwPlace) {
   if (win && !netMatch && selectedMode === 'mega') { const dd = megaDiff(); if (dd < 3) { megaUnlock(dd + 1); try { localStorage.setItem('nexora_mega_diff', String(dd + 1)); } catch (e) { /* ok */ } } }   // já deixa o próximo nível selecionado   // venceu o Mega Robô: libera a próxima dificuldade
   const before = store.get(), place = fwPlace > 0 ? fwPlace : win ? 1 : 10;                      // vitória = 1º lugar; derrota = 10º (regra do Documento Mestre: só se ganha no 1º ou se perde no 10º)
   const r = finishMatch(before, place);
   store.update(() => r.state);
   { const arr = (stats && stats.length) ? stats : []; let mi = netMatch ? arr.findIndex((x) => x.id && x.id === Online.id) : 0; if (mi < 0) mi = 0; const me = arr[mi] || {};   // missões: conta o que eu fiz na partida
-    store.update((s) => msApply(s, { place, win, hero: me.h || s.selectedHero, kills: me.kills || 0, dmg: me.dmg || 0, sup: me.sup || 0, circ: me.circ || 0, fw: fwPlace > 0, boxes: me.boxes || 0, secs: me.secs || 0 })); }
+    msBefore = store.get(); store.update((s) => msApply(s, { mode: netMatch ? (netMatch.match.mode === 'faroeste' ? 'faroeste' : 'mega') : selectedMode, diff: !netMatch && selectedMode === 'mega' ? megaDiff() : 0, place, win, hero: me.h || s.selectedHero, kills: me.kills || 0, dmg: me.dmg || 0, sup: me.sup || 0, circ: me.circ || 0, fw: fwPlace > 0, boxes: me.boxes || 0, secs: me.secs || 0 })); }
   const gained = r.state.trophies - before.trophies, gotOrb = r.state.orbs.ready > before.orbs.ready, gotBig = (r.state.orbs.bigReady || 0) > (before.orbs.bigReady || 0);
   lastTrophyGain = { before: before.trophies, after: r.state.trophies, gained };
   const shownWin = gained > 0 ? true : gained < 0 ? false : win;                                  // o nome da tela segue os troféus: ganhou troféu = VITÓRIA (em qualquer posição); só perdeu troféu = DERROTA
@@ -12873,7 +12933,7 @@ function onMatchEnd(win, stats, fwPlace) {
     sl.el.style.animation = 'none'; void sl.el.offsetWidth; sl.el.style.animation = '';                 // reinicia a entrada animada
     sl.card.classList.toggle('me', isMe); sl.card.innerHTML = rsCard(u, isMe, isBest(u)); rsFig(sl, u.h);
   });
-  rsConfetti(shownWin);
+  rsConfetti(shownWin); rsMissions();
   $('#rs-emotes').innerHTML = ''; const bt = $('#rs-again'); bt.classList.remove('off', 'wait');
   stopRes(); res = { t0: performance.now(), pressed: false, done: false, ek: '', iv: setInterval(rsTick, 250), hv: setInterval(() => RSL.forEach((sl) => { if (sl && !sl.el.hidden && sl.key === 'hugi') hgPlay(sl.hg); }), 6000) }; rsTick(); rsCount(900);
   sfx.boom && sfx.boom();
@@ -13243,16 +13303,34 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
 }
 
 // toque no baú do lobby: com 2 ou mais, pergunta se abre 1 ou vários (até 10) de uma vez
+function chooseOpenMode(n) {                                           // painel à direita da tela de abertura: bloqueia o toque no baú até escolher
+  return new Promise((res) => {
+    const root = document.querySelector('#orb-ov').parentElement, el = document.createElement('div'); el.id = 'oc-choice';
+    el.innerHTML = `<div class="oc-p"><div class="oc-t d">VOCÊ TEM ${n} BAÚS</div><button class="oc-b all d">ABRIR TUDO<br>DE UMA VEZ</button><button class="oc-b one d">ABRIR<br>UM POR UM</button><div class="oc-h">Dá para definir o padrão em Configurações.</div></div>`;
+    root.appendChild(el);
+    const fin = (v) => { sfx.tap(); el.remove(); res(v); };
+    el.querySelector('.all').onclick = () => fin('all'); el.querySelector('.one').onclick = () => fin('one');
+  });
+}
+async function openMany(kind, r) {
+  const m = Math.min(10, r), rk = kind === 'big' ? 'bigReady' : 'ready'; if (busy) return;
+  let c = (store.get().settings || {}).chestMode || 'ask'; if (c === 'ask') { busy = true; c = await chooseOpenMode(m); busy = false; }
+  if (c === 'all') return openOrbFlow(null, m, kind);
+  for (let i = 0; i < m; i++) { if ((store.get().orbs[rk] || 0) < 1) break; await openOrbFlow(null, 1, kind); }
+}
 function orbTap(kind = 'simple') {
   if (busy) return;
-  const r = store.get().orbs[kind === 'big' ? 'bigReady' : 'ready'] || 0, m = Math.min(10, r);
+  const r = store.get().orbs[kind === 'big' ? 'bigReady' : 'ready'] || 0;
   if (r < 2) return openOrbFlow(null, 1, kind);
-  sfx.tap();
-  const w = openModal(`<div style="text-align:center"><h2 class="d" style="margin:0 34px 6px 0;font-size:30px">VOCÊ TEM ${r} ${kind === 'big' ? 'BAÚS GRANDES' : 'BAÚS'}</h2><p class="hint" style="margin:0 0 14px">Abrir muitos de uma vez junta tudo numa tela só.</p>
-    <button class="pill-btn green d" id="op-1" style="width:100%;font-size:28px;padding:10px 6px">ABRIR 1</button>
-    <button class="pill-btn d" id="op-n" style="width:100%;margin-top:10px;font-size:28px;padding:10px 6px;background:linear-gradient(#ffd96a,#e0900f);color:#3a2204">ABRIR ${m}</button></div>`);
-  $('#op-1', w.el).onclick = () => { w.close(); openOrbFlow(null, 1, kind); };
-  $('#op-n', w.el).onclick = () => { w.close(); openOrbFlow(null, m, kind); };
+  sfx.tap(); openMany(kind, r);
+}
+// Estrada de Troféus: o baú do marco abre NA HORA, com a animação completa (500 em 500 = 2 Mega Baús, um depois do outro)
+async function roadOpenPending() {
+  if (busy || currentScreen !== 'lobby') return; const p = store.get().roadPend; if (!p || (!p.s && !p.b)) return;
+  store.update((st) => ({ ...st, roadPend: { s: 0, b: 0 } }));
+  toast('Recompensa da Estrada de Troféus!');
+  if (p.s > 0) { const n = Math.min(p.s, store.get().orbs.ready); if (n > 1) await openMany('simple', n); else if (n === 1) await openOrbFlow(null, 1, 'simple'); }
+  for (let i = 0; i < p.b; i++) { if ((store.get().orbs.bigReady || 0) < 1) break; await openOrbFlow(null, 1, 'big'); }
 }
 
 // ---------------------------------------------------------------- perfil
@@ -13328,7 +13406,8 @@ function openProfile() {
   show('profile');
 }
 
-function openMissions() { msOpen(); }
+let msPi = 0;
+function openMissions(id) { msOpen(id); }
 
 // ---------------------------------------------------------------- inicialização
 function wire() {
@@ -13387,7 +13466,7 @@ function wire() {
   });
   press('#rs-again', () => {
     if (!res || res.done) return;
-    if (!netMatch) { game.stop(); startMatch(); return; }
+    if (!netMatch) { const rp = store.get().roadPend; if (rp && (rp.s || rp.b)) { leaveGameToLobby(); return; } game.stop(); startMatch(); return; }   // baú da Estrada pendente: volta ao lobby e abre na hora
     if (res.pressed || performance.now() - res.t0 > RS_WAIT * 1000) return;
     res.pressed = true; Party.setAgain(1); rsTick();
   });
@@ -13404,6 +13483,7 @@ function wire() {
   const openHeroes = () => { focusHero = store.get().selectedHero; renderHeroes(); show('heroes'); };
   press('#btn-heroes', openHeroes); press('#hero-hit', openHeroes);   // tocar no herói do lobby também abre a seleção
   press('#btn-missions', openMissions);
+  { const pn = $('#lb-ms'); pn.querySelectorAll('.lm-a').forEach((b) => { b.onclick = () => { sfx.tap(); msPi += +b.dataset.d; renderLobby(); }; }); $('.lm-mid', pn).onclick = () => { sfx.tap(); openMissions(pn.dataset.id); }; }
   $('#btn-friends .fr-ic').innerHTML = ICON.people;
   press('#btn-friends', openFriends);
   Party.onChange = () => { try { syncRoomMode(); } catch (e) { /* ok */ } if (currentScreen === 'lobby') renderParty(); };
