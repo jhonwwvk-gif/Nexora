@@ -2465,6 +2465,7 @@ function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   if (drawHero) { items.push({ y: drawHero.y, draw: drawHero.draw }); for (const e of drawHero.extra || []) items.push({ y: e.y, draw: e.draw }); }
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
+  if (ar.over) ar.over(ctx, cam, vw, vh, t);
   if (ar.frameKey && ar.front) { const fr = arImg(ar.frameKey), q = ar.front; if (arReady(fr)) { if (ar.r3d) { const y0 = Math.max(q[1], cy0), y1 = Math.min(q[3], cy0 + ch0); if (y1 > y0 && cw0 > 0) ctx.drawImage(fr, cx0, y0, cw0, y1 - y0, cx0 - cam.x, y0 - cam.y, cw0, y1 - y0); } else { ctx.save(); ctx.beginPath(); ctx.rect(q[0] - cam.x, q[1] - cam.y, q[2] - q[0], q[3] - q[1]); ctx.clip(); ctx.drawImage(fr, -cam.x, -cam.y, ar.w, ar.h); ctx.restore(); } } }   // só a faixa de baixo vai por cima: ali o herói some atrás da montanha
 }
 // ---- arena3d.js
@@ -2585,15 +2586,17 @@ function a3Rock(ctx, w, h, R) {                                         // pedra
   ctx.fillStyle = a3lg(ctx, 0, 0, 0, h, [[0, 'rgba(255,230,190,.22)'], [0.5, 'rgba(255,230,190,0)'], [1, 'rgba(40,5,0,.3)']]); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill();
   for (let i = 0; i < 2; i++) { const sx = w * (0.22 + R() * 0.56), sy = h * (0.35 + R() * 0.4), r = 3 + R() * 2.4; ctx.fillStyle = '#f0724a'; ctx.beginPath(); ctx.moveTo(sx - r, sy + r * 0.5); ctx.lineTo(sx, sy - r); ctx.lineTo(sx + r, sy + r * 0.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = A3OUT; ctx.lineWidth = 1.2; ctx.stroke(); }
 }
-function a3Bush(ctx, w, h, R) {                                         // moita de capim seco: lâminas em leque, base escura → ponta clara
-  const cx = w / 2, base = h - 3, tones = [['#c98a1a', '#f1b42a'], ['#d99a22', '#ffd34a'], ['#b87a14', '#e8a825'], ['#e8b034', '#fff0a0']];
-  ctx.fillStyle = 'rgba(70,40,5,.28)'; ctx.beginPath(); ctx.ellipse(cx, base, w * 0.42, 4.5, 0, 0, 7); ctx.fill();
+const A3_BUSH_PURPLE = { tones: [['#3a1a8a', '#8a50ec'], ['#5428b8', '#c08aff'], ['#2a0f6a', '#7a3de0'], ['#7a3de0', '#e8b8ff']], line: 'rgba(25,8,70,.55)', shade: 'rgba(15,0,50,.45)', sh: 'rgba(10,0,40,.35)' };
+const A3_BUSH_GREEN = { tones: [['#2c6e28', '#58b843'], ['#3d9a38', '#8ee86a'], ['#27601f', '#4aa93a'], ['#4aa83e', '#c8f58a']], line: 'rgba(10,55,15,.55)', shade: 'rgba(5,45,5,.4)', sh: 'rgba(0,40,0,.3)' };
+function a3Bush(ctx, w, h, R, pal) {                                         // moita de capim seco: lâminas em leque, base escura → ponta clara
+  const cx = w / 2, base = h - 3, tones = pal ? pal.tones : [['#c98a1a', '#f1b42a'], ['#d99a22', '#ffd34a'], ['#b87a14', '#e8a825'], ['#e8b034', '#fff0a0']];
+  ctx.fillStyle = (pal ? pal.sh : 'rgba(70,40,5,.28)'); ctx.beginPath(); ctx.ellipse(cx, base, w * 0.42, 4.5, 0, 0, 7); ctx.fill();
   for (let i = 0; i < 26; i++) {
     const a = -Math.PI / 2 + (R() - 0.5) * 2.1, len = h * (0.55 + R() * 0.38), bx = cx + (R() - 0.5) * w * 0.5, tx = bx + Math.cos(a) * len, ty = base - Math.abs(Math.sin(a)) * len + 3, t = tones[(R() * 4) | 0], wd = 2.2 + R() * 2.2;
     ctx.fillStyle = a3lg(ctx, bx, base, tx, ty, [[0, t[0]], [1, t[1]]]); ctx.beginPath(); ctx.moveTo(bx - wd, base); ctx.quadraticCurveTo(bx + (tx - bx) * 0.3 - wd * 0.5, base - (base - ty) * 0.6, tx, ty); ctx.quadraticCurveTo(bx + (tx - bx) * 0.3 + wd * 0.9, base - (base - ty) * 0.5, bx + wd, base); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(110,60,5,.5)'; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.strokeStyle = (pal ? pal.line : 'rgba(110,60,5,.5)'); ctx.lineWidth = 0.9; ctx.stroke();
   }
-  ctx.fillStyle = a3lg(ctx, 0, base - 10, 0, base + 2, [[0, 'rgba(90,40,0,0)'], [1, 'rgba(90,40,0,.4)']]); ctx.fillRect(cx - w * 0.4, base - 10, w * 0.8, 12);
+  ctx.fillStyle = a3lg(ctx, 0, base - 10, 0, base + 2, [[0, pal ? 'rgba(0,0,0,0)' : 'rgba(90,40,0,0)'], [1, pal ? pal.shade : 'rgba(90,40,0,.4)']]); ctx.fillRect(cx - w * 0.4, base - 10, w * 0.8, 12);
 }
 function a3Atlas(ar) {
   const PS = ar.ps || 2, at = ar.atlas, cv = a3canvas(640, 544), ctx = cv.getContext('2d'), R = a3rng(7);
@@ -3581,6 +3584,21 @@ const CV_PROPS = [
   ['rock', 420, 52, 30], ['crate', 372, 24], ['rock', 235, 760, 26], ['crysS', 60, 520, 16], ['cart', 472, 250, 0],
 ];
 const CV_POSTS = [[-230, 880], [230, 880], [-545, 470], [545, 470], [-545, 880], [545, 880]];
+// ---- layout editável (editor-cristais.html): objetos em coordenadas absolutas do mundo. localStorage 'nexora_cc_layout' (vale com ?clayout); CC_BAKED = versão fixa no jogo
+const CC_BAKED = {"v":1,"props":[["crysB",990,1230,36,1,1,1],["crysB",990,1010,36,1,1,-1],["crysB",610,1230,36,1,-1,1],["crysB",610,1010,36,1,-1,-1],["crysS",1100,863.1,16,2,1,1],["crysS",1100,1376.9,16,2,1,-1],["crysS",500,863.1,16,2,-1,1],["crysS",500,1376.9,16,2,-1,-1],["crysS",920,1450,16,3,1,1],["crysS",920,790,16,3,1,-1],["crysS",680,1450,16,3,-1,1],["crysS",680,790,16,3,-1,-1],["rock",636.3,1721.7,34,4,1,1],["rock",596.9,517.9,34,4,1,-1],["rock",963.7,1721.7,34,4,-1,1],["rock",1010.7,517.4,34,4,-1,-1],["crate",900,1720,0,5,1,1],["crate",900,520,0,5,1,-1],["crate",700,1720,0,5,-1,1],["crate",700,520,0,5,-1,-1],["rock",1138.3,1611.5,34,6,1,1],["rock",1138.3,628.5,34,6,1,-1],["rock",461.7,1611.5,34,6,-1,1],["rock",461.7,628.5,34,6,-1,-1],["crate",1145,1525,0,7,1,1],["crate",1145,715,0,7,1,-1],["crate",455,1525,0,7,-1,1],["crate",455,715,0,7,-1,-1],["crate",1230,1590,0,8,1,1],["crate",1230,650,0,8,1,-1],["crate",370,1590,0,8,-1,1],["crate",370,650,0,8,-1,-1],["rock",1220,1172,30,9,1,1],["rock",1220,1068,30,9,1,-1],["rock",380,1172,30,9,-1,1],["rock",380,1068,30,9,-1,-1],["crate",1172,1144,0,10,1,1],["crate",1172,1096,0,10,1,-1],["crate",428,1144,0,10,-1,1],["crate",428,1096,0,10,-1,-1],["rock",1035,1880,26,11,1,1],["rock",1035,360,26,11,1,-1],["rock",565,1880,26,11,-1,1],["rock",565,360,26,11,-1,-1],["crysS",880.7,1657.3,16,12,1,1],["crysS",880.7,582.7,16,12,1,-1],["crysS",719.3,1657.3,16,12,-1,1],["crysS",719.3,582.7,16,12,-1,-1],["cart",1272,1370,0,13,1,1],["cart",1272,870,0,13,1,-1],["cart",328,1370,0,13,-1,1],["cart",328,870,0,13,-1,-1],["post",570,1996,10,14,1,1],["post",570,244,10,14,1,-1],["post",1030,1996,10,15,1,1],["post",1030,244,10,15,1,-1],["post",255,1586,10,16,1,1],["post",255,654,10,16,1,-1],["post",1345,1586,10,17,1,1],["post",1345,654,10,17,1,-1],["post",255,1996,10,18,1,1],["post",255,244,10,18,1,-1],["post",1345,1996,10,19,1,1],["post",1345,244,10,19,1,-1],["crysB",1059.6,1008.2,36,24,1,1],["crysB",539.3,1229.2,36,25,1,1],["crysB",612.2,699,36,32,1,1],["crysB",987.8,699,36,32,-1,1],["crysB",681.8,696.9,36,33,1,1],["crysB",918.2,696.9,36,33,-1,1],["crysB",1052.2,1540.7,36,34,1,1],["crysB",547.8,1540.7,36,34,-1,1],["crysB",982.9,1539.1,36,35,1,1],["crysB",617.1,1539.1,36,35,-1,1],["crysB",1060.9,1230.8,36,36,1,1],["crysB",541.2,1011.4,36,37,1,1]],"bush":[[394.4,312.6,112,270,20,1,1],[386.5,1673,112,270,21,1,1],[1100.7,304.2,112,270,22,1,1],[1104.9,1665.1,112,270,23,1,1]],"walls":[[678.4,1357.1,120,36,26,1,1],[799.1,1358.1,120,36,27,1,1],[799.6,869.2,120,36,28,1,1],[680.4,869.2,120,36,28,-1,1],[922.2,1357.3,120,36,39,1,1],[557.8,1357.3,120,36,39,-1,1],[919.2,868.1,120,36,39,1,-1],[560.4,870,120,36,39,-1,-1]]};
+function cvDefaultLayout() {
+  const props = [], q = (a, b) => (a === 0 ? [1] : [1, -1]).flatMap((sx) => (b === 0 ? [1] : [1, -1]).map((sy) => [sx, sy]));
+  CV_PROPS.forEach(([k, dx, dy, rad], g) => { for (const [sx, sy] of q(dx, dy)) props.push([k, Math.round(CV.CX + sx * dx), Math.round(CV.CY + sy * dy), rad || 0, g, sx, sy]); });
+  CV_POSTS.forEach(([dx, dy], i) => { for (const sy of [1, -1]) props.push(['post', CV.CX + dx, CV.CY + sy * dy - sy * 4, 10, 100 + i, 1, sy]); });
+  return { props, bush: CV_BUSH.map((b) => b.slice()), walls: [] };
+}
+function cvLayoutGet() {
+  let L = null; try { if (location.search.indexOf('clayout') >= 0) L = JSON.parse(localStorage.getItem('nexora_cc_layout') || 'null'); } catch (e) { /* ok */ }
+  if (!L) L = CC_BAKED;
+  const num = (a, n) => Array.isArray(a) && a.every((e) => Array.isArray(e) && e.length >= n && e.slice(1, n).every((v) => typeof v === 'number' && isFinite(v)));
+  if (L && num(L.props, 4) && num(L.bush || [], 4) && num(L.walls || [], 4)) return { props: L.props.filter((p) => ['crysB', 'crysS', 'rock', 'crate', 'cart', 'post'].includes(p[0])), bush: L.bush || [], walls: L.walls || [] };
+  return cvDefaultLayout();
+}
 function cvAtlas() {
   const A = {}, c = document.createElement('canvas'); c.width = 1024; c.height = 280; const x = c.getContext('2d'); let ox = 0;
   const put = (k, w, h, fn) => { A[k] = [ox, 0, w, h]; x.save(); x.translate(ox, 0); fn(x, w, h); x.restore(); ox += w + 6; };
@@ -3671,7 +3689,14 @@ function cvBoulder(g, x, y, r, rr, tone) {
   g.closePath(); g.fill(); g.strokeStyle = 'rgba(14,6,34,.7)'; g.lineWidth = 2; g.stroke();
   g.strokeStyle = 'rgba(190,175,255,.22)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r * .8, 3.4, 4.7); g.stroke();
 }
-function cvBuild() {
+function cvWallArt(g, x, y, w, h) {                                 // muro de rocha roxa (bloco): topo claro, face escura, cristais
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 5, y + h - 4, w, 12);
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#8a7ed0'); gr.addColorStop(.3, '#5a4d98'); gr.addColorStop(1, '#2c2458'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(x, y, w, Math.min(10, h / 3)); g.strokeStyle = '#1c1540'; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+  g.strokeStyle = 'rgba(15,8,40,.5)'; g.lineWidth = 1.6; const n = Math.max(1, Math.round(Math.max(w, h) / 46)); for (let i = 1; i < n; i++) { g.beginPath(); if (w >= h) { g.moveTo(x + w * i / n, y); g.lineTo(x + w * i / n, y + h); } else { g.moveTo(x, y + h * i / n); g.lineTo(x + w, y + h * i / n); } g.stroke(); }
+  g.fillStyle = '#b57cff'; for (let i = 0; i < Math.max(2, n); i++) { const cx = w >= h ? x + w * (i + .5) / n : x + w / 2, cy = w >= h ? y + h / 2 : y + h * (i + .5) / n; g.beginPath(); g.moveTo(cx - 4, cy + 5); g.lineTo(cx, cy - 7); g.lineTo(cx + 4, cy + 5); g.closePath(); g.fill(); }
+}
+function cvBuild(walls) {
   const rr = cvRng(2024), bg = document.createElement('canvas'); bg.width = CV.W; bg.height = CV.H; const g = bg.getContext('2d');
   g.fillStyle = '#0b0714'; g.fillRect(0, 0, CV.W, CV.H);
   const { P, N } = cvPoly();
@@ -3710,8 +3735,14 @@ function cvBuild() {
   }
   // poço central: brilho no chão + aro de pedra
   g.globalCompositeOperation = 'lighter'; let wg = g.createRadialGradient(CV.CX, CV.CY, 20, CV.CX, CV.CY, 330); wg.addColorStop(0, 'rgba(170,90,255,.5)'); wg.addColorStop(.4, 'rgba(120,50,230,.2)'); wg.addColorStop(1, 'rgba(90,30,200,0)'); g.fillStyle = wg; g.fillRect(CV.CX - 340, CV.CY - 340, 680, 680); g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; cvBoulder(g, CV.CX + Math.cos(a) * 66, CV.CY + Math.sin(a) * 58, 17, rr, .5); }
-  let pit = g.createRadialGradient(CV.CX, CV.CY - 4, 4, CV.CX, CV.CY, 54); pit.addColorStop(0, '#f1d8ff'); pit.addColorStop(.35, '#a355ff'); pit.addColorStop(1, '#2b0c66'); g.fillStyle = pit; g.beginPath(); g.ellipse(CV.CX, CV.CY, 54, 47, 0, 0, 7); g.fill();
+  { const cx = CV.CX, cy = CV.CY;                                   // poço visto de cima (90°): anéis planos no chão, sem pedras empilhadas
+    g.fillStyle = 'rgba(6,2,20,.45)'; g.beginPath(); g.arc(cx, cy, 80, 0, 7); g.fill();                                  // sombra de contato
+    let rg = g.createRadialGradient(cx, cy, 50, cx, cy, 74); rg.addColorStop(0, '#3a2f78'); rg.addColorStop(.6, '#6a5cb4'); rg.addColorStop(1, '#2a2160'); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 74, 0, 7); g.fill();   // aro de pedra rente ao chão
+    g.strokeStyle = '#1c1540'; g.lineWidth = 2.5; g.stroke();
+    g.strokeStyle = 'rgba(15,8,40,.65)'; g.lineWidth = 1.5; for (let i = 0; i < 20; i++) { const an = i / 20 * 6.283; g.beginPath(); g.moveTo(cx + Math.cos(an) * 56, cy + Math.sin(an) * 56); g.lineTo(cx + Math.cos(an) * 74, cy + Math.sin(an) * 74); g.stroke(); }   // juntas das lajes
+    g.strokeStyle = 'rgba(190,150,255,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 72, 0, 7); g.stroke();
+    let pit = g.createRadialGradient(cx, cy, 4, cx, cy, 56); pit.addColorStop(0, '#f1d8ff'); pit.addColorStop(.35, '#a355ff'); pit.addColorStop(1, '#2b0c66'); g.fillStyle = pit; g.beginPath(); g.arc(cx, cy, 56, 0, 7); g.fill();
+    g.strokeStyle = '#150a38'; g.lineWidth = 3; g.stroke(); }
   g.restore();
   // 3) sombra interna da parede + pedras da borda (cobrem a emenda, ficam por fora da área jogável)
   g.save(); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
@@ -3722,9 +3753,26 @@ function cvBuild() {
   for (let i = 0; i < P.length; i += 5) { if (rr() < .5) continue; const [x, y] = P[i], n = N[i], sc = .3 + rr() * .5, d = 36 + 128 * sc * .62 + rr() * 14, cx = x + n[0] * d, cy = y + n[1] * d; if (cvInside(cx, cy)) continue;
     const th = Math.atan2(-n[0], n[1]) + (rr() - .5) * .7; g.save(); g.translate(cx, cy); g.rotate(th); g.scale(sc, sc); g.drawImage(wc.canvas, wc.atlas.crysB[0], 0, wc.atlas.crysB[2], wc.atlas.crysB[3], -52, -64, 104, 128); g.restore(); }
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < P.length; i += 7) { const [x, y] = P[i], n = N[i]; const gg = g.createRadialGradient(x + n[0] * 60, y + n[1] * 60, 0, x + n[0] * 60, y + n[1] * 60, 90); gg.addColorStop(0, 'rgba(150,70,255,.10)'); gg.addColorStop(1, 'rgba(150,70,255,0)'); g.fillStyle = gg; g.fillRect(x + n[0] * 60 - 90, y + n[1] * 60 - 90, 180, 180); } g.globalCompositeOperation = 'source-over';
+  for (const [x, y, w, h] of walls || []) cvWallArt(g, x, y, w, h);
   // 5) vinheta geral
   const vg = g.createRadialGradient(CV.CX, CV.CY, 300, CV.CX, CV.CY, 1200); vg.addColorStop(0, 'rgba(5,2,14,0)'); vg.addColorStop(1, 'rgba(5,2,14,.55)'); g.fillStyle = vg; g.fillRect(0, 0, CV.W, CV.H);
   return bg;
+}
+const CV_BUSH = [[262, 760, 112, 270], [262, 1190, 112, 270], [1226, 760, 112, 270], [1226, 1190, 112, 270]];   // faixas de vegetação roxa (emboscada) nas laterais
+function cvBushImg(w, h, seed) {                                    // moita subterrânea luminescente: MESMA arte do Faroeste (a3Bush), paleta roxa; pré-renderizada
+  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'), r = cvRng(seed); g.scale(2, 2);
+  let bm = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, Math.max(w, h) * .62); bm.addColorStop(0, 'rgba(40,12,90,.6)'); bm.addColorStop(1, 'rgba(40,12,90,0)'); g.fillStyle = bm; g.fillRect(0, 0, w, h);
+  const cl = [], S = 46; for (let i = 0; i < w * h / 520; i++) cl.push([S / 2 + r() * (w - S), S + r() * (h - S)]); cl.sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of cl) { g.save(); g.translate(x - S / 2, y - S); a3Bush(g, S, S, r, A3_BUSH_PURPLE); g.restore(); }
+  for (let i = 0; i < 16; i++) { const x = 10 + r() * (w - 20), y = 30 + r() * (h - 40), hh = 12 + r() * 16;       // cristais baixos
+    g.fillStyle = '#b57cff'; g.strokeStyle = '#3a0f8c'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x - 2, y - hh * .7); g.lineTo(x, y - hh); g.lineTo(x + 3, y - hh * .6); g.lineTo(x + 4, y); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 1, y - hh * .8, 1.4, hh * .6); }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const x = r() * w, y = 20 + r() * (h - 20), gg = g.createRadialGradient(x, y, 0, x, y, 16); gg.addColorStop(0, 'rgba(200,120,255,.45)'); gg.addColorStop(1, 'rgba(160,60,255,0)'); g.fillStyle = gg; g.fillRect(x - 16, y - 16, 32, 32); }
+  g.globalCompositeOperation = 'destination-in';                    // máscara orgânica: bordas irregulares e esfumadas (nada de retângulo)
+  const mk = document.createElement('canvas'); mk.width = w * 2; mk.height = h * 2; const m = mk.getContext('2d'); m.scale(2, 2);
+  for (let i = 0; i < 34; i++) { const t = i / 33, y = 28 + t * (h - 56) + (r() - .5) * 20, x = w / 2 + Math.sin(t * 7 + seed) * w * .12 + (r() - .5) * w * .3, rad = 30 + r() * 26, gg = m.createRadialGradient(x, y, rad * .25, x, y, rad); gg.addColorStop(0, 'rgba(0,0,0,1)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gg; m.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mk, 0, 0); g.globalCompositeOperation = 'source-over';
+  return c;
 }
 const CV_CACHE = {};                                                // chão/atlas pré-renderizados ficam em cache (a tela de busca de partida já os prepara)
 function createCaverna() {
@@ -3732,24 +3780,37 @@ function createCaverna() {
   const grid = { w: CV.W, h: CV.H, cell: AR_CELL, cols, rows, solid: new Uint8Array(cols * rows), bush: new Uint8Array(cols * rows), base: new Uint8Array(cols * rows), water: new Uint8Array(cols * rows) };
   const circle = (arr, x, y, r) => { for (let j = Math.floor((y - r) / AR_CELL); j <= Math.floor((y + r) / AR_CELL); j++) for (let i = Math.floor((x - r) / AR_CELL); i <= Math.floor((x + r) / AR_CELL); i++) { if (i < 0 || j < 0 || i >= cols || j >= rows) continue; const dx = i * AR_CELL + 2.5 - x, dy = j * AR_CELL + 2.5 - y; if (dx * dx + dy * dy <= r * r) arr[j * cols + i] = 1; } };
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (!cvInside(i * AR_CELL + 2.5, j * AR_CELL + 2.5)) grid.base[j * cols + i] = 1;
+  const LAY = cvLayoutGet();
+  for (const [bx, by, bw, bh] of LAY.bush) for (let j = Math.floor(by / AR_CELL); j < Math.ceil((by + bh) / AR_CELL); j++) for (let i = Math.floor(bx / AR_CELL); i < Math.ceil((bx + bw) / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.bush[j * cols + i] = 1;   // esconde quem entra
   circle(grid.water, CV.CX, CV.CY, CV.WELL_R);                                  // poço: bloqueia quem anda, tiro passa
   const At = CV_CACHE.at || (CV_CACHE.at = cvAtlas()), solidProps = [], Tm = []; for (let r = 0; r < NR; r++) Tm.push(new Array(NC).fill('.'));
-  const quad = (a, b) => (a === 0 ? [1] : [1, -1]).flatMap((sx) => (b === 0 ? [1] : [1, -1]).map((sy) => [sx, sy]));
-  for (const [k, dx, dy, rad] of CV_PROPS) for (const [sx, sy] of quad(dx, dy)) {
-    const x = CV.CX + sx * dx, y = CV.CY + sy * dy;
-    if (k === 'crate') { const c = Math.floor(x / T), r = Math.floor(y / T); if (Tm[r][c] === '.') Tm[r][c] = 'c'; continue; }
+  for (const [k, x, y, rad] of LAY.props) {
+    if (k === 'crate') { const c = Math.floor(x / T), r = Math.floor(y / T); if (Tm[r] && Tm[r][c] === '.') Tm[r][c] = 'c'; continue; }
     if (k === 'cart') { for (let ox = -34; ox <= 34; ox += 5) circle(grid.base, x + ox, y - 6, 13); solidProps.push({ k, s: k, x, y: y + 22 }); continue; }
-    circle(grid.base, x, y - (k === 'rock' ? 10 : k === 'crysB' ? 8 : 4), rad); solidProps.push({ k, s: k, x, y });
+    if (k === 'post') { if (!cvInside(x, y)) continue; circle(grid.base, x, y - 4, 10); solidProps.push({ k: 'post', s: 'post', x, y, post: 1 }); continue; }
+    circle(grid.base, x, y - (k === 'rock' ? 10 : k === 'crysB' ? 8 : 4), rad || 20); solidProps.push({ k, s: k, x, y });
   }
-  for (const [dx, dy] of CV_POSTS) for (const sy of [1, -1]) { const x = CV.CX + dx, y = CV.CY + sy * (dy - 0) - sy * 4; if (!cvInside(x, y)) continue; circle(grid.base, x, y - 4, 10); solidProps.push({ k: 'post', s: 'post', x, y, post: 1 }); }
+  for (const [wx, wy, ww, wh] of LAY.walls) for (let j = Math.floor(wy / AR_CELL); j <= Math.floor((wy + wh) / AR_CELL); j++) for (let i = Math.floor(wx / AR_CELL); i <= Math.floor((wx + ww) / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.base[j * cols + i] = 1;
   solidProps.sort((a, b) => a.y - b.y);
   for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) arFill(grid, Tm, c, r);
   const pc = document.createElement('canvas'); pc.width = At.canvas.width; pc.height = At.canvas.height; pc.getContext('2d').drawImage(At.canvas, 0, 0);
-  arImgs['cc-floor'] = CV_CACHE.floor || (CV_CACHE.floor = cvBuild()); arImgs['cc-props'] = pc;
+  { const wk = JSON.stringify(LAY.walls); if (CV_CACHE.wk !== wk) { CV_CACHE.wk = wk; CV_CACHE.floor = null; } }
+  arImgs['cc-floor'] = CV_CACHE.floor || (CV_CACHE.floor = cvBuild(LAY.walls)); arImgs['cc-props'] = pc;
   const sp = []; for (const sy of [1, -1]) for (const ox of [-150, 0, 150]) sp.push([CV.CX + ox, CV.CY + sy * 757 + (ox ? -sy * 28 : 0)]);
   const posts = solidProps.filter((p) => p.post);
   const ar = { fw: true, cv: true, N: NC, T: Tm, S: [], grid, w: CV.W, h: CV.H, spawns: sp, tile: T, boxes: [], rubble: {}, solidProps, grass: [], atlas: At.atlas, ps: 1, cols: NC, rows: NR, bgKey: 'cc-floor', prKey: 'cc-props', r3d: true, well: [CV.CX, CV.CY] };
   ar.tspr = null;
+  ar.over = (ctx, cam, vw, vh, t) => {                                    // moitas por cima de tudo; ficam transparentes quando o jogador chega perto
+    const bk = JSON.stringify(LAY.bush); if (CV_CACHE.bk !== bk) { CV_CACHE.bk = bk; CV_CACHE.bush = null; }
+    const imgs = CV_CACHE.bush || (CV_CACHE.bush = LAY.bush.map((b, i) => cvBushImg(b[2], b[3], 90 + i * 13)));
+    LAY.bush.forEach(([x, y, w, h], i) => {
+      const sx = x - cam.x, sy = y - cam.y; if (sx > vw || sx + w < 0 || sy > vh || sy + h < 0) return;
+      const dx = Math.max(x - ar.px, 0, ar.px - (x + w)), dy = Math.max(y - ar.py, 0, ar.py - (y + h)), d = Math.hypot(dx, dy), a = Math.max(0.3, Math.min(0.94, 0.3 + (d - 20) / 150 * 0.64));
+      ctx.globalAlpha = a; ctx.drawImage(imgs[i], sx, sy + Math.sin(t * 1.3 + i) * 1.2, w, h);
+      ctx.globalAlpha = a * (0.16 + 0.1 * Math.sin(t * 2 + i * 2)); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(imgs[i], sx, sy, w, h); ctx.globalCompositeOperation = 'source-over';
+    }); ctx.globalAlpha = 1;
+  };
+  ar.px = -9999; ar.py = -9999;
   ar.fx = (ctx, cam, vw, vh, t) => {                                      // luz viva: lanternas + pulso do poço (ar.pulse 0..1 vem do jogo)
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const p of posts) { const x = p.x - cam.x, y = p.y - 100 - cam.y; if (x < -90 || x > vw + 90 || y < -90 || y > vh + 90) continue; const fl = 1 + Math.sin(t * 7 + p.x) * .05, gg = ctx.createRadialGradient(x, y, 2, x, y, 70 * fl); gg.addColorStop(0, 'rgba(255,190,90,.55)'); gg.addColorStop(1, 'rgba(255,150,40,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 80, y - 80, 160, 160); }
@@ -3774,6 +3835,16 @@ const NB_STONES = [[316, 410, 366, 438], [661, 410, 711, 438], [284, 952, 342, 9
 const NB_FIELD = { top: 238, bot: 1222, xl: (y) => 222 - 0.0602 * (y - 270) - 4, xr: (y) => 800 + 0.058 * (y - 270) + 4 };
 const NB_POCKET = { T: { x0: 412, x1: 616, y0: 148, y1: 238 }, B: { x0: 402, x1: 626, y0: 1222, y1: 1296 } };   // dentro das redes: só a bola entra
 const NB_CACHE = {};
+// ---- layout editável (editor-nexobol.html): coordenadas da IMAGEM 1024x1536. Salvo em localStorage 'nexora_nb_layout' (vale com ?nlayout na URL); NB_BAKED = versão fixa dentro do jogo
+const NB_BAKED = {"v":1,"crates":[[281,403,314,447,1,1,1],[712,403,744,447,1,-1,1],[261,548,291,591,2,1,1],[733,548,764,591,2,-1,1],[240,793,276,844,3,1,1],[750,793,785,844,3,-1,1],[246,941,283,992,4,1,1],[741,941,779,992,4,-1,1]],"stones":[[316,410,366,438,5,1,1],[284,952,342,988,5,-1,1],[661,410,711,438,6,1,1],[684,952,741,988,6,-1,1],[277.9,650,327.9,678,15,1,1],[697.1,650,747.1,678,15,-1,1],[277.9,716,327.9,744,15,1,-1],[697.1,716,747.1,744,15,-1,-1]],"walls":[[553.6,1003.2,633.6,1033.2,11,1,1],[391.4,1003.2,471.4,1033.2,11,-1,1],[553.6,360.8,633.6,390.8,11,1,-1],[391.4,360.8,471.4,390.8,11,-1,-1],[435.3,1097.9,515.3,1127.9,12,1,1],[509.7,1097.9,589.7,1127.9,12,-1,1],[435.3,266.1,515.3,296.1,12,1,-1],[509.7,266.1,589.7,296.1,12,-1,-1],[596.9,811.6,676.9,841.6,14,1,1],[348.1,811.6,428.1,841.6,14,-1,1],[596.9,552.4,676.9,582.4,14,1,-1],[348.1,552.4,428.1,582.4,14,-1,-1]],"bush":[[362.9,785.8,76,1,16,1,1],[662.1,785.8,76,1,16,-1,1],[362.9,608.2,76,1,16,1,-1],[662.1,608.2,76,1,16,-1,-1],[407.2,788.3,76,1,17,1,1],[617.8,788.3,76,1,17,-1,1],[407.2,605.7,76,1,17,1,-1],[617.8,605.7,76,1,17,-1,-1]]};
+const NB_DEF = { crates: NB_CRATES, stones: NB_STONES, walls: [], bush: [[323, 585, 76, 0], [341, 830, 72, 0], [713, 585, 76, 0], [709, 830, 72, 0]] };   // bush [x,y,largura,funcional(esconde)]
+let NB_CUR = NB_DEF;
+function nbLayoutGet() {
+  let L = null; try { if (location.search.indexOf('nlayout') >= 0) L = JSON.parse(localStorage.getItem('nexora_nb_layout') || 'null'); } catch (e) { /* ok */ }
+  if (!L) L = NB_BAKED; const ok = (a, n) => Array.isArray(a) && a.every((e) => Array.isArray(e) && e.length >= n && e.every((v) => typeof v === 'number' && isFinite(v)));
+  if (L && ok(L.crates, 4) && ok(L.stones, 4) && ok(L.walls || [], 4) && ok(L.bush || [], 3)) return { crates: L.crates, stones: L.stones, walls: L.walls || [], bush: (L.bush || []).map((b) => [b[0], b[1], b[2], b[3] ? 1 : 0]) };
+  return NB_DEF;
+}
 // ---------- arte desenhada por código (coordenadas da "planta" 1024x1536; o canvas é escalado pro mundo) ----------
 const NB_COL = { g1: '#4da843', g2: '#43963a', out: '#36782f', line: '#eef5ec', wood: '#a86432', woodD: '#7c4620', woodL: '#c98a50', stone: '#586885', stoneL: '#7e8fae', ink: '#0b0b12' };
 function nbRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -3804,10 +3875,16 @@ function nbTree(g, x, y, sc, r) {
   const cols = ['#1f5a26', '#2b7a31', '#3f9a3e']; for (let k = 0; k < 3; k++) { g.fillStyle = cols[k]; g.beginPath(); g.arc(x + (k - 1) * 10 * sc * (r() * .6 + .7), y - 30 * sc - k * 9 * sc + (k === 1 ? -6 * sc : 0), (30 - k * 4) * sc, 0, 7); g.fill(); g.lineWidth = 2.4; g.strokeStyle = 'rgba(8,30,10,.85)'; g.stroke(); }
   g.fillStyle = 'rgba(190,255,150,.22)'; g.beginPath(); g.arc(x - 8 * sc, y - 56 * sc, 12 * sc, 0, 7); g.fill();
 }
-function nbBush(g, x, y, w) {                                       // moita em várias camadas de folhas, contorno escuro
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x + 4, y + 9, w * .56, 8, 0, 0, 7); g.fill();
-  const L = [['#2c7a2c', [[-.3, 0, .3], [.3, 0, .3], [0, -.02, .34]]], ['#3d9a38', [[-.22, -.12, .27], [.24, -.1, .27], [0, -.2, .3]]], ['#5cbd46', [[-.1, -.26, .2], [.14, -.24, .18], [-.28, -.16, .15]]], ['#8ee86a', [[-.04, -.34, .1], [.12, -.3, .08]]]];
-  for (const [c, cs] of L) { g.fillStyle = c; for (const [dx, dy, rr] of cs) { g.beginPath(); g.arc(x + dx * w, y + dy * w - 6, rr * w, 0, 7); g.fill(); g.lineWidth = 2.2; g.strokeStyle = 'rgba(10,45,14,.85)'; g.stroke(); } }
+function nbBush(g, x, y, w) {                                       // moita: MESMA arte do Faroeste (a3Bush), paleta verde
+  const r = nbRng(((x * 13 + y * 7) | 0) + 5), S = w * 0.62, cl = [];
+  for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = Math.sqrt(r()); cl.push([x + Math.cos(a) * d * w * 0.34, y + Math.sin(a) * d * w * 0.2 + 4]); }
+  cl.sort((a, b) => a[1] - b[1]);
+  for (const [px, py] of cl) { g.save(); g.translate(px - S / 2, py - S + 6); a3Bush(g, S, S, r, A3_BUSH_GREEN); g.restore(); }
+}
+function nbWallArt(g, x0, y0, x1, y1) {                              // muro extra do editor: madeira com topo claro e contorno preto
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x0 + 4, y1 - 2, x1 - x0, 9);
+  nbWood(g, x0, y0, x1, y1, 3 + ((x0 * 7 + y0) | 0), (y1 - y0) > (x1 - x0)); g.lineWidth = 3; g.strokeStyle = NB_COL.ink; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  g.fillStyle = NB_COL.woodL; g.fillRect(x0 + 1.5, y0 + 1.5, x1 - x0 - 3, Math.min(8, (y1 - y0) / 3));
 }
 function nbStone(g, x0, y0, x1, y1) {                              // blocos de pedra azulada (cubos top-down 3D)
   const n = Math.max(1, Math.round((x1 - x0) / 25)), w = (x1 - x0) / n, hh = 36;
@@ -3885,8 +3962,9 @@ function nbPaintFloor() {
   g.beginPath(); g.arc(512, 410, 44, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); g.beginPath(); g.arc(512, 1050, 44, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
   g.restore();
   nbGoalArt(g, NB_POCKET.T, true); nbGoalArt(g, NB_POCKET.B, false);
-  for (const [x, y, w] of [[323, 585, 76], [341, 830, 72], [713, 585, 76], [709, 830, 72]]) nbBush(g, x, y, w);
-  for (const [x0, y0, x1, y1] of NB_STONES) nbStone(g, x0, y0, x1, y1);
+  for (const [x0, y0, x1, y1] of NB_CUR.walls) nbWallArt(g, x0, y0, x1, y1);
+  for (const [x, y, w] of NB_CUR.bush) nbBush(g, x, y, w);
+  for (const [x0, y0, x1, y1] of NB_CUR.stones) nbStone(g, x0, y0, x1, y1);
   nbTower(g, 126, 150); nbTower(g, 898, 150); nbTower(g, 126, 1370); nbTower(g, 898, 1370);
   const tr = nbRng(77); const spots = [];
   for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1, y = 60 + tr() * 1420, x = side < 0 ? 14 + tr() * 80 : 930 + tr() * 80; spots.push([x, y, .8 + tr() * .5]); }
@@ -3909,6 +3987,7 @@ function nbCrateArt(g, w, h) {                                       // caixote 
 function createNexobol() {
   const T = AR_T, NC = NB_G.W / T, NR = NB_G.H / T, S = AR_SUB, cols = NC * S, rows = NR * S;
   const grid = { w: NB_G.W, h: NB_G.H, cell: AR_CELL, cols, rows, solid: new Uint8Array(cols * rows), bush: new Uint8Array(cols * rows), base: new Uint8Array(cols * rows), water: new Uint8Array(cols * rows) };
+  NB_CUR = nbLayoutGet(); const NB_KEY = JSON.stringify(NB_CUR); if (NB_CACHE.key !== NB_KEY) { NB_CACHE.key = NB_KEY; NB_CACHE.floor = null; }
   const F = NB_FIELD;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const xi = (i * AR_CELL + AR_CELL / 2) / NB_SX, yi = (j * AR_CELL + AR_CELL / 2) / NB_SY;
@@ -3916,15 +3995,16 @@ function createNexobol() {
   }
   const rect = (r) => { const [x0, y0, x1, y1] = r; for (let j = Math.floor(y0 / AR_CELL); j <= Math.floor(y1 / AR_CELL); j++) for (let i = Math.floor(x0 / AR_CELL); i <= Math.floor(x1 / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.base[j * cols + i] = 1; };
   const solidProps = [];
-  for (const [x0, y0, x1, y1] of NB_STONES) { const r = [nbX(x0), nbY(y0), nbX(x1), nbY(y1)]; rect(r); solidProps.push({ k: 'stone', s: 'none', x: (r[0] + r[2]) / 2, y: r[3], r }); }
-  const strip = document.createElement('canvas'); strip.width = 54 * 9 + 2; strip.height = 72; { const sg = strip.getContext('2d'); for (let i = 0; i < 8; i++) { sg.save(); sg.translate(i * 54, 0); nbCrateArt(sg, 54, 72); sg.restore(); } }
+  for (const [x0, y0, x1, y1] of NB_CUR.stones.concat(NB_CUR.walls)) { const r = [nbX(x0), nbY(y0), nbX(x1), nbY(y1)]; rect(r); solidProps.push({ k: 'stone', s: 'none', x: (r[0] + r[2]) / 2, y: r[3], r }); }
+  for (const [bx, by, bw, bf] of NB_CUR.bush) if (bf) { const rr = bw * 0.42 * NB_SX; for (let j = Math.floor((nbY(by) - rr * 0.5) / AR_CELL); j <= Math.floor((nbY(by) + rr * 0.3) / AR_CELL); j++) for (let i = Math.floor((nbX(bx) - rr) / AR_CELL); i <= Math.floor((nbX(bx) + rr) / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.bush[j * cols + i] = 1; }
+  const strip = document.createElement('canvas'); strip.width = 54 * (NB_CUR.crates.length + 1) + 2; strip.height = 72; { const sg = strip.getContext('2d'); for (let i = 0; i < NB_CUR.crates.length; i++) { sg.save(); sg.translate(i * 54, 0); nbCrateArt(sg, 54, 72); sg.restore(); } }
   const atlas = {};
-  NB_CRATES.forEach(([x0, y0, x1, y1], i) => {
+  NB_CUR.crates.forEach(([x0, y0, x1, y1], i) => {
     const w = nbX(x1) - nbX(x0), h = nbY(y1) - nbY(y0), fy0 = nbY(y0) + h * 0.3, r = [nbX(x0) + 1, fy0, nbX(x1) - 1, nbY(y1)];
     rect(r); atlas['cr' + i] = [i * 54, 0, 54, 72];
     solidProps.push({ k: 'wall', s: 'cr' + i, x: (nbX(x0) + nbX(x1)) / 2, y: nbY(y1), r, cr: 1 });
   });
-  atlas.none = [8 * 54, 0, 1, 1];
+  atlas.none = [NB_CUR.crates.length * 54, 0, 1, 1];
   solidProps.sort((a, b) => a.y - b.y);
   const Tm = []; for (let r = 0; r < NR; r++) Tm.push(new Array(NC).fill('.'));
   for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) arFill(grid, Tm, c, r);
@@ -6291,7 +6371,7 @@ function createGame(host, A, hooks) {
     if (ended) { for (const b of bots) { b.moving = false; b.burst = 0; } return; }   // fim da partida: os bots param de mexer e de atirar
     const sp = GM_HERO.baseSpeed * BOT_SPEED, Z = GM_ROBOT.range, aliveMinis = minis.reduce((n, m) => n + (m.alive && !m.returning ? 1 : 0), 0);
     for (const b of bots) {
-      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; b.shield = SH_T; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
+      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; if (CC) { ccAssignLane(b); b.home = ar.spawns[(b.team === 0 ? 0 : 3) + b.lane + 1].slice(); b.cover = null; b.cg = null; b.state = 'fight'; } { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; b.shield = SH_T; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
       if (b.dummy) { if (b.rail && TUT) { const nx = b.rail.x0 + (b.rail.x1 - b.rail.x0) * (0.5 + 0.5 * Math.sin(TUT.clock * 0.9 + b.rail.ph)); b.face = nx > b.x ? 1 : -1; b.x = nx; } b.moving = false; b.sinceHurt += dt; if (b.sinceHurt > 3 && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.5 * dt); continue; }   // boneco de treino: parado, só recupera a vida
       if (b.dash) { stepDash(b, dt); b.moving = true; b.walk += dt * 11; b.sinceAtk = 0; continue; }   // investida do Drak: só se move
       const rem = b.remote && performance.now() - b.rt < 4000;          // amigo conectado: ele controla; sem controles por 4 s, a IA assume
@@ -6308,7 +6388,11 @@ function createGame(host, A, hooks) {
       const dRob = robot && robot.down <= 0 ? Math.hypot(robot.x - b.x, robot.y - b.y) : 1e9, inZone = dRob < Z + 10;
       // consciência do bot: com pouca vida decide recuar (ou arriscar e continuar, conforme a coragem)
       const rAt = b.retreatAt;
-      if (b.state === 'fight') { if (hpf < rAt) { if (!b.decided) { b.decided = true; b.keep = !FW && Math.random() < 0.4 + b.brave * 0.5; } if (!b.keep || hpf < rAt * 0.5) b.state = 'retreat'; } else b.decided = false; }
+      if (CC) {                                                         // Caça-Cristais: recua com vida < 35% ou carregando 5+ cristais sob ataque; volta ao curar
+        const gm0 = b.gems || 0;
+        if (b.state === 'fight') { if (hpf < 0.35) { b.state = 'retreat'; b.rsn = 'hp'; } else if (gm0 >= 5 && b.sinceHurt < 1.2) { b.state = 'retreat'; b.rsn = 'gem'; } }
+        else { if (hpf < 0.35) b.rsn = 'hp'; if (b.rsn === 'hp' ? hpf >= 0.75 : b.sinceHurt > 3.5) { b.state = 'fight'; b.cover = null; } }
+      } else if (b.state === 'fight') { if (hpf < rAt) { if (!b.decided) { b.decided = true; b.keep = !FW && Math.random() < 0.4 + b.brave * 0.5; } if (!b.keep || hpf < rAt * 0.5) b.state = 'retreat'; } else b.decided = false; }
       else if (hpf >= 0.5) { b.state = 'fight'; b.decided = false; b.safe = null; }
       let tg = null, td = 1e9, nf = null, nd = 1e9;
       fwSelf = b;
@@ -6341,9 +6425,9 @@ function createGame(host, A, hooks) {
         else { b.st -= dt; if (b.st <= 0) { b.strafe = -b.strafe; b.st = 1 + Math.random(); } mx = -uy * b.strafe * 0.6; my = ux * b.strafe * 0.6; }
       } else if (FW) {                                                  // sem alvo de luta: vai ao Circuito de Poder / à moita (G.goal) ou espera emboscado
         if (G && G.goal) { const dg = Math.hypot(G.goal[0] - b.x, G.goal[1] - b.y); if (dg > 12) { const [px, py] = pathStep(b.x, b.y, G.goal[0], G.goal[1]), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; b.face = mx >= 0 ? 1 : -1; } }
-      } else {                                                          // sem alvo: acompanha o jogador
-        const dh = hero.dead > 0 ? 0 : Math.hypot(hero.x - b.x, hero.y - b.y);
-        if (dh > 130) { const [px, py] = pathStep(b.x, b.y, hero.x, hero.y), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; b.face = mx >= 0 ? 1 : -1; }
+      } else {                                                          // sem alvo: patrulha por conta própria (não cola no jogador)
+        b.ptT = (b.ptT || 0) - dt; if (b.ptT <= 0 || !b.ptg) { b.ptT = 4 + Math.random() * 4; const q = ar.spawns[(Math.random() * ar.spawns.length) | 0]; b.ptg = [q[0] + (Math.random() - 0.5) * 160, q[1] + (Math.random() - 0.5) * 160]; }
+        if (Math.hypot(b.ptg[0] - b.x, b.ptg[1] - b.y) > 40) { const [px, py] = pathStep(b.x, b.y, b.ptg[0], b.ptg[1]), ex = px - b.x, ey = py - b.y, el = Math.hypot(ex, ey) || 1; mx = ex / el; my = ey / el; b.face = mx >= 0 ? 1 : -1; }
       }
       // medo do mega robô: só entra na área dele quem decidiu atacá-lo
       if (false) {                                                      // (sem medo da área do mega robô)
@@ -6864,6 +6948,7 @@ function createGame(host, A, hooks) {
     if (ended) { ar.pulse = 0; ccHud(); return; }
     cc.time = Math.max(0, cc.time - dt);
     const can = (cc.spawned < CC_T.cap || cc.time <= 0) && cc.gems.length < CC_T.loose;
+    ar.px = hero.x; ar.py = hero.y;
     if (can) { cc.wt -= dt; if (cc.wt <= 0) { cc.wt = CC_T.wt; ccSpawnGem(); } } else cc.wt = Math.max(cc.wt, 0.05);
     ar.pulse = can && cc.wt < 3 ? 1 - cc.wt / 3 : 0;
     for (const u of [hero, ...bots]) {
@@ -6875,31 +6960,88 @@ function createGame(host, A, hooks) {
     if (cc.time <= 0 && s0 !== s1) { ccHud(); return ccEnd(s0 > s1); }
     ccHud();
   }
+  // ---- IA do Caça-Cristais (v269): cada bot decide sozinho — raias (esq/centro/dir), coleta, combate com distância ideal, recuo e defesa na contagem
+  const ccLX = 430, ccSd = (t) => (t === 0 ? 1 : -1);
+  const ccLaneX = (l) => ar.well[0] + l * ccLX;
+  const ccHeroLane = () => (hero.x < ar.well[0] - 250 ? -1 : hero.x > ar.well[0] + 250 ? 1 : 0);
+  function ccAssignLane(b) {                                         // cada integrante do time pega uma raia livre (flanco esq / centro / flanco dir)
+    const used = []; if (b.team === 0 && hero.dead <= 0) used.push(ccHeroLane());
+    for (const o of bots) if (o !== b && o.team === b.team && o.dead <= 0 && o.lane !== undefined) used.push(o.lane);
+    const free = [-1, 1, 0].filter((l) => !used.includes(l)); b.lane = free.length ? free[Math.random() < 0.6 ? 0 : (Math.random() * free.length) | 0] : [-1, 0, 1][(Math.random() * 3) | 0];
+  }
+  function ccFree(x, y, r) {                                         // ponto livre mais próximo (sai de dentro de pedra/caixa/parede)
+    if (!circleHitsSolid(grid, x, y, r)) return [x, y];
+    for (let k = 1; k <= 8; k++) for (let a = 0; a < 8; a++) { const px = x + Math.cos(a * 0.7854) * k * 22, py = y + Math.sin(a * 0.7854) * k * 22; if (!circleHitsSolid(grid, px, py, r)) return [px, py]; }
+    return [x, y];
+  }
+  function ccCoverPick(b, thr, baseW) {                              // melhor ponto de cobertura (pedra/caixa/parede entre ele e o inimigo), puxado para a base quando baseW > 0
+    const base = ccBase(b.team); let best = -1e9, bc = null;
+    for (let a = 0; a < 16; a++) for (const rr of [70, 140, 220, 320]) {
+      const x = b.x + Math.cos(a * 0.3927) * rr, y = b.y + Math.sin(a * 0.3927) * rr;
+      if (x < 300 || x > grid.w - 300 || y < 300 || y > grid.h - 300 || circleHitsSolid(grid, x, y, 12) || !clearLine(b.x, b.y, x, y, 8)) continue;
+      const inB = grid.bush[Math.floor(y / grid.cell) * grid.cols + Math.floor(x / grid.cell)] === 1;
+      let sc = -Math.hypot(x - base[0], y - base[1]) * baseW - rr * 0.35 + (inB ? 60 : 0);
+      if (thr) { sc += clearLine(x, y, thr.x, thr.y, 3) ? -90 : 200; sc += Math.min(260, Math.hypot(x - thr.x, y - thr.y)) * 0.3; }
+      if (sc > best) { best = sc; bc = [x, y]; }
+    }
+    return bc;
+  }
   function ccPlan(b, dt, nf, nd, hpf) {
-    if (b.state === 'retreat') return fwPlan(b, dt, nf, nd, hpf);
-    const P = BOT_AI[b.id], R = { fight: false, box: null, goal: null, wait: false }, me = b.team, foe = 1 - me, base = ccBase(me);
+    const P = BOT_AI[b.id], R = { fight: false, box: null, goal: null, wait: false }, me = b.team, foe = 1 - me, base = ccBase(me), sd = ccSd(me), melee = P.ideal <= 70;
+    if (b.lane === undefined) b.lane = b.home[0] < ar.well[0] - 60 ? -1 : b.home[0] > ar.well[0] + 60 ? 1 : 0;
+    b.cvT = (b.cvT || 0) - dt;
+    const lx = ccLaneX(b.lane), cy = ar.well[1];
+    // ---- ESTADO 3: recuo para regenerar (perto da base / atrás de uma parede), sem avançar
+    if (b.state === 'retreat') {
+      const thr = nf && (nd < P.range * 1.5 || b.sinceHurt < 2.5) ? nf : null;
+      if (b.cvT <= 0 || !b.cover) { b.cvT = 0.6; b.cover = ccCoverPick(b, thr, 0.9) || ccFree(base[0] + b.lane * 150, base[1] - sd * 40, 12); }
+      R.goal = b.cover; R.fight = !!(nf && nd < 120); return R;
+    }
+    b.cover = null;
     const mine = ccUnits(me); let car = null; for (const e of mine) if ((e.u.gems || 0) > ((car && car.u.gems) || 0)) car = e;
-    const carrying = (b.gems || 0) >= 3;
-    if (nf && nd < P.range * (carrying ? 0.55 : (b.sinceHurt < 3 || b.brave > 0.5 ? 1.1 : 0.85))) { R.fight = true; return R; }
-    const foeG = ccScore(foe);
-    if (cc.cd === foe || (foeG >= 6 && b.role === 'attacker')) {              // o rival vai ganhar / está carregado: caça quem leva os cristais
+    const gm = b.gems || 0, foeG = ccScore(foe);
+    // ---- ESTADO 4: contagem de 15 s a nosso favor — quem tem mais cristais recua pro campo aliado, os outros seguram o meio sem se matar
+    if (cc.cd === me) {
+      if (car && car.u === b && gm > 0) {
+        const thr = nf && nd < P.range * 1.6 ? nf : null;
+        if (b.cvT <= 0 || !b.dgoal) { b.cvT = 0.7; b.dgoal = (thr ? ccCoverPick(b, thr, 0.7) : null) || ccFree(lx, base[1] - sd * 170, 12); }
+        R.goal = b.dgoal; R.fight = !!(nf && nd < P.range * 0.7); return R;
+      }
+      b.dgoal = null;
+      if (nf && nd < P.range * 0.95) { R.fight = true; return R; }
+      R.goal = ccFree(lx, cy + sd * 130, 12); return R;
+    }
+    b.dgoal = null;
+    // ---- ESTADO 2: combate (distância ideal / avanço do corpo a corpo); só atira com linha livre e munição (checado no disparo)
+    const reloading = b.ammo < 1 && !melee;
+    if (nf && reloading && nd < P.range * 1.25) {                    // recarregando: usa pedra/caixa de cobertura em vez de ficar exposto
+      if (b.cvT <= 0 || !b.cover) { b.cvT = 0.5; b.cover = ccCoverPick(b, nf, 0.15); }
+      if (b.cover) { R.goal = b.cover; R.fight = nd < 130; return R; }
+    }
+    b.cover = null;
+    if (nf && nd < P.range * (gm >= 3 ? 0.55 : (b.sinceHurt < 3 || b.brave > 0.5 ? 1.1 : 0.85))) { R.fight = true; return R; }
+    if (hpf > 0.5 && (cc.cd === foe || (foeG >= 6 && b.role === 'attacker'))) {   // o rival vai ganhar: caça quem carrega os cristais
       let best = null, bd = 1e9; for (const e of ccUnits(foe)) if ((e.u.gems || 0) > 0) { const d = Math.hypot(e.u.x - b.x, e.u.y - b.y); if (d < bd) { bd = d; best = e; } }
       if (best) { R.fight = true; R.tgt = best.p; return R; }
     }
-    if (cc.cd === me || (car && car.u.gems >= 5)) {                           // nós vamos ganhar: o portador volta pra base e o resto o protege
-      if (car && car.u === b) { R.goal = base; return R; }
-      if (car) { const a = (bots.indexOf(b) + 1) * 2.1, k = car.u === hero ? 80 : 70; R.goal = [car.u.x + Math.cos(a) * k, car.u.y + Math.sin(a) * k * 0.8]; return R; }
-    }
-    if ((b.gems || 0) >= 4) { R.goal = base; return R; }
+    // ---- carregando muito: fica atrás da raia dele, longe da briga
+    if (gm >= 4) { R.goal = ccFree(lx, base[1] - sd * 260, 12); return R; }
+    // ---- ESTADO 1: coletar cristais soltos em área segura (o mais próximo da equipe pega)
     b.ct = (b.ct || 0) - dt;
     if (b.ct <= 0 || (b.cg && !cc.gems.includes(b.cg))) {
-      b.ct = 0.4 + Math.random() * 0.2; let best = null, bs = 1e9;
-      for (const g of cc.gems) { if (g.age < g.land) continue; let d = Math.hypot(g.x - b.x, g.y - b.y); for (const o of bots) if (o !== b && o.team === me && o.dead <= 0 && o.cg === g) d += 170; if (d < bs) { bs = d; best = g; } }
-      b.cg = best;
+      b.ct = 0.4 + Math.random() * 0.2; let best = null, bs = 1e9; const foes = ccUnits(foe);
+      for (const g of cc.gems) {
+        if (g.age < g.land) continue; let d = Math.hypot(g.x - b.x, g.y - b.y);
+        for (const o of bots) if (o !== b && o.team === me && o.dead <= 0 && o.state !== 'retreat') { const od = Math.hypot(g.x - o.x, g.y - o.y); if (o.cg === g || od < d - 60) d += 190; }
+        for (const e of foes) { const ed = Math.hypot(g.x - e.u.x, g.y - e.u.y); if (ed < 170 && ed < d) d += 500; }
+        if (d < bs) { bs = d; best = g; }
+      }
+      b.cg = bs < 1500 ? best : null;
     }
     if (b.cg) { R.goal = [b.cg.x, b.cg.y]; return R; }
-    const w = ar.well, sd = me === 0 ? 1 : -1, ix = bots.indexOf(b);
-    R.goal = [w[0] + ((ix % 3) - 1) * 90, w[1] + sd * (120 + (ix % 2) * 30)]; return R;
+    // ---- sem gema útil: ocupa a própria raia (abre o mapa em leque), com leve variação
+    const jx = Math.sin(b.ct * 0 + (bots.indexOf(b) + 1) * 2.3) * 40;
+    R.goal = ccFree(lx + jx, cy + sd * (190 + (b.lane === 0 ? 40 : 0)), 12); return R;
   }
   // ================= NEXOBOL 3v3 (Fute-Brawl) =================
   // Azul (jogador + 2 aliados, embaixo; ataca o gol de CIMA) x Vermelho (3 bots, em cima; ataca o gol de BAIXO). Primeiro a 2 gols, ou mais gols em 2:30; empate = prorrogação de 1:00 (gol de ouro).
@@ -10025,6 +10167,26 @@ function musFute(ctx, out) {
     for (const [st, m, d] of MF_MEL[bar & 7]) if (st === s) { const dur = MUS_F.dt * d * 0.95; k.brass(t, m, dur, hi ? 0.11 : 0.09); if (hi) k.brass(t, m + 12, dur, 0.04); }
   };
 }
+// CAÇA-CRISTAIS: caverna misteriosa, Ré menor, 112 BPM (arpejo de cristal cintilante + baixo pulsante + sinos)
+const MUS_K = { dt: 60 / 112 / 4 };
+const MK_CH = [[38, [62, 65, 69]], [34, [62, 65, 70]], [41, [60, 65, 69]], [36, [60, 64, 67]]];
+const MK_MEL = [
+  [[0, 81, 3], [4, 77, 2], [6, 74, 2], [8, 77, 4], [12, 76, 4]], [[0, 82, 3], [4, 79, 2], [6, 77, 2], [8, 74, 6], [14, 77, 2]],
+  [[0, 84, 3], [4, 81, 2], [6, 77, 2], [8, 81, 4], [12, 84, 4]], [[0, 83, 3], [4, 79, 2], [6, 76, 2], [8, 79, 4], [12, 74, 4]],
+];
+function musCristais(ctx, out) {
+  const k = musKit(ctx, out);
+  return (n, t) => {
+    const bar = (n >> 4) & 15, s = n & 15, ch = MK_CH[bar & 3], hi = bar >= 8;
+    if (s === 0 || s === 8 || (hi && s === 10)) k.kick(t, 0.7);
+    if (s === 4 || s === 12) k.snare(t, hi ? 0.1 : 0.06);
+    if (s % 2 === 0) k.hat(t, s % 4 === 2 ? 0.07 : 0.03, false);
+    if (s % 2 === 0) k.bass(t, ch[0] + (s === 6 || s === 14 ? 12 : 0), MUS_K.dt * 1.8, 0.24, 'triangle', 500);
+    if (s === 0) k.pad(t, ch[1], MUS_K.dt * 16, 0.05);
+    k.pluck(t, ch[1][(s * 2 + (s >> 2)) % 3] + 24 + (s % 8 >= 4 ? 12 : 0), 0.06, 0.2, 'sine', 4200);   // arpejo cintilante
+    for (const [st, m, d] of MK_MEL[bar & 3]) if (st === s && (bar >= 2)) { k.bell(t, m, hi ? 0.14 : 0.1); k.hold(t, MUS_K.dt * d * 0.9, 'triangle', musHz(m), 0.04, { a: 0.03, vib: 5, fc: 2600 }); }
+  };
+}
 // efeitos de estádio: apito (início / fim) e festa de gol (torcida + buzina + fanfarra)
 function musWhistle(ctx, out, t0, dur, f0) {
   const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(), nz = ctx.createBufferSource(), ng = ctx.createGain(), nf = ctx.createBiquadFilter();
@@ -10051,6 +10213,7 @@ const MUS_TRACKS = {
   lob3: { make: musCantina, dt: MUS_C.dt, len: 256, gain: 0.55 }, lob4: { make: musNeon, dt: MUS_X.dt, len: 256, gain: 0.5 },
   battle: { make: musBattle, dt: MUB_STEP, len: 256, gain: 0.34 },                  // faroeste: a da partida é mais baixa para não cobrir os efeitos
   nexobol: { make: musFute, dt: MUS_F.dt, len: 256, gain: 0.36 },
+  cristais: { make: musCristais, dt: MUS_K.dt, len: 256, gain: 0.38 },
   tense: { make: musTense, dt: MUS_T.dt, len: 256, gain: 0.4 },
   win: { make: musWin, dt: MUS_W.dt, len: 128, gain: 0.42, fast: 1 }, lose: { make: musLose, dt: MUS_L.dt, len: 128, gain: 0.5, fast: 1 },
 };
@@ -10103,7 +10266,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v268';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v272';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -11720,7 +11883,7 @@ function fitStage() {
 // música: lobby fora da partida e trilha de combate dentro dela; o navegador só libera áudio depois do primeiro toque
 function syncMusic() {
   music.setVolume(store.get().settings.musicVolume);
-  if (currentScreen) music.start(currentScreen === 'game' ? (selectedMode === 'nexobol' && !netMatch ? 'nexobol' : 'battle') : 'lobby'); else music.stop();   // começa já; se o navegador ainda bloqueia o áudio, a música sobe no primeiro toque
+  if (currentScreen) music.start(currentScreen === 'game' ? (selectedMode === 'nexobol' && !netMatch ? 'nexobol' : selectedMode === 'cristais' && !netMatch ? 'cristais' : 'battle') : 'lobby'); else music.stop();   // começa já; se o navegador ainda bloqueia o áudio, a música sobe no primeiro toque
 }
 // No celular o áudio só é liberado em "soltar o dedo" (pointerup/touchend/click), não ao encostar; tentamos em todos até funcionar.
 const unlockAudio = () => { music.unlock(); sfx.unlock(); gsfx.init(); };
