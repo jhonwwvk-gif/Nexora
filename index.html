@@ -945,7 +945,8 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes rw-title { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 #g-spec { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); text-align: center; z-index: 6; pointer-events: none; text-shadow: 0 3px 0 rgba(0,0,0,.55); }
 #g-spec .t1 { font-size: 40px; color: #fff; letter-spacing: 1px; } #g-spec .t1 b { color: #ffd93a; font-size: 52px; }
-#g-spec .t2 { font-size: 22px; color: #cfe3ff; margin-top: 2px; } #g-spec .t2 i { font-style: normal; color: #7df3ff; }
+#g-spec .t2 { font-size: 22px; color: #cfe3ff; margin-top: 2px; } #g-specbtn { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 7; padding: 14px 34px; font: inherit; font-size: 24px; color: #1a1200; background: linear-gradient(#ffe36a,#ffb81c); border: 3px solid #fff; border-radius: 16px; box-shadow: 0 5px 0 #8a5a00; }
+#g-spec .t2 i { font-style: normal; color: #7df3ff; }
 #g-result { position: absolute; inset: 0; left: calc(var(--dx, 0px) / 2); right: calc(var(--dx, 0px) / 2); box-shadow: 0 0 0 2000px #000; z-index: 30; background: #0a2a8a center / 100% 100% no-repeat; animation: rwx-fade .5s ease-out both; overflow: hidden; }
 #g-result[hidden] { display: none; }
 #g-result .rs-num { position: absolute; left: 10.6%; top: 21%; font-size: 56px; line-height: 1; color: #fff; -webkit-text-stroke: 7px #0b1f5c; paint-order: stroke fill; white-space: nowrap; }
@@ -1365,6 +1366,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
     <button class="hud pill-btn d" id="g-exit">SAIR</button>
     <button class="hud pill-btn d" id="g-end">FINALIZAR (TESTE)</button>
     <div id="g-spec" class="d" style="display:none"><div class="t1">RENASCENDO EM <b>8</b></div><div class="t2">Assistindo: <i></i></div></div>
+    <button id="g-specbtn" style="display:none">VER RESULTADO ▶</button>
     <button class="emo-btn" id="emo-g" aria-label="Emotes"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M20 8h60a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H58L40 84V66H20A14 14 0 0 1 6 52V22A14 14 0 0 1 20 8z" fill="#fff" stroke="#0a1a6a" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="37" r="7" fill="#2a2f55"/><circle cx="50" cy="37" r="7" fill="#2a2f55"/><circle cx="70" cy="37" r="7" fill="#2a2f55"/></svg></button><div class="ew" id="ew-g" hidden></div>
     <div id="g-tut" hidden><div class="tt-box"><small id="tut-step"></small><div id="tut-txt" class="d"></div><button id="tut-ok" class="pill-btn green d" hidden>COMEÇAR A JOGAR!</button></div><div class="tt-joy"><i></i><b class="d">ARRASTE AQUI</b></div><button id="tut-skip" class="hud pill-btn d">PULAR</button></div>
     <div id="g-intro" hidden><div class="bi-dim"></div><div class="bi-grid"><div class="bi-row r1"></div><div class="bi-row r2"></div></div><div class="bi-title d" id="bi-ttl">Cada Herói por si!</div><div class="bi-count d"><small>A disputa começa em</small><b id="bi-n">5</b></div><div id="bi-rg"></div><img id="bi-nx" alt="NEXORA!"></div>
@@ -2416,6 +2418,20 @@ const arImgs = {};
 function arImg(k) { if (!arImgs[k]) { const i = new Image(); i.src = window.ASSETS[k]; arImgs[k] = i; } return arImgs[k]; }
 const arReady = (i) => i.tagName === 'CANVAS' || (i.complete && i.naturalWidth > 0);
 
+// ---- moita do Faroeste (mesma arte 3D de lâminas) reaproveitada em outros mapas com outra paleta ----
+const AR_BUSH_PAL = { green: [[0.30, 0.52, 0.14], [0.66, 1.0, 0.36], [0.10, 0.24, 0.05]], purple: [[0.44, 0.22, 0.78], [0.86, 0.64, 1.0], [0.16, 0.07, 0.32]] };
+const AR_BUSH_TILE = {};
+function arBushTile(name) {                                          // tile 40x40 (PS 2) da moita; 'green' (NEXOBOL) | 'purple' (Caça-Cristais)
+  if (AR_BUSH_TILE[name]) return AR_BUSH_TILE[name];
+  const c = document.createElement('canvas'); c.width = 80; c.height = 80; const g = c.getContext('2d'), P = AR_BUSH_PAL[name]; g.scale(2, 2);
+  try { if (typeof a3xInit === 'function' && a3xInit()) a3xBush(g, 40, 40, P[0], P[1], P[2]); else a3Bush(g, 40, 40, a3rng(7), name === 'purple' ? A3_BUSH_PURPLE : A3_BUSH_GREEN); } catch (e) { try { a3Bush(g, 40, 40, a3rng(7), name === 'purple' ? A3_BUSH_PURPLE : A3_BUSH_GREEN); } catch (e2) { /* ok */ } }
+  return (AR_BUSH_TILE[name] = c);
+}
+function arBushLattice(ar, rects, name) {                            // preenche retângulos [x0,y0,x1,y1] com moitas na mesma grade do Faroeste (30x24)
+  ar.atlas.g = [0, 0, 40, 40]; ar.gImg = arBushTile(name); ar.grass = ar.grass || [];
+  for (let j = 0; 34 + 24 * j <= ar.h + 30; j++) { const yy = 34 + 24 * j; for (let xx = 18 + ((j & 1) ? 6 : 0); xx < ar.w; xx += 30) for (const [x0, y0, x1, y1] of rects) if (xx >= x0 && xx <= x1 && yy - 18 >= y0 && yy - 18 <= y1) { ar.grass.push({ k: 'grass', s: 'g', x: xx, y: yy }); break; } }
+  ar.grass.sort((a, b) => a.y - b.y);
+}
 function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   const T = AR_T, D = ar.fw ? { atlas: ar.atlas } : MAP_DATA, bg = arImg(ar.bgKey || 'map-bg'), pr = arImg(ar.prKey || 'map-props'), TT = ar.T, PS = ar.ps || 1, NC = ar.cols || AR_COLS, NR = ar.rows || AR_ROWS;
   ctx.fillStyle = ar.fillCol || '#06041a'; ctx.fillRect(0, 0, vw, vh);
@@ -2443,7 +2459,7 @@ function arenaDraw(ctx, ar, cam, vw, vh, t, drawHero) {
   const heroY = drawHero ? drawHero.y : 1e9;
   const grassDraw = (cx, p) => {
     const a = D.atlas[p.s], sway = Math.sin(t * 1.7 + p.x * 0.03 + p.y * 0.02) * 0.035;
-    cx.save(); cx.translate(p.x - cam.x, p.y - cam.y); cx.transform(1, 0, sway, 1, 0, 0); cx.drawImage(pr, a[0] * PS, a[1] * PS, a[2] * PS, a[3] * PS, -a[2] / 2, -a[3], a[2], a[3]); cx.restore();
+    cx.save(); cx.translate(p.x - cam.x, p.y - cam.y); cx.transform(1, 0, sway, 1, 0, 0); if (ar.gImg && p.s === 'g') cx.drawImage(ar.gImg, 0, 0, ar.gImg.width, ar.gImg.height, -a[2] / 2, -a[3], a[2], a[3]); else cx.drawImage(pr, a[0] * PS, a[1] * PS, a[2] * PS, a[3] * PS, -a[2] / 2, -a[3], a[2], a[3]); cx.restore();
   };
   // arbusto à frente do herói (esconde ele): desenhado na MESMA ordem das paredes; fica 70% transparente só em volta do herói
   const hole = drawHero && drawHero.hole;
@@ -3168,7 +3184,7 @@ function a3xRock(ctx, w, h) {
   a3xDrawG(ctx, [{ M, mat: 0, seed: 12, col: [0.93, 0.86, 0.83] }], w, h, -(d * 0.26 + 4) * sn, Ht);
 }
 // moita de capim seco: ~36 lâminas curvas em leque (base escura, ponta dourada)
-function a3xBush(ctx, w, h) {
+function a3xBush(ctx, w, h, col, col2, oc) {
   const sn = Math.sin(A3X.P), Ht = a3xHt(h, 8) - 3, M = a3xMesh(), R = a3rng(913);
   for (let i = 0; i < 80; i++) {
     const ang = (i / 80) * Math.PI * 2 + R() * 0.5, rr = Math.sqrt(R()) * 11, bx = Math.cos(ang) * rr * 1.25, bz = Math.sin(ang) * rr * 0.5, len = Ht * (0.55 + R() * 0.45) * (1 - rr / 40);
@@ -3176,7 +3192,7 @@ function a3xBush(ctx, w, h) {
     for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([bx + lean * len * t * t * 1.1, len * t * (1 - 0.1 * t), bz + lz * len * t * t]); }
     a3xTube(M, pts, (t) => 2.0 * (1 - t) + 0.15, 4, 0.3, 0, 0, [0, 0, 1]);
   }
-  a3xDrawG(ctx, [{ M, mat: 3, seed: 21, col: [0.62, 0.45, 0.16], col2: [1.0, 0.86, 0.42], out: 0.9, oc: [0.22, 0.13, 0.03] }], w, h, -6 * sn, Ht);
+  a3xDrawG(ctx, [{ M, mat: 3, seed: 21, col: col || [0.62, 0.45, 0.16], col2: col2 || [1.0, 0.86, 0.42], out: 0.9, oc: oc || [0.22, 0.13, 0.03] }], w, h, -6 * sn, Ht);
 }
 
 function a3xRotY(M, from, ang, cx, cz) {                                 // gira (em torno de Y) os vértices criados desde "from"
@@ -3253,7 +3269,7 @@ function a3xAtlas(ar) {
     for (const k of ['wS', 'wM', 'wL', 'wQ', 'wV', 'wH']) cell(k, (c, w, h) => a3xWall(c, w, h, k.charCodeAt(1)));
     cell('f', a3xFence);
     cell('c', (c, w, h) => a3xCrate(c, w, h)); cell('b', (c, w, h) => a3xBarrel(c, w, h, false)); cell('x', (c, w, h) => a3xBarrel(c, w, h, true));
-    cell('k', a3xCactus); cell('r', a3xRock); cell('g', a3xBush);
+    cell('k', a3xCactus); cell('r', a3xRock); cell('g', (c, w, h) => a3xBush(c, w, h));
   } catch (e) { console.error('a3xAtlas', e && e.stack); }
   return cv;
 }
@@ -3800,16 +3816,7 @@ function createCaverna() {
   const posts = solidProps.filter((p) => p.post);
   const ar = { fw: true, cv: true, N: NC, T: Tm, S: [], grid, w: CV.W, h: CV.H, spawns: sp, tile: T, boxes: [], rubble: {}, solidProps, grass: [], atlas: At.atlas, ps: 1, cols: NC, rows: NR, bgKey: 'cc-floor', prKey: 'cc-props', r3d: true, well: [CV.CX, CV.CY] };
   ar.tspr = null;
-  ar.over = (ctx, cam, vw, vh, t) => {                                    // moitas por cima de tudo; ficam transparentes quando o jogador chega perto
-    const bk = JSON.stringify(LAY.bush); if (CV_CACHE.bk !== bk) { CV_CACHE.bk = bk; CV_CACHE.bush = null; }
-    const imgs = CV_CACHE.bush || (CV_CACHE.bush = LAY.bush.map((b, i) => cvBushImg(b[2], b[3], 90 + i * 13)));
-    LAY.bush.forEach(([x, y, w, h], i) => {
-      const sx = x - cam.x, sy = y - cam.y; if (sx > vw || sx + w < 0 || sy > vh || sy + h < 0) return;
-      const dx = Math.max(x - ar.px, 0, ar.px - (x + w)), dy = Math.max(y - ar.py, 0, ar.py - (y + h)), d = Math.hypot(dx, dy), a = Math.max(0.3, Math.min(0.94, 0.3 + (d - 20) / 150 * 0.64));
-      ctx.globalAlpha = a; ctx.drawImage(imgs[i], sx, sy + Math.sin(t * 1.3 + i) * 1.2, w, h);
-      ctx.globalAlpha = a * (0.16 + 0.1 * Math.sin(t * 2 + i * 2)); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(imgs[i], sx, sy, w, h); ctx.globalCompositeOperation = 'source-over';
-    }); ctx.globalAlpha = 1;
-  };
+  arBushLattice(ar, LAY.bush.map(([x, y, w, h]) => [x, y, x + w, y + h]), 'purple');   // mesma moita do Faroeste, em roxo
   ar.px = -9999; ar.py = -9999;
   ar.fx = (ctx, cam, vw, vh, t) => {                                      // luz viva: lanternas + pulso do poço (ar.pulse 0..1 vem do jogo)
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -3963,7 +3970,6 @@ function nbPaintFloor() {
   g.restore();
   nbGoalArt(g, NB_POCKET.T, true); nbGoalArt(g, NB_POCKET.B, false);
   for (const [x0, y0, x1, y1] of NB_CUR.walls) nbWallArt(g, x0, y0, x1, y1);
-  for (const [x, y, w] of NB_CUR.bush) nbBush(g, x, y, w);
   for (const [x0, y0, x1, y1] of NB_CUR.stones) nbStone(g, x0, y0, x1, y1);
   nbTower(g, 126, 150); nbTower(g, 898, 150); nbTower(g, 126, 1370); nbTower(g, 898, 1370);
   const tr = nbRng(77); const spots = [];
@@ -3996,7 +4002,7 @@ function createNexobol() {
   const rect = (r) => { const [x0, y0, x1, y1] = r; for (let j = Math.floor(y0 / AR_CELL); j <= Math.floor(y1 / AR_CELL); j++) for (let i = Math.floor(x0 / AR_CELL); i <= Math.floor(x1 / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.base[j * cols + i] = 1; };
   const solidProps = [];
   for (const [x0, y0, x1, y1] of NB_CUR.stones.concat(NB_CUR.walls)) { const r = [nbX(x0), nbY(y0), nbX(x1), nbY(y1)]; rect(r); solidProps.push({ k: 'stone', s: 'none', x: (r[0] + r[2]) / 2, y: r[3], r }); }
-  for (const [bx, by, bw, bf] of NB_CUR.bush) if (bf) { const rr = bw * 0.42 * NB_SX; for (let j = Math.floor((nbY(by) - rr * 0.5) / AR_CELL); j <= Math.floor((nbY(by) + rr * 0.3) / AR_CELL); j++) for (let i = Math.floor((nbX(bx) - rr) / AR_CELL); i <= Math.floor((nbX(bx) + rr) / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.bush[j * cols + i] = 1; }
+  for (const [bx, by, bw, bf] of NB_CUR.bush) if (bf) { const rr = bw * 0.6 * NB_SX; for (let j = Math.floor((nbY(by) - rr * 0.7) / AR_CELL); j <= Math.floor((nbY(by) + rr * 0.35) / AR_CELL); j++) for (let i = Math.floor((nbX(bx) - rr) / AR_CELL); i <= Math.floor((nbX(bx) + rr) / AR_CELL); i++) if (i >= 0 && j >= 0 && i < cols && j < rows) grid.bush[j * cols + i] = 1; }
   const strip = document.createElement('canvas'); strip.width = 54 * (NB_CUR.crates.length + 1) + 2; strip.height = 72; { const sg = strip.getContext('2d'); for (let i = 0; i < NB_CUR.crates.length; i++) { sg.save(); sg.translate(i * 54, 0); nbCrateArt(sg, 54, 72); sg.restore(); } }
   const atlas = {};
   NB_CUR.crates.forEach(([x0, y0, x1, y1], i) => {
@@ -4013,6 +4019,7 @@ function createNexobol() {
   const pk = (p) => ({ x0: nbX(p.x0), x1: nbX(p.x1), y0: nbY(p.y0), y1: nbY(p.y1) });
   const ar = { fw: true, nb: true, N: NC, T: Tm, S: [], grid, w: NB_G.W, h: NB_G.H, spawns: sp, tile: T, boxes: [], rubble: {}, solidProps, grass: [], atlas, ps: 1, cols: NC, rows: NR, bgKey: 'nb-floor', prKey: 'nb-props', r3d: true, fillCol: NB_G.FILL, noClamp: true };
   ar.tspr = null;
+  arBushLattice(ar, NB_CUR.bush.map(([bx, by, bw]) => { const rr = bw * 0.6 * NB_SX; return [nbX(bx) - rr, nbY(by) - rr * 0.7, nbX(bx) + rr, nbY(by) + rr * 0.35]; }), 'green');   // mesma moita do Faroeste, em verde
   ar.goal = { GLt: nbY(F.top - 2), GLb: nbY(F.bot), cx: nbX(512), cy: nbY(692), pT: pk(NB_POCKET.T), pB: pk(NB_POCKET.B) };
   ar.goal.pT.y1 += AR_CELL * 2; ar.goal.pB.y0 -= AR_CELL * 2;   // cobre a célula inteira da linha de gol
   return ar;
@@ -5289,6 +5296,7 @@ function createGame(host, A, hooks) {
   // estatísticas da partida por herói (tela de Vitória/Derrota): dano causado, robôs finalizados, vezes que renasceu
   let atkBy = null; const msOf = (u) => { u = u || hero; return u.ms || (u.ms = { dmg: 0, kills: 0, deaths: 0, sup: 0, circ: 0 }); };
   const endStats = () => [{ id: NET.seats && NET.seats[0] ? NET.seats[0].id : '', name: (NET.seats && NET.seats[0] && NET.seats[0].name) || 'Jogador', h: hero.id, ...msOf(hero) }, ...bots.map((b) => ({ id: b.rid || '', name: b.name || 'Aliado', h: b.id, ...msOf(b) }))];
+  const soloSpec = () => NET.role === 'solo' && FW && !CC && !TEAMS && !TUT && !FOE;   // solo: morto = assiste os bots; só vai pro resultado quando TOCAR no botão
   const spec = { watch: null }; let ended = null, endT = 0, endSent = false, specIx = 0; const rfx = [];   // fim da partida ('win'|'lose'); efeitos de renascer
   let dbgBlind = false;                                               // só para testes (?debug): o lobo não enxerga inimigos
   let wolfShot = null, wasLow = false, cool = 0, flameAcc = 0, flameTick = 0, robot = null, wolf = null;
@@ -5506,7 +5514,7 @@ function createGame(host, A, hooks) {
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
     if (hero.id === 'kairo') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.chargePer1000Damage * dmg / 1000);   // Passiva de Tanque: +12% a cada 1.000 de dano sofrido
     if (hero.id === 'drak') hero.charge = Math.min(supNeed(), hero.charge + supNeed() * HEROES.drak.super.chargePer1000Damage * dmg / 1000);   // Fúria de Dragão: 15% de Super a cada 1.000 de dano sofrido
-    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { killFeed(by, hero); fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended && (CC || fwAliveN - 1 <= 1)) { ended = 'lose'; endT = 2.6; } } } if (CC) ccScatter(hero); if (FW) { if (!CC) dropPower(hero, hero.circuits + 1); hero.circuits = 0; hero.pwr = null; hero.pwrN = 0; hero.maxHp = hero.baseHp; } hero.dead = CC ? CC_T.resp : FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; cxShow(false); el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
+    if (hero.hp <= 0) { msOf(hero).deaths++; if (by) msOf(by).kills++; if (FW) { killFeed(by, hero); fwLeft(); if (!TEAMS) { fwPlace = fwAliveN; if (!ended && (CC || fwAliveN - 1 <= 1) && !soloSpec()) { ended = 'lose'; endT = 2.6; } } } if (CC) ccScatter(hero); if (FW) { if (!CC) dropPower(hero, hero.circuits + 1); hero.circuits = 0; hero.pwr = null; hero.pwrN = 0; hero.maxHp = hero.baseHp; } hero.dead = CC ? CC_T.resp : FW ? (TEAMS && mateAlive(hero) ? DUO_RESPAWN : 1e9) : GM_RESPAWN; hero.dash = null; aim.on = false; cxShow(false); el.atk.classList.remove('on', 'cx'); el.sup.classList.remove('on', 'cx'); pop(hero.x, hero.y - GM_HERO.height - 34, 'ELIMINADO', '#fff'); checkWipe(); }
   }
   function nearMate(u) {                                                // dupla: ponto livre ao lado do parceiro vivo (dentro do gás junto com ele); null se não há parceiro
     const m = u === hero ? bots.find((b) => sameTm(b, hero) && b.dead <= 0) : (sameTm(hero, u) && hero.dead <= 0 ? hero : bots.find((o) => o !== u && sameTm(o, u) && o.dead <= 0));
@@ -6376,7 +6384,7 @@ function createGame(host, A, hooks) {
     if (ended) { for (const b of bots) { b.moving = false; b.burst = 0; } return; }   // fim da partida: os bots param de mexer e de atirar
     const sp = GM_HERO.baseSpeed * BOT_SPEED, Z = GM_ROBOT.range, aliveMinis = minis.reduce((n, m) => n + (m.alive && !m.returning ? 1 : 0), 0);
     for (const b of bots) {
-      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; if (CC) { ccAssignLane(b); b.home = ar.spawns[(b.team === 0 ? 0 : 3) + b.lane + 1].slice(); b.cover = null; b.cg = null; b.state = 'fight'; } { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; b.shield = SH_T; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
+      if (b.dead > 0) { b.dead -= dt; if (b.dead <= 0) { b.hp = b.maxHp; b.ammo = GM_BARS.max; b.fuel = GM_FLAME.max; if (CC && !NB) { ccAssignLane(b); b.home = ar.spawns[(b.team === 0 ? 0 : 3) + b.lane + 1].slice(); b.cover = null; b.cg = null; b.state = 'fight'; } { const nm = TEAMS && !CC ? nearMate(b) : null; b.x = nm ? nm[0] : b.home[0] + (CC ? (Math.random() - .5) * 120 : 0); b.y = nm ? nm[1] : b.home[1]; b.shield = SH_T; } b.burst = 0; b.state = 'fight'; b.sinceHurt = 9; b.charge = 0; spawnFx(b); } continue; }
       if (b.dummy) { if (b.rail && TUT) { const nx = b.rail.x0 + (b.rail.x1 - b.rail.x0) * (0.5 + 0.5 * Math.sin(TUT.clock * 0.9 + b.rail.ph)); b.face = nx > b.x ? 1 : -1; b.x = nx; } b.moving = false; b.sinceHurt += dt; if (b.sinceHurt > 3 && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.5 * dt); continue; }   // boneco de treino: parado, só recupera a vida
       if (b.dash) { stepDash(b, dt); b.moving = true; b.walk += dt * 11; b.sinceAtk = 0; continue; }   // investida do Drak: só se move
       const rem = b.remote && performance.now() - b.rt < 4000;          // amigo conectado: ele controla; sem controles por 4 s, a IA assume
@@ -7044,9 +7052,11 @@ function createGame(host, A, hooks) {
       b.cg = bs < 1500 ? best : null;
     }
     if (b.cg) { R.goal = [b.cg.x, b.cg.y]; return R; }
-    // ---- sem gema útil: ocupa a própria raia (abre o mapa em leque), com leve variação
-    const jx = Math.sin(b.ct * 0 + (bots.indexOf(b) + 1) * 2.3) * 40;
-    R.goal = ccFree(lx + jx, cy + sd * (190 + (b.lane === 0 ? 40 : 0)), 12); return R;
+    // ---- sem gema útil: NUNCA fica parado — vai pra cima do inimigo mais próximo (como no Faroeste) ou disputa o poço
+    if (nf && hpf > 0.4) { R.goal = [nf.x, nf.y]; R.fight = nd < P.range * 1.05; return R; }
+    b.rwT = (b.rwT || 0) - dt;
+    if (b.rwT <= 0 || !b.rw) { b.rwT = 1.2 + Math.random() * 1.2; const an = Math.random() * 6.283, rr = 60 + Math.random() * 190; b.rw = ccFree(ar.well[0] + Math.cos(an) * rr + b.lane * 80, cy + Math.sin(an) * rr * 0.8 + sd * 60, 12); }
+    R.goal = b.rw; return R;
   }
   // ================= NEXOBOL 3v3 (Fute-Brawl) =================
   // Azul (jogador + 2 aliados, embaixo; ataca o gol de CIMA) x Vermelho (3 bots, em cima; ataca o gol de BAIXO). Primeiro a 2 gols, ou mais gols em 2:30; empate = prorrogação de 1:00 (gol de ouro).
@@ -7185,22 +7195,48 @@ function createGame(host, A, hooks) {
     // bots com a bola: chutam quando há ângulo limpo pro gol (ou sob pressão)
     nb.kcd -= dt;
     const B = nb.ball;
+    for (const o of bots) if (B.owner !== o) o.holdT = 0;
+    if (B.owner && B.owner !== hero) B.owner.holdT = (B.owner.holdT || 0) + dt;
     if (B.owner && B.owner !== hero && nb.kcd <= 0) {
-      const b = B.owner, tm = b.team, gy = nbGoalY(tm), dy = Math.abs(gy - b.y), mw = (ar.goal.pT.x1 - ar.goal.pT.x0) / 2;
-      const tx = ar.goal.cx + (Math.random() - 0.5) * mw * 0.9, ty = gy + (tm === 0 ? -10 : 10);
-      const foeNear = nbAll().some((e) => nbTm(e) !== tm && e.dead <= 0 && Math.hypot(e.x - b.x, e.y - b.y) < 70);
-      if ((dy < 230 && Math.abs(b.x - ar.goal.cx) < 300 && clearLine(b.x, b.y, tx, ty, 6)) || (foeNear && dy < 330 && Math.random() < 0.03)) {
-        let a = Math.atan2(ty - b.y, tx - b.x) + (Math.random() - 0.5) * 0.07; nbKick(b, [Math.cos(a), Math.sin(a)], false); nb.kcd = 0.7;
-      }
+      const b = B.owner, tm = b.team, gy = nbGoalY(tm), dy = Math.abs(gy - b.y), mouth = nbMouth(tm);
+      const foeNear = nbAll().some((e) => nbTm(e) !== tm && e.dead <= 0 && Math.hypot(e.x - b.x, e.y - b.y) < 80);
+      const clear = mouth.filter((m) => clearLine(b.x, b.y, m[0], m[1], 8)), kickTo = (m, jit) => { const a = Math.atan2(m[1] - b.y, m[0] - b.x) + (Math.random() - 0.5) * jit; nbKick(b, [Math.cos(a), Math.sin(a)], false); nb.kcd = 0.6; b.holdT = 0; };
+      const mate = foeNear ? nbPassMate(b) : null;
+      if (clear.length && dy < 300) kickTo(clear[(Math.random() * clear.length) | 0], 0.06);              // ângulo limpo: CHUTA NO GOL
+      else if (mate && Math.random() < 0.08) kickTo([mate.x, mate.y], 0.05);                              // sob pressão: toca pro companheiro mais bem posicionado
+      else if (b.holdT > 2.6 && dy < 420) kickTo(mouth[2], 0.2);                                          // segurou demais: manda pro gol de qualquer jeito
+      else if (b.holdT > 3.4) kickTo([ar.goal.cx, gy], 0.3);
     }
     nbHud();
+  }
+  function nbMouth(tm) {                                              // pontos ao longo da boca do gol adversário (para o chute escolher o ângulo livre)
+    const G = ar.goal, gy = nbGoalY(tm), mw = (G.pT.x1 - G.pT.x0) / 2; return [-0.65, -0.32, 0, 0.32, 0.65].map((k) => [G.cx + k * mw, gy + (tm === 0 ? -10 : 10)]);
+  }
+  function nbPassMate(b) {                                            // companheiro (bot) mais à frente, com linha livre e perto o bastante
+    let best = null, bd = 1e9; const dirY = b.team === 0 ? -1 : 1;
+    for (const o of bots) if (o !== b && o.team === b.team && o.dead <= 0) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (d > 90 && d < 300 && (o.y - b.y) * dirY > 40 && clearLine(b.x, b.y, o.x, o.y, 8) && d < bd) { bd = d; best = o; } }
+    return best;
   }
   function nbPlan(b, dt, nf, nd, hpf) {
     b.state = 'fight';
     const P = BOT_AI[b.id], R = { fight: false, box: null, goal: null, wait: false }, B = nb.ball, me = b.team, foe = 1 - me, G = ar.goal;
     const own = [...bots.filter((o) => o.team === me && o.dead <= 0)], myGoalY = me === 0 ? G.GLb : G.GLt, atkY = nbGoalY(me), dirY = me === 0 ? -1 : 1;
     const idx = bots.filter((o) => o.team === me).indexOf(b);
-    if (B.owner === b) { R.goal = [G.cx + Math.sin(performance.now() / 900 + idx) * 90, atkY - dirY * -170 * -1 + (me === 0 ? 170 : -170)]; R.goal[1] = atkY + (me === 0 ? 170 : -170); return R; }
+    if (B.owner === b) {                                              // com a bola: vai pra um ponto de CHUTE com ângulo limpo e ataca quem chegar perto
+      const gy = nbGoalY(me), mouth = nbMouth(me), dyy = Math.abs(gy - b.y); b.shT = (b.shT || 0) - dt;
+      if (b.shT <= 0 || !b.shp) {
+        b.shT = 0.5; b.shp = null;
+        if (!(dyy < 280 && mouth.some((m) => clearLine(b.x, b.y, m[0], m[1], 8)))) {
+          let bs = -1e9; const foes = nbAll().filter((e) => nbTm(e) !== me && e.dead <= 0);
+          for (const off of [-300, -200, -100, 0, 100, 200, 300]) for (const dd of [140, 200, 250]) {
+            const x = G.cx + off, y = gy - dirY * dd; if (circleHitsSolid(grid, x, y, 14) || !mouth.some((m) => clearLine(x, y, m[0], m[1], 8))) continue;
+            let sc = -Math.hypot(x - b.x, y - b.y) - Math.abs(off) * 0.2; for (const e of foes) { const de = Math.hypot(e.x - x, e.y - y); if (de < 110) sc -= (110 - de) * 2; }
+            if (sc > bs) { bs = sc; b.shp = [x, y]; }
+          }
+        }
+      }
+      R.goal = b.shp || [G.cx, gy - dirY * 190]; R.fight = !!(nf && nd < P.range * 0.7); return R;
+    }
     const car = B.owner, carFoe = car && nbTm(car) !== me, carMate = car && nbTm(car) === me;
     if (carFoe) {                                                                             // caçar quem leva a bola
       const p = car === hero ? heroP : car.px;
@@ -7294,7 +7330,7 @@ function createGame(host, A, hooks) {
         else if (teamPl[0] !== undefined) { fwPlace = teamPl[0]; ended = 'lose'; endT = 2.6; }
       }
       pe = {}; for (const b of bots) if (b.rid && teamPl[b.team] !== undefined) pe[b.rid] = teamPl[b.team];   // resultado de cada amigo (a dupla dele pode cair antes/depois da sua)
-    } else if (FW && !CC && !TEAMS && !TUT && !ended && hero.dead > 0 && bots.filter((b) => b.dead <= 0).length <= 1) { ended = 'lose'; endT = 2.2;
+    } else if (FW && !CC && !TEAMS && !TUT && !ended && hero.dead > 0 && bots.filter((b) => b.dead <= 0).length <= 1) { ended = 'lose'; endT = soloSpec() ? 1e9 : 2.2;
     } else if (!TUT && !fwWon && fwAliveN === 1 && hero.dead <= 0 && bots.length) { fwWon = true; fwPlace = 1; pop(hero.x, hero.y - GM_HERO.height - 60, 'ÚLTIMO SOBREVIVENTE!', '#ffd24a'); if (!ended) { ended = 'win'; endT = 2.8; } }
   }
 
@@ -7825,7 +7861,8 @@ function createGame(host, A, hooks) {
     const pc = Math.min(1, hero.charge / supNeed()); el.sup.style.setProperty('--c', pc * 360 + 'deg'); const rdy = superReady(); if (rdy && !el.sup.classList.contains('ready') && hero.charge >= supNeed() && wasLow) gsfx.ready(); wasLow = !rdy; el.sup.classList.toggle('ready', rdy);
     let watch = hero; if (hero.dead > 0) { let al = bots.filter((b) => b.dead <= 0); if (TEAMS || (FW && hero.team !== undefined)) { const tm = al.filter((b) => sameTm(b, hero)); if (tm.length) al = tm; } if (al.length) watch = al[specIx % al.length]; }   // morto: a câmera fica fixa num aliado vivo
     spec.watch = watch !== hero ? watch : null;
-    { const dd = hero.dead > 0 && !ended; if (el.spec) { el.spec.style.display = dd ? 'block' : 'none'; if (dd) { el.spec.querySelector('b').textContent = hero.dead > 1e8 ? '☠' : Math.max(1, Math.ceil(hero.dead)); el.spec.querySelector('i').textContent = watch !== hero ? watch.name : '—'; } } el.atk.style.visibility = el.sup.style.visibility = dd ? 'hidden' : ''; }
+    { const sb = soloSpec() && hero.dead > 1e8; if (!el.specBtn) { el.specBtn = host.querySelector('#g-specbtn'); if (el.specBtn) el.specBtn.onclick = () => { if (!ended) { ended = 'lose'; } endT = 0; el.specBtn.style.display = 'none'; }; } if (el.specBtn) el.specBtn.style.display = sb && endT >= 0 && !endSent ? 'block' : 'none';
+    const dd = hero.dead > 0 && !ended; if (el.spec) { el.spec.style.display = dd || (sb && ended) ? 'block' : 'none'; if (dd || sb) { const t1 = el.spec.querySelector('.t1'); if (sb) { if (t1.dataset.k !== 'x') { t1.dataset.k = 'x'; t1.innerHTML = 'ELIMINADO <b>☠</b>'; } } else { if (t1.dataset.k === 'x') { t1.dataset.k = ''; t1.innerHTML = 'RENASCENDO EM <b>8</b>'; } el.spec.querySelector('b').textContent = Math.max(1, Math.ceil(hero.dead)); } el.spec.querySelector('i').textContent = watch !== hero ? watch.name : '—'; } } el.atk.style.visibility = el.sup.style.visibility = dd || sb ? 'hidden' : ''; }
     const cf = intro && intro.stage !== 'pan' ? robot : watch, cy0 = cf === robot ? cf.y - 30 : cf.y;   // na abertura a câmera fica no mega robô e depois volta ao jogador
     const tx = NB ? cf.x - GM_VW / 2 : Math.max(0, Math.min(ar.w - GM_VW, cf.x - GM_VW / 2)), ty = NB ? cy0 - GM_VH / 2 : Math.max(0, Math.min(ar.h - GM_VH, cy0 - GM_VH * (GM_CAMZ ? 0.6 : 0.55)));
     const k = Math.min(1, dt * (intro ? 3 : GM_CAMZ ? 5 : 8)); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
@@ -9011,14 +9048,18 @@ function createGame(host, A, hooks) {
     hudCam(dt);
   }
 
+  let frErrN = 0;
+  function frameErr(w, e) { if (frErrN++ < 8) console.error('[nexora] erro no quadro (' + w + '):', e && e.stack || e); }
   function frame(now) {
     if (!running) return;
+    const capMs = (NB || CC) && NET.role !== 'client' ? 1000 / 30 : 0;   // v274: NEXOBOL e Caça-Cristais travam em 30 quadros por segundo (estável, menos calor/lag)
+    if (capMs && now - last < capMs - 2) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    fAcc += dt; if (++fN >= 45) {   // v232: a cada 45 quadros, se a média passar de 23 ms: baixa a resolução (até 0,7x) e, se continuar lento, os bots/inimigos trocam o 3D ao vivo pelo boneco leve
-      if (fAcc / fN > 0.023) { if (qCap > 0.7) qCap = Math.max(0.7, qCap - 0.2); else perfLow = true; resize(); }
+    fAcc += dt; if (++fN >= 45) {   // v232: a cada 45 quadros, se a média passar de 23 ms (40 ms no modo 30 fps): baixa a resolução (até 0,7x) e, se continuar lento, os bots/inimigos trocam o 3D ao vivo pelo boneco leve
+      if (fAcc / fN > (capMs ? 0.040 : 0.023)) { if (qCap > 0.7) qCap = Math.max(0.7, qCap - 0.2); else perfLow = true; resize(); }
       fAcc = 0; fN = 0; }   // média de 90 quadros acima de 26 ms: reduz a resolução
-    if (NET.role === 'client') clientUpdate(dt); else update(dt);
-    draw();
+    try { if (NET.role === 'client') clientUpdate(dt); else update(dt); } catch (e) { frameErr('update', e); }   // um erro num quadro NUNCA pode congelar o jogo para sempre
+    try { draw(); } catch (e) { frameErr('draw', e); }
     NXS.role = NET.role; NXS.t = performance.now(); NXS.f = (NXS.f || 0) + 1;
     if (NET.role === 'host' && NET.sendSnap) { NET.sT += dt; if (NET.sT >= (NET.fast && NET.fast() ? 0.0625 : 0.1)) { NET.sT = 0; try { NET.sendSnap(packState()); } catch (e) { /* ok */ } } }
     raf = requestAnimationFrame(frame);
@@ -10272,7 +10313,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v273';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v274';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
