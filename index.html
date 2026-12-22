@@ -5153,10 +5153,10 @@ GM_BARRAGE.dmg.push(Math.round(GM_BARRAGE.dmg[2] * 1.05)); GM_MEGA.n.push(60); G
 const GM_MEGAART = { cw: 384, ch: 256, n: 16, ax: 197, ay: 233, k: 0.72, wire: [-4, -34], fps: 1.15,
   seq: [0, 2, 3, 7, 4, 10, 13, 12, 5, 6, 9, 14, 11, 8, 15, 1],                                      // ordem dos quadros que dá a transição mais suave (os quadros da folha não estão em sequência)
   head: [204, 206, 218, 221, 210, 222, 221, 215, 200, 213, 190, 177, 188, 195, 208, 202] };        // x da cabeça em cada quadro (para tirar o balanço lateral)   // arte do mega robô (atlas 4x4, 16 quadros arrastando os braços); wire = onde saem as faíscas (relativo aos pés, px da arte)
-const GM_WAVE2 = { gap: 0.40, less: 150 };                                      // Jubi: a 2ª onda sai logo atrás e tira 50 a menos (300 / 250)
+const GM_WAVE2 = { gap: 0.40, less: 300 };                                      // Jubi: a 2ª onda sai logo atrás e tira 50 a menos (300 / 250)
 const GM_SUPBURST = { n: 8, gap: 0.11 };                                 // Super do Hugi: 3 balas grandes douradas, cada uma tira 1200
-const GM_CLAW = { range: HEROES.drak.attack.rangePx, arc: HEROES.drak.attack.arcDeg * Math.PI / 180, gap: 0.14, burnTick: 0.5 };   // Drak: leque de 100°, 75 px (37,5% do alcance da Jubi); 2º arranhão 0,14 s depois do 1º (PROVISÓRIO)
-const GM_DASH = { range: HEROES.drak.super.rangePx, time: 0.42, stun: HEROES.drak.super.stunSec, area: 58 };   // Investida: 200 px (= alcance da Jubi) em 0,25 s
+const GM_CLAW = { range: HEROES.drak.attack.rangePx, arc: HEROES.drak.attack.arcDeg * Math.PI / 180, gap: 0.13, burnTick: 0.5, n: 4 };   // Drak: leque de 100°, 75 px (37,5% do alcance da Jubi); 2º arranhão 0,14 s depois do 1º (PROVISÓRIO)
+const GM_DASH = { range: HEROES.drak.super.rangePx, time: 0.72, stun: HEROES.drak.super.stunSec, area: 58 };   // Investida: 200 px (= alcance da Jubi) em 0,25 s
 const GM_RELOAD = { drak: HEROES.drak.attack.reloadPerBarSec, noctus: HEROES.noctus.attack.reloadPerBarSec, kairo: HEROES.kairo.attack.reloadPerBarSec, bangue: HEROES.bangue.attack.reloadPerBarSec, negrito: HEROES.negrito.attack.reloadPerBarSec, katsun: HEROES.katsun.attack.reloadPerBarSec };                                // recarga por barra de cada herói (os outros usam GM_BARS.reload)
 const reloadOf = (id) => GM_RELOAD[id] || GM_BARS.reload;
 const GM_DRAKSUP = { range: 250, time: 0.9, spread: 0.1, fizzle: 0.5 };                        // Drak Super: 2 bolas, 3 saltos, alcance curto/médio
@@ -5378,7 +5378,7 @@ function createGame(host, A, hooks) {
   const atk = (h) => (D[h].attack.byLevel ? D[h].attack.byLevel[(hero && hero.lvl || 5) - 1] : Math.round(D[h].attack.damageLevel5 * LVF())) + (hero ? hero.circuits : 0) * POWER.atkAdd;   // ataque básico + 50 por Circuito de Poder
   const supNeed = () => GM_SUP.hits[hero.id] || 18;
   const gainCharge = (a) => { hero.charge = Math.min(supNeed(), hero.charge + (a === true ? 1 : a)); };   // cada projétil/golpe que acerta cada inimigo soma (Jubi: 0,5 por onda; Super do Hugi: 1/8 da barra por projétil)
-  const superReady = () => hero.charge >= supNeed() && !(hero.id === 'jubi' && (NET.role === 'client' ? bwolves.some((w) => w.owner === hero) : wolf));   // lobo vivo: não invoca outro (decisão provisória)
+  const superReady = () => hero.charge >= supNeed();   // lobo vivo: não invoca outro (decisão provisória)
   // ---------- AUTO-FIRE (toque rápido) estilo Brawl Stars ----------
   // 1º inimigo/chefe VISÍVEL mais perto no alcance; 2º Caixa de Poder (ou invocação inimiga) mais perto no alcance; 3º reto para onde o herói olha/anda.
   // Mira na posição EXATA do alvo no instante em que solta o dedo; o projétil não persegue (sem homing).
@@ -5559,8 +5559,8 @@ function createGame(host, A, hooks) {
     if (hero.id === 'katsun') { katsunCut(d, 0); ktQ.push({ t: KT.gapSec, d }); return; }
     if (hero.id === 'negrito') { ngOrbCast(d); return; }
     if (hero.id === 'kairo') { for (let i = 0; i < KA.punches; i++) kBurst.push({ t: i * KA.gapSec, d, i }); return; }
-    if (hero.id === 'drak') { doClaw(d, 1); queue.push({ t: GM_CLAW.gap, d, claw: 2 }); return; }   // 2 arranhões seguidos em leque
-    if (hero.id === 'jubi') { gsfx.wave(); hero.fireT = performance.now(); const tok = { c: false }; waves.push({ x: hero.x + d[0] * 12, y: hero.y + d[1] * 12, dx: d[0], dy: d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi'), tok }); return; }   // 1 circuito de energia
+    if (hero.id === 'drak') { doClaw(d, 1); for (let i = 2; i <= GM_CLAW.n; i++) queue.push({ t: GM_CLAW.gap * (i - 1), d, claw: i }); return; }   // 4 arranhões seguidos em leque
+    if (hero.id === 'jubi') { gsfx.wave(); hero.fireT = performance.now(); const tok = { c: false }; waves.push({ x: hero.x + d[0] * 12, y: hero.y + d[1] * 12, dx: d[0], dy: d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi'), tok }); queue.push({ t: GM_WAVE2.gap, d, wave2: 1, tok }); return; }   // 2 ondas seguidas: a de trás tira 300 a menos e é menor
     if (hero.id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * GM_BURST.gap, d }); return; }
     if (hero.id === 'bangue') { bgLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, BL.R, hero)); return; }   // Dinamite Maluca: arremessa até a mira
     if (hero.id === 'noctus') { nocLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, NL.R, hero)); return; }   // lança o orbe até a mira
@@ -5694,7 +5694,8 @@ function createGame(host, A, hooks) {
     }
     fwSelf = hero;
   }
-  function summonWolf(px, py, w) {                                   // o circuito caiu: fumaça de poder e o lobo aparece
+  function summonWolf(px, py, w) {                                   // o circuito caiu: o lobo aparece (se já havia um, ele some e vem este, com vida cheia)
+    if (wolf) { pop(wolf.x, wolf.y - 40, '✦', '#d9a0ff'); wolf = null; }
     wolf = { x: px, y: py, hp: w.hp, maxHp: w.hp, face: hero.face, walk: 0, bite: 0.3, lunge: 0, stuck: 0, sdir: 0, moving: false, born: 0 };
     supBreak(px, py, 70);                                            // a loba cai com impacto: quebra o que estiver em volta
     pop(px, py - 50, 'LOBO!', '#d9a0ff'); gsfx.howl();
@@ -5768,7 +5769,7 @@ function createGame(host, A, hooks) {
   function doClaw(d, n) {                                            // um arranhão: acerta todos dentro do leque (dano + queimadura)
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1;
     hero.fireT = performance.now();
-    claws.push({ x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), n, age: 0 }); gsfx.claw(n);
+    claws.push({ x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), n: ((n - 1) % 2) + 1, age: 0 }); gsfx.claw(((n - 1) % 2) + 1);
     const dm = atk('drak'), bt = Math.round(HEROES.drak.attack.burnTotalLevel5 * LVF()); let hit = 0;
     if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, GM_CLAW.range)) { hitRobot(dm, false); applyBurn(robot, bt); hit++; }
     for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, GM_CLAW.range)) { hitMini(m, dm, false); applyBurn(m, bt, null); hit++; }
@@ -6158,13 +6159,22 @@ function createGame(host, A, hooks) {
   }
   let quiet = false;                                                 // números de dano dos bots não aparecem (menos desenho)
   let fwSelf = null;                                                // Faroeste: quem está atacando agora (não acerta a si mesmo)
+  const wolfP = { pwolf: true, x: 0, y: 0, r: GM_WOLF.r + 3, h: GM_WOLF.height, alive: false, returning: false, born: 1, flash: 0, slow: 0 };   // o lobo do jogador visto como alvo pelos bots
   const heroP = { hero: true, x: 0, y: 0, r: GM_HERO.radius, h: GM_HERO.height, alive: true, returning: false, born: 1, flash: 0, slow: 0 };   // o herói visto como alvo pelos bots
   const botHit = (b, e, dmg, gain) => { if (b && b.remote) dmg = Math.round(dmg * b.lvf) + b.circuits * POWER.atkAdd; else if (b && FW) dmg += b.circuits * POWER.atkAdd; const pa = atkBy; atkBy = b || null; quiet = true; if (e === robot) hitRobot(dmg, false); else hitMini(e, dmg, false); quiet = false; atkBy = pa; if (b) { b.sinceAtk = 0; if (gain) b.charge = Math.min(GM_SUP.hits[b.id], b.charge + gain); } };
-  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf && !(m.wolfOf && m.wolfOf.owner === fwSelf) && !(m.bot && sameTm(m.bot, fwSelf)) && !(m.wolfOf && sameTm(m.wolfOf.owner, fwSelf))), ...(heroP.alive && fwSelf !== hero && !sameTm(fwSelf, hero) ? [heroP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
+  const botFoes = () => FW ? [...minis.filter((m) => m.alive && m.bot !== fwSelf && !(m.wolfOf && m.wolfOf.owner === fwSelf) && !(m.bot && sameTm(m.bot, fwSelf)) && !(m.wolfOf && sameTm(m.wolfOf.owner, fwSelf))), ...(heroP.alive && fwSelf !== hero && !sameTm(fwSelf, hero) ? [heroP] : []), ...(wolfP.alive && fwSelf !== hero && !sameTm(fwSelf, hero) ? [wolfP] : [])] : [...minis.filter((m) => m.alive && !m.returning), ...(robot && robot.down <= 0 ? [robot] : [])];
   // ataque/Super de um amigo (jogador remoto) com os mesmos golpes dos aliados; também acerta as Caixas Nexo (a IA não)
   const rdm = (b, v) => Math.round(v * b.lvf) + b.circuits * POWER.atkAdd;
 
   // ---------- v236: ataques dos bots dos 4 heróis que faltavam (mesmos números das fichas, nível 5) ----------
+  function jubiBotWave(b, ux, uy, base, small) {                       // onda da Jubi (bot): a 2ª sai logo atrás, menor e com 300 a menos
+    const ox = b.x + ux * 12, oy = b.y + uy * 12;
+    bfx.push({ k: 'wave', x: ox, y: oy, dx: ux, dy: uy, age: 0, life: 0.75 }); for (let q = 1; q <= 9; q++) mkCrack(ox + ux * q * 16, oy + uy * q * 16, Math.atan2(uy, ux), small ? 0.8 : 1, q * 16 / GM_WAVE.speed);
+    const inWave = (e, rr0) => { const vx = e.x - ox, vy = e.y - oy, al = vx * ux + vy * uy, pp = Math.abs(vx * uy - vy * ux); return al > -rr0 && al < 150 + rr0 && pp < 30 + rr0; };
+    for (const e of botFoes()) if (inWave(e, e.r)) botHit(b, e, base, small ? 0 : 0.5);
+    if (FW) for (const bx of ar.boxes) if (bx.hp > 0 && inWave({ x: bx.c * AR_T + 20, y: bx.r * AR_T + 16 }, 22)) boxHit(bx.c, bx.r, rdm(b, base));
+    gsfx.wave && gsfx.wave();
+  }
   const bqAdd = (b, t, f) => (b.bq || (b.bq = [])).push({ t, f });
   function botCut(b, ux, uy, n) {                                    // Katsun: Corte Duplo (2º corte com passo à frente)
     if (b.dead > 0 || b.dash) return;
@@ -6224,7 +6234,7 @@ function createGame(host, A, hooks) {
       }
       else if (b.cd <= 0 && b.ammo >= 1) {
         b.fireT = performance.now(); b.ammo -= 1; b.cd = GM_ATK.cooldown; const dm = D.drak.attack.damageLevel5, bt = Math.round(D.drak.attack.burnTotalLevel5 * b.lvf);
-        for (let n = 1; n <= 2; n++) { claws.push({ x: b.x, y: b.y - GM_HERO.height * 0.42, a: Math.atan2(uy, ux), n, age: n === 1 ? 0 : -GM_CLAW.gap }); let hit = 0;
+        for (let n = 1; n <= GM_CLAW.n; n++) { claws.push({ x: b.x, y: b.y - GM_HERO.height * 0.42, a: Math.atan2(uy, ux), n: ((n - 1) % 2) + 1, age: -(n - 1) * GM_CLAW.gap }); let hit = 0;
           for (const e of botFoes()) if (clawIn(b.x, b.y, ux, uy, { x: e.x, y: e.y, r: e.r + 4 }, GM_CLAW.range)) { botHit(b, e, dm, 0); applyBurn(e, bt, b); hit++; }
           for (const bx of ar.boxes) if (bx.hp > 0 && clawIn(b.x, b.y, ux, uy, { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, GM_CLAW.range)) boxHit(bx.c, bx.r, rdm(b, dm));
           if (hit) b.charge = Math.min(GM_SUP.hits.drak, b.charge + 1); }
@@ -6237,18 +6247,13 @@ function createGame(host, A, hooks) {
       botSpecial(b, ux, uy, dist != null ? dist : 120, sup, dist);
     } else {
       if (sup) {
-        if (bwolves.some((w) => w.owner === b)) return;
+        for (let i = bwolves.length - 1; i >= 0; i--) if (bwolves[i].owner === b) bwolves.splice(i, 1);   // novo lobo: o antigo some
         b.charge = 0; const W = D.jubi.super.wolf; gsfx.superJubi && gsfx.superJubi();
         let px = b.x + b.face * 26, py = b.y;
         if (dist != null) for (let Ld = jubiLen(dist); Ld >= 0; Ld -= 4) { const tx = b.x + ux * Ld, ty = b.y + uy * Ld; if (!circleHitsSolid(grid, tx, ty, GM_WOLF.r)) { px = tx; py = ty; break; } }
         bwolves.push({ x: px, y: py, hp: W.hp, maxHp: W.hp, face: b.face, walk: 0, bite: 0.3, lunge: 0, moving: false, born: 0, owner: b, isW: true, dead: false });
       } else if (b.cd <= 0 && b.ammo >= 1) {
-        b.ammo -= 1; b.cd = GM_ATK.cooldown; b.fireT = performance.now(); const base = D.jubi.attack.damageLevel5, ox = b.x + ux * 12, oy = b.y + uy * 12;
-        bfx.push({ k: 'wave', x: ox, y: oy, dx: ux, dy: uy, age: 0, life: 0.75 }); for (let q = 1; q <= 9; q++) mkCrack(ox + ux * q * 16, oy + uy * q * 16, Math.atan2(uy, ux), 1, q * 16 / GM_WAVE.speed);
-        const inWave = (e, rr0) => { const vx = e.x - ox, vy = e.y - oy, al = vx * ux + vy * uy, pp = Math.abs(vx * uy - vy * ux); return al > -rr0 && al < 150 + rr0 && pp < 30 + rr0; };
-        for (const e of botFoes()) if (inWave(e, e.r)) botHit(b, e, base, 0.5);
-        for (const bx of ar.boxes) if (bx.hp > 0 && inWave({ x: bx.c * AR_T + 20, y: bx.r * AR_T + 16 }, 22)) boxHit(bx.c, bx.r, rdm(b, base));
-        gsfx.wave && gsfx.wave();
+        b.ammo -= 1; b.cd = GM_ATK.cooldown; b.fireT = performance.now(); const base = D.jubi.attack.damageLevel5; jubiBotWave(b, ux, uy, base, false); bqAdd(b, GM_WAVE2.gap, () => { if (b.dead <= 0) jubiBotWave(b, ux, uy, Math.max(50, base - GM_WAVE2.less), true); });
       }
     }
   }
@@ -6398,6 +6403,7 @@ function createGame(host, A, hooks) {
       fwSelf = b;
       for (const m of minis) if (m.alive && !m.returning && m.born > 0.3 && m.bot !== b && !m.wolfOf && !sameTm(m.bot, b)) { const dd = Math.hypot(m.x - b.x, m.y - b.y); if (dd < nd) { nd = dd; nf = m; } }
       if (FW && hero.dead <= 0 && !(hero.cloak > 0) && !sameTm(b, hero)) { const dh = Math.hypot(hero.x - b.x, hero.y - b.y); if (dh < nd && (!hero.bush || dh < 110)) { nd = dh; nf = heroP; } }
+      if (FW && wolfP.alive && !sameTm(b, hero)) { const dw = Math.hypot(wolf.x - b.x, wolf.y - b.y); if (dw < nd && dw < 330 && (!inBush(grid, wolf.x, wolf.y - 20) || dw < 120)) { nd = dw; nf = wolfP; } }   // lobo do jogador também é alvo
       const canRobot = !!robot && robot.down <= 0;                       // sempre avança no mega robô; antes limpa os robôs/combos que estão perto
       let G = null;
       if (FW) { G = NB ? nbPlan(b, dt, nf, nd, hpf) : CC ? ccPlan(b, dt, nf, nd, hpf) : fwPlan(b, dt, nf, nd, hpf); if (G.fight && (G.tgt || nf)) { tg = G.tgt || nf; td = Math.hypot(tg.x - b.x, tg.y - b.y); } else if (G.box) { tg = { x: G.box.c * AR_T + 20, y: G.box.r * AR_T + 20, r: 22, box: G.box }; td = Math.hypot(tg.x - b.x, tg.y - b.y); } }
@@ -6458,7 +6464,7 @@ function createGame(host, A, hooks) {
           if (sup && td < GARRA.L * 0.95) { b.charge = 0; garraCast(b, [ux, uy], false); }   // Garra de Brasa no alvo
           else if (b.cd <= 0 && b.ammo >= 1 && td < GM_CLAW.range + tg.r + 6) {                  // 2 arranhões em leque + queimadura
             b.fireT = performance.now(); b.ammo -= 1; b.cd = 0.8; const dm = D.drak.attack.damageLevel5, bt = D.drak.attack.burnTotalLevel5;
-            for (let n = 1; n <= 2; n++) { claws.push({ x: b.x, y: b.y - GM_HERO.height * 0.42, a: Math.atan2(uy, ux), n, age: n === 1 ? 0 : -GM_CLAW.gap }); let hit = 0;
+            for (let n = 1; n <= GM_CLAW.n; n++) { claws.push({ x: b.x, y: b.y - GM_HERO.height * 0.42, a: Math.atan2(uy, ux), n: ((n - 1) % 2) + 1, age: -(n - 1) * GM_CLAW.gap }); let hit = 0;
               for (const e of botFoes()) if (clawIn(b.x, b.y, ux, uy, { x: e.x, y: e.y, r: e.r + 4 }, GM_CLAW.range)) { botHit(b, e, dm, 0); applyBurn(e, bt, b); hit++; }
               if (FW) for (const bx of ar.boxes) if (bx.hp > 0 && clawIn(b.x, b.y, ux, uy, { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, GM_CLAW.range)) boxHit(bx.c, bx.r, rdm(b, dm));
               if (hit) b.charge = Math.min(need, b.charge + 1); }
@@ -6469,14 +6475,12 @@ function createGame(host, A, hooks) {
         } else if (b.id === 'noctus') {
           if (sup) { b.charge = 0; nocCata(b, ux, uy, Math.min(td, NS.R)); }
           else if (b.cd <= 0 && b.ammo >= 1) { b.ammo -= 1; b.cd = 0.9; nocLobAtk(b, ux, uy, Math.min(td, NL.R)); }
-        } else if (sup && !bwolves.some((w) => w.owner === b)) {         // Super da Jubi: invoca o lobo
+        } else if (sup) {         // Super da Jubi: invoca o lobo (o antigo some)
+          for (let i = bwolves.length - 1; i >= 0; i--) if (bwolves[i].owner === b) bwolves.splice(i, 1);
           b.charge = 0; const W = D.jubi.super.wolf; gsfx.superJubi && gsfx.superJubi();
           bwolves.push({ x: b.x + b.face * 26, y: b.y, hp: W.hp, maxHp: W.hp, face: b.face, walk: 0, bite: 0.3, lunge: 0, moving: false, born: 0, owner: b, isW: true, dead: false });
         } else if (b.cd <= 0 && b.ammo >= 1) {
-          b.ammo -= 1; b.cd = 1.1; b.fireT = performance.now(); const base = D.jubi.attack.damageLevel5, ox = b.x + ux * 12, oy = b.y + uy * 12;
-          bfx.push({ k: 'wave', x: ox, y: oy, dx: ux, dy: uy, age: 0, life: 0.75 }); for (let q = 1; q <= 9; q++) mkCrack(ox + ux * q * 16, oy + uy * q * 16, Math.atan2(uy, ux), 1, q * 16 / GM_WAVE.speed);
-          for (const e of botFoes()) { const vx = e.x - ox, vy = e.y - oy, al = vx * ux + vy * uy, pp = Math.abs(vx * uy - vy * ux); if (al > -e.r && al < 150 + e.r && pp < 30 + e.r) botHit(b, e, base, 0.5); }
-          if (FW) for (const bx of ar.boxes) { const vx = bx.c * AR_T + 20 - ox, vy = bx.r * AR_T + 16 - oy, al = vx * ux + vy * uy, pp = Math.abs(vx * uy - vy * ux); if (bx.hp > 0 && al > -22 && al < 172 && pp < 52) boxHit(bx.c, bx.r, rdm(b, base)); }
+          b.ammo -= 1; b.cd = 1.1; b.fireT = performance.now(); const base = D.jubi.attack.damageLevel5; jubiBotWave(b, ux, uy, base, false); bqAdd(b, GM_WAVE2.gap, () => { if (b.dead <= 0) jubiBotWave(b, ux, uy, Math.max(50, base - GM_WAVE2.less), true); });
         }
       }
       }   // fim da IA
@@ -6848,6 +6852,7 @@ function createGame(host, A, hooks) {
   }
   function fwLeft() { fwAliveN = (hero.dead <= 0 ? 1 : 0) + bots.filter((b) => b.dead <= 0).length; }
   function hitMini(m, dmg, fromAttack, silent) {
+    if (m.pwolf) { if (wolf) hurtWolf(dmg); return; }
     if (m.wolfOf) { if (!m.alive) return; if (!silent) gsfx.hit(false); hurtBWolf(m.wolfOf, dmg); m.flash = 0.12; if (fromAttack && !atkBy) gainCharge(fromAttack); return; }   // lobo de bot: tem vida e morre
     if (m.bot) { if (!m.alive || atkBy === m.bot || (!atkBy && m.ally)) return; if (!silent) gsfx.hit(dmg >= 500); fwHurt(m.bot, dmg, atkBy); if (fromAttack && !atkBy) gainCharge(fromAttack); m.flash = 0.12; return; }
     if (m.hero) { if (!atkBy || !m.alive) return; hurtHero(dmg, atkBy); return; }
@@ -7273,6 +7278,7 @@ function createGame(host, A, hooks) {
       m.alive = !w.dead; m.x = m.lx = w.x; m.y = m.ly = w.y; m.face = w.face;
     }
     for (let i = minis.length - 1; i >= 0; i--) if (minis[i].wolfOf && (minis[i].wolfOf.dead || !bwolves.includes(minis[i].wolfOf))) minis.splice(i, 1);
+    wolfP.alive = !!wolf; if (wolf) { wolfP.x = wolf.x; wolfP.y = wolf.y; fwVel(wolfP, wolf.x, wolf.y, dt); }
     heroP.x = hero.x; heroP.y = hero.y; heroP.alive = hero.dead <= 0 && !(hero.cloak > 0); fwVel(heroP, hero.x, hero.y, dt);
     fwLeft();
     if (NB) nbTick(dt);
@@ -7863,7 +7869,7 @@ function createGame(host, A, hooks) {
     for (let i = queue.length - 1; i >= 0; i--) {
       const q = queue[i]; q.t -= dt;
       if (q.t <= 0 && q.claw) { if (hero.dead <= 0) doClaw(q.d, q.claw); queue.splice(i, 1); }
-      else if (q.t <= 0 && q.wave2) { gsfx.wave(); waves.push({ x: hero.x + q.d[0] * 12, y: hero.y + q.d[1] * 12, dx: q.d[0], dy: q.d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi') - GM_WAVE2.less, tok: q.tok }); queue.splice(i, 1); }
+      else if (q.t <= 0 && q.wave2) { gsfx.wave(); waves.push({ x: hero.x + q.d[0] * 12, y: hero.y + q.d[1] * 12, dx: q.d[0], dy: q.d[1], s: 0, age: 0, done: false, hit: false, dmg: Math.max(50, atk('jubi') - GM_WAVE2.less), tok: q.tok }); queue.splice(i, 1); }
       else if (q.t <= 0 && q.sup) { gsfx.superHugi(); hugiFire(hero, q.d, true); const fx = FX.hugiSuper; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: Math.round(D.hugi.super.damageLevel5 * LVF()), big: true, hit: new Set() }); queue.splice(i, 1); }
       else if (q.t <= 0) { gsfx.shot(); hero.fireT = performance.now(); hugiFire(hero, q.d, false); const fx = FX.hugi; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: atk('hugi') }); queue.splice(i, 1); }
     }
@@ -9110,7 +9116,7 @@ function createGame(host, A, hooks) {
     },                                                                         // foto do estado (só o amigo usa)
     humansDone() { return !FOE || bots.filter((b) => b.remote).every((b) => pe[b.rid] !== undefined); },   // fila (adversário): todos os jogadores de verdade já tiveram o fim deles?
     get net() { return NET; }, get ended() { return ended; }, get gas() { return gas; },
-    _dbg() { return { hurtHero, nbBallStep, nbCirc, nbSolidAt, nb, nbKick, nbGoal, nbHeroKick, nbCratesBreak, NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit, supBreak, missiles, autoPick, autoAim, foeSeen, grid, get aim() { return aim; } }; },   // só para testes
+    _dbg() { return { shoot, castSuper, queue, claws, get wolf() { return wolf; }, set wolf(v) { wolf = v; }, wolfP, hurtHero, nbBallStep, nbCirc, nbSolidAt, nb, nbKick, nbGoal, nbHeroKick, nbCratesBreak, NET, waves, hero, ar, debris, robot, bullets, zones, minis, ebul, rm, bots, bwolves, missiles, get intro() { return intro; }, skipIntro, spawnBot, tntNear, fwHurt, nocLobAtk, nocCata, orbs, boxHit, supBreak, missiles, autoPick, autoAim, foeSeen, grid, get aim() { return aim; } }; },   // só para testes
     stop() { ccHudShow(false); cc.tok++; running = false; cancelAnimationFrame(raf); gsfx.flame(false); gsfx.ambient(false); musMode = 0; kfEl.innerHTML = ''; },
     get hero() { return hero; }, get robot() { return robot; }, get wolf() { return wolf; }, shoot, castSuper, grid, arena: ar,
     overview(c2, k) { const x = c2.getContext('2d'); x.save(); x.scale(k, k); arenaDraw(x, ar, { x: 0, y: 0 }, ar.w, ar.h, 0, null); x.restore(); },   // só para conferir o mapa inteiro (debug)
@@ -10266,7 +10272,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v272';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v273';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
