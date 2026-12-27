@@ -690,6 +690,10 @@ body.res-on #ccx, body.res-on #ccx-i { display: none !important; }
 #atk-btn.cx #atk-knob::before, #atk-btn.cx #atk-knob::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 38px; margin: -19px 0 0 -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 2px #000; transform: rotate(45deg); } #atk-btn.cx #atk-knob::after { transform: rotate(-45deg); }
 /* cancelar: voltou ao centro -> botao cinza com X */
 #sup-btn.cx #sup-knob { filter: none; animation: none; }
+#acc-btn { position: absolute; left: calc(var(--sw, 1280px) - var(--sx, 290px) - 38px - 112px); top: calc(var(--sy, 630px) - 38px); width: 76px; height: 76px; border-radius: 50%; box-sizing: border-box; pointer-events: none; display: none; --c: 360deg; background: conic-gradient(#56c8ff var(--c), rgba(0,0,0,.55) 0); border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); scale: 1.1; place-items: center; }
+#acc-btn.show { display: grid; } #acc-btn::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: rgba(10,30,60,.9); }
+#acc-btn .ai { position: relative; font-size: 32px; line-height: 1; } #acc-btn .at { position: absolute; bottom: -8px; left: 50%; translate: -50% 0; font: 800 13px/1 system-ui; color: #fff; background: #000; border-radius: 8px; padding: 2px 6px; white-space: nowrap; z-index: 2; }
+#acc-btn.ready { animation: sup-glow 1.1s ease-in-out infinite; } #acc-btn.no { animation: sup-no .25s; }
 #sup-btn.cx #sup-knob svg { display: none; } #sup-btn.cx #sup-knob::before, #sup-btn.cx #sup-knob::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 28px; margin: -14px 0 0 -3px; background: #fff; border-radius: 3px; filter: drop-shadow(0 1px 0 #000); transform: rotate(45deg); } #sup-btn.cx #sup-knob::after { transform: rotate(-45deg); }
 #g-exit { left: 16px; top: 14px; } #g-end { right: 16px; top: 14px; }
 #g-exit, #g-end { display: none !important; } body.tutmode #g-exit { display: block !important; }
@@ -935,6 +939,9 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes rw-in { 0% { transform: translateY(70px) scale(.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .rw-s { background: linear-gradient(#5a3a05, #2a1600); border-color: #ffd23a; box-shadow: 0 0 46px #ffb400, 0 6px 0 rgba(0,0,0,.4); }
 .rw-s svg { font-size: 84px; width: 1em; height: 1em; margin-top: 18px; filter: drop-shadow(0 0 10px #ffb400); }
+.rw-a { background: linear-gradient(#0e3a66, #061a33); border-color: #56c8ff; box-shadow: 0 0 46px #2aa8ff, 0 6px 0 rgba(0,0,0,.4); }
+.rw-a .aic { font-size: 70px; margin-top: 22px; line-height: 1; filter: drop-shadow(0 0 10px #2aa8ff); }
+.rw-a .l { color: #9fe0ff !important; }
 .rw-s .n { font-size: 25px; margin-top: 12px; padding: 0 6px; } .rw-s .l { font-size: 13px; color: #ffe27a; padding: 4px 8px 0; line-height: 1.1; }
 #ov-items { gap: 14px; }
 .rw-h { order: -1; width: 250px; background: linear-gradient(#2a2275, #120c44); box-shadow: 0 0 56px var(--hc), 0 6px 0 rgba(0,0,0,.4); border-color: var(--hc); }
@@ -1025,6 +1032,11 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes eb-wob { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.06); } }
 /* ---------- emotes ---------- */
 #hr-stars { position: absolute; left: 134px; top: 322px; width: 262px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+#hr-acc { position: absolute; left: 962px; top: 262px; width: 196px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+#hr-acc .st-h { font-size: 16px; color: #8fe0ff; letter-spacing: .6px; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+#hr-acc .stx { min-height: 68px; gap: 7px; padding: 6px 7px; border-color: #1f5a8f; } #hr-acc .stx b { font-size: 14px; } #hr-acc .stx small { font-size: 10.5px; line-height: 1.1; }
+#hr-acc .stx .si { width: 36px; height: 36px; font-size: 20px; } #hr-acc .stx.own { border-color: #56c8ff; background: rgba(6,40,80,.8); } #hr-acc .stx.own.on { background: linear-gradient(#0f5aa0,#073066); box-shadow: 0 0 16px #2aa8ff, 0 4px 0 rgba(0,0,0,.35); border-color: #fff; }
+#hr-acc .stx .tg { font-size: 9.5px; padding: 2px 5px; }
 #hr-stars .st-h { font-size: 17px; color: #ffe27a; letter-spacing: .6px; text-shadow: 0 2px 0 rgba(0,0,0,.6); display: flex; align-items: center; gap: 6px; }
 #hr-stars .st-h svg { width: 20px; height: 20px; }
 .stx { display: flex; align-items: center; gap: 10px; min-height: 86px; padding: 8px 10px; border-radius: 14px; background: rgba(8,10,46,.72); border: 3px solid #2a3a8a; color: #fff; text-align: left; box-shadow: 0 4px 0 rgba(0,0,0,.35); font-family: inherit; }
@@ -1312,7 +1324,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
     <button id="hr-pick" class="d"></button>
     <button id="hr-prev" class="hr-arr d" aria-label="Herói anterior">‹</button><button id="hr-next" class="hr-arr d" aria-label="Próximo herói">›</button>
     <button id="hr-emotes" aria-label="Emotes"><img alt=""></button>
-    <div id="hr-stars"></div>
+    <div id="hr-stars"></div><div id="hr-acc"></div>
     <div id="hr-stage"><div id="hr-shadow"></div><img id="hr-img" alt="">
       <div id="hr-hugi" class="hgx" hidden></div><div id="hr-jubi" class="jbx" hidden></div><div id="hr-drak" class="dkx" hidden></div><div id="hr-noctus" class="nxx" hidden></div><img id="hr-wolf" alt="" hidden></div>
     <div id="hr-power"></div>
@@ -1386,7 +1398,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
   <section class="screen" data-screen="game" id="s-game" hidden>
     <canvas id="game-cv" width="1280" height="720"></canvas>
-    <div id="joy-ring"></div><div id="joy-knob"></div><div id="atk-btn"><div id="atk-knob"></div></div><div id="sup-btn"><div id="sup-knob"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M13.5 2 5 13.5h5.2L9 22l9-12.2h-5.4z" fill="#fff"/></svg></div></div>
+    <div id="joy-ring"></div><div id="joy-knob"></div><div id="atk-btn"><div id="atk-knob"></div></div><div id="acc-btn"><span class="ai"></span><span class="at"></span></div><div id="sup-btn"><div id="sup-knob"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M13.5 2 5 13.5h5.2L9 22l9-12.2h-5.4z" fill="#fff"/></svg></div></div>
     <button class="hud pill-btn d" id="g-exit">SAIR</button>
     <button class="hud pill-btn d" id="g-end">FINALIZAR (TESTE)</button>
     <div id="g-spec" class="d" style="display:none"><div class="t1">RENASCENDO EM <b>8</b></div><div class="t2">Assistindo: <i></i></div></div>
@@ -1788,14 +1800,31 @@ const PENDING = Object.freeze([
 /** Poderes de Estrela: 2 por herói, só valem no Nível máximo (9). Ganham-se nos baús. */
 const STAR_POWERS = Object.freeze({
   katsun: [['Lâmina Veloz', 'O giro do Super fica 18% mais rápido.'], ['Corte Contínuo', 'O passo do 2º corte alcança 25% mais longe.']],
-  hugi: [['Rajada Dupla', 'O último tiro ricocheteia uma vez na parede.'], ['Chuva Pesada', 'Balas gigantes deixam o alvo lento por 1,5 s.']],
+  hugi: [['Cadência Veloz', 'Mais velocidade de movimento e cadência da rajada.'], ['Mira Cirúrgica', 'O último tiro dá dano bônus no limite do alcance e perfura cobertura leve.']],
   drak: [['Sangramento Quente', 'A 2ª garra num alvo já queimando aplica um tick extra.'], ['Puxão Brutal', 'A Garra puxa o alvo mais perto e marca +12% de dano por 2 s.']],
   jubi: [['Lobo Alfa', 'O uivo dá +20% de velocidade ao lobo e à Jubi por 2,5 s.'], ['Faro de Caça', 'Acertar alvo no mato o revela por 3 s e o lobo foca nele.']],
   noctus: [['Abismo Duplo', 'A poça explode de novo, menor, após 1 s.'], ['Chuva de Cinzas', 'A orbe no centro reduz em 4% a carga do próximo Super.']],
-  kairo: [['Cratera Viva', 'A aterrissagem bloqueia investidas na área por 3 s.'], ['Punho de Ferro', 'O 4º soco empurra e dá escudo de 1.000 de vida por 2 s.']],
-  bangue: [['Cadeia de Pavio', 'Acertar acelera a 2ª dinamite em 0,35 s.'], ['Barril Estilhaçado', 'O Super solta 3 minidinamites.']],
+  kairo: [['Chão Quebrado', 'A aterrissagem bloqueia investidas na área por 3 s.'], ['Guarda de Ferro', 'O 4º soco empurra e dá escudo de 1.000 de vida por 2 s.']],
+  bangue: [['Mina Surpresa', 'Se a 1ª dinamite acertar, a 2ª detona na hora.'], ['Chuva de Estilhaços', 'O Super solta 3 minidinamites.']],
   negrito: [['Faísca Voltaica', 'A orbe solta um arco curto num alvo próximo.'], ['Impacto Titânico', 'O soco quebra cobertura extra e empurra para fora.']],
 });
+/** Acessórios: 2 por herói, liberados no Nível 7. [nome, descrição, ícone, recarga em s] */
+const ACC_LVL = 7;
+const ACCESSORIES = Object.freeze({
+  hugi: [['Munição de Fio', 'Próxima rajada: alcance extra e atravessa 1 cobertura fina.', '🧵', 11], ['Cartucho Rápido', 'Recarrega 1 barra de munição e acelera o próximo disparo.', '🔫', 13]],
+  drak: [['Brasa em Arco', 'Dash de 60 px; os 2 próximos arranhões queimam na hora.', '🔥', 12], ['Gancho Térmico', 'A próxima Garra deixa o alvo lento no fim do puxão.', '🪝', 14]],
+  jubi: [['Chamado da Matilha', 'Cura 15% do HP do lobo vivo ou adianta a Super.', '🐺', 16], ['Instinto de Alcance', 'O lobo salta até o alvo mais próximo e foca nele.', '🎯', 14]],
+  noctus: [['Névoa Densa', 'A poça mais próxima ganha +25% de área e deixa lento por 1,5 s.', '🌫️', 14], ['Pulso Sombrio', 'Anel curto empurra os inimigos colados.', '💥', 10]],
+  kairo: [['Martelo Sísmico', 'O próximo soco empurra os inimigos atingidos.', '🔨', 11], ['Couraça de Pedra', 'Escudo curto de 700 de vida por 3 s.', '🛡️', 14]],
+  bangue: [['Fusível Duplo', 'Por 4 s as dinamites têm raio 25% maior.', '🧨', 12], ['Pavio Extra', 'Solta 1 dinamite extra curta no seu local.', '💣', 10]],
+  negrito: [['Carga Roxo-Elétrica', 'Próximo orbe mais rápido e +20% de Super ao acertar.', '⚡', 11], ['Centelha Protetora', 'Reduz à metade o dano do próximo acerto sofrido.', '✨', 13]],
+  katsun: [['Lâmina Fantasma', 'Avança 120 px deixando um rastro de 1 s que atrai a mira.', '👻', 11], ['Fio de Aço', 'Próximo corte: alcance extra e lentidão de 1 s.', '🗡️', 12]],
+});
+const accOf = (h) => (h && Array.isArray(h.acc) ? h.acc : [false, false]);
+function activeAcc(state, id) {
+  const h = state.heroes[id]; if (!h || h.level < ACC_LVL) return 0;
+  const a = h.accActive | 0; return a >= 1 && a <= 2 && accOf(h)[a - 1] ? a : 0;
+}
 const starsOf = (h) => (h && Array.isArray(h.stars) ? h.stars : [false, false]);
 /** Poder de Estrela ativo (0 = nenhum, 1 ou 2): só conta com o herói no Nível máximo e o poder já ganho. */
 function activeStar(state, id) {
@@ -1805,7 +1834,7 @@ function activeStar(state, id) {
 function createInitialState() {
   const heroes = {};
   for (const id of HERO_ORDER) {
-    heroes[id] = { unlocked: HEROES[id].startsUnlocked, level: 1, impulseSpent: 0, emotes: [0, 1, 2, 3, 4, 5], stars: [false, false], starActive: 0 };
+    heroes[id] = { unlocked: HEROES[id].startsUnlocked, level: 1, impulseSpent: 0, emotes: [0, 1, 2, 3, 4, 5], stars: [false, false], starActive: 0, acc: [false, false], accActive: 0 };
   }
   return {
     v: GAME.saveVersion,
@@ -1999,12 +2028,20 @@ function rollChest(state, kind = 'simple', rng = Math.random) {
     stars.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
     if (pool.length && slots >= 4 && rng() < 0.3) stars.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
   }
-  while (heroIds.length + stars.length > slots) { if (stars.length > 1) stars.pop(); else if (heroIds.length > 1) heroIds.pop(); else break; }
+  // Acessórios: só de heróis no Nível 7+ que ainda não têm o item
+  const apool = [];
+  for (const id of HERO_ORDER) { const h = state.heroes[id]; if (h.unlocked && h.level >= ACC_LVL) for (let i = 0; i < 2; i++) if (!accOf(h)[i]) apool.push({ type: 'acc', heroId: id, idx: i }); }
+  const accs = [];
+  if (apool.length && rng() < (big ? 0.30 : 0.14)) {
+    accs.push(apool.splice(Math.floor(rng() * apool.length), 1)[0]);
+    if (apool.length && slots >= 4 && rng() < 0.3) accs.push(apool.splice(Math.floor(rng() * apool.length), 1)[0]);
+  }
+  while (heroIds.length + stars.length + accs.length > slots) { if (accs.length) accs.pop(); else if (stars.length > 1) stars.pop(); else if (heroIds.length > 1) heroIds.pop(); else break; }
   // lotes de recursos (1.000 de um dos dois, ou dos dois — raros)
   const rr = rng(), lotB = big ? 0.10 : 0.04, lotA = big ? 0.22 : 0.10;
   if (rr < lotB) { coins = 1000; imp = 1000; } else if (rr < lotA) { if (rng() < 0.5) coins = 1000; else imp = 1000; }
   const items = [];
-  const special = heroIds.length + stars.length;
+  const special = heroIds.length + stars.length + accs.length;
   const freeSlots = slots - special;
   if (!heroIds.length) imp += C.noHeroImpulse;
   if (freeSlots >= 1) items.push({ type: 'coins', amount: coins });
@@ -2012,6 +2049,7 @@ function rollChest(state, kind = 'simple', rng = Math.random) {
   for (let i = 2; i < freeSlots; i++) items.push(i % 2 ? { type: 'impulse', amount: Math.round(imp * 0.5) } : { type: 'coins', amount: Math.round(coins * 0.5) });
   for (const id of heroIds) items.push({ type: 'hero', heroId: id });
   for (const st of stars) items.push(st);
+  for (const ac of accs) items.push(ac);
   return { items, hero: heroIds[0] || null };
 }
 const rollOrb = (state, rng) => rollChest(state, 'simple', rng).items;   // compatibilidade
@@ -2023,6 +2061,11 @@ function applyOrbItems(state, items) {
     if (it.type === 'coins') next = addCurrency(next, { coins: it.amount });
     else if (it.type === 'impulse') next = addCurrency(next, { impulse: it.amount });
     else if (it.type === 'hero') next = unlockHero(next, it.heroId);
+    else if (it.type === 'acc') {
+      next = cp(next); const h = next.heroes[it.heroId]; if (!h) continue;
+      if (!Array.isArray(h.acc)) h.acc = [false, false];
+      h.acc[it.idx] = true; if (!h.accActive) h.accActive = it.idx + 1;
+    }
     else if (it.type === 'star') {
       next = cp(next); const h = next.heroes[it.heroId]; if (!h) continue;
       if (!Array.isArray(h.stars)) h.stars = [false, false];
@@ -2193,6 +2236,9 @@ function sanitize(raw) {
     s.heroes[id].impulseSpent = num(h.impulseSpent, 0, 1e9, 0);
     if (Array.isArray(h.stars)) s.heroes[id].stars = [h.stars[0] === true, h.stars[1] === true];
     s.heroes[id].starActive = num(h.starActive, 0, 2, 0);
+    if (Array.isArray(h.acc)) s.heroes[id].acc = [h.acc[0] === true, h.acc[1] === true];
+    s.heroes[id].accActive = num(h.accActive, 0, 2, 0);
+    if (s.heroes[id].accActive && !s.heroes[id].acc[s.heroes[id].accActive - 1]) s.heroes[id].accActive = 0;
     if (s.heroes[id].starActive && !s.heroes[id].stars[s.heroes[id].starActive - 1]) s.heroes[id].starActive = 0;
     if (Array.isArray(h.emotes)) { const old = h.emotes.length <= 4; s.heroes[id].emotes = [0, 1, 2, 3, 4, 5].map((i) => num(h.emotes[i], -1, 11, old && i >= h.emotes.length ? i : -1)); }   // 6 emotes escolhidos (-1 = vazio)
   }
@@ -5425,6 +5471,7 @@ function createGame(host, A, hooks) {
   const tileEv = [];                                                // quebras de ladrilho (o dono anota; os amigos repetem)
   const el = { ring: host.querySelector('#joy-ring'), knob: host.querySelector('#joy-knob'), atk: host.querySelector('#atk-btn'), atkKnob: host.querySelector('#atk-knob'), sup: host.querySelector('#sup-btn'), spec: host.querySelector('#g-spec'), supKnob: host.querySelector('#sup-knob') };
 
+  const accEl = host.querySelector('#acc-btn');
   const toStage = (e) => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GM_VIEW.w, (e.clientY - r.top) / r.height * GM_VIEW.h]; };
   let JOY_R = 70; const joyShowFixed = () => { if (!GM_HUD.jfix) return; const c = GM_HUD, r = 74 * c.js; el.ring.style.cssText = `display:block;left:${c.jx - 74}px;top:${c.jy - 74}px`; el.knob.style.cssText = `display:block;left:${c.jx - 36}px;top:${c.jy - 36}px`; };
   const joyHide = () => { if (GM_HUD.jfix && !frozen) joyShowFixed(); else { el.ring.style.display = 'none'; el.knob.style.display = 'none'; } };
@@ -5439,6 +5486,7 @@ function createGame(host, A, hooks) {
     if (e.target.closest('button')) return;
     const [x, y] = toStage(e);
     if (hero.dead > 0) return;
+    if (hero.acc && Math.hypot(x - (GM_SUP.x - 112), y - GM_SUP.y) < 50) { if (!accUse()) { accEl.classList.remove('no'); void accEl.offsetWidth; accEl.classList.add('no'); } return; }   // botão de Acessório
     if (Math.hypot(x - GM_SUP.x, y - GM_SUP.y) < GM_SUP.grab) {                     // botão de Super
       if (aim.on || (TUT && !TUT.supOn)) return;
       if (!superReady()) { el.sup.classList.remove('no'); void el.sup.offsetWidth; el.sup.classList.add('no'); return; }
@@ -5532,7 +5580,8 @@ function createGame(host, A, hooks) {
     for (const e of foes) {                                          // 1ª prioridade: jogador inimigo / chefe / robôs inimigos visíveis
       if (e.ally || sameTm(e.bot || e, hero) || (e.wolfOf && sameTm(e.wolfOf.owner || e.wolfOf, hero)) || e.wolfOf || (e !== robot && e.born !== undefined && e.born < 0.3) || !foeSeen(e)) continue;
       const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d - (e.r || 12) * 0.5 > range) continue;
-      if (d < bd) { bd = d; best = { x: e.x, y: e.y, d, r: e.r || 12 }; }
+      const tr = stCtl.trail, sc = tr && Math.hypot(e.x - tr.x1, e.y - tr.y1) < 150 ? d - 220 : d;      // Lâmina Fantasma: o rastro atrai a mira
+      if (sc < bd) { bd = sc; best = { x: e.x, y: e.y, d, r: e.r || 12 }; }
     }
     if (best) return best;
     bd = 1e9;                                                        // 2ª prioridade: Caixa de Poder / invocação inimiga
@@ -5631,6 +5680,7 @@ function createGame(host, A, hooks) {
   function hurtHero(dmg, by) {
     if (TUT || hero.dead > 0 || (by && sameTm(by, hero))) return;
     if (hero.shield > 0) return;                                    // escudo de início/renascimento (4,5 s, todos os modos)
+    if (stCtl.guard > 0 && dmg > 0) { stCtl.guard = 0; dmg = Math.round(dmg * 0.5); pop(hero.x, hero.y - GM_HERO.height - 30, 'CENTELHA', '#c27bff'); }
     if (stCtl.shield > 0) { const ab = Math.min(dmg, stCtl.shield); stCtl.shield -= ab; dmg -= ab; pop(hero.x, hero.y - GM_HERO.height - 30, 'ESCUDO', '#7df3ff'); if (dmg <= 0) return; }   // Punho de Ferro (Kairo)
     if (hero.id === 'kairo' && hero.dash) return;                  // Salto Titânico: imune a tiros enquanto está no ar
     hero.sinceHit = 0; gsfx.hurt();
@@ -5692,7 +5742,7 @@ function createGame(host, A, hooks) {
     if (hero.id === 'kairo') { for (let i = 0; i < KA.punches; i++) kBurst.push({ t: i * KA.gapSec, d, i }); return; }
     if (hero.id === 'drak') { doClaw(d, 1); for (let i = 2; i <= GM_CLAW.n; i++) queue.push({ t: GM_CLAW.gap * (i - 1), d, claw: i }); return; }   // 4 arranhões seguidos em leque
     if (hero.id === 'jubi') { gsfx.wave(); hero.fireT = performance.now(); const tok = { c: false }; waves.push({ x: hero.x + d[0] * 12, y: hero.y + d[1] * 12, dx: d[0], dy: d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi'), tok }); queue.push({ t: GM_WAVE2.gap, d, wave2: 1, tok }); return; }   // 2 ondas seguidas: a de trás tira 300 a menos e é menor
-    if (hero.id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * GM_BURST.gap, d, last: i === GM_BURST.n - 1 }); return; }
+    if (hero.id === 'hugi') { const fio = takeBuf('fio'), qk = takeBuf('cart'), gp = GM_BURST.gap * (qk ? 0.5 : 1) * (stOn('hugi', 1) ? 0.8 : 1); if (stOn('hugi', 1)) cool = GM_ATK.cooldown * 0.85; for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * gp, d, last: i === GM_BURST.n - 1, fio }); return; }
     if (hero.id === 'bangue') { bgLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, BL.R, hero)); return; }   // Dinamite Maluca: arremessa até a mira
     if (hero.id === 'noctus') { nocLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, NL.R, hero)); return; }   // lança o orbe até a mira
   }
@@ -5778,8 +5828,8 @@ function createGame(host, A, hooks) {
   const bgDmg = (owner, sup) => (owner && owner !== hero) ? Math.round((sup ? BGS.byLevel : BGA.byLevel)[4] * (owner.lvf || 1)) : (sup ? BGS.byLevel[(hero.lvl || 5) - 1] : atk('bangue'));   // dano por nível (tabela do herói)
   function bgFoeDmg(owner, e, dmg) { if (!e) return; if (owner && owner !== hero) { botHit(owner, e, dmg, 0); return; } if (e === robot) hitRobot(dmg, false); else hitMini(e, dmg, false); }
   function bgLobAtk(src, ux, uy, len) {                                // 2 dinamites por barra: caem ~35 px afastadas, pavio aceso no chão, detonam juntas em 0,9 s
-    const [tx, ty] = nocTarget(src, ux, uy, len, BL.R);
-    for (const s of [-1, 1]) { let x = tx - uy * s * BGA.spreadPx / 2, y = ty + ux * s * BGA.spreadPx / 2; x = Math.max(6, Math.min(ar.w - 6, x)); y = Math.max(6, Math.min(ar.h - 6, y)); zones.push({ k: 'blob', sx: src.x, sy: src.y, x, y, age: 0, life: BGA.flightSec + (src === hero && stOn('bangue', 1) && s > 0 ? 0.35 : 0), r: BL.r, owner: src, chain: src === hero && stOn('bangue', 1) ? (s > 0 ? 2 : 1) : 0 }); }
+    const [tx, ty] = nocTarget(src, ux, uy, len, BL.R); if (src === hero) stCtl.pid++;
+    for (const s of [-1, 1]) { let x = tx - uy * s * BGA.spreadPx / 2, y = ty + ux * s * BGA.spreadPx / 2; x = Math.max(6, Math.min(ar.w - 6, x)); y = Math.max(6, Math.min(ar.h - 6, y)); zones.push({ k: 'blob', sx: src.x, sy: src.y, x, y, age: 0, life: BGA.flightSec + (src === hero && stOn('bangue', 1) && s > 0 ? 0.35 : 0), r: BL.r * (src === hero && stCtl.buf.fus > 0 ? 1.25 : 1), pid: src === hero ? stCtl.pid : 0, owner: src, chain: src === hero && stOn('bangue', 1) ? (s > 0 ? 2 : 1) : 0 }); }
     gsfx.bgThrow(); src.fireT = performance.now();
   }
   function bgRain(src, ux, uy, len) {                                  // Super: um barril pesado em arco; explode em 0,75 s (quebra paredes, empurra 95 px)
@@ -5801,7 +5851,13 @@ function createGame(host, A, hooks) {
       if (sup && e !== robot) { const real = e.bot || (e === heroP ? hero : e), ddx = real.x - z.x, ddy = real.y - z.y, dl = Math.hypot(ddx, ddy) || 1; knockFoe(real, [ddx / dl, ddy / dl], BGS.pushPx); if (real !== e) { e.x = real.x; e.y = real.y; } }   // Super empurra para longe do centro
       dfx.push({ k: 'bexp', x: e.x, y: e.y - 14, age: 0, life: 0.28, r: 22 });   // faísca de impacto em cada inimigo atingido
     }
-    if (hit.length && !sup && (!owner || owner === hero)) gainCharge(1);
+    if (hit.length && !sup && (!owner || owner === hero)) {
+      gainCharge(1);
+      if (z.pid && owner === hero) {                                     // acerto completo (as 2 dinamites no mesmo alvo): +50% de carga, 1 vez por arremesso
+        const pr = stCtl.pairs.get(z.pid);
+        if (pr) { if (hit.some((h) => pr.has(h))) gainCharge(0.5); stCtl.pairs.delete(z.pid); } else stCtl.pairs.set(z.pid, new Set(hit));
+      }
+    } else if (z.pid && stCtl.pairs.has(z.pid)) stCtl.pairs.delete(z.pid);
     if (hit.length > 1) pop(z.x, z.y - ((hit[0] === robot ? GM_ROBOT.h : (hit[0].h || 60)) + 34), 'x' + hit.length + '!', '#ffb02e');   // feedback: acertou mais de um
     nocBreak(owner, z.x, z.y, r, sup ? BGS.damageLevel5 : BGA.damageLevel5, sup);
     if (z.chain === 1 && hit.length) { for (const o of zones) if (o.chain === 2 && !o.done && o.owner === owner) o.life = Math.min(o.life, o.age + 0.0); }   // Cadeia de Pavio: acertou → a 2ª dinamite detona já (0,35 s antes do normal)
@@ -5911,8 +5967,9 @@ function createGame(host, A, hooks) {
     hero.fireT = performance.now();
     claws.push({ x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), n: ((n - 1) % 2) + 1, age: 0 }); gsfx.claw(((n - 1) % 2) + 1);
     const dm = atk('drak'), bt = Math.round(HEROES.drak.attack.burnTotalLevel5 * LVF()); let hit = 0;
-    if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, GM_CLAW.range)) { const had = !!robot.burn; hitRobot(dm, false); applyBurn(robot, bt); hit++; if (had && n % 2 === 0 && stOn('drak', 1)) hitRobot(Math.max(1, Math.round(robot.burn.dps * GM_CLAW.burnTick)), false, true); }
-    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, GM_CLAW.range)) { const had = !!m.burn; hitMini(m, dm, false); applyBurn(m, bt, null); hit++; if (had && n % 2 === 0 && stOn('drak', 1)) { const tk = Math.max(1, Math.round(m.burn.dps * GM_CLAW.burnTick)); hitMini(m, tk, false, true); pop(m.x, m.y - (m.h || 50) - 12, 'TICK!', '#ff8a3a'); } }
+    const brasa = stCtl.brasaN > 0; if (brasa) stCtl.brasaN--;
+    if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, GM_CLAW.range)) { const had = !!robot.burn; hitRobot(dm, false); applyBurn(robot, bt); hit++; if (brasa) hitRobot(Math.round(bt * 0.2), false, true); if (had && n % 2 === 0 && stOn('drak', 1)) hitRobot(Math.max(1, Math.round(robot.burn.dps * GM_CLAW.burnTick)), false, true); }
+    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, GM_CLAW.range)) { const had = !!m.burn; hitMini(m, dm, false); applyBurn(m, bt, null); hit++; if (brasa) hitMini(m, Math.round(bt * 0.2), false, true); if (had && n % 2 === 0 && stOn('drak', 1)) { const tk = Math.max(1, Math.round(m.burn.dps * GM_CLAW.burnTick)); hitMini(m, tk, false, true); pop(m.x, m.y - (m.h || 50) - 12, 'TICK!', '#ff8a3a'); } }
     for (const bx of ar.boxes) {                                     // Caixa Nexo também leva os arranhões (mapa e objetos não quebram)
       if (bx.hp <= 0) continue;
       if (clawIn(hero.x, hero.y, d[0], d[1], { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, GM_CLAW.range)) boxHit(bx.c, bx.r, dm);                         // a caixa leva dano, mas NÃO enche o Super
@@ -5935,9 +5992,10 @@ function createGame(host, A, hooks) {
   function doPunch(d, idx) {                                         // um soco da rajada: retângulo 110x45 à frente, acerta todos que estiverem dentro
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.claw(1);
     dfx.push({ k: 'punch', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: idx % 2 ? 1 : -1, age: 0, life: .16 });
+    if (idx === 0) stCtl.mart = takeBuf('martelo'); else if (idx === 3) setTimeout(() => { stCtl.mart = false; }, 120);
     const base = atk('kairo'), L = KA.rangePx, W = KA.widthPx; let hit = 0;
     if (robot && robot.down <= 0 && inRect(hero, d, robot, L, W)) { hitRobot(base, false); hit++; }
-    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && inRect(hero, d, { x: m.x, y: m.y, r: m.r + 4 }, L, W)) { hitMini(m, base, false); hit++; if (idx === 3 && stOn('kairo', 2)) knockFoe(m, d, 75); }
+    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && inRect(hero, d, { x: m.x, y: m.y, r: m.r + 4 }, L, W)) { hitMini(m, base, false); hit++; if ((idx === 3 && stOn('kairo', 2)) || stCtl.mart) knockFoe(m, d, 75); }
     for (const bx of ar.boxes) { if (bx.hp > 0 && inRect(hero, d, { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, L, W)) boxHit(bx.c, bx.r, base); }
     if (FW) { const rg = L + 20, c0 = Math.floor((hero.x - rg) / AR_T), c1 = Math.floor((hero.x + rg) / AR_T), r0 = Math.floor((hero.y - rg) / AR_T), r1 = Math.floor((hero.y + rg) / AR_T);
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && inRect(hero, d, { x: c * AR_T + 20, y: r * AR_T + 20, r: 16 }, L, W)) breakAt(c * AR_T + 20, r * AR_T + 20); }
@@ -5976,19 +6034,19 @@ function createGame(host, A, hooks) {
   // ---- NEGITO (ficha nova): Orbe de Faíscas Roxas + Soco Roxo do Céu ----
   const ngOrbs = [];
   function ngOrbCast(d) {
-    ngOrbs.push({ x: hero.x + d[0] * 14, y: hero.y + d[1] * 14, d, s: 0, dm: Math.round(NG.damageLevel5 * LVF()), age: 0 });
+    ngOrbs.push({ x: hero.x + d[0] * 14, y: hero.y + d[1] * 14, d, s: 0, dm: Math.round(NG.damageLevel5 * LVF()), age: 0, roxo: takeBuf('roxo') });
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.ngOrb();
   }
   function stepNgOrbs(dt) {
     fwSelf = hero;
     for (let i = ngOrbs.length - 1; i >= 0; i--) {
-      const o = ngOrbs[i], step = NG.speed * dt; let dead = false; o.age += dt;
+      const o = ngOrbs[i], step = NG.speed * (o.roxo ? 1.4 : 1) * dt; let dead = false; o.age += dt;
       const nx = o.x + o.d[0] * step, ny = o.y + o.d[1] * step;
       if (solidAt(grid, nx, ny)) dead = true;
       else {
         o.x = nx; o.y = ny; o.s += step;
         for (let q = 0; q < 2; q++) dfx.push({ k: 'nspark', x: o.x - o.d[0] * (q * 6), y: o.y - GM_HERO.height * 0.4 - o.d[1] * 0, vx: (Math.random() - .5) * 70 - o.d[0] * 40, vy: (Math.random() - .5) * 70 - o.d[1] * 40, age: 0, life: .3 + Math.random() * .2, s: 1 + Math.random() * 2 });
-        for (const e of botFoes()) if (Math.hypot(e.x - o.x, e.y - GM_HERO.height * 0.35 * 0 - o.y) < (e.r || 12) + NG.orbR) { ngHurt(e, o.dm); gainCharge(1); gsfx.hit && gsfx.hit(false); dead = true;
+        for (const e of botFoes()) if (Math.hypot(e.x - o.x, e.y - GM_HERO.height * 0.35 * 0 - o.y) < (e.r || 12) + NG.orbR) { ngHurt(e, o.dm); gainCharge(1.5); if (o.roxo) gainCharge(supNeed() * 0.2); gsfx.hit && gsfx.hit(false); dead = true;
           if (stOn('negrito', 1)) { let t2 = null, td2 = 150; for (const f of botFoes()) if (f !== e) { const dd = Math.hypot(f.x - e.x, f.y - e.y); if (dd < td2) { td2 = dd; t2 = f; } } if (t2) { ngHurt(t2, Math.round(o.dm * 0.5)); for (let q = 1; q < 8; q++) dfx.push({ k: 'nspark', x: e.x + (t2.x - e.x) * q / 8, y: e.y + (t2.y - e.y) * q / 8 - GM_HERO.height * 0.4, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40, age: 0, life: .3, s: 2.5 }); } }
           break; }
         if (!dead) for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - o.x, bx.r * AR_T + 16 - o.y) < 22 + NG.orbR) { boxHit(bx.c, bx.r, o.dm); dead = true; break; }
@@ -6097,7 +6155,7 @@ function createGame(host, A, hooks) {
   // ---- KATSUN (espadachim): Corte Duplo (2 katanas) + Super Giro das Duas Katanas ----
   const KT = HEROES.katsun.attack, KU = HEROES.katsun.super, ktQ = [], KU_SPEEDUP = 1.2, KU_W = 19, HG_TW = -1;   // KU_W = velocidade de giro do corpo (rad/s)
   // ---------- Poderes de Estrela (só do jogador, Nível 9 e poder ativo: hero.star = 1 ou 2) ----------
-  const stCtl = { reset() { this.mark = []; this.pend = []; this.nodash = []; this.shield = 0; this.alfa = 0; this.nocRed = 0; this.nocPend = []; this.reveal = new Map(); } };
+  const stCtl = { reset() { this.accCd = 3; this.buf = {}; this.brasaN = 0; this.mart = false; this.guard = 0; this.trail = null; this.fog = null; this.pid = 0; this.pairs = new Map(); this.aco = false; this.mark = []; this.pend = []; this.nodash = []; this.shield = 0; this.alfa = 0; this.nocRed = 0; this.nocPend = []; this.reveal = new Map(); } };
   stCtl.reset();
   const starSlow = (e, t) => { if (!e) return; if (e.bot) e.bot.slowT = Math.max(e.bot.slowT || 0, t); else if (!e.hero && e !== robot) e.slow = Math.max(e.slow || 0, t); };
   const stOn = (id, n) => hero && hero.id === id && hero.star === n;
@@ -6105,12 +6163,73 @@ function createGame(host, A, hooks) {
     if (m.bot) stCtl.reveal.set(m.bot, 3); if (wolf) { wolf.foc = m; wolf.focT = 3; }
     pop(m.x, m.y - (m.h || 50) - 14, 'FARO!', '#d9a0ff');
   }
+  const ACC_ST = (id, n) => ACCESSORIES[id][n - 1];
+  const takeBuf = (k) => { if (stCtl.buf[k] > 0) { delete stCtl.buf[k]; return true; } return false; };
+  function accDash(px) {                                              // avança até px na direção que o herói olha/anda (para antes de parede)
+    const d = faceDir();
+    for (let q = px; q > 0; q -= 4) { const tx = hero.x + d[0] * q, ty = hero.y + d[1] * q; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { const o = [hero.x, hero.y]; hero.x = tx; hero.y = ty; hero.reveal = 2; return { o, d }; } }
+    return null;
+  }
+  function accUse() {
+    if (NET.role === 'client' || !hero || !hero.acc || stCtl.accCd > 0 || hero.dead > 0 || frozen || intro || ended || hero.dash || hero.spin > 0) return false;
+    const id = hero.id, n = hero.acc; let ok = true; const say = (t, c) => pop(hero.x, hero.y - GM_HERO.height - 30, t, c || '#7df3ff');
+    if (id === 'hugi' && n === 1) { stCtl.buf.fio = 8; say('MUNIÇÃO DE FIO'); }
+    else if (id === 'hugi' && n === 2) { hero.ammo = Math.min(GM_BARS.max, hero.ammo + 1); cool = 0; stCtl.buf.cart = 8; say('CARTUCHO RÁPIDO'); }
+    else if (id === 'drak' && n === 1) { const r = accDash(60); stCtl.brasaN = 2; stCtl.buf.brasa = 8; say('BRASA EM ARCO', '#ff8a3a'); if (r) dfx.push({ k: 'slash', x: r.o[0], y: r.o[1] - GM_HERO.height * 0.42, a: Math.atan2(r.d[1], r.d[0]), s: 1, R: 60, arc: 0.6, age: 0, life: .25 }); }
+    else if (id === 'drak' && n === 2) { stCtl.buf.gancho = 10; say('GANCHO TÉRMICO', '#ff8a3a'); }
+    else if (id === 'jubi' && n === 1) { if (wolf) { wolf.hp = Math.min(wolf.maxHp, wolf.hp + wolf.maxHp * 0.15); say('LOBO +15%', '#7dff9a'); } else { hero.charge = Math.min(supNeed(), hero.charge + supNeed() * 0.25); say('SUPER +25%', '#ffd23a'); } }
+    else if (id === 'jubi' && n === 2) {
+      if (!wolf) { ok = false; say('SEM LOBO', '#ff6a6a'); } else {
+        let tg = null, td = 420; for (const e of botFoes()) { if (e.ally || e.wolfOf || !e.alive && e.alive !== undefined || (e.bot && e.bot.dead > 0)) continue; const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y); if (dd < td) { td = dd; tg = e; } }
+        if (!tg) { ok = false; say('SEM ALVO', '#ff6a6a'); } else {
+          const dx = tg.x - wolf.x, dy = tg.y - wolf.y, l = Math.hypot(dx, dy) || 1;
+          for (let q = l - 28; q > 0; q -= 8) { const tx = wolf.x + dx / l * q, ty = wolf.y + dy / l * q; if (!circleHitsSolid(grid, tx, ty, 14)) { dfx.push({ k: 'dust', x: wolf.x, y: wolf.y, vx: 0, vy: 0, age: 0, life: .3 }); wolf.x = tx; wolf.y = ty; break; } }
+          wolf.foc = tg; wolf.focT = 3; wolf.skipT = 0; wolf.lunge = 0.3; say('INSTINTO!', '#d9a0ff');
+        }
+      }
+    }
+    else if (id === 'noctus' && n === 1) {
+      let z0 = null, zd = 1e9; for (const z of zones) if (z.k === 'fire' && z.owner === hero) { const dd = Math.hypot(z.x - hero.x, z.y - hero.y); if (dd < zd) { zd = dd; z0 = z; } }
+      if (!z0) { ok = false; say('SEM POÇA', '#ff6a6a'); } else { z0.r *= 1.25; stCtl.fog = { z: z0, t: 1.5 }; say('NÉVOA DENSA', '#c27bff'); }
+    }
+    else if (id === 'noctus' && n === 2) {
+      fwSelf = hero; for (const e of botFoes()) { const dd = Math.hypot(e.x - hero.x, e.y - hero.y); if (e !== robot && dd < 135 + (e.r || 12) * 0.5) { const l = dd || 1; knockFoe(e, [(e.x - hero.x) / l || 1, (e.y - hero.y) / l], 95); } }
+      dfx.push({ k: 'ring', x: hero.x, y: hero.y, age: 0, life: .45 }); say('PULSO SOMBRIO', '#c27bff');
+    }
+    else if (id === 'kairo' && n === 1) { stCtl.buf.martelo = 8; say('MARTELO SÍSMICO', '#ffb02e'); }
+    else if (id === 'kairo' && n === 2) { stCtl.shield = Math.max(stCtl.shield, 700); stCtl.shieldT = 3; say('COURAÇA DE PEDRA', '#ffb02e'); }
+    else if (id === 'bangue' && n === 1) { stCtl.buf.fus = 4; say('FUSÍVEL DUPLO', '#ffb02e'); }
+    else if (id === 'bangue' && n === 2) { zones.push({ k: 'blob', sx: hero.x, sy: hero.y - 20, x: hero.x, y: hero.y, age: 0, life: 0.8, r: BL.r * 0.8, owner: hero, f: 0.6, mini: 1 }); gsfx.bgThrow(); say('PAVIO EXTRA', '#ffb02e'); }
+    else if (id === 'negrito' && n === 1) { stCtl.buf.roxo = 8; say('CARGA ROXO-ELÉTRICA', '#c27bff'); }
+    else if (id === 'negrito' && n === 2) { stCtl.guard = 8; say('CENTELHA PROTETORA', '#c27bff'); }
+    else if (id === 'katsun' && n === 1) { const r = accDash(120); if (r) { stCtl.trail = { x: r.o[0], y: r.o[1], x1: hero.x, y1: hero.y, t: 1 }; dfx.push({ k: 'slash', x: r.o[0], y: r.o[1] - GM_HERO.height * 0.42, a: Math.atan2(r.d[1], r.d[0]), s: 1, R: 120, arc: 0.5, age: 0, life: 1 }); } say('LÂMINA FANTASMA', '#bfe7ff'); }
+    else if (id === 'katsun' && n === 2) { stCtl.buf.aco = 8; say('FIO DE AÇO', '#bfe7ff'); }
+    if (ok) { stCtl.accCd = ACC_ST(id, n)[3]; gsfx.hit && gsfx.hit(false); }
+    return ok;
+  }
+  function accHud() {
+    if (!accEl) return;
+    if (!hero.acc) { accEl.classList.remove('show'); return; }
+    const A = ACC_ST(hero.id, hero.acc), cd = stCtl.accCd, rdy = cd <= 0;
+    if (accEl._k !== hero.id + hero.acc) { accEl._k = hero.id + hero.acc; accEl.querySelector('.ai').textContent = A[2]; }
+    accEl.classList.add('show'); accEl.classList.toggle('ready', rdy); accEl.style.setProperty('--c', (rdy ? 1 : 1 - cd / A[3]) * 360 + 'deg');
+    accEl.querySelector('.at').textContent = rdy ? '1/1' : Math.ceil(cd) + 's';
+  }
+  function stepAcc(dt) {
+    if (!hero) return;
+    if (stCtl.accCd > 0) stCtl.accCd -= dt;
+    if (stCtl.shield > 0) { stCtl.shieldT -= dt; if (stCtl.shieldT <= 0) stCtl.shield = 0; }
+    for (const k in stCtl.buf) { stCtl.buf[k] -= dt; if (stCtl.buf[k] <= 0) delete stCtl.buf[k]; }
+    if (stCtl.brasaN > 0 && !(stCtl.buf.brasa > 0)) stCtl.brasaN = 0;
+    if (stCtl.guard > 0) stCtl.guard -= dt;
+    if (stCtl.trail) { stCtl.trail.t -= dt; if (stCtl.trail.t <= 0) stCtl.trail = null; }
+    if (stCtl.fog) { const f = stCtl.fog; f.t -= dt; if (f.t <= 0) stCtl.fog = null; else { fwSelf = hero; for (const e of botFoes()) if (e !== robot && Math.hypot(e.x - f.z.x, e.y - f.z.y) < f.z.r) starSlow(e, 0.4); } }
+  }
   function stepStar(dt) {
     if (!hero || !hero.star) return;
     if (stCtl.alfa > 0) stCtl.alfa -= dt;
     for (const m of minis) if (m._mk > 0) m._mk -= dt; if (robot && robot._mk > 0) robot._mk -= dt;
     for (const [b, t] of stCtl.reveal) { if (t <= 0 || b.dead > 0) { stCtl.reveal.delete(b); continue; } b.reveal = Math.max(b.reveal || 0, 0.3); stCtl.reveal.set(b, t - dt); }
-    if (stCtl.shield > 0) { stCtl.shieldT -= dt; if (stCtl.shieldT <= 0) stCtl.shield = 0; }
     for (let i = stCtl.pend.length - 1; i >= 0; i--) { const q = stCtl.pend[i]; q.t -= dt; if (q.t <= 0) { stCtl.pend.splice(i, 1); q.fn(); } }
     for (let i = stCtl.nodash.length - 1; i >= 0; i--) {                // Cratera Viva: cancela investidas de inimigos dentro da área
       const z = stCtl.nodash[i]; z.t -= dt; z.p -= dt;
@@ -6120,14 +6239,16 @@ function createGame(host, A, hooks) {
     }
   }
   function katsunCut(d, n) {
+    if (n === 0) stCtl.aco = takeBuf('aco');
     if (n === 1) { for (let s = KT.stepPx * (stOn('katsun', 2) ? 1.25 : 1); s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
-    const R = n ? KT.range2 : KT.range1, arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
+    const R = (n ? KT.range2 : KT.range1) * (stCtl.aco ? 1.3 : 1), arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.katana(n + 1);
     dfx.push({ k: 'slash', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: n ? -1 : 1, R, arc, age: 0, life: .2 });
     fwSelf = hero;
-    for (const e of botFoes()) if (clawIn(hero.x, hero.y, d[0], d[1], e, R, arc)) { ngHurt(e, dm); hit++; }
+    for (const e of botFoes()) if (clawIn(hero.x, hero.y, d[0], d[1], e, R, arc)) { ngHurt(e, dm); hit++; if (stCtl.aco && e !== robot) starSlow(e, 1); }
     for (const bx of ar.boxes) if (bx.hp > 0 && clawIn(hero.x, hero.y, d[0], d[1], { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, R, arc)) boxHit(bx.c, bx.r, dm);
     if (hit) { gainCharge(1); gsfx.hit && gsfx.hit(false); }
+    if (n === 1) stCtl.aco = false;
   }
   function katsunPulse() {
     const dm = Math.round(KU.damageLevel5 * LVF()), R = KU.radiusPx; fwSelf = hero;
@@ -6180,6 +6301,7 @@ function createGame(host, A, hooks) {
     if (!best) return;
     if (isHero) { if (best === robot) hitRobot(dm, false); else hitMini(best, dm, false); } else botHit(u, best, dm, 0);
     applyBurn(best, bt, isHero ? null : u);
+    if (isHero && takeBuf('gancho')) { starSlow(best, 1.2); pop(best.x, best.y - (best.h || 60) - 14, 'LENTO', '#ffb02e'); }
     if (isHero && stOn('drak', 2)) { best._mk = 2; pop(best.x, best.y - (best.h || 60) - 14, 'MARCADO', '#ffb02e'); }
     if (best === robot) return;
     const real = best.bot || (best === heroP ? hero : best);
@@ -6192,7 +6314,7 @@ function createGame(host, A, hooks) {
     pulls.push({ real, mini: best, t: 0, sx: real.x, sy: real.y, tx, ty });
   }
   function stepPulls(dt) {
-    stepStar(dt);
+    stepAcc(dt); stepStar(dt);
     stepNegrito(dt); stepKatsun(dt);
     for (let i = kBurst.length - 1; i >= 0; i--) { const q = kBurst[i]; q.t -= dt; if (q.t <= 0) { kBurst.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) doPunch(q.d, q.i); } }
     for (let i = pulls.length - 1; i >= 0; i--) {
@@ -8065,6 +8187,7 @@ function createGame(host, A, hooks) {
 
   function hudCam(dt) {                                              // botão de Super, aviso de morto e câmera (igual para o dono e para os amigos)
     // botões (carga da Super)
+    accHud();
     const pc = Math.min(1, hero.charge / supNeed()); el.sup.style.setProperty('--c', pc * 360 + 'deg'); const rdy = superReady(); if (rdy && !el.sup.classList.contains('ready') && hero.charge >= supNeed() && wasLow) gsfx.ready(); wasLow = !rdy; el.sup.classList.toggle('ready', rdy);
     let watch = hero; if (hero.dead > 0) { let al = bots.filter((b) => b.dead <= 0); if (TEAMS || (FW && hero.team !== undefined)) { const tm = al.filter((b) => sameTm(b, hero)); if (tm.length) al = tm; } if (al.length) watch = al[specIx % al.length]; }   // morto: a câmera fica fixa num aliado vivo
     spec.watch = watch !== hero ? watch : null;
@@ -8091,7 +8214,7 @@ function createGame(host, A, hooks) {
     if (hero.dash) { if (alive) stepDash(hero, dt); else hero.dash = null; }
     stepPulls(dt);
     const [ix, iy] = alive && !intro && !hero.dash && !ended ? input() : [0, 0];
-    const sp = GM_HERO.baseSpeed * hero.speed * (stCtl.alfa > 0 ? 1.2 : 1) * (hero.spin > 0 ? KU_SPEEDUP * (stOn('katsun', 1) ? 1.18 : 1) : 1);   // Katsun no Giro: um pouco mais rápido
+    const sp = GM_HERO.baseSpeed * hero.speed * (stCtl.alfa > 0 ? 1.2 : 1) * (stOn('hugi', 1) ? 1.12 : 1) * (hero.spin > 0 ? KU_SPEEDUP * (stOn('katsun', 1) ? 1.18 : 1) : 1);   // Katsun no Giro: um pouco mais rápido
     if (ix || iy) {
       const p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
       hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11 * Math.max(0.8, GM_SPD + 0.1);
@@ -8115,8 +8238,8 @@ function createGame(host, A, hooks) {
       const q = queue[i]; q.t -= dt;
       if (q.t <= 0 && q.claw) { if (hero.dead <= 0) doClaw(q.d, q.claw); queue.splice(i, 1); }
       else if (q.t <= 0 && q.wave2) { gsfx.wave(); waves.push({ x: hero.x + q.d[0] * 12, y: hero.y + q.d[1] * 12, dx: q.d[0], dy: q.d[1], s: 0, age: 0, done: false, hit: false, dmg: Math.max(50, atk('jubi') - GM_WAVE2.less), tok: q.tok }); queue.splice(i, 1); }
-      else if (q.t <= 0 && q.sup) { gsfx.superHugi(); hugiFire(hero, q.d, true); const fx = FX.hugiSuper; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: Math.round(D.hugi.super.damageLevel5 * LVF()), big: true, hit: new Set(), sl: stOn('hugi', 2) }); queue.splice(i, 1); }
-      else if (q.t <= 0) { gsfx.shot(); hero.fireT = performance.now(); hugiFire(hero, q.d, false); const fx = FX.hugi; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: atk('hugi'), rico: q.last && stOn('hugi', 1) ? 1 : 0 }); queue.splice(i, 1); }
+      else if (q.t <= 0 && q.sup) { gsfx.superHugi(); hugiFire(hero, q.d, true); const fx = FX.hugiSuper; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: Math.round(D.hugi.super.damageLevel5 * LVF()), big: true, hit: new Set() }); queue.splice(i, 1); }
+      else if (q.t <= 0) { gsfx.shot(); hero.fireT = performance.now(); hugiFire(hero, q.d, false); const fx = FX.hugi; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range * (q.fio ? 1.3 : 1), left0: GM_ATK.range * fx.range * (q.fio ? 1.3 : 1), sp: fx.speed, fx, age: 0, dmg: atk('hugi'), pierce: (q.fio ? 1 : 0) + (q.last && stOn('hugi', 2) ? 1 : 0), cir: q.last && stOn('hugi', 2) ? 1 : 0 }); queue.splice(i, 1); }
     }
     for (let i = cracks.length - 1; i >= 0; i--) { cracks[i].age += dt; if (cracks[i].age > cracks[i].life) cracks.splice(i, 1); }
     for (let i = jbSp.length - 1; i >= 0; i--) { const q = jbSp[i]; q.age += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.age > q.life) jbSp.splice(i, 1); }
@@ -8237,14 +8360,10 @@ function createGame(host, A, hooks) {
       const bxh = boxNear(b.x, b.y + GM_HERO.height * 0.42, b.y); if (bxh) { boxHit(bxh.c, bxh.r, b.dmg || 0); if (b.fx === FX.noctus) nocGround(b.x, b.y, hero); bullets.splice(i, 1); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); continue; }
       }
       if (b.big) breakBand(b.x, b.y + GM_HERO.height * 0.42, b.dx, b.dy, 17);          // a Super do Hugi atravessa e quebra o que for quebrável
-      if (b.sl) { for (const m of minis) if (m.alive && !m.ally && Math.hypot(b.x - m.x, b.y + GM_HERO.height * 0.42 - m.y) < m.r + (b.fx.r || 8) + 4) starSlow(m, 1.5); if (robot && robot.down <= 0 && Math.hypot(b.x - robot.x, b.y + GM_HERO.height * 0.42 - robot.y) < robot.r + 12) starSlow(robot, 1.5); }
-      if (b.rico === 1 && b.left > 0 && solidAt(grid, b.x, b.y + GM_HERO.height * 0.42)) {      // Rajada Dupla: o último tiro ricocheteia uma vez na parede
-        const px = b.x - b.dx * st, py = b.y - b.dy * st, yy = GM_HERO.height * 0.42;
-        const sx = solidAt(grid, b.x, py + yy), sy = solidAt(grid, px, b.y + yy);
-        if (!sx && sy) b.dy = -b.dy; else if (sx && !sy) b.dx = -b.dx; else { b.dx = -b.dx; b.dy = -b.dy; }
-        b.x = px; b.y = py; b.rico = 2; b.left = Math.max(b.left, 160); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); continue;
-      }
-      if (b.left <= 0 || solidAt(grid, b.x, b.y + GM_HERO.height * 0.42)) { if (FW) tntNear(b.x, b.y + GM_HERO.height * 0.42); b.hit = true; if (b.fx === FX.noctus) nocGround(b.x, b.y, hero); bullets.splice(i, 1); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); }
+      if (b.cir && !b.cd && b.left0 && (b.left0 - b.left) / b.left0 >= 0.85) { b.cd = 1; b.dmg = Math.round(b.dmg * 1.4); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); }   // Mira Cirúrgica: bônus no limite do alcance
+      const _sol = solidAt(grid, b.x, b.y + GM_HERO.height * 0.42);
+      if (b.pierce > 0 && b.left > 0 && (_sol || b.inW)) { if (_sol) b.inW = true; else { b.inW = false; b.pierce--; } }   // atravessa 1 cobertura
+      else if (b.left <= 0 || _sol) { if (FW) tntNear(b.x, b.y + GM_HERO.height * 0.42); b.hit = true; if (b.fx === FX.noctus) nocGround(b.x, b.y, hero); bullets.splice(i, 1); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); }
     }
     for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.vz -= 520 * dt; if (d.z < 0) { d.z = 0; d.vz *= -0.3; d.vx *= 0.6; d.vy *= 0.6; } if (d.age > d.life) debris.splice(i, 1); }
     for (let i = sparks.length - 1; i >= 0; i--) { sparks[i].t += dt; if (sparks[i].t > 0.25) sparks.splice(i, 1); }
@@ -9357,7 +9476,7 @@ function createGame(host, A, hooks) {
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
       minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.T = GM_DIFF[rmDiff].t; rm.diff = rmDiff; rm.flashT = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
       const sp = CC ? ar.spawns[1] : FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
-      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined, star: (level || 5) >= MAX_LEVEL && !TUT ? activeStar(store.get(), heroId) : 0 };
+      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined, star: (level || 5) >= MAX_LEVEL && !TUT ? activeStar(store.get(), heroId) : 0, acc: (level || 5) >= ACC_LVL && !TUT ? activeAcc(store.get(), heroId) : 0 };
       stCtl.reset();
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else if (TUT) makeDummies(); else makeBots(sp);
       for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT && !CC ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
@@ -10594,7 +10713,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v279';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v280';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -13084,7 +13203,21 @@ function renderHero(burst, prev) {
 }
 
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.4 5.6 21.1l1.6-7.1L1.8 9.2 9 8.4z" fill="#ffd23a" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function renderAcc() {
+  const el = $('#hr-acc'), s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], P = ACCESSORIES[id];
+  if (!h || !h.unlocked || H.soon || !P) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const maxed = h.level >= ACC_LVL, own = accOf(h), act = activeAcc(s, id);
+  el.innerHTML = `<div class="st-h d">🎒 ACESSÓRIOS</div>` + P.map((p, i) => {
+    if (!maxed) return `<div class="stx lock"><div class="si">${p[2]}</div><div><b class="d">ITEM ${i + 1}</b><small>🔒 Bloqueado · Nível ${ACC_LVL}</small></div></div>`;
+    if (!own[i]) return `<div class="stx bau"><div class="si">${p[2]}</div><div><b class="d">ITEM ${i + 1}</b><small>No baú</small></div></div>`;
+    const on = act === i + 1;
+    return `<button class="stx own ${on ? 'on' : ''}" data-ac="${i + 1}"><div class="si">${p[2]}</div><div><b class="d">${p[0].toUpperCase()}</b><small>${p[1]}</small></div></button>`;
+  }).join('');
+  el.querySelectorAll('[data-ac]').forEach((b) => { b.onclick = () => { sfx.tap(); const n = +b.dataset.ac; store.update((st) => { const hh = st.heroes[id]; hh.accActive = hh.accActive === n ? 0 : n; return st; }); renderAcc(); }; });
+}
 function renderStars() {
+  renderAcc();
   const el = $('#hr-stars'), s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], P = STAR_POWERS[id];
   if (!h || !h.unlocked || H.soon || !P) { el.style.display = 'none'; return; }
   el.style.display = '';
@@ -13757,6 +13890,11 @@ function rewardCard(it, i) {
   return d;
 }
 
+function accCard(st) {
+  const P = ACCESSORIES[st.heroId][st.idx], d = document.createElement('div');
+  d.className = 'rw rw-s rw-a'; d.innerHTML = `<i class="rw-shine"></i><div class="aic">${P[2]}</div><div class="n d">${P[0].toUpperCase()}</div><div class="l d">ACESSÓRIO · ${heroName(st.heroId).toUpperCase()}</div>`;
+  return d;
+}
 function starCard(st) {
   const I = HERO_INFO[st.heroId], P = STAR_POWERS[st.heroId][st.idx], d = document.createElement('div');
   d.className = 'rw rw-s'; d.style.setProperty('--hc', I.col);
@@ -13790,7 +13928,7 @@ function chestVer() { return 'A'; }   // baú A é o oficial; a versão B (caixo
 // junta várias aberturas numa só lista: um cartão de Coins, um de Impulso e os heróis
 function mergeOrbItems(lists) {
   let coins = 0, imp = 0; const heroes = [], stars = [];
-  for (const l of lists) for (const it of l) { if (it.type === 'hero') heroes.push(it); else if (it.type === 'star') stars.push(it); else if (it.type === 'impulse') imp += it.amount; else coins += it.amount; }
+  for (const l of lists) for (const it of l) { if (it.type === 'hero') heroes.push(it); else if (it.type === 'star' || it.type === 'acc') stars.push(it); else if (it.type === 'impulse') imp += it.amount; else coins += it.amount; }
   const out = []; if (coins) out.push({ type: 'coins', amount: coins }); if (imp) out.push({ type: 'impulse', amount: imp });
   return out.concat(heroes, stars);
 }
@@ -13839,8 +13977,8 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
   ov.addEventListener('pointerdown', tapSkip);
   const wait = (ms) => (skip ? Promise.resolve() : sleep(ms));
   const heroes = res.items.filter((x) => x.type === 'hero');
-  const normal = res.items.filter((x) => x.type !== 'hero' && x.type !== 'star');
-  const starIt = res.items.filter((x) => x.type === 'star');
+  const normal = res.items.filter((x) => x.type !== 'hero' && x.type !== 'star' && x.type !== 'acc');
+  const starIt = res.items.filter((x) => x.type === 'star' || x.type === 'acc');
   // o herói às vezes vem logo ao abrir o baú, às vezes só no fim (sorteado)
   const heroLast = heroes.length > 0 && (pv && pv.last !== undefined ? pv.last : Math.random() < 0.5);
   if (heroes.length && !heroLast) { const c0 = ch; if (c0) setTimeout(() => c0.remove(), 450); ch = null; for (const h of heroes) await heroReveal(h.heroId); }
@@ -13855,7 +13993,7 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
     sfx.item(i);
     await wait(850);
   }
-  for (const st of starIt) { items.appendChild(starCard(st)); sfx.hero(); await wait(900); }
+  for (const st of starIt) { items.appendChild(st.type === 'acc' ? accCard(st) : starCard(st)); sfx.hero(); await wait(900); }
   if (heroes.length && heroLast) {                                                // herói no fim: cinema do trem e volta para as recompensas já com a foto dele
     await wait(700); rwx.forEach((e) => e.remove());
     for (const h of heroes) await heroReveal(h.heroId);
