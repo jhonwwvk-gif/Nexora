@@ -582,7 +582,7 @@ body.res-on #ccx, body.res-on #ccx-i { display: none !important; }
 .pw-t { flex: 1; min-width: 0; padding-right: 12px; }
 .pw-t b { display: flex; justify-content: space-between; font-weight: 400; font-size: 26px; color: #fff; -webkit-text-stroke: 5px #0a0b30; }
 .pw-t b small { font-size: 16px; color: #ffd54a; align-self: flex-end; }
-.pw-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 4px; }
+.pw-bar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; margin-top: 4px; }
 .pw-bar i { height: 9px; border-radius: 2px; background: #0a1450; } .pw-bar i.on { background: linear-gradient(#ffe36a, #ff9a00); }
 .pw-body { padding: 8px 8px 10px; background: rgba(8,16,88,.72); border-radius: 0 0 12px 12px; }
 .pw-row { position: relative; display: flex; align-items: center; gap: 10px; height: 58px; margin-bottom: 7px; padding-right: 10px; border-radius: 8px; background: linear-gradient(90deg, #07184f, #0e2a82); border: 2px solid #1c3cb4; }
@@ -933,6 +933,10 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes hint-bob { 0%,100% { opacity: .7; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
 .rw { position: relative; overflow: hidden; animation: rw-in .6s cubic-bezier(.2,1.5,.4,1) both, rw-bob 2.4s ease-in-out .8s infinite; }
 @keyframes rw-in { 0% { transform: translateY(70px) scale(.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.rw-s { background: linear-gradient(#5a3a05, #2a1600); border-color: #ffd23a; box-shadow: 0 0 46px #ffb400, 0 6px 0 rgba(0,0,0,.4); }
+.rw-s svg { font-size: 84px; width: 1em; height: 1em; margin-top: 18px; filter: drop-shadow(0 0 10px #ffb400); }
+.rw-s .n { font-size: 25px; margin-top: 12px; padding: 0 6px; } .rw-s .l { font-size: 13px; color: #ffe27a; padding: 4px 8px 0; line-height: 1.1; }
+#ov-items { gap: 14px; }
 .rw-h { order: -1; width: 250px; background: linear-gradient(#2a2275, #120c44); box-shadow: 0 0 56px var(--hc), 0 6px 0 rgba(0,0,0,.4); border-color: var(--hc); }
 .rw-h img { height: 150px; margin-top: 8px; filter: drop-shadow(0 6px 4px rgba(0,0,0,.5)); position: relative; }
 .rw-h .n { font-size: 34px; margin-top: 6px; } .rw-h .l { font-size: 15px; letter-spacing: .5px; color: #ffe27a; }
@@ -1020,6 +1024,19 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 40px; }
 @keyframes eb-img { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes eb-wob { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.06); } }
 /* ---------- emotes ---------- */
+#hr-stars { position: absolute; left: 134px; top: 322px; width: 262px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+#hr-stars .st-h { font-size: 17px; color: #ffe27a; letter-spacing: .6px; text-shadow: 0 2px 0 rgba(0,0,0,.6); display: flex; align-items: center; gap: 6px; }
+#hr-stars .st-h svg { width: 20px; height: 20px; }
+.stx { display: flex; align-items: center; gap: 10px; min-height: 86px; padding: 8px 10px; border-radius: 14px; background: rgba(8,10,46,.72); border: 3px solid #2a3a8a; color: #fff; text-align: left; box-shadow: 0 4px 0 rgba(0,0,0,.35); font-family: inherit; }
+.stx .si { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #1a2260; border: 3px solid #3b4aa8; }
+.stx .si svg { width: 28px; height: 28px; }
+.stx b { display: block; font-size: 17px; line-height: 1.05; } .stx small { display: block; font-size: 12.5px; line-height: 1.15; opacity: .85; margin-top: 2px; }
+.stx.lock { opacity: .62; } .stx.lock .si svg { filter: grayscale(1) brightness(.7); }
+.stx.bau { border-color: #8a6a1a; } .stx.bau b { color: #ffd98a; }
+.stx.own { border-color: #ffd23a; background: rgba(60,40,0,.78); } .stx.own.on { border-color: #fff; box-shadow: 0 0 18px #ffb400, 0 4px 0 rgba(0,0,0,.35); background: linear-gradient(#7a5300,#3d2600); }
+.stx.own .si { background: #5a3a05; border-color: #ffd23a; }
+.stx .tg { margin-left: auto; flex: none; font-size: 11px; padding: 3px 6px; border-radius: 8px; background: #2d2d2d; color: #ccc; }
+.stx.on .tg { background: #38d36a; color: #04260f; }
 #hr-emotes { position: absolute; left: var(--ex, 770px); top: var(--ey, 84px); width: 104px; height: 100px; z-index: 3; transition: transform .15s; filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); animation: emo-bob 2.6s ease-in-out infinite; }
 #hr-emotes img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #hr-emotes:active { transform: scale(.92); } @keyframes emo-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
@@ -1295,6 +1312,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
     <button id="hr-pick" class="d"></button>
     <button id="hr-prev" class="hr-arr d" aria-label="Herói anterior">‹</button><button id="hr-next" class="hr-arr d" aria-label="Próximo herói">›</button>
     <button id="hr-emotes" aria-label="Emotes"><img alt=""></button>
+    <div id="hr-stars"></div>
     <div id="hr-stage"><div id="hr-shadow"></div><img id="hr-img" alt="">
       <div id="hr-hugi" class="hgx" hidden></div><div id="hr-jubi" class="jbx" hidden></div><div id="hr-drak" class="dkx" hidden></div><div id="hr-noctus" class="nxx" hidden></div><img id="hr-wolf" alt="" hidden></div>
     <div id="hr-power"></div>
@@ -1446,14 +1464,14 @@ const GAME = Object.freeze({
 });
 
 // Progressão de dano: % do dano do nível 5 (inteiros, para não haver erro de ponto flutuante)
-const DAMAGE_PERCENT_BY_LEVEL = Object.freeze({ 1: 80, 2: 85, 3: 90, 4: 95, 5: 100 });
-const MAX_LEVEL = 5;
+const DAMAGE_PERCENT_BY_LEVEL = Object.freeze({ 1: 80, 2: 85, 3: 90, 4: 95, 5: 100, 6: 105, 7: 110, 8: 115, 9: 120 });   // v277: níveis 6–9 = +5% cada
+const MAX_LEVEL = 9;
 
 // Coins gastas em cada evolução (chave = nível atual do herói)
-const UPGRADE_COINS = Object.freeze({ 1: 150, 2: 400, 3: 900, 4: 1550 });   // total por herói: 3.000 Coins
+const UPGRADE_COINS = Object.freeze({ 1: 150, 2: 400, 3: 900, 4: 1550, 5: 1750, 6: 1950, 7: 2150, 8: 2400 });   // total por herói (1→9): 11.250 Coins
 
 // Impulso ACUMULADO necessário para ALCANÇAR cada nível (marcos, não custos independentes)
-const IMPULSE_MILESTONES = Object.freeze({ 1: 0, 2: 50, 3: 200, 4: 550, 5: 1200 });   // custos: 50 / 150 / 350 / 650 (total 1.200)
+const IMPULSE_MILESTONES = Object.freeze({ 1: 0, 2: 50, 3: 200, 4: 550, 5: 1200, 6: 1950, 7: 2850, 8: 3900, 9: 5100 });   // custos: 50 / 150 / 350 / 650 / 750 / 900 / 1.050 / 1.200 (total 5.100)
 
 // Impulso GASTO em cada evolução = diferença entre marcos (50, 300, 250, 200).
 // O Impulso é uma reserva única compartilhada entre os heróis e é gasto só ao evoluir.
@@ -1527,7 +1545,7 @@ const HEROES = Object.freeze({
         hp: 3000,
         speed: 1.0,
         biteDamageLevel5: 1958,
-        biteByLevel: Object.freeze([900, 1210, 1436, 1760, 1958]), // dano da mordida por nível (pedido do Jhon)
+        biteByLevel: Object.freeze([900, 1210, 1436, 1760, 1958, 1993, 2028, 2064, 2100]), // dano da mordida por nível (pedido do Jhon)
         lifetime: 'until-dead', // não desaparece por tempo
       }),
     }),
@@ -1577,12 +1595,12 @@ const HEROES = Object.freeze({
     name: 'Kairo',
     startsUnlocked: false,
     hp: 8000, // NÍVEL 5
-    hpByLevel: Object.freeze([6400, 6800, 7200, 7600, 8000]), // tabela própria (decisão do Jhon)
+    hpByLevel: Object.freeze([6400, 6800, 7200, 7600, 8000, 8400, 8800, 9200, 9600]), // tabela própria (decisão do Jhon)
     speed: 1.0,
     attack: Object.freeze({
       kind: 'punchBurst', // rajada de 4 socos retos (1 a cada 100 ms, manoplas alternadas); retângulo curto à frente
       damageLevel5: 550, // POR SOCO (4 por barra)
-      byLevel: Object.freeze([440, 468, 495, 523, 550]),
+      byLevel: Object.freeze([440, 468, 495, 523, 550, 578, 605, 632, 660]),
       punches: 4,
       gapSec: 0.1,
       ammoBars: 3,
@@ -1611,12 +1629,12 @@ const HEROES = Object.freeze({
     name: 'Banguê',
     startsUnlocked: false,
     hp: 5600, // NÍVEL 5 (escala 80–100%)
-    hpByLevel: Object.freeze([4480, 4760, 5040, 5320, 5600]),
+    hpByLevel: Object.freeze([4480, 4760, 5040, 5320, 5600, 5880, 6160, 6440, 6720]),
     speed: 1.0, // 100 px/s (ficha)
     attack: Object.freeze({
       kind: 'dynamiteLob', // Bananas de Dinamite Duplas: 2 dinamites por barra, em arco (atravessam paredes), pavio aceso no chão
       damageLevel5: 800, // POR DINAMITE
-      byLevel: Object.freeze([640, 680, 720, 760, 800]),
+      byLevel: Object.freeze([640, 680, 720, 760, 800, 912, 1025, 1137, 1250]),
       count: 2,
       spreadPx: 35, // distância entre as duas ao cair
       rangeTiles: 7.0, // 280 px
@@ -1629,7 +1647,7 @@ const HEROES = Object.freeze({
     super: Object.freeze({
       kind: 'barrelBomb', // Barril Explosivo: arco até 300 px, explode em 0,75 s, quebra paredes e empurra 95 px
       damageLevel5: 2200,
-      byLevel: Object.freeze([1760, 1870, 1980, 2090, 2200]),
+      byLevel: Object.freeze([1760, 1870, 1980, 2090, 2200, 2310, 2420, 2530, 2640]),
       flightSec: 0.75,
       rangeTiles: 7.5, // 300 px
       radiusTiles: 3.375, // 135 px
@@ -1767,10 +1785,27 @@ const PENDING = Object.freeze([
 // NEXORA — economia pura (sem DOM). Toda função devolve um NOVO estado, nunca altera o recebido,
 // para evitar duplicação de recompensas e inconsistências.
 
+/** Poderes de Estrela: 2 por herói, só valem no Nível máximo (9). Ganham-se nos baús. */
+const STAR_POWERS = Object.freeze({
+  katsun: [['Lâmina Veloz', 'O giro do Super fica 18% mais rápido.'], ['Corte Contínuo', 'O passo do 2º corte alcança 25% mais longe.']],
+  hugi: [['Rajada Dupla', 'O último tiro ricocheteia uma vez na parede.'], ['Chuva Pesada', 'Balas gigantes deixam o alvo lento por 1,5 s.']],
+  drak: [['Sangramento Quente', 'A 2ª garra num alvo já queimando aplica um tick extra.'], ['Puxão Brutal', 'A Garra puxa o alvo mais perto e marca +12% de dano por 2 s.']],
+  jubi: [['Lobo Alfa', 'O uivo dá +20% de velocidade ao lobo e à Jubi por 2,5 s.'], ['Faro de Caça', 'Acertar alvo no mato o revela por 3 s e o lobo foca nele.']],
+  noctus: [['Abismo Duplo', 'A poça explode de novo, menor, após 1 s.'], ['Chuva de Cinzas', 'A orbe no centro reduz em 4% a carga do próximo Super.']],
+  kairo: [['Cratera Viva', 'A aterrissagem bloqueia investidas na área por 3 s.'], ['Punho de Ferro', 'O 4º soco empurra e dá escudo de 1.000 de vida por 2 s.']],
+  bangue: [['Cadeia de Pavio', 'Acertar acelera a 2ª dinamite em 0,35 s.'], ['Barril Estilhaçado', 'O Super solta 3 minidinamites.']],
+  negrito: [['Faísca Voltaica', 'A orbe solta um arco curto num alvo próximo.'], ['Impacto Titânico', 'O soco quebra cobertura extra e empurra para fora.']],
+});
+const starsOf = (h) => (h && Array.isArray(h.stars) ? h.stars : [false, false]);
+/** Poder de Estrela ativo (0 = nenhum, 1 ou 2): só conta com o herói no Nível máximo e o poder já ganho. */
+function activeStar(state, id) {
+  const h = state.heroes[id]; if (!h || h.level < MAX_LEVEL) return 0;
+  const a = h.starActive | 0; return a >= 1 && a <= 2 && starsOf(h)[a - 1] ? a : 0;
+}
 function createInitialState() {
   const heroes = {};
   for (const id of HERO_ORDER) {
-    heroes[id] = { unlocked: HEROES[id].startsUnlocked, level: 1, impulseSpent: 0, emotes: [0, 1, 2, 3, 4, 5] };
+    heroes[id] = { unlocked: HEROES[id].startsUnlocked, level: 1, impulseSpent: 0, emotes: [0, 1, 2, 3, 4, 5], stars: [false, false], starActive: 0 };
   }
   return {
     v: GAME.saveVersion,
@@ -1806,8 +1841,10 @@ const clone = (s) => JSON.parse(JSON.stringify(s));
 function damageAtLevel(damageLevel5, level) {
   const pct = DAMAGE_PERCENT_BY_LEVEL[level];
   if (pct === undefined) throw new RangeError(`Nível inválido: ${level}`);
+  const fix = DMG_FIX[damageLevel5 + ':' + level]; if (fix !== undefined) return fix;   // valores exatos da tabela final do Jhon (arredondamento manual)
   return Math.round((damageLevel5 * pct) / 100);
 }
+const DMG_FIX = { '350:8': 402, '750:8': 862, '850:6': 892, '850:8': 978, '450:6': 472 };
 
 /** Vida do herói no nível pedido: mesma escala do dano (80% no nível 1 … 100% no nível 5). HEROES[id].hp é o valor do nível 5. */
 function hpAtLevel(heroId, level) {
@@ -1937,21 +1974,45 @@ const rInt = (rng, [lo, hi], step = 5) => lo + step * Math.floor(rng() * ((hi - 
  * o próximo garante um (ou +300 Coins se já tiver todos). Não altera o estado; devolve { items, hero }.
  */
 function rollChest(state, kind = 'simple', rng = Math.random) {
-  const C = CHEST[kind], key = kind === 'big' ? 'pityBig' : 'pitySimple';
-  let coins = rInt(rng, C.coins), imp = rInt(rng, C.impulse), heroId = null;
+  const C = CHEST[kind], key = kind === 'big' ? 'pityBig' : 'pitySimple', big = kind === 'big';
+  let coins = rInt(rng, C.coins), imp = rInt(rng, C.impulse);
   const locked = HERO_ORDER.filter((id) => !state.heroes[id].unlocked);
-  if ((state.orbs[key] || 0) >= C.pityOpens) {
-    if (locked.length) heroId = locked[Math.floor(rng() * locked.length)]; else coins += CHEST.pityCoins;
-  } else {
+  // quantos itens: base 3; sorte para 4 ou 5
+  const rl = rng(); let slots = 3; if (rl < (big ? 0.06 : 0.025)) slots = 5; else if (rl < (big ? 0.30 : 0.14)) slots = 4;
+  // heróis (piedade + faixas de raridade; um 2º herói só com sorte e baú com 4+ itens)
+  const heroIds = [];
+  const rollHero = () => {
     let r = rng(), tier = null;
     for (const t of ['legendary', 'mythic', 'super', 'rare']) { if (r < C.hero[t]) { tier = t; break; } r -= C.hero[t]; }
-    // (o sorteio acima usa faixas empilhadas: mítico, depois super raro, depois raro)
-    if (tier) { const cand = locked.filter((id) => HERO_RARITY[id] === tier); if (cand.length) heroId = cand[Math.floor(rng() * cand.length)]; }
-    if (!heroId) imp += C.noHeroImpulse;
+    if (!tier) return null;
+    const cand = locked.filter((id) => HERO_RARITY[id] === tier && !heroIds.includes(id)); return cand.length ? cand[Math.floor(rng() * cand.length)] : null;
+  };
+  if ((state.orbs[key] || 0) >= C.pityOpens) {
+    if (locked.length) heroIds.push(locked[Math.floor(rng() * locked.length)]); else coins += CHEST.pityCoins;
+  } else { const h = rollHero(); if (h) heroIds.push(h); }
+  if (heroIds.length && slots >= 4 && rng() < 0.25) { const h2 = rollHero(); if (h2) heroIds.push(h2); }
+  // Poderes de Estrela: só de heróis já no Nível máximo (sem nenhum, a chance é 0%)
+  const pool = [];
+  for (const id of HERO_ORDER) { const h = state.heroes[id]; if (h.unlocked && h.level >= MAX_LEVEL) for (let i = 0; i < 2; i++) if (!starsOf(h)[i]) pool.push({ type: 'star', heroId: id, idx: i }); }
+  const stars = [];
+  if (pool.length && rng() < (big ? 0.28 : 0.11)) {
+    stars.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+    if (pool.length && slots >= 4 && rng() < 0.3) stars.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
   }
-  const items = [{ type: 'coins', amount: coins }, { type: 'impulse', amount: imp }];
-  if (heroId) items.push({ type: 'hero', heroId });
-  return { items, hero: heroId };
+  while (heroIds.length + stars.length > slots) { if (stars.length > 1) stars.pop(); else if (heroIds.length > 1) heroIds.pop(); else break; }
+  // lotes de recursos (1.000 de um dos dois, ou dos dois — raros)
+  const rr = rng(), lotB = big ? 0.10 : 0.04, lotA = big ? 0.22 : 0.10;
+  if (rr < lotB) { coins = 1000; imp = 1000; } else if (rr < lotA) { if (rng() < 0.5) coins = 1000; else imp = 1000; }
+  const items = [];
+  const special = heroIds.length + stars.length;
+  const freeSlots = slots - special;
+  if (!heroIds.length) imp += C.noHeroImpulse;
+  if (freeSlots >= 1) items.push({ type: 'coins', amount: coins });
+  if (freeSlots >= 2) items.push({ type: 'impulse', amount: imp });
+  for (let i = 2; i < freeSlots; i++) items.push(i % 2 ? { type: 'impulse', amount: Math.round(imp * 0.5) } : { type: 'coins', amount: Math.round(coins * 0.5) });
+  for (const id of heroIds) items.push({ type: 'hero', heroId: id });
+  for (const st of stars) items.push(st);
+  return { items, hero: heroIds[0] || null };
 }
 const rollOrb = (state, rng) => rollChest(state, 'simple', rng).items;   // compatibilidade
 
@@ -1962,6 +2023,11 @@ function applyOrbItems(state, items) {
     if (it.type === 'coins') next = addCurrency(next, { coins: it.amount });
     else if (it.type === 'impulse') next = addCurrency(next, { impulse: it.amount });
     else if (it.type === 'hero') next = unlockHero(next, it.heroId);
+    else if (it.type === 'star') {
+      next = cp(next); const h = next.heroes[it.heroId]; if (!h) continue;
+      if (!Array.isArray(h.stars)) h.stars = [false, false];
+      h.stars[it.idx] = true; if (!h.starActive) h.starActive = it.idx + 1;
+    }
   }
   return next;
 }
@@ -2125,6 +2191,9 @@ function sanitize(raw) {
     s.heroes[id].unlocked = s.heroes[id].unlocked || h.unlocked === true;
     s.heroes[id].level = num(h.level, 1, MAX_LEVEL, 1);
     s.heroes[id].impulseSpent = num(h.impulseSpent, 0, 1e9, 0);
+    if (Array.isArray(h.stars)) s.heroes[id].stars = [h.stars[0] === true, h.stars[1] === true];
+    s.heroes[id].starActive = num(h.starActive, 0, 2, 0);
+    if (s.heroes[id].starActive && !s.heroes[id].stars[s.heroes[id].starActive - 1]) s.heroes[id].starActive = 0;
     if (Array.isArray(h.emotes)) { const old = h.emotes.length <= 4; s.heroes[id].emotes = [0, 1, 2, 3, 4, 5].map((i) => num(h.emotes[i], -1, 11, old && i >= h.emotes.length ? i : -1)); }   // 6 emotes escolhidos (-1 = vazio)
   }
   if (HERO_ORDER.includes(raw.selectedHero) && s.heroes[raw.selectedHero].unlocked) {
@@ -5554,6 +5623,7 @@ function createGame(host, A, hooks) {
   function pop(x, y, txt, col) { if (quiet) return; if (pops.length > 24) pops.shift(); pops.push({ x, y, txt, col, age: 0 }); }
   function hitRobot(dmg, fromAttack, silent) {
     if (!robot || robot.down > 0) return;
+    if (robot._mk > 0 && !atkBy) dmg = Math.round(dmg * 1.12);
     dmgFrame++; msOf(atkBy).dmg += Math.min(dmg, robot.hp); robot.hp = Math.max(0, robot.hp - dmg); robot.flash = 0.12; if (!silent) gsfx.hit(dmg >= 500); pop(robot.x + (Math.random() - .5) * 30, robot.y - GM_ROBOT.h, dmg, '#ffe066');
     if (fromAttack) gainCharge(fromAttack);
     if (robot.hp <= 0) { msOf(atkBy).kills++; robot.down = 1e9; gsfx.down(); pop(robot.x, robot.y - GM_ROBOT.h - 16, 'DESTRUÍDO', '#ff7a5a'); if (!ended) { ended = 'win'; endT = 3.4; shakeT = 0.9; for (const m of minis) if (m.alive) { m.alive = false; m.deadAge = 0; } } }   // derrotou o Mega Robô: vitória, ele para de gerar robôs
@@ -5561,6 +5631,7 @@ function createGame(host, A, hooks) {
   function hurtHero(dmg, by) {
     if (TUT || hero.dead > 0 || (by && sameTm(by, hero))) return;
     if (hero.shield > 0) return;                                    // escudo de início/renascimento (4,5 s, todos os modos)
+    if (stCtl.shield > 0) { const ab = Math.min(dmg, stCtl.shield); stCtl.shield -= ab; dmg -= ab; pop(hero.x, hero.y - GM_HERO.height - 30, 'ESCUDO', '#7df3ff'); if (dmg <= 0) return; }   // Punho de Ferro (Kairo)
     if (hero.id === 'kairo' && hero.dash) return;                  // Salto Titânico: imune a tiros enquanto está no ar
     hero.sinceHit = 0; gsfx.hurt();
     hero.hp = Math.max(0, hero.hp - dmg); pop(hero.x, hero.y - GM_HERO.height - 20, dmg, '#ff5a5a');
@@ -5621,7 +5692,7 @@ function createGame(host, A, hooks) {
     if (hero.id === 'kairo') { for (let i = 0; i < KA.punches; i++) kBurst.push({ t: i * KA.gapSec, d, i }); return; }
     if (hero.id === 'drak') { doClaw(d, 1); for (let i = 2; i <= GM_CLAW.n; i++) queue.push({ t: GM_CLAW.gap * (i - 1), d, claw: i }); return; }   // 4 arranhões seguidos em leque
     if (hero.id === 'jubi') { gsfx.wave(); hero.fireT = performance.now(); const tok = { c: false }; waves.push({ x: hero.x + d[0] * 12, y: hero.y + d[1] * 12, dx: d[0], dy: d[1], s: 0, age: 0, done: false, hit: false, dmg: atk('jubi'), tok }); queue.push({ t: GM_WAVE2.gap, d, wave2: 1, tok }); return; }   // 2 ondas seguidas: a de trás tira 300 a menos e é menor
-    if (hero.id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * GM_BURST.gap, d }); return; }
+    if (hero.id === 'hugi') { for (let i = 0; i < GM_BURST.n; i++) queue.push({ t: i * GM_BURST.gap, d, last: i === GM_BURST.n - 1 }); return; }
     if (hero.id === 'bangue') { bgLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, BL.R, hero)); return; }   // Dinamite Maluca: arremessa até a mira
     if (hero.id === 'noctus') { nocLobAtk(hero, d[0], d[1], nocAimLen(dir && dist != null ? dist : null, NL.R, hero)); return; }   // lança o orbe até a mira
   }
@@ -5661,7 +5732,11 @@ function createGame(host, A, hooks) {
     if (isBot) return;                                                  // mas a IA não quebra paredes nem acende barril
     for (const k of [0, 0.35, 0.7, 1]) for (let a = 0; a < 8; a++) { const px = x + Math.cos(a * 0.785) * r * k, py = y + Math.sin(a * 0.785) * r * k; if (walls) breakAt(px, py); else if (FW) tntNear(px, py); }
   }
-  function nocPool(owner, x, y, r, base, cg) { zones.push({ k: 'fire', x, y, age: 0, life: NA.poolSec + 0.04, r, base, pk: NA.poolPct, cg: cg || 0, tm: new Map(), owner }); }
+  function nocPool(owner, x, y, r, base, cg) {
+    if (cg && owner === hero && stOn('noctus', 1)) {          // Abismo Duplo: a poça explode de novo, menor, após 1 s
+      stCtl.pend.push({ t: 1, fn: () => { fwSelf = hero; const rr = r * 0.65; for (const e of botFoes()) if (Math.hypot(e.x - x, e.y - y) < rr + (e.r || 12) * 0.6) nocFoeDmg(hero, e, Math.round(NA.damageLevel5 * 0.5), 0); dfx.push({ k: 'ring', x, y, age: 0, life: .45 }); dfx.push({ k: 'pring', x, y, age: 0, life: .5 }); gsfx.nocBoom && gsfx.nocBoom(); } });
+    }
+    zones.push({ k: 'fire', x, y, age: 0, life: NA.poolSec + 0.04, r, base, pk: NA.poolPct, cg: cg || 0, tm: new Map(), owner }); }
   function nocImpact(z) {                                             // o orbe caiu: dano em área, mesma coisa para o ataque (z.k 'lob') e para cada orbe do Super (z.k 'fall')
     const owner = z.owner, sup = z.k === 'fall', dmg = sup ? NSU.damageLevel5 : NA.damageLevel5, r = z.r;
     fwSelf = owner || hero; z.done = true;
@@ -5669,7 +5744,7 @@ function createGame(host, A, hooks) {
       const dx = e.x - z.x, dy = e.y - z.y, dd = Math.hypot(dx, dy);
       if (dd >= r + e.r * 0.6) continue;
       nocFoeDmg(owner, e, dmg, sup ? 0 : 1);
-      if (!sup) nocPassive(owner, e);
+      if (!sup) { nocPassive(owner, e); if (owner === hero && stOn('noctus', 2) && !z._cz) { z._cz = 1; gainCharge(supNeed() * 0.04); pop(hero.x, hero.y - 70, 'CINZAS +4%', '#c27bff'); } }
       else if (e !== robot) { const t = e === heroP ? hero : e, ux = dd > 1 ? dx / dd : Math.cos(Math.random() * 6.283), uy = dd > 1 ? dy / dd : Math.sin(Math.random() * 6.283), p = moveCircle(grid, t.x, t.y, ux * NSU.knock, uy * NSU.knock, Math.min(15, (e.r || 12) * 0.6)); t.x = p.x; t.y = p.y; }   // empurrão leve para fora
     }
     nocBreak(owner, z.x, z.y, r, dmg, sup);
@@ -5704,7 +5779,7 @@ function createGame(host, A, hooks) {
   function bgFoeDmg(owner, e, dmg) { if (!e) return; if (owner && owner !== hero) { botHit(owner, e, dmg, 0); return; } if (e === robot) hitRobot(dmg, false); else hitMini(e, dmg, false); }
   function bgLobAtk(src, ux, uy, len) {                                // 2 dinamites por barra: caem ~35 px afastadas, pavio aceso no chão, detonam juntas em 0,9 s
     const [tx, ty] = nocTarget(src, ux, uy, len, BL.R);
-    for (const s of [-1, 1]) { let x = tx - uy * s * BGA.spreadPx / 2, y = ty + ux * s * BGA.spreadPx / 2; x = Math.max(6, Math.min(ar.w - 6, x)); y = Math.max(6, Math.min(ar.h - 6, y)); zones.push({ k: 'blob', sx: src.x, sy: src.y, x, y, age: 0, life: BGA.flightSec, r: BL.r, owner: src }); }
+    for (const s of [-1, 1]) { let x = tx - uy * s * BGA.spreadPx / 2, y = ty + ux * s * BGA.spreadPx / 2; x = Math.max(6, Math.min(ar.w - 6, x)); y = Math.max(6, Math.min(ar.h - 6, y)); zones.push({ k: 'blob', sx: src.x, sy: src.y, x, y, age: 0, life: BGA.flightSec + (src === hero && stOn('bangue', 1) && s > 0 ? 0.35 : 0), r: BL.r, owner: src, chain: src === hero && stOn('bangue', 1) ? (s > 0 ? 2 : 1) : 0 }); }
     gsfx.bgThrow(); src.fireT = performance.now();
   }
   function bgRain(src, ux, uy, len) {                                  // Super: um barril pesado em arco; explode em 0,75 s (quebra paredes, empurra 95 px)
@@ -5719,7 +5794,7 @@ function createGame(host, A, hooks) {
     gsfx.bgBlast(sup); shakeT = Math.max(shakeT, sup ? 0.12 : 0.09);
   }
   function bgImpact(z) {                                               // a dinamite caiu: dano em área (ataque: z.k 'blob'; cada explosivo do Super: 'bfall')
-    const owner = z.owner, sup = z.k === 'bfall' || !!z.sup, dmg = bgDmg(owner, sup), r = z.r, hit = []; fwSelf = owner || hero; z.done = true;
+    const owner = z.owner, sup = z.k === 'bfall' || !!z.sup, dmg = Math.round(bgDmg(owner, sup) * (z.f || 1)), r = z.r, hit = []; fwSelf = owner || hero; z.done = true;
     for (const e of botFoes()) {
       if (Math.hypot(e.x - z.x, e.y - z.y) >= r + e.r * 0.6) continue;
       bgFoeDmg(owner, e, dmg); hit.push(e);
@@ -5729,6 +5804,10 @@ function createGame(host, A, hooks) {
     if (hit.length && !sup && (!owner || owner === hero)) gainCharge(1);
     if (hit.length > 1) pop(z.x, z.y - ((hit[0] === robot ? GM_ROBOT.h : (hit[0].h || 60)) + 34), 'x' + hit.length + '!', '#ffb02e');   // feedback: acertou mais de um
     nocBreak(owner, z.x, z.y, r, sup ? BGS.damageLevel5 : BGA.damageLevel5, sup);
+    if (z.chain === 1 && hit.length) { for (const o of zones) if (o.chain === 2 && !o.done && o.owner === owner) o.life = Math.min(o.life, o.age + 0.0); }   // Cadeia de Pavio: acertou → a 2ª dinamite detona já (0,35 s antes do normal)
+    if (sup && owner === hero && stOn('bangue', 2) && !z.mini) {                   // Barril Estilhaçado: o Super solta 3 minidinamites
+      for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.283 + Math.random(), dd = 70 + Math.random() * 60; let mx = z.x + Math.cos(a) * dd, my = z.y + Math.sin(a) * dd; if (circleHitsSolid(grid, mx, my, 10)) { mx = z.x; my = z.y; } zones.push({ k: 'blob', sx: z.x, sy: z.y, x: mx, y: my, age: 0, life: 0.55 + k * 0.2, r: BL.r * 0.7, owner: hero, f: 0.5, mini: 1 }); }
+    }
     bgBoom(z.x, z.y, r, sup);
   }
   function updateZones(dt) {
@@ -5756,6 +5835,7 @@ function createGame(host, A, hooks) {
   }
   function summonWolf(px, py, w) {                                   // o circuito caiu: o lobo aparece (se já havia um, ele some e vem este, com vida cheia)
     if (wolf) { pop(wolf.x, wolf.y - 40, '✦', '#d9a0ff'); wolf = null; }
+    if (stOn('jubi', 1)) { stCtl.alfa = 2.5; pop(hero.x, hero.y - 70, 'LOBO ALFA!', '#ffd23a'); }
     wolf = { x: px, y: py, hp: w.hp, maxHp: w.hp, face: hero.face, walk: 0, bite: 0.3, lunge: 0, stuck: 0, sdir: 0, moving: false, born: 0 };
     supBreak(px, py, 70);                                            // a loba cai com impacto: quebra o que estiver em volta
     pop(px, py - 50, 'LOBO!', '#d9a0ff'); gsfx.howl();
@@ -5831,8 +5911,8 @@ function createGame(host, A, hooks) {
     hero.fireT = performance.now();
     claws.push({ x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), n: ((n - 1) % 2) + 1, age: 0 }); gsfx.claw(((n - 1) % 2) + 1);
     const dm = atk('drak'), bt = Math.round(HEROES.drak.attack.burnTotalLevel5 * LVF()); let hit = 0;
-    if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, GM_CLAW.range)) { hitRobot(dm, false); applyBurn(robot, bt); hit++; }
-    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, GM_CLAW.range)) { hitMini(m, dm, false); applyBurn(m, bt, null); hit++; }
+    if (robot && robot.down <= 0 && clawIn(hero.x, hero.y, d[0], d[1], robot, GM_CLAW.range)) { const had = !!robot.burn; hitRobot(dm, false); applyBurn(robot, bt); hit++; if (had && n % 2 === 0 && stOn('drak', 1)) hitRobot(Math.max(1, Math.round(robot.burn.dps * GM_CLAW.burnTick)), false, true); }
+    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && clawIn(hero.x, hero.y, d[0], d[1], { x: m.x, y: m.y, r: m.r + 4 }, GM_CLAW.range)) { const had = !!m.burn; hitMini(m, dm, false); applyBurn(m, bt, null); hit++; if (had && n % 2 === 0 && stOn('drak', 1)) { const tk = Math.max(1, Math.round(m.burn.dps * GM_CLAW.burnTick)); hitMini(m, tk, false, true); pop(m.x, m.y - (m.h || 50) - 12, 'TICK!', '#ff8a3a'); } }
     for (const bx of ar.boxes) {                                     // Caixa Nexo também leva os arranhões (mapa e objetos não quebram)
       if (bx.hp <= 0) continue;
       if (clawIn(hero.x, hero.y, d[0], d[1], { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, GM_CLAW.range)) boxHit(bx.c, bx.r, dm);                         // a caixa leva dano, mas NÃO enche o Super
@@ -5857,10 +5937,11 @@ function createGame(host, A, hooks) {
     dfx.push({ k: 'punch', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: idx % 2 ? 1 : -1, age: 0, life: .16 });
     const base = atk('kairo'), L = KA.rangePx, W = KA.widthPx; let hit = 0;
     if (robot && robot.down <= 0 && inRect(hero, d, robot, L, W)) { hitRobot(base, false); hit++; }
-    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && inRect(hero, d, { x: m.x, y: m.y, r: m.r + 4 }, L, W)) { hitMini(m, base, false); hit++; }
+    for (const m of minis) if (m.alive && !m.ally && m.born > 0.3 && inRect(hero, d, { x: m.x, y: m.y, r: m.r + 4 }, L, W)) { hitMini(m, base, false); hit++; if (idx === 3 && stOn('kairo', 2)) knockFoe(m, d, 75); }
     for (const bx of ar.boxes) { if (bx.hp > 0 && inRect(hero, d, { x: bx.c * AR_T + 20, y: bx.r * AR_T + 16, r: 22 }, L, W)) boxHit(bx.c, bx.r, base); }
     if (FW) { const rg = L + 20, c0 = Math.floor((hero.x - rg) / AR_T), c1 = Math.floor((hero.x + rg) / AR_T), r0 = Math.floor((hero.y - rg) / AR_T), r1 = Math.floor((hero.y + rg) / AR_T);
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && inRect(hero, d, { x: c * AR_T + 20, y: r * AR_T + 20, r: 16 }, L, W)) breakAt(c * AR_T + 20, r * AR_T + 20); }
+    if (hit && idx === 3 && stOn('kairo', 2)) { stCtl.shield = 1000; stCtl.shieldT = 2; pop(hero.x, hero.y - 70, 'ESCUDO 1.000', '#7df3ff'); }
     if (hit) { gainCharge(1); gsfx.hit && gsfx.hit(false); }                // cada soco que acerta um inimigo = 11,2% da Super
   }
   function kairoLand(u) {                                            // pouso do Salto Titânico: 110 px de raio, empurra 70 px, interrompe, quebra paredes e caixas
@@ -5874,6 +5955,7 @@ function createGame(host, A, hooks) {
     { const rg = R + 20, c0 = Math.floor((u.x - rg) / AR_T), c1 = Math.floor((u.x + rg) / AR_T), r0 = Math.floor((u.y - rg) / AR_T), r1 = Math.floor((u.y + rg) / AR_T);
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (ar.T[r] && ar.T[r][c] === 'x' && Math.hypot(c * AR_T + 20 - u.x, r * AR_T + 20 - u.y) < R + 8) breakAt(c * AR_T + 20, r * AR_T + 20); }
     fwSelf = pf0; if (own) { if (hitFoe) own.charge = Math.min(GM_SUP.hits.kairo, own.charge + GM_SUP.hits.kairo * KS.landRefund); } else if (hitFoe) hero.charge = Math.min(supNeed(), hero.charge + supNeed() * KS.landRefund);       // acertou a queda: devolve 30% da Super
+    if (u === hero && stOn('kairo', 1)) { stCtl.nodash.push({ x: u.x, y: u.y, r: R + 20, t: 3, p: 0 }); pop(u.x, u.y - 70, 'CRATERA VIVA', '#ffb02e'); }
     if (u === hero || u.remote) supBreak(u.x, u.y, R + 30);
     dfx.push({ k: 'kring', x: u.x, y: u.y, age: 0, life: .6 }); for (let i = 0; i < 22; i++) dfx.push({ k: 'dust', x: u.x, y: u.y, vx: (Math.random() - .5) * 300, vy: (Math.random() - .5) * 150, age: 0, life: .45 + Math.random() * .3 });
     shakeT = 0.32; gsfx.boom && gsfx.boom(0);
@@ -5906,7 +5988,9 @@ function createGame(host, A, hooks) {
       else {
         o.x = nx; o.y = ny; o.s += step;
         for (let q = 0; q < 2; q++) dfx.push({ k: 'nspark', x: o.x - o.d[0] * (q * 6), y: o.y - GM_HERO.height * 0.4 - o.d[1] * 0, vx: (Math.random() - .5) * 70 - o.d[0] * 40, vy: (Math.random() - .5) * 70 - o.d[1] * 40, age: 0, life: .3 + Math.random() * .2, s: 1 + Math.random() * 2 });
-        for (const e of botFoes()) if (Math.hypot(e.x - o.x, e.y - GM_HERO.height * 0.35 * 0 - o.y) < (e.r || 12) + NG.orbR) { ngHurt(e, o.dm); gainCharge(1); gsfx.hit && gsfx.hit(false); dead = true; break; }
+        for (const e of botFoes()) if (Math.hypot(e.x - o.x, e.y - GM_HERO.height * 0.35 * 0 - o.y) < (e.r || 12) + NG.orbR) { ngHurt(e, o.dm); gainCharge(1); gsfx.hit && gsfx.hit(false); dead = true;
+          if (stOn('negrito', 1)) { let t2 = null, td2 = 150; for (const f of botFoes()) if (f !== e) { const dd = Math.hypot(f.x - e.x, f.y - e.y); if (dd < td2) { td2 = dd; t2 = f; } } if (t2) { ngHurt(t2, Math.round(o.dm * 0.5)); for (let q = 1; q < 8; q++) dfx.push({ k: 'nspark', x: e.x + (t2.x - e.x) * q / 8, y: e.y + (t2.y - e.y) * q / 8 - GM_HERO.height * 0.4, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40, age: 0, life: .3, s: 2.5 }); } }
+          break; }
         if (!dead) for (const bx of ar.boxes) if (bx.hp > 0 && Math.hypot(bx.c * AR_T + 20 - o.x, bx.r * AR_T + 16 - o.y) < 22 + NG.orbR) { boxHit(bx.c, bx.r, o.dm); dead = true; break; }
         if (o.s >= NG.rangePx) dead = true;
       }
@@ -5922,6 +6006,7 @@ function createGame(host, A, hooks) {
     z.done = true; const ow = z.owner || hero; fwSelf = ow; const dm = Math.round(NSP.damageLevel5 * (ow === hero ? LVF() : (ow.lvf || 1)));
     for (const e of botFoes()) if (Math.hypot(e.x - z.x, e.y - z.y) < z.r + (e.r || 12) * 0.6) { if (ow === hero) ngHurt(e, dm); else botHit(ow, e, dm, 0); dfx.push({ k: 'bexp', x: e.x, y: e.y - 14, age: 0, life: 0.28, r: 22 }); }
     nocBreak(ow, z.x, z.y, z.r, NSP.damageLevel5, true); fwSelf = hero;
+    if (ow === hero && stOn('negrito', 2)) { nocBreak(ow, z.x, z.y, z.r * 1.4, NSP.damageLevel5, true); for (const e of botFoes()) { const dd = Math.hypot(e.x - z.x, e.y - z.y); if (dd < z.r * 1.2 + (e.r || 12) && e !== robot) { const l = dd || 1; knockFoe(e, [(e.x - z.x) / l || 1, (e.y - z.y) / l], 80); } } }   // Impacto Titânico: quebra mais cobertura e empurra para fora
     dfx.push({ k: 'ring', x: z.x, y: z.y, age: 0, life: .5 }); for (let i = 0; i < 12; i++) dfx.push({ k: 'dust', x: z.x + (Math.random() - .5) * z.r, y: z.y + (Math.random() - .5) * z.r * .5, vx: (Math.random() - .5) * 200, vy: -Math.random() * 60, age: 0, life: .45 });
     dfx.push({ k: 'kpulse', x: z.x, y: z.y, R: z.r, rot: 0, age: 0, life: .5 }); dfx.push({ k: 'kpulse', x: z.x, y: z.y, R: z.r * .6, rot: 1, age: -.08, life: .4 });
     for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, sp = 90 + Math.random() * 230; dfx.push({ k: 'nspark', x: z.x, y: z.y - 8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 40, age: 0, life: .4 + Math.random() * .4, s: 2 + Math.random() * 3 }); }
@@ -6011,8 +6096,31 @@ function createGame(host, A, hooks) {
   }
   // ---- KATSUN (espadachim): Corte Duplo (2 katanas) + Super Giro das Duas Katanas ----
   const KT = HEROES.katsun.attack, KU = HEROES.katsun.super, ktQ = [], KU_SPEEDUP = 1.2, KU_W = 19, HG_TW = -1;   // KU_W = velocidade de giro do corpo (rad/s)
+  // ---------- Poderes de Estrela (só do jogador, Nível 9 e poder ativo: hero.star = 1 ou 2) ----------
+  const stCtl = { reset() { this.mark = []; this.pend = []; this.nodash = []; this.shield = 0; this.alfa = 0; this.nocRed = 0; this.nocPend = []; this.reveal = new Map(); } };
+  stCtl.reset();
+  const starSlow = (e, t) => { if (!e) return; if (e.bot) e.bot.slowT = Math.max(e.bot.slowT || 0, t); else if (!e.hero && e !== robot) e.slow = Math.max(e.slow || 0, t); };
+  const stOn = (id, n) => hero && hero.id === id && hero.star === n;
+  function stJubiFaro(m) {                                           // Faro de Caça: acertou alguém no mato → revela por 3 s e o lobo foca nele
+    if (m.bot) stCtl.reveal.set(m.bot, 3); if (wolf) { wolf.foc = m; wolf.focT = 3; }
+    pop(m.x, m.y - (m.h || 50) - 14, 'FARO!', '#d9a0ff');
+  }
+  function stepStar(dt) {
+    if (!hero || !hero.star) return;
+    if (stCtl.alfa > 0) stCtl.alfa -= dt;
+    for (const m of minis) if (m._mk > 0) m._mk -= dt; if (robot && robot._mk > 0) robot._mk -= dt;
+    for (const [b, t] of stCtl.reveal) { if (t <= 0 || b.dead > 0) { stCtl.reveal.delete(b); continue; } b.reveal = Math.max(b.reveal || 0, 0.3); stCtl.reveal.set(b, t - dt); }
+    if (stCtl.shield > 0) { stCtl.shieldT -= dt; if (stCtl.shieldT <= 0) stCtl.shield = 0; }
+    for (let i = stCtl.pend.length - 1; i >= 0; i--) { const q = stCtl.pend[i]; q.t -= dt; if (q.t <= 0) { stCtl.pend.splice(i, 1); q.fn(); } }
+    for (let i = stCtl.nodash.length - 1; i >= 0; i--) {                // Cratera Viva: cancela investidas de inimigos dentro da área
+      const z = stCtl.nodash[i]; z.t -= dt; z.p -= dt;
+      if (z.p <= 0) { z.p = 0.6; dfx.push({ k: 'ring', x: z.x, y: z.y, age: 0, life: .5 }); }
+      for (const b of bots) if (b.dash && b.dead <= 0 && Math.hypot(b.x - z.x, b.y - z.y) < z.r) b.dash = null;
+      if (z.t <= 0) stCtl.nodash.splice(i, 1);
+    }
+  }
   function katsunCut(d, n) {
-    if (n === 1) { for (let s = KT.stepPx; s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
+    if (n === 1) { for (let s = KT.stepPx * (stOn('katsun', 2) ? 1.25 : 1); s > 0; s -= 4) { const tx = hero.x + d[0] * s, ty = hero.y + d[1] * s; if (!circleHitsSolid(grid, tx, ty, GM_HERO.radius)) { hero.x = tx; hero.y = ty; break; } } }
     const R = n ? KT.range2 : KT.range1, arc = (n ? KT.arc2 : KT.arc1) * Math.PI / 180, dm = Math.round(KT.damageLevel5 * LVF()); let hit = 0;
     hero.reveal = 2; hero.look = d; hero.lookHold = 0.4; hero.face = d[0] >= 0 ? 1 : -1; hero.fireT = performance.now(); gsfx.katana(n + 1);
     dfx.push({ k: 'slash', x: hero.x, y: hero.y - GM_HERO.height * 0.42, a: Math.atan2(d[1], d[0]), s: n ? -1 : 1, R, arc, age: 0, life: .2 });
@@ -6038,7 +6146,7 @@ function createGame(host, A, hooks) {
   }
   function drawKatsun() {                                           // Giro das Duas Katanas: aura, hélice de lâminas com rastro, ciclone e faíscas orbitando
     if (!(hero.spin > 0) || hero.dead > 0) return; const tt = performance.now() / 1000, x = hero.x - cam.x, y = hero.y - cam.y, R = KU.radiusPx, k = Math.min(1, hero.spin / 0.25, hero.spinT / 0.12 + 0.05);
-    const yawB = hero._k3 && k3dMode() === 2 ? hero._k3.yaw : KU_W * hero.spinT, a0 = -yawB;   // azimute das lâminas (acompanha o corpo girando)
+    const yawB = hero._k3 && k3dMode() === 2 ? hero._k3.yaw : KU_W * (stOn('katsun', 1) ? 1.18 : 1) * hero.spinT, a0 = -yawB;   // azimute das lâminas (acompanha o corpo girando)
     ctx.save(); ctx.globalAlpha = k;
     const g1 = ctx.createRadialGradient(x, y, 4, x, y, R); g1.addColorStop(0, 'rgba(170,90,255,.28)'); g1.addColorStop(.7, 'rgba(150,70,255,.12)'); g1.addColorStop(1, 'rgba(190,120,255,0)');
     ctx.fillStyle = g1; ctx.beginPath(); ctx.ellipse(x, y, R, R * .6, 0, 0, 7); ctx.fill();
@@ -6058,11 +6166,11 @@ function createGame(host, A, hooks) {
     ctx.restore();
   }
   // ---- Drak: Super GARRA DE BRASA (disparo linear de 240x28 px; para em parede; puxa o inimigo a 45 px em 0,25 s) ----
-  const GARRA = { L: 240, W: 28, out: 0.2, pull: 0.4, stop: 45, dmg: [600, 638, 675, 713, 750], burn: [80, 85, 90, 95, 100] };
+  const GARRA = { L: 240, W: 28, out: 0.2, pull: 0.4, stop: 45, dmg: [600, 638, 675, 713, 750, 788, 825, 862, 900], burn: [80, 85, 90, 95, 100, 105, 110, 115, 120] };
   const pulls = [], garras = [];
   function garraCast(u, d, isHero) { u.dkSupT = performance.now(); u.fireT = performance.now();
     let L = GARRA.L; for (let sd = 8; sd <= GARRA.L; sd += 4) if (solidAt(grid, u.x + d[0] * sd, u.y + d[1] * sd)) { L = sd - 4; break; }
-    const lv = Math.max(1, Math.min(5, isHero ? (hero.lvl || 5) : 5)) - 1, dm = isHero ? GARRA.dmg[lv] : GARRA.dmg[4], bt = isHero ? GARRA.burn[lv] : Math.round(GARRA.burn[4] * (u.lvf || 1));
+    const lv = Math.max(1, Math.min(MAX_LEVEL, isHero ? (hero.lvl || 5) : 5)) - 1, dm = isHero ? GARRA.dmg[lv] : GARRA.dmg[4], bt = isHero ? GARRA.burn[lv] : Math.round(GARRA.burn[4] * (u.lvf || 1));
     let best = null, bp = 1e9;
     for (const e of botFoes()) { const vx = e.x - u.x, vy = e.y - u.y, p = vx * d[0] + vy * d[1]; if (p < 0 || p > L + e.r) continue; if (Math.abs(vx * d[1] - vy * d[0]) > GARRA.W / 2 + e.r * 0.7) continue; if (p < bp) { bp = p; best = e; } }
     let box = null; for (const bx of ar.boxes) { if (bx.hp <= 0) continue; const vx = bx.c * AR_T + 20 - u.x, vy = bx.r * AR_T + 16 - u.y, p = vx * d[0] + vy * d[1]; if (p < 0 || p > L + 10 || Math.abs(vx * d[1] - vy * d[0]) > 24) continue; if (p < bp) { bp = p; box = bx; best = null; } }
@@ -6072,16 +6180,19 @@ function createGame(host, A, hooks) {
     if (!best) return;
     if (isHero) { if (best === robot) hitRobot(dm, false); else hitMini(best, dm, false); } else botHit(u, best, dm, 0);
     applyBurn(best, bt, isHero ? null : u);
+    if (isHero && stOn('drak', 2)) { best._mk = 2; pop(best.x, best.y - (best.h || 60) - 14, 'MARCADO', '#ffb02e'); }
     if (best === robot) return;
     const real = best.bot || (best === heroP ? hero : best);
-    let tx = u.x + d[0] * GARRA.stop, ty = u.y + d[1] * GARRA.stop;
-    for (let k = GARRA.stop; k > 0; k -= 5) { tx = u.x + d[0] * k; ty = u.y + d[1] * k; if (!circleHitsSolid(grid, tx, ty, best.r || GM_HERO.radius)) break; }
+    const gst = isHero && stOn('drak', 2) ? 22 : GARRA.stop;
+    let tx = u.x + d[0] * gst, ty = u.y + d[1] * gst;
+    for (let k = gst; k > 0; k -= 5) { tx = u.x + d[0] * k; ty = u.y + d[1] * k; if (!circleHitsSolid(grid, tx, ty, best.r || GM_HERO.radius)) break; }
     if (real.burst) real.burst = 0; if (real.cd !== undefined) real.cd = Math.max(real.cd, 0.45); if (best !== heroP && !best.bot) best.stun = 0.4;
     if (real === hero) { hero.dash = null; queue.length = 0; }
     for (let i = pulls.length - 1; i >= 0; i--) if (pulls[i].real === real) pulls.splice(i, 1);
     pulls.push({ real, mini: best, t: 0, sx: real.x, sy: real.y, tx, ty });
   }
   function stepPulls(dt) {
+    stepStar(dt);
     stepNegrito(dt); stepKatsun(dt);
     for (let i = kBurst.length - 1; i >= 0; i--) { const q = kBurst[i]; q.t -= dt; if (q.t <= 0) { kBurst.splice(i, 1); if (hero.dead <= 0 && !ended && !hero.dash) doPunch(q.d, q.i); } }
     for (let i = pulls.length - 1; i >= 0; i--) {
@@ -6213,7 +6324,7 @@ function createGame(host, A, hooks) {
       if (!sprites[id]) sprites[id] = load(A['sprite-' + id]);
       liveWarm(id);
       if (k3dSync(sprites), GM_WALK[id] && !sprites[id + 'walk']) sprites[id + 'walk'] = load(A[GM_WALK[id].key]);
-      const lv = fr ? Math.max(1, Math.min(5, fr.lvl || 5)) : 5, hpv = fr ? hpAtLevel(id, lv) : HEROES[id].hp;
+      const lv = fr ? Math.max(1, Math.min(MAX_LEVEL, fr.lvl || 5)) : 5, hpv = fr ? hpAtLevel(id, lv) : HEROES[id].hp;
       bots.push({ id, team: CC ? (i < 2 ? 0 : 1) : TEAMS ? (i === 0 ? 0 : 1 + ((i - 1) >> 1)) : undefined, gems: 0, shield: SH_T, name: fr ? fr.name : names[i], remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: p[0], y: p[1], home: p, face: 1, side: null, moving: false, walk: 0, bush: false, hp: hpv, maxHp: hpv, ammo: GM_BARS.max, fuel: GM_FLAME.max, dead: 0, cd: 1 + i * 0.5, burst: 0, bt: 0, bgap: GM_BURST.gap, bsup: false, bdir: [1, 0], tick: 0, burning: false, strafe: 1, st: 0, yaw: 0, circuits: 0,
         charge: 0, brave, role: i === 0 ? 'attacker' : (Math.random() < 0.5 ? 'attacker' : 'support'), retreatAt: 0.12 + 0.18 * (1 - brave), state: 'fight', decided: false, keep: false, sinceHurt: 9, sinceAtk: 9 });
     }
@@ -6925,6 +7036,8 @@ function createGame(host, A, hooks) {
   }
   function fwLeft() { fwAliveN = (hero.dead <= 0 ? 1 : 0) + bots.filter((b) => b.dead <= 0).length; }
   function hitMini(m, dmg, fromAttack, silent) {
+    if (m._mk > 0 && !atkBy) dmg = Math.round(dmg * 1.12);                 // Puxão Brutal (Drak): alvo marcado leva +12%
+    if (!atkBy && hero && hero.star === 2 && hero.id === 'jubi' && !m.wolfOf && !m.pwolf && m.alive && inBush(grid, m.x, m.y - 20)) stJubiFaro(m);
     if (m.pwolf) { if (wolf) hurtWolf(dmg); return; }
     if (m.wolfOf) { if (!m.alive) return; dmgFrame++; if (!silent) gsfx.hit(false); hurtBWolf(m.wolfOf, dmg); m.flash = 0.12; if (fromAttack && !atkBy) gainCharge(fromAttack); return; }   // lobo de bot: tem vida e morre
     if (m.bot) { if (!m.alive || atkBy === m.bot || (!atkBy && m.ally)) return; if (!silent) gsfx.hit(dmg >= 500); fwHurt(m.bot, dmg, atkBy); if (fromAttack && !atkBy) gainCharge(fromAttack); m.flash = 0.12; return; }
@@ -7978,7 +8091,7 @@ function createGame(host, A, hooks) {
     if (hero.dash) { if (alive) stepDash(hero, dt); else hero.dash = null; }
     stepPulls(dt);
     const [ix, iy] = alive && !intro && !hero.dash && !ended ? input() : [0, 0];
-    const sp = GM_HERO.baseSpeed * hero.speed * (hero.spin > 0 ? KU_SPEEDUP : 1);   // Katsun no Giro: um pouco mais rápido
+    const sp = GM_HERO.baseSpeed * hero.speed * (stCtl.alfa > 0 ? 1.2 : 1) * (hero.spin > 0 ? KU_SPEEDUP * (stOn('katsun', 1) ? 1.18 : 1) : 1);   // Katsun no Giro: um pouco mais rápido
     if (ix || iy) {
       const p = moveCircle(grid, hero.x, hero.y, ix * sp * dt, iy * sp * dt, GM_HERO.radius);
       hero.x = p.x; hero.y = p.y; hero.moving = true; hero.walk += dt * 11 * Math.max(0.8, GM_SPD + 0.1);
@@ -8002,8 +8115,8 @@ function createGame(host, A, hooks) {
       const q = queue[i]; q.t -= dt;
       if (q.t <= 0 && q.claw) { if (hero.dead <= 0) doClaw(q.d, q.claw); queue.splice(i, 1); }
       else if (q.t <= 0 && q.wave2) { gsfx.wave(); waves.push({ x: hero.x + q.d[0] * 12, y: hero.y + q.d[1] * 12, dx: q.d[0], dy: q.d[1], s: 0, age: 0, done: false, hit: false, dmg: Math.max(50, atk('jubi') - GM_WAVE2.less), tok: q.tok }); queue.splice(i, 1); }
-      else if (q.t <= 0 && q.sup) { gsfx.superHugi(); hugiFire(hero, q.d, true); const fx = FX.hugiSuper; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: Math.round(D.hugi.super.damageLevel5 * LVF()), big: true, hit: new Set() }); queue.splice(i, 1); }
-      else if (q.t <= 0) { gsfx.shot(); hero.fireT = performance.now(); hugiFire(hero, q.d, false); const fx = FX.hugi; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: atk('hugi') }); queue.splice(i, 1); }
+      else if (q.t <= 0 && q.sup) { gsfx.superHugi(); hugiFire(hero, q.d, true); const fx = FX.hugiSuper; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: Math.round(D.hugi.super.damageLevel5 * LVF()), big: true, hit: new Set(), sl: stOn('hugi', 2) }); queue.splice(i, 1); }
+      else if (q.t <= 0) { gsfx.shot(); hero.fireT = performance.now(); hugiFire(hero, q.d, false); const fx = FX.hugi; bullets.push({ x: hero.x + q.d[0] * 12, y: hero.y - GM_HERO.height * 0.42 + q.d[1] * 12, dx: q.d[0], dy: q.d[1], left: GM_ATK.range * fx.range, sp: fx.speed, fx, age: 0, dmg: atk('hugi'), rico: q.last && stOn('hugi', 1) ? 1 : 0 }); queue.splice(i, 1); }
     }
     for (let i = cracks.length - 1; i >= 0; i--) { cracks[i].age += dt; if (cracks[i].age > cracks[i].life) cracks.splice(i, 1); }
     for (let i = jbSp.length - 1; i >= 0; i--) { const q = jbSp[i]; q.age += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.age > q.life) jbSp.splice(i, 1); }
@@ -8061,6 +8174,7 @@ function createGame(host, A, hooks) {
       const W = D.jubi.super.wolf, seen = (e) => { const dd = Math.hypot(e.x - wolf.x, e.y - wolf.y) - e.r; return dd < GM_WOLF.sight && (!inBush(grid, e.x, e.y - 20) || dd < 150); };   // só enxerga inimigo perto; em arbusto só bem de perto
       let en = robot && robot.down <= 0 && !intro && seen(robot) ? robot : null, enD = en ? Math.hypot(en.x - wolf.x, en.y - wolf.y) - en.r : 1e9;
       if (wolf.skipT > 0) wolf.skipT -= dt;
+      if (wolf.focT > 0) { wolf.focT -= dt; const fm = wolf.foc; if (fm && fm.alive) { en = fm; enD = Math.hypot(fm.x - wolf.x, fm.y - wolf.y) - fm.r; wolf.skipT = 0; } else wolf.focT = 0; }   // Faro de Caça: foca no alvo marcado
       for (const m of minis) if (!dbgBlind && m.alive && m.born > 0.3 && !(m.bot && sameTm(m.bot, hero)) && !(m.wolfOf && sameTm(m.wolfOf.owner, hero)) && seen(m) && !(wolf.skipT > 0 && wolf.skip === m)) { const dd = Math.hypot(m.x - wolf.x, m.y - wolf.y) - m.r; if (dd < enD) { enD = dd; en = m; } }   // inimigo visível mais perto do lobo (menos o que ele não consegue alcançar)
       if (en) {                                                       // não consegue chegar (parede no caminho)? desiste desse alvo por uns segundos e volta a seguir o dono
         const dd = Math.hypot(en.x - wolf.x, en.y - wolf.y), pg = wolf.prog;
@@ -8078,13 +8192,13 @@ function createGame(host, A, hooks) {
         let ux = ex / el0, uy = ey / el0;
         if (wolf.sdir) { const c = Math.cos(wolf.sdir * 1.1), s = Math.sin(wolf.sdir * 1.1); [ux, uy] = [ux * c - uy * s, ux * s + uy * c]; wolf.sdirT -= dt; if (wolf.sdirT <= 0) wolf.sdir = 0; }
         const boost = !en && dh > 170 ? 1.5 : 1;          // se ficou para trás, corre para alcançar o dono
-        const stp = GM_HERO.baseSpeed * W.speed * boost * dt, p = moveCircle(grid, wolf.x, wolf.y, ux * stp, uy * stp, GM_WOLF.r), mv = Math.hypot(p.x - wolf.x, p.y - wolf.y);
+        const stp = GM_HERO.baseSpeed * W.speed * boost * (stCtl.alfa > 0 ? 1.2 : 1) * dt, p = moveCircle(grid, wolf.x, wolf.y, ux * stp, uy * stp, GM_WOLF.r), mv = Math.hypot(p.x - wolf.x, p.y - wolf.y);
         wolf.x = p.x; wolf.y = p.y; wolf.moving = true; wolf.walk += dt * 14; if (Math.abs(ux) > 0.2) wolf.face = ux > 0 ? 1 : -1;
         wolf.stuck = mv < stp * 0.4 ? wolf.stuck + dt : 0;
         if (wolf.stuck > 0.2 && !wolf.sdir) { wolf.sdir = Math.random() < 0.5 ? 1 : -1; wolf.sdirT = 0.6; wolf.stuck = 0; }
       } else if (wolf.attacking) {
         wolf.face = dx >= 0 ? 1 : -1; wolf.bite -= dt;
-        if (wolf.bite <= 0) { wolf.bite = GM_WOLF.biteGap; wolf.lunge = 0.18; gsfx.bite(); { const pa = atkBy; atkBy = hero; if (en === robot) hitRobot(W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); else hitMini(en, W.biteByLevel[Math.max(0, Math.min(4, hero.lvl - 1))], false); atkBy = pa; } }
+        if (wolf.bite <= 0) { wolf.bite = GM_WOLF.biteGap; wolf.lunge = 0.18; gsfx.bite(); { const pa = atkBy; atkBy = hero; if (en === robot) hitRobot(W.biteByLevel[Math.max(0, Math.min(MAX_LEVEL - 1, hero.lvl - 1))], false); else hitMini(en, W.biteByLevel[Math.max(0, Math.min(MAX_LEVEL - 1, hero.lvl - 1))], false); atkBy = pa; } }
       }
     }
     {                                                                  // para onde o corpo olha: mira > tiro recente > direção do andar
@@ -8123,6 +8237,13 @@ function createGame(host, A, hooks) {
       const bxh = boxNear(b.x, b.y + GM_HERO.height * 0.42, b.y); if (bxh) { boxHit(bxh.c, bxh.r, b.dmg || 0); if (b.fx === FX.noctus) nocGround(b.x, b.y, hero); bullets.splice(i, 1); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); continue; }
       }
       if (b.big) breakBand(b.x, b.y + GM_HERO.height * 0.42, b.dx, b.dy, 17);          // a Super do Hugi atravessa e quebra o que for quebrável
+      if (b.sl) { for (const m of minis) if (m.alive && !m.ally && Math.hypot(b.x - m.x, b.y + GM_HERO.height * 0.42 - m.y) < m.r + (b.fx.r || 8) + 4) starSlow(m, 1.5); if (robot && robot.down <= 0 && Math.hypot(b.x - robot.x, b.y + GM_HERO.height * 0.42 - robot.y) < robot.r + 12) starSlow(robot, 1.5); }
+      if (b.rico === 1 && b.left > 0 && solidAt(grid, b.x, b.y + GM_HERO.height * 0.42)) {      // Rajada Dupla: o último tiro ricocheteia uma vez na parede
+        const px = b.x - b.dx * st, py = b.y - b.dy * st, yy = GM_HERO.height * 0.42;
+        const sx = solidAt(grid, b.x, py + yy), sy = solidAt(grid, px, b.y + yy);
+        if (!sx && sy) b.dy = -b.dy; else if (sx && !sy) b.dx = -b.dx; else { b.dx = -b.dx; b.dy = -b.dy; }
+        b.x = px; b.y = py; b.rico = 2; b.left = Math.max(b.left, 160); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); continue;
+      }
       if (b.left <= 0 || solidAt(grid, b.x, b.y + GM_HERO.height * 0.42)) { if (FW) tntNear(b.x, b.y + GM_HERO.height * 0.42); b.hit = true; if (b.fx === FX.noctus) nocGround(b.x, b.y, hero); bullets.splice(i, 1); sparks.push({ x: b.x, y: b.y, t: 0, c: b.fx.c2 }); }
     }
     for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.vz -= 520 * dt; if (d.z < 0) { d.z = 0; d.vz *= -0.3; d.vx *= 0.6; d.vy *= 0.6; } if (d.age > d.life) debris.splice(i, 1); }
@@ -8515,7 +8636,7 @@ function createGame(host, A, hooks) {
       else { const mx = h.x - z.px, my = h.y - z.py; if (mx * mx + my * my > 0.04) ta = Math.atan2(my, mx); }
       z.px = h.x; z.py = h.y;
       const spinning = h === hero && h.spin > 0;
-      if (spinning) z.yaw += KU_W * dtl;                                // super: o corpo gira sem parar
+      if (spinning) z.yaw += KU_W * (stOn('katsun', 1) ? 1.18 : 1) * dtl;                                // super: o corpo gira sem parar
       else if (ta !== null) { const ty = Math.atan2(Math.cos(ta), Math.sin(ta)); if (!z.init) { z.yaw = ty; z.init = true; } let d = ty - z.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); z.yaw += d * (1 - Math.exp(-dtl * 16)); }
       z.b += ((h.moving ? 1 : 0) - z.b) * (1 - Math.exp(-dtl * 14));
       const shT = h.fireT && !spinning ? (performance.now() - h.fireT) / 1000 : 9, atk = shT < 0.07 ? 1 : shT < 0.19 ? 2 : shT < 0.36 ? 3 : 0;
@@ -9236,7 +9357,8 @@ function createGame(host, A, hooks) {
       if (!sprites.mini) sprites.mini = load(A['sprite-mini']);
       minis.length = 0; ebul.length = 0; rm.clock = 0; rm.phase = 0; rm.T = GM_DIFF[rmDiff].t; rm.diff = rmDiff; rm.flashT = 0; rm.wave = 0; rm.dead = { sniper: 0, colosso: 0, rastreador: 0 }; rm.q.length = 0; rm.qT = 0; rm.roarT = 0; rm.barrage = null; rm.bcd = 3; rm.rt = 0; rm.banner = ''; rm.bannerT = 0; intro = null;
       const sp = CC ? ar.spawns[1] : FW ? ar.spawns[Math.floor(Math.random() * ar.spawns.length)] : ar.spawns.find((p) => p[1] > ar.h * 0.6 && Math.abs(p[0] - ar.w / 2) < 500) || ar.spawns[0];
-      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined };
+      hero = { id: heroId, x: sp[0], y: sp[1], face: 1, side: GM_HUGI2D && GM_WALK[heroId] ? 'baixo' : null, circuits: 0, lvl: level || 5, baseHp: hpAtLevel(heroId, level || 5), moving: false, walk: 0, bush: false, speed: speed || 1, hp: hpAtLevel(heroId, level || 5), maxHp: hpAtLevel(heroId, level || 5), dash: null, ammo: GM_BARS.max, fuel: GM_FLAME.max, charge: 0, dead: 0, reveal: 0, sinceHit: 99, yaw: 0, yawT: 0, look: [0, 1], lookHold: 0, team: TEAMS ? 0 : undefined, star: (level || 5) >= MAX_LEVEL && !TUT ? activeStar(store.get(), heroId) : 0 };
+      stCtl.reset();
       if (NET.role === 'client') { bots.length = 0; bbul.length = 0; bfx.length = 0; bwolves.length = 0; } else if (TUT) makeDummies(); else makeBots(sp);
       for (const b of bots) b.retreatAt = 0.35 + 0.05 * (1 - b.brave); minis.length = 0; fwSelf = hero; fwWon = false; fwPlace = 10; teamPl = {}; pe = {}; peEnded = false; fwAliveN = FW ? 10 : 0; burn.length = 0; gas = FW && !TUT && !CC ? gasInit() : null; if (FW) for (const b of bots) b.dead = 0;
       hero.gems = 0; hero.shield = SH_T; ccStart();
@@ -9293,7 +9415,7 @@ function createGame(host, A, hooks) {
       for (const u of old) {
         if (u.pid && u.pid === info.goneId) continue;                                              // o dono que saiu fica de fora
         const fr = u.pid ? want.get(u.pid) : null, i = slot++;
-        const lv = fr ? Math.max(1, Math.min(5, fr.lvl || u.lvl || 5)) : 5, hpv = u.maxHp || (fr ? hpAtLevel(u.id, lv) : HEROES[u.id].hp), brave = 0.2 + Math.random() * 0.8;
+        const lv = fr ? Math.max(1, Math.min(MAX_LEVEL, fr.lvl || u.lvl || 5)) : 5, hpv = u.maxHp || (fr ? hpAtLevel(u.id, lv) : HEROES[u.id].hp), brave = 0.2 + Math.random() * 0.8;
         ensureSprites(u.id);
         if (!BOT_AI[u.id]) u.id = 'hugi';   // Kairo ainda não existe como bot/online
         const n = { id: u.id, team: u.team, name: u.name, remote: !!fr, rid: fr ? fr.id : null, rt: performance.now() + 6000, rin: null, raN: 0, rsN: 0, rn: -1, lvf: DAMAGE_PERCENT_BY_LEVEL[lv] / 100, baseHp: hpv, x: u.x, y: u.y, home: [u.x, u.y], face: u.face || 1, side: u.side || null, moving: false, walk: 0, bush: !!u.bush,
@@ -10472,7 +10594,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v277';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v279';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
@@ -12608,28 +12730,28 @@ function heroTexts(id, lvl) {
     };
   }
   if (id === 'bangue') {
-    const L = Math.max(1, Math.min(5, lvl));
+    const L = Math.max(1, Math.min(MAX_LEVEL, lvl));
     return {
       atk: `Lança <b>2 dinamites</b> em arco (atravessam paredes). Elas ficam no chão com o pavio aceso e explodem juntas: <b>${fmt(H.attack.byLevel[L - 1])}</b> cada (${fmt(H.attack.byLevel[L - 1] * 2)} se as duas acertarem). ${H.attack.ammoBars} barras, ${H.attack.reloadPerBarSec} s por barra.`,
       sup: `Arremessa um <b>barril explosivo</b>: <b>${fmt(H.super.byLevel[L - 1])}</b> de dano em área grande, quebra paredes e empurra os inimigos para longe.`,
     };
   }
   if (id === 'katsun') {
-    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(MAX_LEVEL, lvl))] / 100;
     return {
-      atk: `2 cortes rápidos por barra: <b>${fmt(Math.round(A2.damageLevel5 * f))}</b> cada. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
-      sup: `Gira as katanas por 2,4 s: <b>${fmt(Math.round(S2.damageLevel5 * f))}</b> por pulso (4 pulsos) e deixa os inimigos 25% mais lentos.`,
+      atk: `2 cortes rápidos por barra: <b>${fmt(damageAtLevel(A2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))))}</b> cada. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
+      sup: `Gira as katanas por 2,4 s: <b>${fmt(damageAtLevel(S2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))))}</b> por pulso (4 pulsos) e deixa os inimigos 25% mais lentos.`,
     };
   }
   if (id === 'negrito') {
-    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(MAX_LEVEL, lvl))] / 100;
     return {
-      atk: `Dispara um orbe de faíscas roxas em linha reta: <b>${fmt(Math.round(A2.damageLevel5 * f))}</b> de dano. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
-      sup: `Marca um círculo no chão e um soco roxo gigante cai do céu: <b>${fmt(Math.round(S2.damageLevel5 * f))}</b> em área. Enche com 5 ataques que acertam.`,
+      atk: `Dispara um orbe de faíscas roxas em linha reta: <b>${fmt(damageAtLevel(A2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))))}</b> de dano. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
+      sup: `Marca um círculo no chão e um soco roxo gigante cai do céu: <b>${fmt(damageAtLevel(S2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))))}</b> em área. Enche com 5 ataques que acertam.`,
     };
   }
   if (id === 'kairo') {
-    const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
+    const L = Math.max(1, Math.min(MAX_LEVEL, lvl)), A2 = H.attack;
     return {
       atk: `Rajada de 4 socos retos: <b>${fmt(A2.byLevel[L - 1])}</b> por soco. ${A2.ammoBars} barras, ${A2.reloadPerBarSec} s por barra.`,
       sup: `Salta imune por cima de tudo e cai com <b>${fmt(d(H.super.damageLevel5))}</b> de dano em área e empurrão.`,
@@ -12638,7 +12760,7 @@ function heroTexts(id, lvl) {
   const w = H.super.wolf;
   return {
     atk: `Golpe curto no chão que solta <b>1 circuito de energia</b> deslizando à frente: <b>${d(H.attack.damageLevel5)}</b> de dano. ${H.attack.ammoBars} barras, ${H.attack.reloadPerBarSec} s por barra.`,
-    sup: `Invoca o lobo (<b>${fmt(w.hp)} HP</b>, velocidade ${w.speed.toFixed(1)}), que persegue inimigos e só some se morrer. Mordida: <b>${fmt(w.biteByLevel[Math.max(1, Math.min(5, lvl)) - 1])}</b>.`,
+    sup: `Invoca o lobo (<b>${fmt(w.hp)} HP</b>, velocidade ${w.speed.toFixed(1)}), que persegue inimigos e só some se morrer. Mordida: <b>${fmt(w.biteByLevel[Math.max(1, Math.min(MAX_LEVEL, lvl)) - 1])}</b>.`,
   };
 }
 
@@ -12719,25 +12841,25 @@ function heroDetail(id, lvl) {
     atk: { desc: 'Segure e arraste: o círculo mostra o alcance e a mira de impacto se move livre dentro dele (até nos seus pés). Lança um orbe em arco que ignora paredes, explode em área e deixa uma poça roxa. Três acertos seguidos no mesmo alvo o marcam.', dmg: [d(H.attack.damageLevel5), H.attack.damageLevel5, 'Dano do impacto'], extra: [['Poça (2 ticks)', `${fmt(d(Math.round(H.attack.damageLevel5 * H.attack.poolPct)))} CADA`], ['Alcance', 'LONGO'], ['Munição', `${H.attack.ammoBars} BARRAS`], ['Velocidade de recarga', `${H.attack.reloadPerBarSec} S POR BARRA`]] },
     sup: { desc: `Mire um círculo gigante: ${H.super.orbs} orbes-caveira caem em pontos aleatórios dentro dele, um logo depois do outro. Cada um causa dano em área, empurra de leve, deixa uma poça pequena e quebra caixotes e paredes.`, dmg: [d(H.super.damageLevel5), H.super.damageLevel5, 'Dano de cada orbe'], extra: [['Orbes', String(H.super.orbs)], ['Poça (2 s)', 'SIM'], ['Alcance', 'LONGO']] } };
   if (id === 'bangue') {
-    const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack, S2 = H.super;
+    const L = Math.max(1, Math.min(MAX_LEVEL, lvl)), A2 = H.attack, S2 = H.super;
     return {
       atk: { desc: 'Segure e arraste: o círculo mostra o alcance. Lança 2 dinamites em arco que atravessam paredes, ficam no chão com o pavio aceso e explodem juntas (0,9 s).', dmg: [A2.byLevel[L - 1], A2.damageLevel5, 'Dano por dinamite'], extra: [['Dinamites por barra', '2'], ['Se as 2 acertarem', fmt(A2.byLevel[L - 1] * 2)], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
       sup: { desc: 'Arremessa um barril pesado de dinamite que explode em 0,75 s numa área grande. Quebra paredes e empurra os inimigos para longe.', dmg: [S2.byLevel[L - 1], S2.damageLevel5, 'Dano da explosão'], extra: [['Raio', '135 PX'], ['Empurrão', '95 PX']] } };
   }
   if (id === 'katsun') {
-    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(MAX_LEVEL, lvl))] / 100;
     return {
-      atk: { desc: 'Dois cortes rápidos com as katanas em leque curto. O 2º corte dá um passo à frente e alcança um pouco mais longe.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano por corte'], extra: [['Cortes por barra', '2'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
-      sup: { desc: 'Gira as duas katanas por 2,4 s, cortando tudo em volta enquanto se move, deixando os inimigos mais lentos. A partir do 2º giro, quebra o que estiver perto.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Dano por pulso (4 pulsos)'], extra: [['Raio', '135 PX'], ['Lentidão', '25% POR 0,7 S']] } };
+      atk: { desc: 'Dois cortes rápidos com as katanas em leque curto. O 2º corte dá um passo à frente e alcança um pouco mais longe.', dmg: [damageAtLevel(A2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))), A2.damageLevel5, 'Dano por corte'], extra: [['Cortes por barra', '2'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Gira as duas katanas por 2,4 s, cortando tudo em volta enquanto se move, deixando os inimigos mais lentos. A partir do 2º giro, quebra o que estiver perto.', dmg: [damageAtLevel(S2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))), S2.damageLevel5, 'Dano por pulso (4 pulsos)'], extra: [['Raio', '135 PX'], ['Lentidão', '25% POR 0,7 S']] } };
   }
   if (id === 'negrito') {
-    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(5, lvl))] / 100;
+    const A2 = H.attack, S2 = H.super, f = DAMAGE_PERCENT_BY_LEVEL[Math.max(1, Math.min(MAX_LEVEL, lvl))] / 100;
     return {
-      atk: { desc: 'Dispara um orbe pequeno cheio de faíscas roxas em linha reta. Acerta o primeiro alvo ou passa direto.', dmg: [Math.round(A2.damageLevel5 * f), A2.damageLevel5, 'Dano do orbe'], extra: [['Alcance', '280 PX'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
-      sup: { desc: 'Mire em qualquer lugar até 320 px: um círculo aparece no chão e, em um instante, um soco roxo gigante cai do céu dentro dele, quebrando caixotes e paredes.', dmg: [Math.round(S2.damageLevel5 * f), S2.damageLevel5, 'Dano do soco'], extra: [['Raio', '110 PX'], ['Carga', '5 ACERTOS']] } };
+      atk: { desc: 'Dispara um orbe pequeno cheio de faíscas roxas em linha reta. Acerta o primeiro alvo ou passa direto.', dmg: [damageAtLevel(A2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))), A2.damageLevel5, 'Dano do orbe'], extra: [['Alcance', '280 PX'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
+      sup: { desc: 'Mire em qualquer lugar até 320 px: um círculo aparece no chão e, em um instante, um soco roxo gigante cai do céu dentro dele, quebrando caixotes e paredes.', dmg: [damageAtLevel(S2.damageLevel5, Math.max(1, Math.min(MAX_LEVEL, lvl))), S2.damageLevel5, 'Dano do soco'], extra: [['Raio', '110 PX'], ['Carga', '5 ACERTOS']] } };
   }
   if (id === 'kairo') {
-    const L = Math.max(1, Math.min(5, lvl)), A2 = H.attack;
+    const L = Math.max(1, Math.min(MAX_LEVEL, lvl)), A2 = H.attack;
     return {
       atk: { desc: 'Rajada de 4 socos retos e rápidos, na frente dele. Acerta todo mundo que estiver na área.', dmg: [A2.byLevel[L - 1], A2.damageLevel5, 'Dano por soco (4 por barra)'], extra: [['Socos por barra', '4'], ['Munição', `${A2.ammoBars} BARRAS`], ['Velocidade de recarga', `${A2.reloadPerBarSec} S POR BARRA`]] },
       sup: { desc: 'Salta bem alto por cima de tudo (imune no ar) e cai esmagando: dano em área, empurrão e quebra paredes. Mire onde quer pousar.', dmg: [d(H.super.damageLevel5), H.super.damageLevel5, 'Dano do pouso'], extra: [['Alcance', 'MÉDIO'], ['Empurrão', 'SIM']] } };
@@ -12745,7 +12867,7 @@ function heroDetail(id, lvl) {
   const w = H.super.wolf;
   return {
     atk: { desc: 'Golpe curto no chão que solta uma onda de energia deslizando à frente, em linha reta.', dmg: [d(H.attack.damageLevel5), H.attack.damageLevel5, 'Dano da onda'], extra: [['Munição', `${H.attack.ammoBars} BARRAS`], ['Velocidade de recarga', `${H.attack.reloadPerBarSec} S POR BARRA`]] },
-    sup: { desc: 'Invoca o lobo, que persegue os inimigos e só some se morrer. Não dá pra invocar outro enquanto ele estiver vivo.', dmg: [w.biteByLevel[Math.max(1, Math.min(5, lvl)) - 1], w.biteDamageLevel5, 'Mordida do lobo'], extra: [['Vida do lobo', fmt(w.hp)], ['Velocidade do lobo', w.speed.toFixed(1)]] } };
+    sup: { desc: 'Invoca o lobo, que persegue os inimigos e só some se morrer. Não dá pra invocar outro enquanto ele estiver vivo.', dmg: [w.biteByLevel[Math.max(1, Math.min(MAX_LEVEL, lvl)) - 1], w.biteDamageLevel5, 'Mordida do lobo'], extra: [['Vida do lobo', fmt(w.hp)], ['Velocidade do lobo', w.speed.toFixed(1)]] } };
 }
 const dmgNext = (id, lvl) => { const a = heroDetail(id, lvl).atk.dmg[0], b = heroDetail(id, lvl + 1).atk.dmg[0], c = heroDetail(id, lvl).sup.dmg[0], e = heroDetail(id, lvl + 1).sup.dmg[0]; return { atk: b - a, sup: e - c }; };
 
@@ -12957,7 +13079,23 @@ function renderHero(burst, prev) {
   if (H.soon) { $('#hr-power').querySelectorAll('.pw-tx span').forEach((e) => { e.textContent = '?'; }); }
   $('#hr-emotes').style.display = H.soon ? 'none' : '';
   const b = $('#hr-up'); if (b && up) b.onclick = () => { sfx.tap(); openPop(); };
+  renderStars();
   if (burst) { $('#hr-lvl').classList.add('up'); sparkBurst(); $('#hr-power').querySelectorAll('.pw-row').forEach((r, i) => { if (i) r.classList.add('flash'); }); countUp($('#hr-power'), 250, 900); }
+}
+
+const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.4 5.6 21.1l1.6-7.1L1.8 9.2 9 8.4z" fill="#ffd23a" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function renderStars() {
+  const el = $('#hr-stars'), s = store.get(), id = focusHero, h = s.heroes[id], H = HEROES[id], P = STAR_POWERS[id];
+  if (!h || !h.unlocked || H.soon || !P) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const maxed = h.level >= MAX_LEVEL, own = starsOf(h), act = activeStar(s, id);
+  el.innerHTML = `<div class="st-h d">${STAR_SVG}PODERES DE ESTRELA</div>` + P.map((p, i) => {
+    if (!maxed) return `<div class="stx lock"><div class="si">${STAR_SVG}</div><div><b class="d">PODER ${i + 1}</b><small>🔒 Bloqueado · Nível ${MAX_LEVEL}</small></div></div>`;
+    if (!own[i]) return `<div class="stx bau"><div class="si">${STAR_SVG}</div><div><b class="d">PODER ${i + 1}</b><small>No baú</small></div></div>`;
+    const on = act === i + 1;
+    return `<button class="stx own ${on ? 'on' : ''}" data-st="${i + 1}"><div class="si">${STAR_SVG}</div><div><b class="d">${p[0].toUpperCase()}</b><small>${p[1]}</small></div><span class="tg d">${on ? 'ATIVO' : 'TOCAR'}</span></button>`;
+  }).join('');
+  el.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { sfx.tap(); const n = +b.dataset.st; store.update((st) => { const hh = st.heroes[id]; hh.starActive = hh.starActive === n ? 0 : n; return st; }); renderStars(); }; });
 }
 
 function sparkBurst() {
@@ -13619,6 +13757,12 @@ function rewardCard(it, i) {
   return d;
 }
 
+function starCard(st) {
+  const I = HERO_INFO[st.heroId], P = STAR_POWERS[st.heroId][st.idx], d = document.createElement('div');
+  d.className = 'rw rw-s'; d.style.setProperty('--hc', I.col);
+  d.innerHTML = `<i class="rw-shine"></i><svg viewBox="0 0 24 24"><path d="M12 1.8l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.4 5.6 21.1l1.6-7.1L1.8 9.2 9 8.4z" fill="#ffd23a" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="n d">${P[0].toUpperCase()}</div><div class="l d">PODER DE ESTRELA · ${heroName(st.heroId).toUpperCase()}</div>`;
+  return d;
+}
 function heroCard(id) {
   const I = HERO_INFO[id], d = document.createElement('div');
   d.className = 'rw rw-h'; d.style.setProperty('--hc', I.col);
@@ -13645,10 +13789,10 @@ async function heroReveal(heroId) {   // tela oficial de ganhar herói: cinema d
 function chestVer() { return 'A'; }   // baú A é o oficial; a versão B (caixote) continua no chest.js, guardada
 // junta várias aberturas numa só lista: um cartão de Coins, um de Impulso e os heróis
 function mergeOrbItems(lists) {
-  let coins = 0, imp = 0; const heroes = [];
-  for (const l of lists) for (const it of l) { if (it.type === 'hero') heroes.push(it); else if (it.type === 'impulse') imp += it.amount; else coins += it.amount; }
+  let coins = 0, imp = 0; const heroes = [], stars = [];
+  for (const l of lists) for (const it of l) { if (it.type === 'hero') heroes.push(it); else if (it.type === 'star') stars.push(it); else if (it.type === 'impulse') imp += it.amount; else coins += it.amount; }
   const out = []; if (coins) out.push({ type: 'coins', amount: coins }); if (imp) out.push({ type: 'impulse', amount: imp });
-  return out.concat(heroes);
+  return out.concat(heroes, stars);
 }
 async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items, last?, label? } só na prévia das Configurações (não gasta baú nem grava nada); n = quantos baús abrir de uma vez
   if (busy) return;
@@ -13695,7 +13839,8 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
   ov.addEventListener('pointerdown', tapSkip);
   const wait = (ms) => (skip ? Promise.resolve() : sleep(ms));
   const heroes = res.items.filter((x) => x.type === 'hero');
-  const normal = res.items.filter((x) => x.type !== 'hero');
+  const normal = res.items.filter((x) => x.type !== 'hero' && x.type !== 'star');
+  const starIt = res.items.filter((x) => x.type === 'star');
   // o herói às vezes vem logo ao abrir o baú, às vezes só no fim (sorteado)
   const heroLast = heroes.length > 0 && (pv && pv.last !== undefined ? pv.last : Math.random() < 0.5);
   if (heroes.length && !heroLast) { const c0 = ch; if (c0) setTimeout(() => c0.remove(), 450); ch = null; for (const h of heroes) await heroReveal(h.heroId); }
@@ -13710,6 +13855,7 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
     sfx.item(i);
     await wait(850);
   }
+  for (const st of starIt) { items.appendChild(starCard(st)); sfx.hero(); await wait(900); }
   if (heroes.length && heroLast) {                                                // herói no fim: cinema do trem e volta para as recompensas já com a foto dele
     await wait(700); rwx.forEach((e) => e.remove());
     for (const h of heroes) await heroReveal(h.heroId);
@@ -13719,7 +13865,7 @@ async function openOrbFlow(pv, n = 1, kind = 'simple') {   // pv = { ver, items,
   hint.textContent = '';
   await new Promise((r) => { let done = false; const fin = () => { if (done) return; done = true; ov.removeEventListener('pointerdown', fin); sfx.tap(); r(); }; collect.onclick = fin; setTimeout(() => { if (!done) ov.addEventListener('pointerdown', fin); }, 350); });
   ov.removeEventListener('pointerdown', tapSkip);
-  const rcs = [...items.querySelectorAll('.rw:not(.rw-h)')];
+  const rcs = [...items.querySelectorAll('.rw:not(.rw-h):not(.rw-s)')];
   const flights = normal.map((it, i) => { const r = rcs[i] ? rcs[i].getBoundingClientRect() : null; return r ? { it, x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }).filter(Boolean);
   rwx.forEach((e) => e.remove());
   ov.className = '';
