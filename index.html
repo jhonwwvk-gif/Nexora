@@ -2559,10 +2559,11 @@ function arSegCells(x0) {                                            // posiçõ
   for (const nar of [0, 1]) for (let v = 0; v < AR_SEG.V; v++) { const w = nar ? AR_SEG.WN : AR_SEG.WW; A['sg' + (nar ? 'n' : 'w') + v] = [x, 0, w, H]; x += w + 4; }
   return { atlas: A, width: x - x0, height: H };
 }
-function arSegPaint(g, cells, tint) {                                // g já está com scale(PS,PS)
+function arSegPaint(g, cells, tint, clay) {                                // g já está com scale(PS,PS)
   for (const k of Object.keys(cells)) {
     const [cx, cy, w, h] = cells[k], v = +k.slice(3); g.save(); g.translate(cx, cy); g.beginPath(); g.rect(0, 0, w, h); g.clip();
-    let ok = false; try { if (typeof a3xInit === 'function' && a3xInit() && typeof gtStoneWall === 'function') { gtStoneWall(g, w, h, 1 + v * 0.8, tint); ok = true; } } catch (e) { ok = false; }
+    let ok = false; if (clay) { try { a3Wall(g, w, h, a3rng(300 + v * 17 + (w > 40 ? 0 : 5)), 1 + v * 1.7); ok = true; } catch (e) { ok = false; } }
+    if (!ok) try { if (typeof a3xInit === 'function' && a3xInit() && typeof gtStoneWall === 'function') { gtStoneWall(g, w, h, 1 + v * 0.8, tint); ok = true; } } catch (e) { ok = false; }
     if (!ok) { const d = AR_SEG.D * 0.55, fh = h - d, gr = g.createLinearGradient(0, d, 0, h); gr.addColorStop(0, tint ? '#9a86d0' : '#8fa0bc'); gr.addColorStop(1, tint ? '#4a3a82' : '#4c5a78'); g.fillStyle = gr; g.fillRect(1, d, w - 2, fh - 1); g.fillStyle = tint ? '#c4b2f0' : '#c4d2ea'; g.fillRect(1, 0, w - 2, d); g.strokeStyle = '#10142e'; g.lineWidth = 2; g.strokeRect(1, 0, w - 2, h - 1); }
     g.restore();
   }
@@ -2650,8 +2651,8 @@ function a3lg(ctx, x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x
 const A3OUT = '#4a1a10';
 
 // ---------- rochas (muros): topo + frente com camadas ----------
-function a3Wall(ctx, w, h, R, seed) {
-  const Hh = h > 100 ? 36 : 34, D = h - Hh, m = 3;                      // D = profundidade do topo; Hh = altura da frente
+function a3Wall(ctx, w, h, R, seed, fh) {
+  const Hh = fh || (h > 100 ? 36 : 34), D = h - Hh, m = 3;                      // D = profundidade do topo; Hh = altura da frente
   const jx = () => (R() - 0.5) * 3.2;
   // frente (camadas de arenito)
   const top = D - 1, bands = [['#f08a3a', '#e0702c'], ['#d9602a', '#c44d22'], ['#e6783a', '#cf5a28'], ['#b9431f', '#9d3418']];
@@ -4005,7 +4006,7 @@ function nbLayoutGet() {
   return NB_DEF;
 }
 // ---------- arte desenhada por código (coordenadas da "planta" 1024x1536; o canvas é escalado pro mundo) ----------
-const NB_COL = { g1: '#4da843', g2: '#43963a', out: '#36782f', line: '#eef5ec', wood: '#a86432', woodD: '#7c4620', woodL: '#c98a50', stone: '#586885', stoneL: '#7e8fae', ink: '#0b0b12' };
+const NB_COL = { g1: '#4da843', g2: '#43963a', out: '#36782f', line: '#eef5ec', wood: '#a86432', woodD: '#7c4620', woodL: '#c98a50', stone: '#c4522a', stoneL: '#f08a3a', ink: '#3a1208' };
 function nbRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function nbWood(g, x0, y0, x1, y1, seed, vert) {                    // muro de tábuas de madeira quente
   g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); g.fillStyle = NB_COL.wood; g.fillRect(x0, y0, x1 - x0, y1 - y0);
@@ -4020,9 +4021,9 @@ function nbWood(g, x0, y0, x1, y1, seed, vert) {                    // muro de t
 }
 function nbColumn(g, x, y, w, h) {                                  // coluna de pedra cinza-azulada com topo claro e contorno preto
   g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(x + w / 2 + 5, y + h + 1, w * .8, 6, 0, 0, 7); g.fill();
-  let gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, NB_COL.stoneL); gr.addColorStop(.5, NB_COL.stone); gr.addColorStop(1, '#3d4a63'); g.fillStyle = gr; g.fillRect(x, y, w, h);
-  g.fillStyle = '#9fb0cc'; g.fillRect(x - 3, y - 7, w + 6, 10); g.lineWidth = 3; g.strokeStyle = NB_COL.ink; g.strokeRect(x, y, w, h); g.strokeRect(x - 3, y - 7, w + 6, 10);
-  g.strokeStyle = 'rgba(15,20,40,.5)'; g.lineWidth = 1.5; for (let yy = y + 14; yy < y + h; yy += 16) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
+  let gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, NB_COL.stoneL); gr.addColorStop(.5, NB_COL.stone); gr.addColorStop(1, '#8d3418'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = '#ffb070'; g.fillRect(x - 3, y - 7, w + 6, 10); g.lineWidth = 3; g.strokeStyle = NB_COL.ink; g.strokeRect(x, y, w, h); g.strokeRect(x - 3, y - 7, w + 6, 10);
+  g.strokeStyle = 'rgba(70,20,8,.5)'; g.lineWidth = 1.5; for (let yy = y + 14; yy < y + h; yy += 16) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
 }
 function nbFlag(g, x0, y0, x1, y1, n) {                              // bandeirinhas azuis e amarelas penduradas
   g.strokeStyle = '#2a1608'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 12, x1, y1); g.stroke();
@@ -4082,22 +4083,31 @@ function nbPaintFloor() {
   g.fillStyle = NB_COL.out; g.fillRect(0, 0, NB_G.IW, NB_G.IH);
   for (let i = 0; i < 320; i++) { g.fillStyle = r() < .5 ? 'rgba(70,150,60,.28)' : 'rgba(20,70,25,.32)'; g.beginPath(); g.ellipse(r() * 1024, r() * 1536, 14 + r() * 40, 6 + r() * 16, 0, 0, 7); g.fill(); }
   g.strokeStyle = 'rgba(15,60,20,.55)'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = 0; i < 0; i++) { const x = r() * 1024, y = r() * 1536; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y - 7); g.moveTo(x, y); g.lineTo(x + 3, y - 6); g.stroke(); }
-  // muros atrás dos gols (madeira + colunas de pedra)
-  for (const [y0, y1] of [[60, 232], [1236, 1420]]) {
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(156, y1 - (y0 < 100 ? 0 : 0), 724, 10);
-    nbWood(g, 150, y0, 874, y1, 5 + y0, false); g.lineWidth = 3; g.strokeStyle = NB_COL.ink; g.strokeRect(150, y0, 724, y1 - y0);
-    g.fillStyle = NB_COL.woodL; g.fillRect(150, y0, 724, 8); g.strokeRect(150, y0, 724, 8);
-    for (const x of [160, 330, 512 - 7, 694, 850]) nbColumn(g, x - (x === 505 ? 0 : 7), y0 + 10, 14, y1 - y0 - 10);
+  // estádio em arenito (mesma arte dos muros do Faroeste): paredão atrás dos gols com placas de patrocínio + muros laterais em blocos
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(120, 40, 784, 210); g.fillRect(120, 1226, 784, 214);
+  for (const [y0, y1, top] of [[60, 232, true], [1236, 1420, false]]) {
+    g.save(); g.translate(150, y0); a3Wall(g, 724, y1 - y0, a3rng(31 + y0), 3 + y0, 44); g.restore();
+    { const cr = nbRng(500 + y0), cols = ['#2f6fd8', '#e0402e', '#ffd23a', '#fff', '#3fbf5a', '#8a4bd8'];          // arquibancada: torcida em fileiras sobre o topo do paredão
+      g.save(); g.beginPath(); g.rect(166, y0 + 16, 692, y1 - y0 - 66); g.clip(); g.fillStyle = 'rgba(60,15,6,.35)'; g.fillRect(150, y0 + 8, 724, y1 - y0 - 50);
+      for (let row = 0; row < 8; row++) { const yy = y0 + 28 + row * 14; for (let x = 172 + (row & 1) * 6; x < 858; x += 12) { const c = cols[(cr() * cols.length) | 0]; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, yy + 7, 5, 3, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(x, yy + 2, 4.6, Math.PI, 0); g.rect(x - 4.6, yy + 2, 9.2, 5); g.fill(); g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, yy - 2, 3.2, 0, 7); g.fill(); g.strokeStyle = 'rgba(40,10,5,.6)'; g.lineWidth = 1; g.stroke(); } }
+      g.restore(); }
+    const fy = y1 - 40;                                                   // placa de patrocínio na face da frente
+    g.save(); g.fillStyle = '#10265c'; g.fillRect(190, fy + 4, 644, 28); g.strokeStyle = '#ffd23a'; g.lineWidth = 2.5; g.strokeRect(190, fy + 4, 644, 28);
+    g.fillStyle = '#ffd23a'; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(200 + i * 92, fy + 32); g.lineTo(212 + i * 92, fy + 4); g.lineTo(224 + i * 92, fy + 4); g.lineTo(212 + i * 92, fy + 32); g.closePath(); g.globalAlpha = .18; g.fill(); g.globalAlpha = 1; }
+    g.font = '800 22px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = '#0b1a44'; g.lineWidth = 4;
+    for (const [tx, tt] of [[300, 'LUME GAMES'], [512, 'NEXOBOL'], [724, 'LUME GAMES']]) { g.strokeText(tt, tx, fy + 19); g.fillText(tt, tx, fy + 19); }
+    g.restore();
+    for (const px of [150, 874 - 22]) { g.save(); g.translate(px, y0 - 14); a3Wall(g, 22, y1 - y0 + 14 > 60 ? 70 : 60, a3rng(7 + px), 9, 30); g.restore(); }   // pilares nas pontas
   }
-  nbFlag(g, 160, 100, 330, 100, 6); nbFlag(g, 694, 100, 850, 100, 6); nbFlag(g, 160, 1380, 330, 1380, 6); nbFlag(g, 694, 1380, 850, 1380, 6);
-  // muros laterais (faixa ao longo das linhas do campo)
+  nbFlag(g, 190, 100, 330, 100, 6); nbFlag(g, 694, 100, 834, 100, 6); nbFlag(g, 190, 1380, 330, 1380, 6); nbFlag(g, 694, 1380, 834, 1380, 6);
+  // muros laterais: o mesmo arenito em pé, deitado ao longo do campo (face de frente virada pro gramado)
   for (const side of [-1, 1]) {
-    const e = (y) => (side < 0 ? xl(y) : xr(y)), o = side * 54;
-    g.save(); g.beginPath(); g.moveTo(e(232) - side * 6, 232); g.lineTo(e(232) + o, 232); g.lineTo(e(1236) + o, 1236); g.lineTo(e(1236) - side * 6, 1236); g.closePath(); g.clip();
-    nbWood(g, 0, 232, 1024, 1236, 11 + side, true); g.fillStyle = NB_COL.woodL; g.beginPath(); g.moveTo(e(232) + o - side * 10, 232); g.lineTo(e(232) + o, 232); g.lineTo(e(1236) + o, 1236); g.lineTo(e(1236) + o - side * 10, 1236); g.fill(); g.restore();
-    g.lineWidth = 3; g.strokeStyle = NB_COL.ink; g.beginPath(); g.moveTo(e(232) + o, 232); g.lineTo(e(1236) + o, 1236); g.moveTo(e(232) - side * 6, 232); g.lineTo(e(1236) - side * 6, 1236); g.stroke();
-    for (let y = 300; y < 1200; y += 190) nbColumn(g, e(y) + (side < 0 ? o - 3 : 14), y - 40, 18, 62);
-    for (let y = 300; y + 190 < 1210; y += 190) nbFlag(g, e(y) + o * .55, y + 14, e(y + 190) + o * .55, y + 190 + 14, 5);
+    const e = (y) => (side < 0 ? xl(y) : xr(y)), sl = side < 0 ? -0.0602 : 0.058, Lh = 1004, Wd = 54;
+    g.save();
+    if (side < 0) { g.transform(1, 0, sl, 1, -sl * 1236, 0); g.translate(e(1236) - sl * 0 - Wd - 6 - sl * 0, 1236); g.rotate(-Math.PI / 2); }
+    else { g.transform(1, 0, sl, 1, -sl * 232, 0); g.translate(e(232) + Wd + 6, 232); g.rotate(Math.PI / 2); }
+    a3Wall(g, Lh, Wd, a3rng(91 + side), 5 + side, 15);
+    g.restore();
   }
   // gramado em faixas (verde natural)
   g.save(); g.beginPath(); g.moveTo(xl(F.top), F.top); g.lineTo(xr(F.top), F.top); g.lineTo(xr(F.bot), F.bot); g.lineTo(xl(F.bot), F.bot); g.closePath(); g.clip();
@@ -4161,7 +4171,7 @@ function createNexobol() {
   if (!NB_CACHE.props || NB_CACHE.propsN !== NCR) {                    // faixa de props em 2x: caixotes do Mega Robô + variações dos blocos de muro (Vale Azul, pedra azulada)
     const strip = document.createElement('canvas'); strip.width = (SG.atlas.sgw0[0] + SG.width + 2) * PSN; strip.height = Math.max(72, SG.height) * PSN; const sg = strip.getContext('2d'); sg.scale(PSN, PSN);
     for (let i = 0; i < NCR; i++) { sg.save(); sg.translate(i * 54 + 2, 4); try { a3mCrate(sg, 50, 66); } catch (e) { nbCrateArt(sg, 54, 72); } sg.restore(); }
-    arSegPaint(sg, SG.atlas, null); NB_CACHE.props = strip; NB_CACHE.propsN = NCR;
+    arSegPaint(sg, SG.atlas, null, true); NB_CACHE.props = strip; NB_CACHE.propsN = NCR;
   }
   const atlas = Object.assign({}, SG.atlas);
   NB_CUR.crates.forEach(([x0, y0, x1, y1], i) => {
@@ -4169,7 +4179,7 @@ function createNexobol() {
     rect(r); atlas['cr' + i] = [i * 54, 0, 54, 72];
     solidProps.push({ k: 'wall', s: 'cr' + i, x: (nbX(x0) + nbX(x1)) / 2, y: nbY(y1), r, cr: 1 });
   });
-  for (const sg2 of arSegPlan(NB_CUR.stones.concat(NB_CUR.walls).map(([x0, y0, x1, y1]) => [nbX(x0), nbY(y0), nbX(x1), nbY(y1)]))) { rect(sg2.r); solidProps.push({ k: 'wall', s: sg2.key, x: (sg2.r[0] + sg2.r[2]) / 2, y: sg2.r[3], r: sg2.r, seg: 1, cols: ['#6f7fa6', '#9fb2dc', '#3a4a78', '#d6e2f6'] }); }
+  for (const sg2 of arSegPlan(NB_CUR.stones.concat(NB_CUR.walls).map(([x0, y0, x1, y1]) => [nbX(x0), nbY(y0), nbX(x1), nbY(y1)]))) { rect(sg2.r); solidProps.push({ k: 'wall', s: sg2.key, x: (sg2.r[0] + sg2.r[2]) / 2, y: sg2.r[3], r: sg2.r, seg: 1, cols: ['#c4522a', '#f08a3a', '#7a2a14', '#ffc08a'] }); }
   solidProps.sort((a, b) => a.y - b.y);
   const Tm = []; for (let r = 0; r < NR; r++) Tm.push(new Array(NC).fill('.'));
   for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) arFill(grid, Tm, c, r);
@@ -10734,7 +10744,7 @@ const music = (() => {
   return api;
 })();
 if (location.search.includes('debug')) window.__music = music;   // só para testes
-const APP_VER = 'v282';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
+const APP_VER = 'v283';                                              // versão do jogo (aparece nas Configurações e trava partidas entre versões diferentes)
 // ---------------------------------------------------------------- online: ID do jogador, amigos, convites (banco compartilhado do artefato)
 // Dados no Firebase Realtime Database (projeto nexora-5f8b0). PROVISÓRIO: só ID, busca, lista de amigos, status online e convite/aceite. A partida em tempo real com amigos ainda NÃO existe.
 // ---------------------------------------------------------------- Firebase (Realtime Database via REST, sem SDK): mesmo formato do banco do artefato
